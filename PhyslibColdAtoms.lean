@@ -27,6 +27,7 @@ import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
+import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.LowEnergy

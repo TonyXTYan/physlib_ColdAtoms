@@ -72,6 +72,17 @@ physlib_QuantumMechanics, pinned to `6a29ac2`.
 No `sorry` and no added axioms: `scripts/CheckAxioms.lean` checks every declaration in the
 library and fails unless it uses only `propext`, `Classical.choice` and `Quot.sound`.
 
+## Measurement
+
+Following a fluctuating quantity, such as the amplitude of a density wave, through noisy pictures
+(`Measurement/`).
+
+| Result | Lean | Status |
+|---|---|---|
+| **Kalman filter**: for `xₘ₊₁ = aₘxₘ + ξₘ` seen as `yₘ = xₘ + wₘ`, the filter's estimate is the best of all linear combinations of the pictures so far; any other one has a mean square error larger by exactly its mean square distance from the estimate | `Record.estimate_optimal`, `Record.estimate_le` (`KalmanFilter`) | proved for any noise with these covariances; that nothing nonlinear does better, true for Gaussian noise, is not proved |
+| The filter's own numbers are the true mean square errors, before and after each picture | `Record.norm_sub_prediction`, `Record.norm_sub_estimate` (same file) | proved; hypothesis: the coefficients and noise variances are known |
+| With constant coefficients the error settles to the positive root of `M² + ((1 - a²)R - Q)M - QR = 0`, at least as fast as `a²ᵐ` from any start | `settled_iff`, `Record.abs_errorBefore_sub_settled` (same file) | proved |
+
 ## Time of flight
 
 How a cloud expands and falls once its trap is switched off (`TimeOfFlight/`).
