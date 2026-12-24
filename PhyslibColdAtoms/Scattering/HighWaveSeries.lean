@@ -166,6 +166,42 @@ private lemma inv_pow_le {l : ℕ} (hl : 1 ≤ l) (p : ℕ) :
     ← mul_pow]
   exact pow_le_pow_left₀ (by positivity) (by linarith) p
 
+/-- **The size of the high waves from the core on**: up to any distance they fall faster than
+`1/(l+1)⁹`. -/
+theorem exists_value_bound_start {b : ℝ} (hb0 : 0 < b) :
+    ∀ᶠ l : ℕ in atTop, ∀ x, L.core < x → x ≤ 2 * b → |L.radial l k x| ≤
+      3 * (8 * k * b) ^ 10 * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 * k * b)
+  filter_upwards [eventually_highWave hD hk, eventually_ge_atTop N, eventually_ge_atTop 1]
+    with l h hlN hl1 x hx hxb
+  obtain ⟨g1, g2, g3, g4, g5⟩ := rootL_facts hl1
+  obtain ⟨tA, tB, -⟩ := tendsto_factors (R := L.core + 1) (lt_add_one _)
+    (fun r hr => hD r ((lt_add_one _).trans hr)) hk l
+  have hl0 : (0 : ℝ) < l := by exact_mod_cast hl1
+  have hNl : (N : ℝ) ≤ l := by exact_mod_cast hlN
+  have hn := L.farNorm_nonneg (k := k) l
+  have hb2 : 2 * b ≤ rootL l ^ 2 / (2 * k) := by
+    rw [le_div_iff₀ (by positivity)]; linarith
+  obtain ⟨h1, h2⟩ := h.value_le_pow tA tB hn (L.farNorm_sq l) ⟨hx, hxb.trans hb2⟩
+  have hx0 := L.core_nonneg.trans_lt hx
+  rw [abs_of_pos h1]
+  refine h2.trans ?_
+  have h3 : x / (rootL l ^ 2 / (2 * k)) ≤ 4 * k * b * (l : ℝ)⁻¹ := by
+    calc x / (rootL l ^ 2 / (2 * k)) ≤ 2 * b / (l / (2 * k)) := by gcongr
+      _ = _ := by field_simp; ring
+  have h4 := inv_pow_le hl1 10
+  calc (x / (rootL l ^ 2 / (2 * k))) ^ 10 * (3 * rootL l * L.farNorm l k)
+      ≤ (4 * k * b * (l : ℝ)⁻¹) ^ 10 * (3 * (l + 1) * L.farNorm l k) := by
+        have : 0 ≤ x / (rootL l ^ 2 / (2 * k)) := by positivity
+        gcongr
+    _ = 3 * (4 * k * b) ^ 10 * ((l : ℝ) ^ 10)⁻¹ * (l + 1) * L.farNorm l k := by
+        rw [mul_pow, inv_pow]; ring
+    _ ≤ 3 * (4 * k * b) ^ 10 * (2 ^ 10 * (((l : ℝ) + 1) ^ 10)⁻¹) * (l + 1) * L.farNorm l k := by
+        gcongr
+    _ = _ := by
+        rw [show (8 * k * b) = 4 * k * b * 2 by ring, mul_pow (4 * k * b)]
+        field_simp
+
 /-- **The size of the high waves near a given distance**: they fall faster than `1/(l+1)⁹`. -/
 theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K, 0 ≤ K ∧
     ∀ᶠ l : ℕ in atTop, ∀ r ∈ Icc a b,
@@ -177,8 +213,8 @@ theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K
   have hK0 : 0 ≤ K := by positivity
   refine ⟨K * (1 + 1 / a), by positivity, ?_⟩
   obtain ⟨N, hN⟩ := exists_nat_gt (4 * k * b)
-  filter_upwards [eventually_highWave hD hk, eventually_ge_atTop N, eventually_ge_atTop 1]
-    with l h hlN hl1 r hr
+  filter_upwards [eventually_highWave hD hk, eventually_ge_atTop N, eventually_ge_atTop 1,
+    exists_value_bound_start hD hk hb0] with l h hlN hl1 hstart r hr
   obtain ⟨g1, g2, g3, g4, g5⟩ := rootL_facts hl1
   obtain ⟨tA, tB, -⟩ := tendsto_factors ha (fun r hr => hD r (ha.trans hr)) hk l
   have hl0 : (0 : ℝ) < l := by exact_mod_cast hl1
@@ -189,26 +225,7 @@ theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K
   have hr0 := ha0.trans_le hr.1
   -- the bound for any radius up to `2b`
   have key : ∀ x, L.core < x → x ≤ 2 * b → |L.radial l k x| ≤
-      K * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := fun x hx hxb => by
-    obtain ⟨h1, h2⟩ := h.value_le_pow tA tB hn (L.farNorm_sq l) ⟨hx, hxb.trans hb2⟩
-    have hx0 := L.core_nonneg.trans_lt hx
-    rw [abs_of_pos h1]
-    refine h2.trans ?_
-    have h3 : x / (rootL l ^ 2 / (2 * k)) ≤ 4 * k * b * (l : ℝ)⁻¹ := by
-      calc x / (rootL l ^ 2 / (2 * k)) ≤ 2 * b / (l / (2 * k)) := by gcongr
-        _ = _ := by field_simp; ring
-    have h4 := inv_pow_le hl1 10
-    calc (x / (rootL l ^ 2 / (2 * k))) ^ 10 * (3 * rootL l * L.farNorm l k)
-        ≤ (4 * k * b * (l : ℝ)⁻¹) ^ 10 * (3 * (l + 1) * L.farNorm l k) := by
-          have : 0 ≤ x / (rootL l ^ 2 / (2 * k)) := by positivity
-          gcongr
-      _ = 3 * (4 * k * b) ^ 10 * ((l : ℝ) ^ 10)⁻¹ * (l + 1) * L.farNorm l k := by
-          rw [mul_pow, inv_pow]; ring
-      _ ≤ 3 * (4 * k * b) ^ 10 * (2 ^ 10 * (((l : ℝ) + 1) ^ 10)⁻¹) * (l + 1) * L.farNorm l k := by
-          gcongr
-      _ = _ := by
-          rw [hK, show (8 * k * b) = 4 * k * b * 2 by ring, mul_pow (4 * k * b)]
-          field_simp
+      K * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := hstart
   have hX : 0 ≤ K * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := by positivity
   have e : K * (1 + 1 / a) * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k =
       K * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k * (1 + 1 / a) := by ring
