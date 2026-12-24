@@ -4,5 +4,12 @@ import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
 import PhyslibColdAtoms.Condensate.Bogoliubov
 import PhyslibColdAtoms.Condensate.ThomasFermi
+import PhyslibColdAtoms.Scattering.Coupling
+import PhyslibColdAtoms.Scattering.Examples
+import PhyslibColdAtoms.Scattering.LowEnergy
+import PhyslibColdAtoms.Scattering.PairLevels
+import PhyslibColdAtoms.Scattering.RadialWave
+import PhyslibColdAtoms.Scattering.ScatteringLength
+import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Trap.Counting
 import PhyslibColdAtoms.Trap.Levels
