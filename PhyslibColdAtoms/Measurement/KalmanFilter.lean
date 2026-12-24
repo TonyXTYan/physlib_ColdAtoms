@@ -112,7 +112,7 @@ def before (m : ℕ) : Submodule ℝ E := Submodule.span ℝ (r.y '' {j | j < m}
 def upTo (m : ℕ) : Submodule ℝ E := Submodule.span ℝ (r.y '' {j | j ≤ m})
 
 theorem before_le_upTo (m : ℕ) : r.before m ≤ r.upTo m :=
-  Submodule.span_mono (Set.image_mono fun _ h => le_of_lt h)
+  Submodule.span_mono (Set.image_mono fun j (h : j < m) => (h.le : j ≤ m))
 
 theorem before_succ (m : ℕ) : r.before (m + 1) = r.upTo m := by
   unfold before upTo; congr 2; ext j; exact Nat.lt_succ_iff
