@@ -358,32 +358,34 @@ variable {ħ G : ℝ} {ε : ι → ℝ} {i₀ : ι} {c : ι → ℝ → ℂ}
 
 /-- **The halo is entangled.** Take two directions `a`, `b` on the halo, that is two scattered modes
 of the same energy, for atom one, and the opposite ones for atom two. After a `π/2` Bragg pulse that
-mixes the two momenta of each atom, the outcomes are correlated as `-cos(φ_A + φ_B)`. -/
-theorem IsCollidingPair.bell (h : IsCollidingPair ħ G ε i₀ c) {a b : ι} (ha : a ≠ i₀) (hb : b ≠ i₀)
-    (he : ε a = ε b) {t : ℝ} (h0 : c a t ≠ 0) (φA φB : ℝ) :
+mixes the two momenta of each atom, the outcomes are correlated as `-cos(φ_A + φ_B)`. The proof does
+not use that the directions differ, but only then is `selectedPair` a part of the pair state. -/
+theorem IsCollidingPair.bell (h : IsCollidingPair ħ G ε i₀ c) {a b : ι} (_hab : a ≠ b)
+    (ha : a ≠ i₀) (hb : b ≠ i₀) (he : ε a = ε b) {t : ℝ} (h0 : c a t ≠ 0) (φA φB : ℝ) :
     selectedCorr (splitter φA) (splitter φB) (selectedPair (c a t) (c b t)) =
       -Real.cos (φA + φB) := by
   have h1 : c b t = ph 0 * c a t := by rw [ph_zero, one_mul, h.eq_of_energy_eq ha hb he]
   rw [h1, selectedCorr_splitter h0, sub_zero]
 
 /-- **It violates the CHSH inequality as much as quantum mechanics allows**: `S = 2√2`. -/
-theorem IsCollidingPair.chsh (h : IsCollidingPair ħ G ε i₀ c) {a b : ι} (ha : a ≠ i₀) (hb : b ≠ i₀)
-    (he : ε a = ε b) {t : ℝ} (h0 : c a t ≠ 0) :
+theorem IsCollidingPair.chsh (h : IsCollidingPair ħ G ε i₀ c) {a b : ι} (hab : a ≠ b)
+    (ha : a ≠ i₀) (hb : b ≠ i₀) (he : ε a = ε b) {t : ℝ} (h0 : c a t ≠ 0) :
     bellS (fun φA φB => selectedCorr (splitter φA) (splitter φB) (selectedPair (c a t) (c b t)))
       0 (Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) = 2 * Real.sqrt 2 := by
   have h1 := bellS_cos_max 0
   simp only [sub_zero, zero_add] at h1
-  simp only [h.bell ha hb he h0]
+  simp only [h.bell hab ha hb he h0]
   exact h1
 
-/-- The same for two atoms of masses `m₁`, `m₂` with relative momenta `ħκ i`: any two modes whose
-relative momenta have the same length, so any two points of the halo, form a Bell state. -/
+/-- The same for two atoms of masses `m₁`, `m₂` with relative momenta `ħκ i`: any two modes with
+different relative momenta of the same length, so any two points of the halo, form a Bell state. -/
 theorem IsCollidingPair.bell_of_norm_eq {m₁ m₂ : ℝ} {κ : ι → Space3}
     (h : IsCollidingPair ħ G (fun i => ħ ^ 2 * ‖κ i‖ ^ 2 / (2 * reducedMass m₁ m₂)) i₀ c) {a b : ι}
-    (ha : a ≠ i₀) (hb : b ≠ i₀) (hab : ‖κ a‖ = ‖κ b‖) {t : ℝ} (h0 : c a t ≠ 0) (φA φB : ℝ) :
+    (ha : a ≠ i₀) (hb : b ≠ i₀) (hκ : κ a ≠ κ b)
+    (hab : ‖κ a‖ = ‖κ b‖) {t : ℝ} (h0 : c a t ≠ 0) (φA φB : ℝ) :
     selectedCorr (splitter φA) (splitter φB) (selectedPair (c a t) (c b t)) =
       -Real.cos (φA + φB) :=
-  h.bell ha hb (by simp only [hab]) h0 φA φB
+  h.bell (fun e => hκ (congrArg κ e)) ha hb (by simp only [hab]) h0 φA φB
 
 end Bell
 
