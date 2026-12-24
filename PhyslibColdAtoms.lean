@@ -9,6 +9,7 @@ import PhyslibColdAtoms.BoseGas.OccupationStates
 import PhyslibColdAtoms.BoseGas.SaturatedNumber
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
+import PhyslibColdAtoms.ClassicalField.AtomExchange
 import PhyslibColdAtoms.Condensate.AxisVirial
 import PhyslibColdAtoms.Condensate.Bogoliubov
 import PhyslibColdAtoms.Condensate.BoxSum
