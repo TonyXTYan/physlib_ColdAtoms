@@ -47,6 +47,7 @@ import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloPairs
+import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.PWave
