@@ -34,11 +34,15 @@ import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.Halo
+import PhyslibColdAtoms.Scattering.HaloPairs
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
+import PhyslibColdAtoms.Scattering.PWave
+import PhyslibColdAtoms.Scattering.PWaveSpace
 import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ReducedMass
+import PhyslibColdAtoms.Scattering.RegularWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TwoAtoms
