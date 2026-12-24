@@ -31,7 +31,8 @@ orders in the potential, for every packet, and with **every** partial wave inclu
 ## Hypotheses
 
 The potential is measurable and bounded, with a finite `∫W²|r|²`; its tail may be long, as `1/r⁶`.
-A hard core is not covered. The bounds grow with the time, because a packet that stays at the
+A hard core is not covered; for sharp momenta `HigherWaves` has a bound that does not depend on
+the height of the potential. The bounds grow with the time, because a packet that stays at the
 potential keeps scattering.
 -/
 
