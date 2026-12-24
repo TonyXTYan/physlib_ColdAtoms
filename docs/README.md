@@ -1,0 +1,171 @@
+# PhyslibColdAtoms: reference in plain text
+
+Start here to look up what this library proves without running Lean or opening a browser. It covers
+2201 theorems and 492 definitions (with structures and instances) in
+113 files.
+
+**How to find something**
+
+- By name or keyword: search `docs/declarations.tsv`, one line per declaration with the columns `name`,
+  `kind`, `page`, `source` and `summary`. For example `grep -i boost docs/declarations.tsv`.
+- By topic: use the list of files below. Each page follows its Lean file from top to bottom.
+- By formula: search all pages, for example `grep -rn "Real.sqrt" docs/`.
+
+**How to read an entry**
+
+- The statement in the first code block is printed by Lean from the compiled library, with every variable
+  and every hypothesis, also those that the source file declares once with `variable`. It is what is proved.
+- `⋯` in a statement stands for a proof that Lean leaves out when it prints, never for a missing hypothesis.
+- *Hypotheses* repeats the arguments that are propositions. A structure among the other arguments can carry
+  more assumptions: they are the fields shown in its own entry.
+- The text above the statement is the docstring from the source, a summary for readers. Where the two
+  seem to differ, the statement counts.
+- Definitions, structures and instances also show the text that defines them.
+- A hypothesis is assumed, not proved. What the library as a whole assumes is in the
+  [README](../README.md).
+
+`lake env lean scripts/CheckAxioms.lean` checks that no declaration uses `sorry` or an axiom beyond
+`propext`, `Classical.choice` and `Quot.sound`.
+
+These files are generated: do not edit them. After a change to a statement or a docstring run
+`lake build` and then `lake env lean --run scripts/AgentDocs.lean`, and commit the result. CI fails if
+they are out of date.
+
+**Files**
+
+`BoseGas/`
+
+- [Bosons in one level as independent clusters](PhyslibColdAtoms/BoseGas/Clusters.md): `PhyslibColdAtoms.BoseGas.Clusters`, 8 theorems, 1 definition
+- [Critical temperature and condensed fraction in a harmonic trap](PhyslibColdAtoms/BoseGas/CriticalTemperature.md): `PhyslibColdAtoms.BoseGas.CriticalTemperature`, 11 theorems, 3 definitions
+- [The critical temperature of a finite number of atoms](PhyslibColdAtoms/BoseGas/FiniteNumberShift.md): `PhyslibColdAtoms.BoseGas.FiniteNumberShift`, 24 theorems, 2 definitions
+- [The grand canonical weights of an ideal Bose gas](PhyslibColdAtoms/BoseGas/GrandCanonical.md): `PhyslibColdAtoms.BoseGas.GrandCanonical`, 15 theorems, 4 definitions
+- [Occupation numbers label the states of identical bosons](PhyslibColdAtoms/BoseGas/ManyBosons.md): `PhyslibColdAtoms.BoseGas.ManyBosons`, 10 theorems, 6 definitions
+- [Gibbs weights have the largest entropy](PhyslibColdAtoms/BoseGas/MaximumEntropy.md): `PhyslibColdAtoms.BoseGas.MaximumEntropy`, 12 theorems, 4 definitions
+- [Occupation of one level by bosons](PhyslibColdAtoms/BoseGas/Occupation.md): `PhyslibColdAtoms.BoseGas.Occupation`, 18 theorems, 1 definition
+- [The sum over states of an ideal Bose gas is a product over its levels](PhyslibColdAtoms/BoseGas/OccupationStates.md): `PhyslibColdAtoms.BoseGas.OccupationStates`, 22 theorems, 2 definitions
+- [The saturated number of excited atoms beyond the leading term](PhyslibColdAtoms/BoseGas/SaturatedNumber.md): `PhyslibColdAtoms.BoseGas.SaturatedNumber`, 12 theorems, 1 definition
+- [Bose-Einstein condensation of an ideal gas in a harmonic trap](PhyslibColdAtoms/BoseGas/TrapCondensation.md): `PhyslibColdAtoms.BoseGas.TrapCondensation`, 24 theorems, 7 definitions
+- [The numbers `ζ(d)` that set the critical temperature](PhyslibColdAtoms/BoseGas/ZetaSum.md): `PhyslibColdAtoms.BoseGas.ZetaSum`, 6 theorems, 1 definition
+
+`ClassicalField/`
+
+- [One atom joins or leaves a mode of a classical field](PhyslibColdAtoms/ClassicalField/AtomExchange.md): `PhyslibColdAtoms.ClassicalField.AtomExchange`, 34 theorems, 6 definitions
+- [How averages change in time](PhyslibColdAtoms/ClassicalField/Averages.md): `PhyslibColdAtoms.ClassicalField.Averages`, 4 theorems, 0 definitions
+- [Which modes may be treated as a classical field](PhyslibColdAtoms/ClassicalField/ClassicalLimit.md): `PhyslibColdAtoms.ClassicalField.ClassicalLimit`, 8 theorems, 0 definitions
+- [Motion without divergence keeps volumes (Liouville's theorem)](PhyslibColdAtoms/ClassicalField/Flow.md): `PhyslibColdAtoms.ClassicalField.Flow`, 17 theorems, 1 definition
+- [Noise, damping and the thermal state](PhyslibColdAtoms/ClassicalField/FokkerPlanck.md): `PhyslibColdAtoms.ClassicalField.FokkerPlanck`, 17 theorems, 7 definitions
+- [The free energy never rises](PhyslibColdAtoms/ClassicalField/FreeEnergy.md): `PhyslibColdAtoms.ClassicalField.FreeEnergy`, 24 theorems, 4 definitions
+- [The thermal state is reached exponentially fast](PhyslibColdAtoms/ClassicalField/Gap.md): `PhyslibColdAtoms.ClassicalField.Gap`, 15 theorems, 3 definitions
+- [The classical field without interactions, solved](PhyslibColdAtoms/ClassicalField/IdealModes.md): `PhyslibColdAtoms.ClassicalField.IdealModes`, 22 theorems, 5 definitions
+- [Hamilton's equations for the amplitudes of finitely many modes](PhyslibColdAtoms/ClassicalField/ModeSpace.md): `PhyslibColdAtoms.ClassicalField.ModeSpace`, 30 theorems, 8 definitions
+- [Integration by parts against a Gibbs weight](PhyslibColdAtoms/ClassicalField/PhaseSpace.md): `PhyslibColdAtoms.ClassicalField.PhaseSpace`, 43 theorems, 5 definitions
+- [The projected Gross-Pitaevskii field and its thermal state](PhyslibColdAtoms/ClassicalField/ThermalField.md): `PhyslibColdAtoms.ClassicalField.ThermalField`, 31 theorems, 7 definitions
+- [The thermal state under the projected equation, and noise that keeps the number of atoms](PhyslibColdAtoms/ClassicalField/ThermalFlow.md): `PhyslibColdAtoms.ClassicalField.ThermalFlow`, 11 theorems, 3 definitions
+
+`Condensate/`
+
+- [The balance of forces in a trapped condensate, axis by axis](PhyslibColdAtoms/Condensate/AxisVirial.md): `PhyslibColdAtoms.Condensate.AxisVirial`, 14 theorems, 3 definitions
+- [Bogoliubov excitations of a uniform condensate](PhyslibColdAtoms/Condensate/Bogoliubov.md): `PhyslibColdAtoms.Condensate.Bogoliubov`, 19 theorems, 6 definitions
+- [From a sum over the momenta of a box to an integral](PhyslibColdAtoms/Condensate/BoxSum.md): `PhyslibColdAtoms.Condensate.BoxSum`, 24 theorems, 5 definitions
+- [Weakly interacting atoms are in one state](PhyslibColdAtoms/Condensate/Condensation.md): `PhyslibColdAtoms.Condensate.Condensation`, 26 theorems, 4 definitions
+- [Quantum depletion: density, fraction and momentum tail](PhyslibColdAtoms/Condensate/DepletedDensity.md): `PhyslibColdAtoms.Condensate.DepletedDensity`, 50 theorems, 11 definitions
+- [Quantum depletion: atoms outside the condensate at zero temperature](PhyslibColdAtoms/Condensate/Depletion.md): `PhyslibColdAtoms.Condensate.Depletion`, 18 theorems, 6 definitions
+- [The Gross-Pitaevskii equation, from the energy](PhyslibColdAtoms/Condensate/GrossPitaevskii.md): `PhyslibColdAtoms.Condensate.GrossPitaevskii`, 37 theorems, 8 definitions
+- [Energy of a uniform condensate beyond the mean field](PhyslibColdAtoms/Condensate/GroundEnergy.md): `PhyslibColdAtoms.Condensate.GroundEnergy`, 19 theorems, 5 definitions
+- [Small disturbances of a uniform condensate](PhyslibColdAtoms/Condensate/Linearised.md): `PhyslibColdAtoms.Condensate.Linearised`, 15 theorems, 5 definitions
+- [The Gross-Pitaevskii energy, from many atoms in one state](PhyslibColdAtoms/Condensate/ManyAtoms.md): `PhyslibColdAtoms.Condensate.ManyAtoms`, 26 theorems, 15 definitions
+- [The mean-field limit: no correlated state does better](PhyslibColdAtoms/Condensate/MeanField.md): `PhyslibColdAtoms.Condensate.MeanField`, 53 theorems, 8 definitions
+- [One state does at least as well as a mixture](PhyslibColdAtoms/Condensate/MixedStates.md): `PhyslibColdAtoms.Condensate.MixedStates`, 27 theorems, 4 definitions
+- [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
+- [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
+- [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
+- [A smooth stand-in for the square root at its edge](PhyslibColdAtoms/Condensate/SmoothedProfile.md): `PhyslibColdAtoms.Condensate.SmoothedProfile`, 8 theorems, 2 definitions
+- [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
+- [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
+- [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
+
+`Measurement/`
+
+- [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
+
+`Scattering/`
+
+- [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
+- [A solution of the equation solves it on average](PhyslibColdAtoms/Scattering/AverageByParts.md): `PhyslibColdAtoms.Scattering.AverageByParts`, 2 theorems, 0 definitions
+- [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
+- [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
+- [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 4 theorems, 0 definitions
+- [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
+- [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions
+- [How large a free wave can be](PhyslibColdAtoms/Scattering/FreeEnvelope.md): `PhyslibColdAtoms.Scattering.FreeEnvelope`, 17 theorems, 3 definitions
+- [The free waves of every angular momentum](PhyslibColdAtoms/Scattering/FreeWaves.md): `PhyslibColdAtoms.Scattering.FreeWaves`, 33 theorems, 6 definitions
+- [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
+- [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
+- [The entangled pair that a collision makes](PhyslibColdAtoms/Scattering/HaloPairs.md): `PhyslibColdAtoms.Scattering.HaloPairs`, 25 theorems, 8 definitions
+- [Summable bounds for all partial waves](PhyslibColdAtoms/Scattering/HighWaveSeries.md): `PhyslibColdAtoms.Scattering.HighWaveSeries`, 10 theorems, 2 definitions
+- [The size of a wave of large angular momentum](PhyslibColdAtoms/Scattering/HighWaveSizes.md): `PhyslibColdAtoms.Scattering.HighWaveSizes`, 18 theorems, 0 definitions
+- [Waves of large angular momentum](PhyslibColdAtoms/Scattering/HighWaves.md): `PhyslibColdAtoms.Scattering.HighWaves`, 13 theorems, 1 definition
+- [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
+- [Legendre polynomials](PhyslibColdAtoms/Scattering/Legendre.md): `PhyslibColdAtoms.Scattering.Legendre`, 13 theorems, 4 definitions
+- [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
+- [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
+- [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
+- [Amplitudes that are nearly the same in every direction](PhyslibColdAtoms/Scattering/NearlyIsotropic.md): `PhyslibColdAtoms.Scattering.NearlyIsotropic`, 13 theorems, 1 definition
+- [Waves with nodes: two energies decide about all in between](PhyslibColdAtoms/Scattering/NodeCount.md): `PhyslibColdAtoms.Scattering.NodeCount`, 12 theorems, 2 definitions
+- [The sum of all partial waves is the only scattering wave](PhyslibColdAtoms/Scattering/OnlyWave.md): `PhyslibColdAtoms.Scattering.OnlyWave`, 9 theorems, 1 definition
+- [The p-wave at low energy](PhyslibColdAtoms/Scattering/PWave.md): `PhyslibColdAtoms.Scattering.PWave`, 37 theorems, 14 definitions
+- [The p-wave in space](PhyslibColdAtoms/Scattering/PWaveSpace.md): `PhyslibColdAtoms.Scattering.PWaveSpace`, 4 theorems, 1 definition
+- [A Bell test with wave packets instead of sharp momenta](PhyslibColdAtoms/Scattering/PacketBell.md): `PhyslibColdAtoms.Scattering.PacketBell`, 45 theorems, 8 definitions
+- [Wave packets in a potential: how much is not an s-wave](PhyslibColdAtoms/Scattering/PacketScattering.md): `PhyslibColdAtoms.Scattering.PacketScattering`, 33 theorems, 6 definitions
+- [Two atoms in a large sphere: the energy that the contact term reproduces](PhyslibColdAtoms/Scattering/PairLevels.md): `PhyslibColdAtoms.Scattering.PairLevels`, 11 theorems, 2 definitions
+- [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
+- [The plane wave in partial waves](PhyslibColdAtoms/Scattering/PlaneWave.md): `PhyslibColdAtoms.Scattering.PlaneWave`, 16 theorems, 3 definitions
+- [One radial wave that vanishes at the core](PhyslibColdAtoms/Scattering/RadialUnique.md): `PhyslibColdAtoms.Scattering.RadialUnique`, 6 theorems, 1 definition
+- [The radial equation `u'' = W u`](PhyslibColdAtoms/Scattering/RadialWave.md): `PhyslibColdAtoms.Scattering.RadialWave`, 45 theorems, 6 definitions
+- [Two atoms of different mass](PhyslibColdAtoms/Scattering/ReducedMass.md): `PhyslibColdAtoms.Scattering.ReducedMass`, 39 theorems, 6 definitions
+- [The wave of a short-range potential with any angular momentum](PhyslibColdAtoms/Scattering/RegularSolution.md): `PhyslibColdAtoms.Scattering.RegularSolution`, 14 theorems, 4 definitions
+- [The radial equation with angular momentum](PhyslibColdAtoms/Scattering/RegularWave.md): `PhyslibColdAtoms.Scattering.RegularWave`, 22 theorems, 4 definitions
+- [What a collision adds to a wave, to all orders in the interaction](PhyslibColdAtoms/Scattering/ScatteredWave.md): `PhyslibColdAtoms.Scattering.ScatteredWave`, 15 theorems, 2 definitions
+- [The scattering length](PhyslibColdAtoms/Scattering/ScatteringLength.md): `PhyslibColdAtoms.Scattering.ScatteringLength`, 31 theorems, 6 definitions
+- [A series of partial waves in space](PhyslibColdAtoms/Scattering/SeriesInSpace.md): `PhyslibColdAtoms.Scattering.SeriesInSpace`, 19 theorems, 5 definitions
+- [Identical and different atoms](PhyslibColdAtoms/Scattering/Statistics.md): `PhyslibColdAtoms.Scattering.Statistics`, 10 theorems, 2 definitions
+- [All partial waves of a potential with a `1/r⁶` tail](PhyslibColdAtoms/Scattering/TailAllWaves.md): `PhyslibColdAtoms.Scattering.TailAllWaves`, 35 theorems, 4 definitions
+- [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 15 theorems, 9 definitions
+- [From two atoms in space to the radial equation](PhyslibColdAtoms/Scattering/TwoAtoms.md): `PhyslibColdAtoms.Scattering.TwoAtoms`, 8 theorems, 3 definitions
+- [The scattering wave far away](PhyslibColdAtoms/Scattering/WaveFarAway.md): `PhyslibColdAtoms.Scattering.WaveFarAway`, 18 theorems, 4 definitions
+- [The scattering wave of two atoms in space](PhyslibColdAtoms/Scattering/WaveInSpace.md): `PhyslibColdAtoms.Scattering.WaveInSpace`, 8 theorems, 3 definitions
+- [There is only one scattering wave](PhyslibColdAtoms/Scattering/WaveUnique.md): `PhyslibColdAtoms.Scattering.WaveUnique`, 5 theorems, 1 definition
+- [A radial wave known only through its averages solves the radial equation](PhyslibColdAtoms/Scattering/WeakRadial.md): `PhyslibColdAtoms.Scattering.WeakRadial`, 14 theorems, 1 definition
+- [From a wave in space to one radial wave for each angular momentum](PhyslibColdAtoms/Scattering/WeakWave.md): `PhyslibColdAtoms.Scattering.WeakWave`, 9 theorems, 3 definitions
+
+`Simulation/`
+
+- [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
+- [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
+- [Pair collisions of numbered atoms that depend on who is already there](PhyslibColdAtoms/Simulation/PairCollisions.md): `PhyslibColdAtoms.Simulation.PairCollisions`, 14 theorems, 6 definitions
+- [Moves of particles that keep the books exactly](PhyslibColdAtoms/Simulation/ParticleMoves.md): `PhyslibColdAtoms.Simulation.ParticleMoves`, 9 theorems, 7 definitions
+- [A classical field on finitely many modes](PhyslibColdAtoms/Simulation/ProjectedField.md): `PhyslibColdAtoms.Simulation.ProjectedField`, 8 theorems, 6 definitions
+- [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
+- [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions
+- [The symmetric step of a unitary motion: error from the commutators](PhyslibColdAtoms/Simulation/SplitStepUnitary.md): `PhyslibColdAtoms.Simulation.SplitStepUnitary`, 10 theorems, 4 definitions
+
+`TimeOfFlight/`
+
+- [Classical atoms in flight](PhyslibColdAtoms/TimeOfFlight/Ballistic.md): `PhyslibColdAtoms.TimeOfFlight.Ballistic`, 10 theorems, 3 definitions
+- [A Thomas-Fermi condensate released from its trap](PhyslibColdAtoms/TimeOfFlight/CondensateExpansion.md): `PhyslibColdAtoms.TimeOfFlight.CondensateExpansion`, 9 theorems, 5 definitions
+- [How fast every axis of a released condensate expands](PhyslibColdAtoms/TimeOfFlight/ExpansionRates.md): `PhyslibColdAtoms.TimeOfFlight.ExpansionRates`, 18 theorems, 3 definitions
+- [A long flight shows the momentum distribution](PhyslibColdAtoms/TimeOfFlight/FarField.md): `PhyslibColdAtoms.TimeOfFlight.FarField`, 17 theorems, 3 definitions
+- [A released matter wave: free flight and free fall](PhyslibColdAtoms/TimeOfFlight/FreeWave.md): `PhyslibColdAtoms.TimeOfFlight.FreeWave`, 7 theorems, 2 definitions
+- [A released cloud with quantum pressure, in terms of a few averages](PhyslibColdAtoms/TimeOfFlight/MomentEquations.md): `PhyslibColdAtoms.TimeOfFlight.MomentEquations`, 19 theorems, 8 definitions
+- [What the quantum pressure does to a released condensate](PhyslibColdAtoms/TimeOfFlight/QuantumPressure.md): `PhyslibColdAtoms.TimeOfFlight.QuantumPressure`, 20 theorems, 4 definitions
+- [Clouds that only change their scale](PhyslibColdAtoms/TimeOfFlight/Rescale.md): `PhyslibColdAtoms.TimeOfFlight.Rescale`, 10 theorems, 1 definition
+- [The scaling equations of a released condensate](PhyslibColdAtoms/TimeOfFlight/ScalingEquations.md): `PhyslibColdAtoms.TimeOfFlight.ScalingEquations`, 22 theorems, 1 definition
+- [An ideal gas released from a harmonic trap](PhyslibColdAtoms/TimeOfFlight/TrapRelease.md): `PhyslibColdAtoms.TimeOfFlight.TrapRelease`, 10 theorems, 3 definitions
+- [The size of a cloud without a trap](PhyslibColdAtoms/TimeOfFlight/Virial.md): `PhyslibColdAtoms.TimeOfFlight.Virial`, 23 theorems, 5 definitions
+
+`Trap/`
+
+- [The product waves are all the levels of the trap](PhyslibColdAtoms/Trap/AllLevels.md): `PhyslibColdAtoms.Trap.AllLevels`, 41 theorems, 8 definitions
+- [Products of oscillator levels are complete in `d` dimensions](PhyslibColdAtoms/Trap/Completeness.md): `PhyslibColdAtoms.Trap.Completeness`, 4 theorems, 0 definitions
+- [Counting points under a sloping plane](PhyslibColdAtoms/Trap/Counting.md): `PhyslibColdAtoms.Trap.Counting`, 15 theorems, 2 definitions
+- [Levels of an anisotropic harmonic trap](PhyslibColdAtoms/Trap/Levels.md): `PhyslibColdAtoms.Trap.Levels`, 15 theorems, 8 definitions

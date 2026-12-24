@@ -8,6 +8,10 @@ Every declaration is checked by Lean, with no `sorry` and no added axioms: `scri
 goes through the whole library and fails unless it uses only `propext`, `Classical.choice` and
 `Quot.sound`. It runs on every push and pull request.
 
+**Read the proofs:** [documentation website](https://tonyxtyan.github.io/physlib_ColdAtoms/), with every
+statement and its hypotheses. AI agents: start at [docs/README.md](docs/README.md), the same reference as
+plain text.
+
 [What is proved](#what-is-proved) | [What is assumed](#what-is-assumed) |
 [Use it in your project](#use-it-in-your-project) | [All results](#all-results) |
 [Related libraries](#related-libraries) | [Building](#building)
@@ -382,6 +386,9 @@ lake exe cache get
 lake build
 lake env lean scripts/CheckAxioms.lean
 ```
+
+After a change to a statement or a docstring, run `lake env lean --run scripts/AgentDocs.lean` and commit
+`docs/`: the build fails if it is out of date. The website is made again when `main` changes.
 
 ## Licence
 
