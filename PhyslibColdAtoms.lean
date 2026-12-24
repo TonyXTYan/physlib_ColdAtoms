@@ -1,9 +1,11 @@
 import PhyslibColdAtoms.BoseGas.CriticalTemperature
+import PhyslibColdAtoms.BoseGas.FiniteNumberShift
 import PhyslibColdAtoms.BoseGas.GrandCanonical
 import PhyslibColdAtoms.BoseGas.ManyBosons
 import PhyslibColdAtoms.BoseGas.MaximumEntropy
 import PhyslibColdAtoms.BoseGas.Occupation
 import PhyslibColdAtoms.BoseGas.OccupationStates
+import PhyslibColdAtoms.BoseGas.SaturatedNumber
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
 import PhyslibColdAtoms.Condensate.Bogoliubov
