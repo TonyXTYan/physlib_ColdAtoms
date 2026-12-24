@@ -1,0 +1,63 @@
+# The colliding wave packet solves the equation of motion
+
+Module `PhyslibColdAtoms.Scattering.PacketEquation`, source [`PhyslibColdAtoms/Scattering/PacketEquation.lean`](../../../PhyslibColdAtoms/Scattering/PacketEquation.lean).
+
+## Overview
+
+The packet of exact scattering waves solves the time-dependent equation of the relative motion,
+`iħ ∂Ψ/∂t = (ħ²/2m_r)(-Δ + U)Ψ`, and vanishes at the core as the waves do. The equation is meant on
+average over smooth functions `ζ`, because the potential may jump.
+
+## Key results
+
+* `LongTail.packet_equation` : **the equation of motion**.
+* `LongTail.packet_core` : `|x| Ψ → 0` at the core.
+
+## Hypotheses
+
+Those of `PacketParts`. That there is no other solution with the same start is not proved here.
+
+### `PhyslibColdAtoms.Scattering.LongTail.packet_equation`
+
+**The colliding packet solves the equation of motion** `iħ ∂Ψ/∂t = ħc(-Δ + U)Ψ` of the relative
+motion, on average: for every smooth `ζ` that is zero except on a bounded region beyond the core,
+`d/dt ∫ ζΨ = -ic ∫ (Uζ - Δζ)Ψ`. The potential may jump.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.packet_equation {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ)
+  {ζ : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (hζ : PhyslibColdAtoms.Scattering.IsTestInSpace L.core ζ) (t : ℝ) :
+  HasDerivAt (fun t => ∫ (x : PhyslibColdAtoms.Scattering.Space3), ζ x • L.packet φ c t x)
+    (-(Complex.I * ↑c) *
+      ∫ (x : PhyslibColdAtoms.Scattering.Space3),
+        (L.U ‖x‖ * ζ x - Laplacian.laplacian ζ x) • L.packet φ c t x)
+    t
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `hζ : PhyslibColdAtoms.Scattering.IsTestInSpace L.core ζ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.packet_core`
+
+The distance times the packet vanishes at the core.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.packet_core {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ)
+  (t : ℝ) :
+  Filter.Tendsto (fun x => ‖x‖ * ‖L.packet φ c t x‖)
+    (Filter.comap norm (nhdsWithin L.core (Set.Ioi L.core))) (nhds 0)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`

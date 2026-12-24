@@ -88,7 +88,8 @@ theorem fourier_toLp_ae {f : V → ℂ} (h1 : Integrable f) (h2 : MemLp f 2) :
 theorem memLp_fourier {f : V → ℂ} (h1 : Integrable f) (h2 : MemLp f 2) : MemLp (𝓕 f) 2 :=
   (memLp_congr_ae (fourier_toLp_ae h1 h2)).1 (Lp.memLp _)
 
-private theorem integral_norm_sq_Lp (F : Lp ℂ 2 (volume : Measure V)) : ∫ x, ‖F x‖ ^ 2 = ‖F‖ ^ 2 := by
+/-- The norm of a square integrable function, as an integral. -/
+theorem integral_norm_sq_Lp (F : Lp ℂ 2 (volume : Measure V)) : ∫ x, ‖F x‖ ^ 2 = ‖F‖ ^ 2 := by
   have h := L2.inner_def (𝕜 := ℂ) F F
   simp only [inner_self_eq_norm_sq_to_K] at h
   have e : ∫ x, ((‖F x‖ : ℂ)) ^ 2 = ((∫ x, ‖F x‖ ^ 2 : ℝ) : ℂ) := by

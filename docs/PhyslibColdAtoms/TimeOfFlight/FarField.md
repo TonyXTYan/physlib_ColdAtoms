@@ -82,6 +82,21 @@ Hypotheses:
 - `h1 : MeasureTheory.Integrable f MeasureTheory.volume`
 - `h2 : MeasureTheory.MemLp f 2 MeasureTheory.volume`
 
+### `PhyslibColdAtoms.TimeOfFlight.integral_norm_sq_Lp`
+
+The norm of a square integrable function, as an integral.
+
+```lean
+theorem PhyslibColdAtoms.TimeOfFlight.integral_norm_sq_Lp.{u_1} {V : Type u_1} [NormedAddCommGroup V]
+  [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+  (F : ↥(MeasureTheory.Lp ℂ 2 MeasureTheory.volume)) : ∫ (x : V), ‖↑↑F x‖ ^ 2 = ‖F‖ ^ 2
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ V]`
+- `[BorelSpace V]`
+
 ### `PhyslibColdAtoms.TimeOfFlight.integral_norm_sq_fourier`
 
 **Plancherel**: `∫ |𝓕 f|² = ∫ |f|²`.

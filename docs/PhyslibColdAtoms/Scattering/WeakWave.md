@@ -17,6 +17,26 @@ the potential. With `ζ = τ(r)/r P_l` about any axis it gives the radial equati
 
 ## A. Polar coordinates
 
+### `PhyslibColdAtoms.Scattering.integrableOn_directions`
+
+The integral over the directions, with the weight `r²`, is integrable over the distance.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integrableOn_directions.{u_1} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {F : PhyslibColdAtoms.Scattering.Space3 → E}
+  (hF : MeasureTheory.Integrable F MeasureTheory.volume) :
+  MeasureTheory.IntegrableOn
+    (fun r =>
+      r ^ 2 •
+        ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
+          F (r • ↑n) ∂PhyslibColdAtoms.Scattering.solidAngle)
+    (Set.Ioi 0) MeasureTheory.volume
+```
+
+Hypotheses:
+
+- `hF : MeasureTheory.Integrable F MeasureTheory.volume`
+
 ### `PhyslibColdAtoms.Scattering.integral_space_eq`
 
 An integral over space, first over the directions and then over the distance.

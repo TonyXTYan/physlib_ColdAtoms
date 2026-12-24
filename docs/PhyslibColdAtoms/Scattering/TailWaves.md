@@ -300,6 +300,38 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_free_bound (l : ℕ) :
           |PhyslibColdAtoms.Scattering.freeS l x| ≤ 2 ∧ |PhyslibColdAtoms.Scattering.freeC l x| ≤ 2
 ```
 
+### `PhyslibColdAtoms.Scattering.LongTail.factor_change`
+
+Beyond the distance `a₀` both factors change little: by at most `16D/(ka)` times their size at
+`a`. The distance depends on `k` only through `x₀/k` and `16D/k`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.factor_change {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R k : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (hk : 0 < k) (l : ℕ)
+  {x₀ a₀ : ℝ}
+  (hb :
+    ∀ (x : ℝ),
+      x₀ ≤ x →
+        |PhyslibColdAtoms.Scattering.freeS l x| ≤ 2 ∧ |PhyslibColdAtoms.Scattering.freeC l x| ≤ 2)
+  (hRa : R ≤ a₀) (ha1 : 1 ≤ a₀) (hxa : x₀ / k ≤ a₀) (hCa : 2 * (8 * D / k) ≤ a₀) {a b : ℝ}
+  (ha : a₀ ≤ a) (hab : a ≤ b) :
+  |L.sineFactor l k b - L.sineFactor l k a| + |L.cosineFactor l k b - L.cosineFactor l k a| ≤
+    2 * (8 * D / k) / a * (|L.sineFactor l k a| + |L.cosineFactor l k a|)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hk : 0 < k`
+- `hb : ∀ (x : ℝ), x₀ ≤ x → |PhyslibColdAtoms.Scattering.freeS l x| ≤ 2 ∧ |PhyslibColdAtoms.Scattering.freeC l x| ≤ 2`
+- `hRa : R ≤ a₀`
+- `ha1 : 1 ≤ a₀`
+- `hxa : x₀ / k ≤ a₀`
+- `hCa : 2 * (8 * D / k) ≤ a₀`
+- `ha : a₀ ≤ a`
+- `hab : a ≤ b`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_factor_change`
 
 Beyond some distance both factors change little: by at most `K/a` times their size at `a`.

@@ -107,20 +107,26 @@ section High
 variable {L} {D k : ℝ} (hD : ∀ r, L.core < r → |L.U r| ≤ D / r ^ 6) (hk : 0 < k)
 include hD hk
 
-/-- **From some `l` on every wave is a high wave**, for any potential of this kind and any energy. -/
-theorem eventually_highWave : ∀ᶠ l : ℕ in atTop,
+omit hk in
+/-- **From some `l` on every wave is a high wave**, for any potential of this kind and all wave
+numbers up to `K` at once. -/
+theorem eventually_highWave_le (K : ℝ) : ∀ᶠ l : ℕ in atTop, ∀ k, 0 < k → k ≤ K →
     HighWave L.U l k L.core D (L.bound + D) (rootL l) (L.radial l k) (L.radialSlope l k) := by
+  rcases le_or_gt K 0 with hK | hK
+  · exact Eventually.of_forall fun l k h1 h2 => absurd (h1.trans_le h2) (not_lt.2 hK)
   have h0 := L.core_nonneg
   have hD0 : 0 ≤ D := by
     have h1 := (abs_nonneg _).trans (hD (L.core + 1) (by linarith))
     have h2 : 0 < (L.core + 1) ^ 6 := by positivity
     exact (div_nonneg_iff.1 h1).elim (·.1) fun h => absurd h.2 (not_le.2 h2)
   have hb := L.boundedBy.nonneg
-  obtain ⟨N, hN⟩ := exists_nat_gt (10 + 2 * (90 + (L.bound + D)) + 64 * D * k ^ 4 + 2 * k * L.core)
-  filter_upwards [eventually_ge_atTop N] with l hl
+  obtain ⟨N, hN⟩ := exists_nat_gt (10 + 2 * (90 + (L.bound + D)) + 64 * D * K ^ 4 + 2 * K * L.core)
+  filter_upwards [eventually_ge_atTop N] with l hl k hk hkK
   have hl' : (N : ℝ) ≤ l := by exact_mod_cast hl
   have h3 : 0 ≤ 64 * D * k ^ 4 := by positivity
   have h4 : 0 ≤ 2 * k * L.core := by positivity
+  have h3' : 64 * D * k ^ 4 ≤ 64 * D * K ^ 4 := by gcongr
+  have h4' : 2 * k * L.core ≤ 2 * K * L.core := by gcongr
   have h10 : (10 : ℝ) ≤ l := by linarith
   have hl1 : 1 ≤ l := by have : (1 : ℝ) ≤ l := by linarith
                          exact_mod_cast this
@@ -146,6 +152,11 @@ theorem eventually_highWave : ∀ᶠ l : ℕ in atTop,
   · rw [lt_div_iff₀ (by positivity)]
     linarith
 
+/-- **From some `l` on every wave is a high wave**, for any potential of this kind and any energy. -/
+theorem eventually_highWave : ∀ᶠ l : ℕ in atTop,
+    HighWave L.U l k L.core D (L.bound + D) (rootL l) (L.radial l k) (L.radialSlope l k) :=
+  (eventually_highWave_le hD k).mono fun _ h => h k hk le_rfl
+
 /-- The amplitude far away, `√(A² + B²)`. -/
 noncomputable def farNorm (L : LongTail) (l : ℕ) (k : ℝ) : ℝ :=
   Real.sqrt (L.farSin l k ^ 2 + L.farCos l k ^ 2)
@@ -166,14 +177,17 @@ private lemma inv_pow_le {l : ℕ} (hl : 1 ≤ l) (p : ℕ) :
     ← mul_pow]
   exact pow_le_pow_left₀ (by positivity) (by linarith) p
 
-/-- **The size of the high waves from the core on**: up to any distance they fall faster than
-`1/(l+1)⁹`. -/
-theorem exists_value_bound_start {b : ℝ} (hb0 : 0 < b) :
-    ∀ᶠ l : ℕ in atTop, ∀ x, L.core < x → x ≤ 2 * b → |L.radial l k x| ≤
-      3 * (8 * k * b) ^ 10 * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := by
-  obtain ⟨N, hN⟩ := exists_nat_gt (4 * k * b)
-  filter_upwards [eventually_highWave hD hk, eventually_ge_atTop N, eventually_ge_atTop 1]
-    with l h hlN hl1 x hx hxb
+omit hk in
+/-- **The size of the high waves from the core on**, for all wave numbers up to `K` at once: up to any
+distance they fall faster than `1/(l+1)⁹`. -/
+theorem exists_value_bound_start_le (K : ℝ) {b : ℝ} (hb0 : 0 < b) :
+    ∀ᶠ l : ℕ in atTop, ∀ k, 0 < k → k ≤ K → ∀ x, L.core < x → x ≤ 2 * b → |L.radial l k x| ≤
+      3 * (8 * K * b) ^ 10 * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 * K * b)
+  filter_upwards [eventually_highWave_le hD K, eventually_ge_atTop N, eventually_ge_atTop 1]
+    with l hh hlN hl1 k hk hkK x hx hxb
+  have h := hh k hk hkK
+  have hkb : 4 * k * b ≤ 4 * K * b := by gcongr
   obtain ⟨g1, g2, g3, g4, g5⟩ := rootL_facts hl1
   obtain ⟨tA, tB, -⟩ := tendsto_factors (R := L.core + 1) (lt_add_one _)
     (fun r hr => hD r ((lt_add_one _).trans hr)) hk l
@@ -198,9 +212,17 @@ theorem exists_value_bound_start {b : ℝ} (hb0 : 0 < b) :
         rw [mul_pow, inv_pow]; ring
     _ ≤ 3 * (4 * k * b) ^ 10 * (2 ^ 10 * (((l : ℝ) + 1) ^ 10)⁻¹) * (l + 1) * L.farNorm l k := by
         gcongr
-    _ = _ := by
+    _ = 3 * (8 * k * b) ^ 10 * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k := by
         rw [show (8 * k * b) = 4 * k * b * 2 by ring, mul_pow (4 * k * b)]
         field_simp
+    _ ≤ _ := by gcongr
+
+/-- **The size of the high waves from the core on**: up to any distance they fall faster than
+`1/(l+1)⁹`. -/
+theorem exists_value_bound_start {b : ℝ} (hb0 : 0 < b) :
+    ∀ᶠ l : ℕ in atTop, ∀ x, L.core < x → x ≤ 2 * b → |L.radial l k x| ≤
+      3 * (8 * k * b) ^ 10 * (((l : ℝ) + 1) ^ 9)⁻¹ * L.farNorm l k :=
+  (exists_value_bound_start_le hD k hb0).mono fun _ h => h k hk le_rfl
 
 /-- **The size of the high waves near a given distance**: they fall faster than `1/(l+1)⁹`. -/
 theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K, 0 ≤ K ∧
@@ -243,20 +265,27 @@ theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K
       _ ≤ _ := by rw [mul_add, mul_one, mul_one_div]; linarith
 
 omit hD hk in
-/-- The free waves at a given distance fall faster than `1/(l+1)⁹`, and so do their slopes. -/
-lemma exists_freeS_bound {x : ℝ} (hx : 0 < x) : ∃ E, 0 ≤ E ∧ ∀ l : ℕ,
+/-- The free waves up to a given distance fall faster than `1/(l+1)⁹`, and so do their slopes. -/
+lemma exists_freeS_bound {X : ℝ} (hX : 0 < X) : ∃ E, 0 ≤ E ∧ ∀ x, 0 < x → x ≤ X → ∀ l : ℕ,
     |freeS l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ ∧ |freeS' l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ := by
-  obtain ⟨C, hC⟩ := (summable_pow_div_doubleFactorial 10 x).tendsto_atTop_zero.bddAbove_range
-  have hC' : ∀ l : ℕ, x ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹ := fun l => by
+  obtain ⟨C, hC⟩ := (summable_pow_div_doubleFactorial 10 X).tendsto_atTop_zero.bddAbove_range
+  have hCX : ∀ l : ℕ, X ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹ := fun l => by
     have := hC ⟨l, rfl⟩
     simp only at this
     rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
     linarith
   have hC0 : 0 ≤ C := by
-    have h1 := hC' 0
+    have h1 := hCX 0
     simp only [pow_zero, zero_add, Nat.doubleFactorial, Nat.cast_one, Nat.cast_zero] at h1
     norm_num at h1
     linarith
+  refine ⟨(1 + X + X ^ 2) * C, by positivity, fun x hx hxX => ?_⟩
+  have hC' : ∀ l : ℕ, x ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹ := fun l =>
+    le_trans (by gcongr) (hCX l)
+  have hXX : (1 + x + x ^ 2) * C ≤ (1 + X + X ^ 2) * C := by gcongr
+  have hfin : ∀ l : ℕ, (1 + x + x ^ 2) * C * (((l : ℝ) + 1) ^ 9)⁻¹ ≤
+      (1 + X + X ^ 2) * C * (((l : ℝ) + 1) ^ 9)⁻¹ := fun l =>
+    mul_le_mul_of_nonneg_right hXX (by positivity)
   -- one wave
   have h1 : ∀ l : ℕ, |freeS l x| ≤ x * (x ^ l / ((2 * l + 1).doubleFactorial : ℕ)) := fun l => by
     have h := abs_sphBessel_le l hx
@@ -274,13 +303,15 @@ lemma exists_freeS_bound {x : ℝ} (hx : 0 < x) : ∃ E, 0 ≤ E ∧ ∀ l : ℕ
   have h4 : ∀ l : ℕ, (((l : ℝ) + 1) ^ 10)⁻¹ ≤ (((l : ℝ) + 1) ^ 9)⁻¹ := fun l => by
     have : (0 : ℝ) ≤ l := Nat.cast_nonneg l
     exact inv_anti₀ (by positivity) (pow_le_pow_right₀ (by linarith) (by norm_num))
-  refine ⟨(1 + x + x ^ 2) * C, by positivity, fun l => ⟨?_, ?_⟩⟩
-  · calc |freeS l x| ≤ x * (C * (((l : ℝ) + 1) ^ 10)⁻¹) := (h1 l).trans (by gcongr; exact hC' l)
+  refine fun l => ⟨?_, ?_⟩
+  · refine le_trans ?_ (hfin l)
+    calc |freeS l x| ≤ x * (C * (((l : ℝ) + 1) ^ 10)⁻¹) := (h1 l).trans (by gcongr; exact hC' l)
       _ ≤ x * (C * (((l : ℝ) + 1) ^ 9)⁻¹) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h4 l) hC0) hx.le
       _ ≤ (1 + x + x ^ 2) * C * (((l : ℝ) + 1) ^ 9)⁻¹ := by
           rw [← mul_assoc]; gcongr; nlinarith
-  · rw [freeS'_eq l hx.ne']
+  · refine le_trans ?_ (hfin l)
+    rw [freeS'_eq l hx.ne']
     have hq := hC' l
     set q := x ^ l / ((2 * l + 1).doubleFactorial : ℕ)
     have hq0 : 0 ≤ q := by positivity
@@ -299,24 +330,30 @@ lemma exists_freeS_bound {x : ℝ} (hx : 0 < x) : ∃ E, 0 ≤ E ∧ ∀ l : ℕ
           have : 0 ≤ x * (C * (((l : ℝ) + 1) ^ 9)⁻¹) := by positivity
           linarith
 
-/-- **The distance of the high waves to the free ones**, at every radius from `r₁` on: it falls as
-`1/(l+1)³`, which leaves a convergent series after the weight `2l + 1`. -/
-theorem exists_free_dist {r₁ : ℝ} (hr₁ : L.core < r₁) : ∃ K, 0 ≤ K ∧
-    ∀ᶠ l : ℕ in atTop, ∀ r, r₁ ≤ r →
-      |L.radial l k r - L.farSin l k * freeS l (k * r)| ≤ K * (((l : ℝ) + 1) ^ 3)⁻¹ * L.farNorm l k ∧
-        |L.farCos l k * freeS l (k * r)| ≤ K * (((l : ℝ) + 1) ^ 3)⁻¹ * L.farNorm l k := by
+omit hk in
+/-- **The distance of the high waves to the free ones**, at every radius from `r₁` on and for a range
+of wave numbers at once: it falls as `1/σ⁷` with `σ² ≈ l`. -/
+theorem exists_free_dist_range {k₁ k₂ : ℝ} (hk₁ : 0 < k₁) (hk₂ : k₁ ≤ k₂) {r₁ : ℝ} (hr₁ : L.core < r₁) :
+    ∃ K, 0 ≤ K ∧ ∀ᶠ l : ℕ in atTop, ∀ k ∈ Icc k₁ k₂, ∀ r, r₁ ≤ r →
+      |L.radial l k r - L.farSin l k * freeS l (k * r)| ≤ K * (rootL l ^ 7)⁻¹ * L.farNorm l k ∧
+        |L.farCos l k * freeS l (k * r)| ≤ K * (rootL l ^ 7)⁻¹ * L.farNorm l k := by
   have hr0 := L.core_nonneg.trans_lt hr₁
-  have hkr : 0 < k * r₁ := by positivity
+  have hk₂0 : 0 < k₂ := hk₁.trans_le hk₂
+  have hkr : 0 < k₂ * r₁ := by positivity
   obtain ⟨E, hE0, hE⟩ := exists_freeS_bound hkr
-  set K := 3 * (8 * k * r₁) ^ 10 with hK
+  set K := 3 * (8 * k₂ * r₁) ^ 10 with hK
   have hK0 : 0 ≤ K := by positivity
-  set q := 1 / (k * r₁) + 1 with hq
+  set q := 1 / (k₁ * r₁) + 1 with hq
   have hq0 : 0 ≤ q := by positivity
-  have hDk : 0 ≤ |D| * k ^ 4 := by positivity
-  refine ⟨K + E + 2 * (K * E * q) + 18432 * (|D| * k ^ 4), by positivity, ?_⟩
-  obtain ⟨N, hN⟩ := exists_nat_gt (4 * k * r₁)
-  filter_upwards [eventually_highWave hD hk, eventually_ge_atTop N, eventually_ge_atTop 1]
-    with l h hlN hl1 r hr
+  have hDk : 0 ≤ |D| * k₂ ^ 4 := by positivity
+  refine ⟨K + E + 2 * (K * E * q) + 2304 * (|D| * k₂ ^ 4), by positivity, ?_⟩
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 * k₂ * r₁)
+  filter_upwards [eventually_highWave_le hD k₂, eventually_ge_atTop N, eventually_ge_atTop 1]
+    with l hh hlN hl1 k hkI r hr
+  have hk : 0 < k := hk₁.trans_le hkI.1
+  have h := hh k hk hkI.2
+  have hkr1 : 4 * k * r₁ ≤ 4 * k₂ * r₁ := by have := hkI.2; gcongr
+  have hE := hE (k * r₁) (by positivity) (by have := hkI.2; gcongr)
   obtain ⟨g1, g2, g3, g4, g5⟩ := rootL_facts hl1
   obtain ⟨tA, tB, -⟩ := tendsto_factors hr₁ (fun r hr => hD r (hr₁.trans hr)) hk l
   have hl0 : (0 : ℝ) < l := by exact_mod_cast hl1
@@ -332,6 +369,7 @@ theorem exists_free_dist {r₁ : ℝ} (hr₁ : L.core < r₁) : ∃ K, 0 ≤ K �
   have hε0 : 0 ≤ ε := by rw [hε]; positivity
   have h1 := h.abs_sub_free_le tA tB hn (L.farNorm_sq l) hr₁ hb2 hε0 (by rw [hε]; exact (hE l).1)
     (by rw [hε]; exact (hE l).2) hv rfl hr
+  have hqk : 1 / (k * r₁) + 1 ≤ q := by have := hkI.1; rw [hq]; gcongr
   have hv2 : v ≤ K * (y ^ 9)⁻¹ * L.farNorm l k := by
     have h3 : 2 * r₁ / (rootL l ^ 2 / (2 * k)) ≤ 4 * k * r₁ * (l : ℝ)⁻¹ := by
       calc 2 * r₁ / (rootL l ^ 2 / (2 * k)) ≤ 2 * r₁ / (l / (2 * k)) := by gcongr
@@ -346,46 +384,68 @@ theorem exists_free_dist {r₁ : ℝ} (hr₁ : L.core < r₁) : ∃ K, 0 ≤ K �
           rw [mul_pow, inv_pow]; ring
       _ ≤ 3 * (4 * k * r₁) ^ 10 * (2 ^ 10 * (y ^ 10)⁻¹) * y * L.farNorm l k := by
           gcongr
-      _ = _ := by
-          rw [hK, show (8 * k * r₁) = 4 * k * r₁ * 2 by ring, mul_pow (4 * k * r₁)]
+      _ = 3 * (8 * k * r₁) ^ 10 * (y ^ 9)⁻¹ * L.farNorm l k := by
+          rw [show (8 * k * r₁) = 4 * k * r₁ * 2 by ring, mul_pow (4 * k * r₁)]
           field_simp
-  -- everything in powers of `l + 1`
-  have p9 : (y ^ 9)⁻¹ ≤ (y ^ 3)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_right₀ hy1 (by norm_num))
-  have p8 : y * (y ^ 9)⁻¹ ≤ (y ^ 3)⁻¹ := by
+      _ ≤ _ := by rw [hK]; have := hkI.2; gcongr
+  -- everything in powers of `σ`
+  have g7 : rootL l ^ 7 ≤ y ^ 7 := pow_le_pow_left₀ g1.le g5 7
+  have p9 : (y ^ 9)⁻¹ ≤ (rootL l ^ 7)⁻¹ :=
+    inv_anti₀ (by positivity) (g7.trans (pow_le_pow_right₀ hy1 (by norm_num)))
+  have p8 : y * (y ^ 9)⁻¹ ≤ (rootL l ^ 7)⁻¹ := by
     have : y * (y ^ 9)⁻¹ = (y ^ 8)⁻¹ := by field_simp
     rw [this]
-    exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hy1 (by norm_num))
+    exact inv_anti₀ (by positivity) (g7.trans (pow_le_pow_right₀ hy1 (by norm_num)))
   have p1 : (y ^ 9)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hy1)
-  have pσ : rootL l / rootL l ^ 8 ≤ 8 * (y ^ 3)⁻¹ := by
-    have h5 : (l : ℝ) ^ 3 ≤ rootL l ^ 7 := by
-      calc (l : ℝ) ^ 3 ≤ (rootL l ^ 2) ^ 3 := pow_le_pow_left₀ hl0.le g3 3
-        _ = rootL l ^ 6 := by ring
-        _ ≤ _ := pow_le_pow_right₀ g4 (by norm_num)
-    calc rootL l / rootL l ^ 8 = (rootL l ^ 7)⁻¹ := by field_simp
-      _ ≤ ((l : ℝ) ^ 3)⁻¹ := inv_anti₀ (by positivity) h5
-      _ ≤ 2 ^ 3 * (y ^ 3)⁻¹ := inv_pow_le hl1 3
-      _ = _ := by norm_num
+  have pσ : rootL l / rootL l ^ 8 = (rootL l ^ 7)⁻¹ := by field_simp
   have hv0 : 0 ≤ v := by rw [hv]; positivity
   have hD1 := le_abs_self D
   set n := L.farNorm l k
-  have total : v + n * ε + 2 * rootL l * (3 * (384 * D * k ^ 4 * n / rootL l ^ 8) + v * ε * q) ≤
-      (K + E + 2 * (K * E * q) + 18432 * (|D| * k ^ 4)) * (y ^ 3)⁻¹ * n := by
-    have t1 : v ≤ K * (y ^ 3)⁻¹ * n := hv2.trans (by gcongr)
-    have t2 : n * ε ≤ E * (y ^ 3)⁻¹ * n := by rw [hε, mul_comm]; gcongr
+  have total : v + n * ε + 2 * rootL l * (3 * (384 * D * k ^ 4 * n / rootL l ^ 8) +
+      v * ε * (1 / (k * r₁) + 1)) ≤
+      (K + E + 2 * (K * E * q) + 2304 * (|D| * k₂ ^ 4)) * (rootL l ^ 7)⁻¹ * n := by
+    have t1 : v ≤ K * (rootL l ^ 7)⁻¹ * n := hv2.trans (by gcongr)
+    have t2 : n * ε ≤ E * (rootL l ^ 7)⁻¹ * n := by rw [hε, mul_comm]; gcongr
     have t3 : 2 * rootL l * (3 * (384 * D * k ^ 4 * n / rootL l ^ 8)) ≤
-        18432 * (|D| * k ^ 4) * (y ^ 3)⁻¹ * n := by
+        2304 * (|D| * k₂ ^ 4) * (rootL l ^ 7)⁻¹ * n := by
       calc 2 * rootL l * (3 * (384 * D * k ^ 4 * n / rootL l ^ 8))
           = 2304 * (D * k ^ 4) * n * (rootL l / rootL l ^ 8) := by ring
-        _ ≤ 2304 * (|D| * k ^ 4) * n * (8 * (y ^ 3)⁻¹) := by gcongr
-        _ = _ := by ring
-    have t4 : 2 * rootL l * (v * ε * q) ≤ 2 * (K * E * q) * (y ^ 3)⁻¹ * n := by
-      calc 2 * rootL l * (v * ε * q) ≤ 2 * y * ((K * (y ^ 9)⁻¹ * n) * (E * 1) * q) := by
+        _ ≤ 2304 * (|D| * k₂ ^ 4) * n * (rootL l / rootL l ^ 8) := by
+            have := hkI.2
+            gcongr
+        _ = _ := by rw [pσ]; ring
+    have t4 : 2 * rootL l * (v * ε * (1 / (k * r₁) + 1)) ≤ 2 * (K * E * q) * (rootL l ^ 7)⁻¹ * n := by
+      calc 2 * rootL l * (v * ε * (1 / (k * r₁) + 1)) ≤ 2 * y * ((K * (y ^ 9)⁻¹ * n) * (E * 1) * q) := by
             rw [hε]
             gcongr
         _ = 2 * (K * E * q) * (y * (y ^ 9)⁻¹) * n := by ring
         _ ≤ _ := by gcongr
     linarith
   exact ⟨h1.1.trans total, h1.2.trans total⟩
+
+/-- **The distance of the high waves to the free ones**, at every radius from `r₁` on: it falls as
+`1/(l+1)³`, which leaves a convergent series after the weight `2l + 1`. -/
+theorem exists_free_dist {r₁ : ℝ} (hr₁ : L.core < r₁) : ∃ K, 0 ≤ K ∧
+    ∀ᶠ l : ℕ in atTop, ∀ r, r₁ ≤ r →
+      |L.radial l k r - L.farSin l k * freeS l (k * r)| ≤ K * (((l : ℝ) + 1) ^ 3)⁻¹ * L.farNorm l k ∧
+        |L.farCos l k * freeS l (k * r)| ≤ K * (((l : ℝ) + 1) ^ 3)⁻¹ * L.farNorm l k := by
+  obtain ⟨K, hK0, hK⟩ := exists_free_dist_range hD hk le_rfl hr₁
+  refine ⟨K * 8, by positivity, ?_⟩
+  filter_upwards [hK, eventually_ge_atTop 1] with l hl hl1 r hr
+  obtain ⟨g1, -, g3, g4, -⟩ := rootL_facts hl1
+  have hl0 : (0 : ℝ) < l := by exact_mod_cast hl1
+  have hn := L.farNorm_nonneg (k := k) l
+  have h5 : (l : ℝ) ^ 3 ≤ rootL l ^ 7 := by
+    calc (l : ℝ) ^ 3 ≤ (rootL l ^ 2) ^ 3 := pow_le_pow_left₀ hl0.le g3 3
+      _ = rootL l ^ 6 := by ring
+      _ ≤ _ := pow_le_pow_right₀ g4 (by norm_num)
+  have h6 : K * (rootL l ^ 7)⁻¹ * L.farNorm l k ≤ K * 8 * (((l : ℝ) + 1) ^ 3)⁻¹ * L.farNorm l k := by
+    have h7 : (rootL l ^ 7)⁻¹ ≤ 2 ^ 3 * (((l : ℝ) + 1) ^ 3)⁻¹ :=
+      (inv_anti₀ (by positivity) h5).trans (inv_pow_le hl1 3)
+    calc _ ≤ K * (2 ^ 3 * (((l : ℝ) + 1) ^ 3)⁻¹) * L.farNorm l k := by gcongr
+      _ = _ := by rw [show (2 : ℝ) ^ 3 = 8 by norm_num]; ring
+  obtain ⟨h1, h2⟩ := hl k ⟨le_rfl, le_rfl⟩ r hr
+  exact ⟨h1.trans h6, h2.trans h6⟩
 
 end High
 

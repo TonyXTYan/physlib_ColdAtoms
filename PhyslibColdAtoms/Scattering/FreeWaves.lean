@@ -352,6 +352,16 @@ theorem tendsto_freeC (l : ℕ) :
     Tendsto (fun x => freeC l x - Real.cos (x - l * (Real.pi / 2))) atTop (𝓝 0) :=
   (tendsto_free l).2.1
 
+/-- Far away the slope of `ŝ_l` is `cos(x - lπ/2)`. -/
+theorem tendsto_freeS' (l : ℕ) :
+    Tendsto (fun x => freeS' l x - Real.cos (x - l * (Real.pi / 2))) atTop (𝓝 0) :=
+  (tendsto_free l).1.2
+
+/-- Far away the slope of `ĉ_l` is `-sin(x - lπ/2)`. -/
+theorem tendsto_freeC' (l : ℕ) :
+    Tendsto (fun x => freeC' l x + Real.sin (x - l * (Real.pi / 2))) atTop (𝓝 0) :=
+  (tendsto_free l).2.2
+
 /-! ## D. Sizes for `x ≤ 1` -/
 
 /-- `0 ≤ S_l ≤ x^{2l+1}/(2l+1)!!`, and `l S_l ≤ x² S_{l-1}`. -/
