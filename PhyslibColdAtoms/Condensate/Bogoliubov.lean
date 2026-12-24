@@ -13,11 +13,12 @@ import Physlib.QuantumMechanics.PlanckConstant
 ## Overview
 
 A uniform condensate of density `n` with contact interaction `g` has excitations of energy
-`E(k) = √(ε(ε + 2gn))`, `ε = ħ²k²/2m`. Two standard starting points are taken as given, and the
-dispersion follows from each of them:
+`E(k) = √(ε(ε + 2gn))`, `ε = ħ²k²/2m`. The dispersion follows from each of two standard starting
+points:
 
-* the Gross-Pitaevskii equation, linearised about the uniform solution;
-* the quadratic (Bogoliubov) Hamiltonian of the pair of modes `k`, `-k`.
+* the Gross-Pitaevskii equation, linearised about the uniform solution, derived in `Linearised`;
+* the quadratic (Bogoliubov) Hamiltonian of the pair of modes `k`, `-k`, derived in
+  `PairHamiltonian`.
 
 ## Key results
 
@@ -193,7 +194,7 @@ theorem uniform_solves (g : ℝ) {n : ℝ} (hn : 0 ≤ n) (t : ℝ) :
     Complex.I_sq + √n * Complex.exp (-(I * (g * n / ℏ * t))) * hq
 
 /-- Small disturbances `φ` of the uniform state, `ψ = e^{-iμt/ħ}(√n + φ)`, obey the linearised
-equation `iħφ' = -(ħ²/2m)φ'' + gn(φ + φ*)`, taken as given here. A ripple solves it for all times
+equation `iħφ' = -(ħ²/2m)φ'' + gn(φ + φ*)`; `Linearised.hasDerivAt_residual` derives it. A ripple solves it for all times
 and places if and only if its amplitudes solve the **Bogoliubov-de Gennes equations**
 `(ε + gn)u + gn v = ħω u` and `gn u + (ε + gn)v = -ħω v`. -/
 theorem linearised_iff (hk : k ≠ 0) {u v ω : ℝ} :
