@@ -104,7 +104,8 @@ theorem eq_of_negMulLog_eq [Nonempty S] (hZ : Summable fun s => exp (-X s)) {q :
   · simp only [negMulLog_zero, zero_mul, zero_add, sub_zero] at h
     exact h
   · by_contra hne
-    have h1 := log_lt_sub_one_of_pos (div_pos hp hq) fun h2 => hne ((div_eq_one_iff_eq hq.ne').1 h2).symm
+    have h1 := log_lt_sub_one_of_pos (div_pos hp hq) fun h2 =>
+      hne ((div_eq_one_iff_eq hq.ne').1 h2).symm
     rw [log_div hp.ne' hq.ne', log_gibbs hZ] at h1
     have h2 := mul_lt_mul_of_pos_left h1 hq
     have h3 : q * (gibbs X s / q - 1) = gibbs X s - q := by field_simp

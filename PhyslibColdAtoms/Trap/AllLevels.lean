@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import PhyslibColdAtoms.Condensate.ManyAtoms
 import PhyslibColdAtoms.Trap.Completeness
 import PhyslibColdAtoms.Trap.Levels
 
@@ -41,6 +42,7 @@ namespace PhyslibColdAtoms
 open MeasureTheory Filter Topology Finset Constants
 open QuantumMechanics.OneDimension (HarmonicOscillator)
 open PhyslibQuantumMechanics.Oscillator
+open ManyAtoms (partialD)
 open scoped ContDiff
 
 /-! ## A. Cutting off a wave at a large distance -/
@@ -496,10 +498,6 @@ theorem exists_energy_eq (hψ : MemLp ψ 2 volume) (hw : T.IsWeakSolution E ψ)
 
 /-! ## D. Twice differentiable solutions -/
 
-/-- `∂ᵢφ`. -/
-noncomputable def partialD (i : Fin d) (φ : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) : ℂ :=
-  fderiv ℝ φ x (Pi.single i 1)
-
 theorem contDiff_partialD {i : Fin d} {φ : (Fin d → ℝ) → ℂ} {m k : WithTop ℕ∞}
     (h : ContDiff ℝ k φ) (hm : m + 1 ≤ k) : ContDiff ℝ m (partialD i φ) :=
   (h.fderiv_right hm).clm_apply contDiff_const
@@ -588,7 +586,8 @@ theorem integral_hamiltonian_mul {φ : (Fin d → ℝ) → ℂ} (hφ : ContDiff 
 theorem isWeakSolution_of_tise (hψ : ContDiff ℝ 2 ψ)
     (he : ∀ x, T.hamiltonian ψ x = E * ψ x) : T.IsWeakSolution E ψ := by
   intro φ hφ hc
-  rw [T.integral_hamiltonian_mul (by exact_mod_cast contDiff_infty.1 hφ 2) hc hψ, ← integral_const_mul]
+  rw [T.integral_hamiltonian_mul (by exact_mod_cast contDiff_infty.1 hφ 2) hc hψ,
+    ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun x => ?_)
   simp only [he]
   ring
@@ -637,7 +636,8 @@ noncomputable def stationary : Submodule ℂ ((Fin d → ℝ) → ℂ) where
         partialD_smul ((contDiff_partialD (m := 1) f1 (by norm_num)).differentiable (by simp))]
     have h := congrArg (c * ·) (f3 x)
     simp only [T.hamiltonian_eq f1, mul_sum] at h
-    rw [T.hamiltonian_eq (φ := c • f) (f1.const_smul c), Pi.smul_apply, smul_eq_mul, mul_left_comm, ← h]
+    rw [T.hamiltonian_eq (φ := c • f) (f1.const_smul c), Pi.smul_apply, smul_eq_mul,
+      mul_left_comm, ← h]
     refine sum_congr rfl fun i _ => ?_
     simp only [h1, Pi.smul_apply, smul_eq_mul]; ring
 
@@ -647,7 +647,8 @@ theorem mem_stationary : ψ ∈ T.stationary E ↔
 variable (T)
 
 theorem contDiff_wave (n : Fin d → ℕ) : ContDiff ℝ ∞ (T.wave n) :=
-  contDiff_prod fun i _ => (contDiff_eigenfunction (T.axis i) (n i)).comp (contDiff_apply ℝ (fun _ => ℝ) i)
+  contDiff_prod fun i _ =>
+    (contDiff_eigenfunction (T.axis i) (n i)).comp (contDiff_apply ℝ (fun _ => ℝ) i)
 
 theorem wave_mem_stationary (n : Fin d → ℕ) : T.wave n ∈ T.stationary (T.energy n) :=
   ⟨by exact_mod_cast contDiff_infty.1 (T.contDiff_wave n) 2, T.memLp_wave n, T.wave_tise n⟩

@@ -49,7 +49,8 @@ theorem ae_zero_of_orthogonal (Q : HarmonicOscillator) {f : ℝ → ℂ} (hf : M
   set g : ℝ → ℂ := fun x => f x * (Real.exp (-x ^ 2 / (2 * Q.ξ ^ 2)) : ℝ) with hg
   have hξ := Q.ξ_pos
   have ig : Integrable g := by
-    have h2 := QuantumMechanics.OneDimension.HilbertSpace.mul_gaussian_mem_Lp_one f hf' (1 / (2 * Q.ξ ^ 2)) 0 (by positivity)
+    have h2 := QuantumMechanics.OneDimension.HilbertSpace.mul_gaussian_mem_Lp_one f hf'
+      (1 / (2 * Q.ξ ^ 2)) 0 (by positivity)
     have h3 : (fun x => f x * (Real.exp (-(1 / (2 * Q.ξ ^ 2)) * (x - 0) ^ 2) : ℝ)) = g := by
       funext x; simp only [hg]; congr 3; ring
     rw [h3] at h2
@@ -103,7 +104,8 @@ theorem memLp_prod {d : ℕ} {f : Fin d → ℝ → ℂ} (hf : ∀ i, MemLp (f i
     MemLp (fun x : Fin d → ℝ => ∏ i, f i (x i)) 2 volume := by
   have hm : AEStronglyMeasurable (fun x : Fin d → ℝ => ∏ i, f i (x i)) volume :=
     Finset.aestronglyMeasurable_fun_prod univ fun i _ =>
-      (hf i).aestronglyMeasurable.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_eval _ i)
+      (hf i).aestronglyMeasurable.comp_quasiMeasurePreserving
+        (Measure.quasiMeasurePreserving_eval _ i)
   rw [memLp_two_iff_integrable_sq_norm hm]
   have h : Integrable (fun x : Fin d → ℝ => ∏ i, ‖f i (x i)‖ ^ 2) volume :=
     Integrable.fintype_prod (f := fun i y => ‖f i y‖ ^ 2) fun i =>

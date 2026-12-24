@@ -60,7 +60,8 @@ theorem cost_exponent (ε : ι → ℝ) (β α : ℝ) (n : ι →₀ ℕ) :
 variable {ε : ι → ℝ} {β α : ℝ}
 
 /-- The mean number of atoms is the sum of the Bose occupations. -/
-theorem hasSum_mean_totalNumber {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hb : Summable fun i => bose (x i)) :
+theorem hasSum_mean_totalNumber {x : ι → ℝ} (hx : ∀ i, 0 < x i)
+    (hb : Summable fun i => bose (x i)) :
     HasSum (fun n : ι →₀ ℕ => gibbs (cost x) n * (totalNumber n : ℝ)) (∑' i, bose (x i)) := by
   have h := hasSum_mean_cost hx hb (c := fun _ => 1) (fun _ => zero_le_one)
     (by simpa only [one_mul] using hb)

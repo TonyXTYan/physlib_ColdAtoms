@@ -116,7 +116,8 @@ theorem cost_split (x : ι → ℝ) (n : ι →₀ ℕ) : cost x n =
     change (n.subtypeDomain (· ∉ s)).sum _ = _
     rw [Finsupp.sum, Finsupp.support_subtypeDomain, ← sum_subtype_eq_sum_filter]
     rfl
-  have h1 : ∑ i, ((splitLevels s n).1 i : ℝ) * x i = ∑ i ∈ n.support with i ∈ s, (n i : ℝ) * x i := by
+  have h1 : ∑ i, ((splitLevels s n).1 i : ℝ) * x i =
+      ∑ i ∈ n.support with i ∈ s, (n i : ℝ) * x i := by
     simp only [splitLevels_fst]
     rw [sum_coe_sort s fun i => (n i : ℝ) * x i]
     symm
@@ -305,7 +306,8 @@ theorem hasSum_one_level (hx : ∀ i, 0 < x i) (hb : Summable fun i => bose (x i
   have h2 : HasSum (fun k : (({i} : Finset ι) → ℕ) => G (k ⟨i, mem_singleton_self i⟩) *
       exp (-∑ j, (k j : ℝ) * x j)) (∑' k : ℕ, G k * exp (-(k * x i))) := by
     refine hasSum_of_eq h1 fun k => ?_
-    have h3 : ∑ j : ({i} : Finset ι), (k j : ℝ) * x j = (k ⟨i, mem_singleton_self i⟩ : ℝ) * x i := by
+    have h3 : ∑ j : ({i} : Finset ι), (k j : ℝ) * x j =
+        (k ⟨i, mem_singleton_self i⟩ : ℝ) * x i := by
       have h4 : ∀ j : ({i} : Finset ι), (k j : ℝ) * x j =
           (fun j' : ι => (k ⟨i, mem_singleton_self i⟩ : ℝ) * x j') j := by
         rintro ⟨j, hj⟩

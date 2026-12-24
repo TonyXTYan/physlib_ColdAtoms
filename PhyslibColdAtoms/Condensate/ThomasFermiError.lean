@@ -6,6 +6,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PhyslibColdAtoms.Condensate.GrossPitaevskii
 import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Trap.AllLevels
@@ -30,25 +31,27 @@ at the edge of the cloud makes the kinetic energy infinite. It is replaced by th
 
 ## Key results
 
-* `gpEnergy`, `IsWave`, `gpGround` : the energy, the waves it is taken over, and its lowest value.
+* `IsWave`, `gpGround` : the waves of `N` atoms, and the lowest value of the energy
+  `ManyAtoms.gpEnergy` over them.
 * `energy_add_le_gpEnergy` : `𝓔_TF + kinetic energy + ½g ∫ (|φ|² - n_TF)² ≤ 𝓔[φ]` for every wave.
 * `exists_trial` : a wave with `𝓔` at most the bound above.
 * `gpGround_ge`, `gpGround_le` : the two bounds on the lowest energy.
 * `density_error` : any wave with energy at most `𝓔_TF + η` has `½g ∫ (|φ|² - n_TF)² ≤ η`.
+* `gpEnergy_of_minimiser`, `minimiser_density_error` : a minimiser in the sense of
+  `Condensate/GrossPitaevskii` has the energy `gpGround`, and its density is this close to `n_TF`.
 * `tendsto_energy_ratio` : `gpGround / 𝓔_TF → 1` as `N a / a_ho → ∞`.
 -/
 
 namespace PhyslibColdAtoms.ThomasFermi
 
 open MeasureTheory Filter Topology Finset Constants
-open HarmonicTrap (partialD deriv_slice)
+open HarmonicTrap (deriv_slice)
+open ManyAtoms (partialD gradSq gpEnergy)
+open GrossPitaevskii (FiniteEnergy IsMinimiser)
 
 variable (T : HarmonicTrap 3)
 
 /-! ## A. The Gross-Pitaevskii energy -/
-
-/-- `|∇φ|²`. -/
-noncomputable def gradSq (φ : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℝ := ∑ i, ‖partialD i φ x‖ ^ 2
 
 theorem gradSq_nonneg (φ : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : 0 ≤ gradSq φ x :=
   sum_nonneg fun _ _ => sq_nonneg _
@@ -56,39 +59,38 @@ theorem gradSq_nonneg (φ : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : 0 ≤
 /-- A wave of `N` atoms with finite kinetic, trap and interaction energy. -/
 structure IsWave (N : ℝ) (φ : (Fin 3 → ℝ) → ℂ) : Prop where
   contDiff : ContDiff ℝ 1 φ
-  number : Integrable fun x => ‖φ x‖ ^ 2
-  interaction : Integrable fun x => (‖φ x‖ ^ 2) ^ 2
-  trap : Integrable fun x => potential T x * ‖φ x‖ ^ 2
-  kinetic : Integrable (gradSq φ)
+  finite : FiniteEnergy (potential T) φ
   norm_eq : ∫ x, ‖φ x‖ ^ 2 = N
 
-/-- The Gross-Pitaevskii energy `∫ (ħ²/2m |∇φ|² + V |φ|² + ½ g |φ|⁴)`. -/
-noncomputable def gpEnergy (g : ℝ) (φ : (Fin 3 → ℝ) → ℂ) : ℝ :=
-  ∫ x, (ℏ ^ 2 / (2 * T.m) * gradSq φ x +
-    (potential T x * ‖φ x‖ ^ 2 + g / 2 * (‖φ x‖ ^ 2) ^ 2))
-
 /-- The lowest Gross-Pitaevskii energy of `N` atoms. -/
-noncomputable def gpGround (g N : ℝ) : ℝ := sInf (gpEnergy T g '' {φ | IsWave T N φ})
+noncomputable def gpGround (g N : ℝ) : ℝ :=
+  sInf (gpEnergy T.m g (potential T) '' {φ | IsWave T N φ})
 
 variable {T} {g μ N : ℝ} {φ : (Fin 3 → ℝ) → ℂ}
 
+private theorem norm_pow_four (φ : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) :
+    ‖φ x‖ ^ 4 = (‖φ x‖ ^ 2) ^ 2 := by ring
+
+private theorem IsWave.interaction (h : IsWave T N φ) :
+    Integrable fun x => (‖φ x‖ ^ 2) ^ 2 := by
+  simpa only [norm_pow_four] using h.finite.interaction
+
 /-- The energy is the kinetic energy plus the functional without kinetic term. -/
-theorem gpEnergy_eq (h : IsWave T N φ) (g : ℝ) : gpEnergy T g φ =
+theorem gpEnergy_eq (h : IsWave T N φ) (g : ℝ) : gpEnergy T.m g (potential T) φ =
     ℏ ^ 2 / (2 * T.m) * (∫ x, gradSq φ x) + energy T g fun x => ‖φ x‖ ^ 2 := by
-  have h1 : Integrable fun x => ℏ ^ 2 / (2 * T.m) * gradSq φ x := h.kinetic.const_mul _
-  have h2 : Integrable fun x => potential T x * ‖φ x‖ ^ 2 + g / 2 * (‖φ x‖ ^ 2) ^ 2 :=
-    h.trap.add (h.interaction.const_mul _)
-  rw [gpEnergy, integral_add h1 h2, integral_const_mul]
-  rfl
+  have h1 : Integrable fun x => g / 2 * (‖φ x‖ ^ 2) ^ 2 := h.interaction.const_mul _
+  rw [gpEnergy, ManyAtoms.oneBody, energy, integral_add h.finite.potential h1, integral_const_mul,
+    add_assoc]
+  simp only [norm_pow_four]
 
 /-- **Lower bound.** With as many atoms as the Thomas-Fermi cloud, every wave pays at least the
 Thomas-Fermi energy, its kinetic energy, and `½ g ∫ (|φ|² - n_TF)²`. -/
 theorem energy_add_le_gpEnergy (hg : 0 < g) (hμ : 0 < μ)
     (h : IsWave T (∫ x, density T g μ x) φ) :
     energy T g (density T g μ) + ℏ ^ 2 / (2 * T.m) * (∫ x, gradSq φ x) +
-      g / 2 * ∫ x, (‖φ x‖ ^ 2 - density T g μ x) ^ 2 ≤ gpEnergy T g φ := by
-  have h1 := energy_ge T hg hμ (n := fun x => ‖φ x‖ ^ 2) (fun _ => sq_nonneg _) h.number
-    h.interaction h.trap h.norm_eq
+      g / 2 * ∫ x, (‖φ x‖ ^ 2 - density T g μ x) ^ 2 ≤ gpEnergy T.m g (potential T) φ := by
+  have h1 := energy_ge T hg hμ (n := fun x => ‖φ x‖ ^ 2) (fun _ => sq_nonneg _)
+    h.finite.number h.interaction h.finite.potential h.norm_eq
   rw [gpEnergy_eq h]
   linarith
 
@@ -99,7 +101,7 @@ theorem kinetic_nonneg (T : HarmonicTrap 3) (φ : (Fin 3 → ℝ) → ℂ) :
   positivity
 
 theorem energy_le_gpEnergy (hg : 0 < g) (hμ : 0 < μ) (h : IsWave T (∫ x, density T g μ x) φ) :
-    energy T g (density T g μ) ≤ gpEnergy T g φ := by
+    energy T g (density T g μ) ≤ gpEnergy T.m g (potential T) φ := by
   have h1 := energy_add_le_gpEnergy hg hμ h
   have h2 := kinetic_nonneg T φ
   have h3 : 0 ≤ ∫ x, (‖φ x‖ ^ 2 - density T g μ x) ^ 2 := integral_nonneg fun _ => sq_nonneg _
@@ -108,7 +110,7 @@ theorem energy_le_gpEnergy (hg : 0 < g) (hμ : 0 < μ) (h : IsWave T (∫ x, den
 
 /-- **The density is close to the Thomas-Fermi density** whenever the energy is. -/
 theorem density_error (hg : 0 < g) (hμ : 0 < μ) (h : IsWave T (∫ x, density T g μ x) φ) {η : ℝ}
-    (he : gpEnergy T g φ ≤ energy T g (density T g μ) + η) :
+    (he : gpEnergy T.m g (potential T) φ ≤ energy T g (density T g μ) + η) :
     g / 2 * ∫ x, (‖φ x‖ ^ 2 - density T g μ x) ^ 2 ≤ η := by
   have h1 := energy_add_le_gpEnergy hg hμ h
   have h2 := kinetic_nonneg T φ
@@ -397,7 +399,7 @@ theorem energy_density_pos (hg : 0 < g) (hμ : 0 < μ) : 0 < energy T g (density
 /-- **A trial wave** with as many atoms as the Thomas-Fermi cloud and little more energy. -/
 theorem exists_trial (hg : 0 < g) (hμ : 0 < μ) {ε : ℝ} (hε : 0 < ε) (hε1 : 15 / 2 * ε < 1) :
     ∃ φ, IsWave T (∫ x, density T g μ x) φ ∧ HasCompactSupport φ ∧
-      gpEnergy T g φ ≤ (1 + 21 * (ℏ ^ 2 * sumSq T / μ ^ 2) * Real.log (1 + 1 / ε)) /
+      gpEnergy T.m g (potential T) φ ≤ (1 + 21 * (ℏ ^ 2 * sumSq T / μ ^ 2) * Real.log (1 + 1 / ε)) /
         (1 - 15 / 2 * ε) ^ 2 * energy T g (density T g μ) := by
   have hm := T.hm
   have hW := sumSq_pos T
@@ -464,10 +466,11 @@ theorem exists_trial (hg : 0 < g) (hμ : 0 < μ) {ε : ℝ} (hε : 0 < ε) (hε1
     exact h2.trans (by ring)
   have hwave : IsWave T A φ :=
     { contDiff := cφ
-      number := by simpa only [hφ] using iw.const_mul L
-      interaction := i4
-      trap := iV
-      kinetic := iK
+      finite :=
+        { number := by simpa only [hφ] using iw.const_mul L
+          kinetic := iK
+          potential := iV
+          interaction := by simpa only [norm_pow_four] using i4 }
       norm_eq := by
         simp only [hφ]
         rw [integral_const_mul, ← hJ, hL, div_mul_cancel₀ _ hJ0.ne'] }
@@ -538,11 +541,30 @@ theorem gpGround_le (hg : 0 < g) (hμ : 0 < μ) {ε : ℝ} (hε : 0 < ε) (hε1 
       (1 + 21 * (ℏ ^ 2 * sumSq T / μ ^ 2) * Real.log (1 + 1 / ε)) / (1 - 15 / 2 * ε) ^ 2 *
         energy T g (density T g μ) := by
   obtain ⟨φ, hφ, -, h⟩ := exists_trial (T := T) hg hμ hε hε1
-  have hb : BddBelow (gpEnergy T g '' {φ | IsWave T (∫ x, density T g μ x) φ}) := by
+  have hb : BddBelow (gpEnergy T.m g (potential T) '' {φ | IsWave T (∫ x, density T g μ x) φ}) := by
     refine ⟨energy T g (density T g μ), ?_⟩
     rintro _ ⟨ψ, hψ, rfl⟩
     exact energy_le_gpEnergy hg hμ hψ
   exact (csInf_le hb ⟨φ, hφ, rfl⟩).trans h
+
+/-- A minimiser, as in `Condensate/GrossPitaevskii`, has the lowest energy. -/
+theorem gpEnergy_of_minimiser (h : IsWave T N φ) (hm : IsMinimiser T.m g (potential T) φ) :
+    gpEnergy T.m g (potential T) φ = gpGround T g N := by
+  have h1 : ∀ E ∈ gpEnergy T.m g (potential T) '' {φ | IsWave T N φ},
+      gpEnergy T.m g (potential T) φ ≤ E := by
+    rintro _ ⟨ψ, hψ, rfl⟩
+    exact hm ψ hψ.contDiff hψ.finite (hψ.norm_eq.trans h.norm_eq.symm)
+  exact le_antisymm (le_csInf ⟨_, φ, h, rfl⟩ h1) (csInf_le ⟨_, h1⟩ ⟨φ, h, rfl⟩)
+
+/-- **Density of a minimiser**: `½g ∫ (|φ|² - n_TF)²` is at most the excess of the upper bound. -/
+theorem minimiser_density_error (hg : 0 < g) (hμ : 0 < μ) (h : IsWave T (∫ x, density T g μ x) φ)
+    (hm : IsMinimiser T.m g (potential T) φ) {ε : ℝ} (hε : 0 < ε) (hε1 : 15 / 2 * ε < 1) :
+    g / 2 * ∫ x, (‖φ x‖ ^ 2 - density T g μ x) ^ 2 ≤
+      ((1 + 21 * (ℏ ^ 2 * sumSq T / μ ^ 2) * Real.log (1 + 1 / ε)) / (1 - 15 / 2 * ε) ^ 2 - 1) *
+        energy T g (density T g μ) := by
+  refine density_error hg hμ h ?_
+  rw [gpEnergy_of_minimiser h hm]
+  exact (gpGround_le hg hμ hε hε1).trans (le_of_eq (by ring))
 
 /-! ## F. Many atoms -/
 
