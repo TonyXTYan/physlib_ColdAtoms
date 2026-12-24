@@ -140,6 +140,21 @@ implements them is never part of a statement, and arithmetic is exact.
 | Flight in a trap, kicks, a mirror and a common rescaling of velocities: what each keeps exactly at any step length | `flight_energy`, `step_reverse`, `reflect_norm`, `rescale_energy`, `rescale_momentum` (`ParticleMoves`) | proved |
 | **Runs that a mean needs**: `v/(δε²)` runs for an error `ε` with probability `1 - δ`; if one run costs at most `KN^a` and scatters by `v ≤ c/N`, the total cost grows like `N^{a-1}`, plus one run | `prob_mean_ge`, `runs_enough`, `total_cost_le` (`Sampling`) | proved; `v ≤ c/N` is a hypothesis |
 
+## Atoms exchanged with a classical field
+
+A classical field describes the strongly filled modes of a Bose gas. When one atom joins or leaves a
+mode, its content `X = |c|²` jumps to `Y = X ± 1`, and the phase of `c` turns by `±θ`, either way with
+equal chance (`ClassicalField/`).
+
+| Result | Lean | Status |
+|---|---|---|
+| The event changes the number of atoms by **exactly one**, whatever the angle, and leaves everything orthogonal to the mode alone; the reverse event with the opposite turn restores the field exactly | `norm_sq_gain`, `norm_sq_loss`, `exchange_sub_inner_smul`, `exchange_reverse` (`AtomExchange`) | proved |
+| **The angle**: with `sin θ = 1/(X + Y)` the average of `c` changes by the fraction `(Y - X)/(X + Y)`, and no other turn in `[0, π/2]` does this, unless the event empties the mode | `sin_exchangeAngle_gain`, `sin_exchangeAngle_loss`, `meanChange_exchangeAngle`, `meanChange_eq_iff` (`AtomExchange`) | proved |
+| **Linear gain and loss**: gains at the rate `G(X + 1/2)` and losses at `L(X - 1/2)` then change the average of `c` at the rate `(G - L)/2`, exactly, at every `X ≥ 1`; for `X > 1` only this angle does so for all `G` and `L` | `meanDrift_exchangeAngle`, `meanDrift_eq_iff`, `average_exchange_drift` (`AtomExchange`) | proved; hypotheses: such jumps, with these rates and constant `G`, `L`, describe the transfer of atoms. The averages are finite sums, the random process is not constructed |
+| **Below one atom** no loss is possible. An angle that is right for the loss from `X + 1` to `X`, and the same for its reverse, makes the gain act at `G/2`, not `(G - L)/2`; an angle that depends on `L/G` can repair this for the gain alone | `gain_of_reversible`, `gain_of_reversible_ne`, `exists_gain_angle` (`AtomExchange`) | proved; same hypotheses; the repair needs `L ≤ 2G(X + 1)` |
+| With this angle the average of `c²` still misses the rate `G - L` by terms of order `1/X²` | `gain_sq_exchangeAngle`, `loss_sq_exchangeAngle` (`AtomExchange`) | proved |
+| The weight `(G/L)^X` balances each gain with the loss that undoes it, and the angle plays no part | `exchange_balance` (`AtomExchange`) | proved; not that this weight is the only stationary one or is reached |
+
 ## Building
 
 ```
