@@ -1,8 +1,9 @@
 # physlib_ColdAtoms
 
 Lean 4 formalisations of textbook cold atom physics: levels of a harmonic trap, the ideal Bose gas
-and its condensation, the Thomas-Fermi and Bogoliubov pictures of a condensate, and the methods by
-which such gases are simulated. General quantum mechanics lives in
+and its condensation, the Thomas-Fermi and Bogoliubov pictures of a condensate, collisions of two
+atoms of the same or of different species, and the methods by which such gases are simulated.
+General quantum mechanics lives in
 [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), quantum optics in
 [physlib_QuantumOptics](https://github.com/TonyXTYan/physlib_QuantumOptics), relativity in
 [physlib_Relativity](https://github.com/TonyXTYan/physlib_Relativity).
@@ -68,6 +69,22 @@ physlib_QuantumMechanics, pinned to `6a29ac2`.
 | Hard sphere `a = R`; square well `a = R - tan(qR)/q` with resonances at `qR = (n + 1/2)π`, `a → ∓∞` on the two sides of the first; square barrier `a = R - tanh(κR)/κ`, a hard sphere as `κ → ∞` | `hardSphere_scatteringLength`, `well_scatteringLength`, `well_resonance_iff`, `tendsto_well_below`, `tendsto_well_above`, `barrier_scatteringLength`, `tendsto_barrier` (`Scattering/Examples`) | proved |
 | **The coupling, first way**: `∫ V ψ₀ d³x = 4πħ²a/m` exactly, `ψ₀` the zero-energy pair wave that is `1` far away; with a hard core, the same number from the flux of `∇ψ₀`; `g ≤ ∫ V d³x` for repulsion, equal to first order in `V` | `integral_potential_mul_pairWave`, `coupling_eq_integral`, `flux_pairWave`, `coupling_le_integral`, `tendsto_coupling_born` (`Scattering/Coupling`) | proved for two atoms |
 | **The coupling, second way**: in a sphere of radius `L` the s-wave levels of a pair shift by `g\|φₙ(0)\|²` up to terms smaller than `1/L³`, for `g = 4πħ²a/m` and no other `g`, hard core or not | `exists_levels`, `tendsto_level_shift`, `tendsto_energy_sub_contact`, `eq_coupling_of_tendsto` (`Scattering/PairLevels`) | proved for two atoms; **that a gas of many atoms may be described by the same contact term stays a hypothesis** |
+
+### Two species: unequal masses, the halo and statistics
+
+`m_r = m₁m₂/M` is the reduced mass and `M = m₁ + m₂`. A `ShortRange` potential is `U = 2m_r V/ħ²`, so
+every row of the last table holds for two different atoms with `m` read as `2m_r`.
+
+| Result | Lean | Status |
+|---|---|---|
+| **Centre of mass and relative motion separate**: `Δ₁/m₁ + Δ₂/m₂ = Δ_X/M + Δ_x/m_r` for every wave of two atoms that is twice differentiable at the point, in any dimension | `laplacian_separation`, `schroedinger_product`, `kinetic_eq` (`Scattering/ReducedMass`) | proved |
+| Two different atoms with total momentum `ħK`: `e^{iK·X}u(r)/r` has the energy `ħ²K²/2M + ħ²k²/2m_r` | `two_species_equation` (same file) | proved where `V` is continuous; no relative angular momentum |
+| **Coupling of two species** `g = 2πħ²a/m_r`: from `∫ V ψ₀ d³x`, from the flux when there is a hard core, and from the levels in a large sphere; equal masses give `4πħ²a/m` | `integral_speciesPotential_mul_pairWave`, `flux_pairWave_species`, `tendsto_species_energy_sub_contact`, `eq_speciesCoupling_of_tendsto`, `speciesCoupling_self` (same file) | proved for two atoms; bounded potentials of finite range, as above |
+| **One potential, different masses**: `u₁'(R)u₂'(R)(a₂ - a₁) = ∫(U₂ - U₁)u₁u₂`; for a repulsive potential `a` grows with the reduced mass; for hard spheres it does not change | `sub_scatteringLength`, `scatteringLength_massScale_mono`, `hardSphere_massScale` (`Scattering/MassScaling`) | proved; hypothesis: the potential `V(r)` is the same for both pairs (Born-Oppenheimer) |
+| **The collision halo**: momentum and energy conservation leave exactly one unit vector free; the species come out on spheres in velocity with the same centre `V` and the radii `(m₂/M)\|v₁ - v₂\|` and `(m₁/M)\|v₁ - v₂\|`; the momenta of the two atoms cancel in the centre-of-mass frame | `isElastic_iff_direction`, `norm_sub_centre_left`, `norm_sub_centre_right`, `back_to_back` (`Scattering/Halo`) | proved; elastic collisions of two atoms, no later collisions |
+| After a time `t` of flight, also under uniform gravity, the two spheres still have the same centre and `t` times these radii; clouds with a spread of velocities make a shell with a width, but only the spread of the total momentum blurs the back-to-back correlation | `norm_flight_sub`, `abs_norm_flight_sub_le`, `abs_norm_sub_centre_mean_le`, `back_to_back_spread` (same file) | proved |
+| **S-wave scattering fills the halo evenly**, whatever the potential; every velocity component has the variance `r²/3`, and the two atoms are fully anticorrelated along each axis | `scattered_flux`, `haloMean_sWave`, `haloFraction_sWave`, `mean_velocity_mul`, `mean_velocity_cross` (`Scattering/Directions`) | proved; hypothesis: the share of atoms in `dΩ` is `\|f\|²dΩ/σ`, which the flux of the outgoing wave supports |
+| **Statistics**: exchange of equal masses is the parity of the relative wave, and an odd wave has no s-wave part; so the s-wave gives `4π\|f\|²` for different atoms, `8π\|f\|²` for identical bosons and `0` for identical fermions at every energy; for any amplitude the last two add up to twice the first | `exchange_iff`, `integral_odd_wave`, `identical_sWave`, `identicalCrossSection_add`, `exchanged_right_angle` (`Scattering/Statistics`) | proved; fermions in the same spin state; the amplitude `f(n) ± f(-n)` with each pair counted once is the definition for identical atoms |
 
 No `sorry` and no added axioms: `scripts/CheckAxioms.lean` checks every declaration in the
 library and fails unless it uses only `propext`, `Classical.choice` and `Quot.sound`.
