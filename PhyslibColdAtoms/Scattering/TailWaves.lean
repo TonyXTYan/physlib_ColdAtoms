@@ -218,21 +218,17 @@ section Far
 variable {L} {D R k : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) (hk : 0 < k)
 include hR hD hk
 
-/-- Beyond some distance both factors change little: by at most `K/a` times their size at `a`. -/
-lemma exists_factor_change (l : ℕ) : ∃ a₀ K, R ≤ a₀ ∧ 0 < a₀ ∧ 0 ≤ K ∧ ∀ a b, a₀ ≤ a → a ≤ b →
+/-- Beyond the distance `a₀` both factors change little: by at most `16D/(ka)` times their size at
+`a`. The distance depends on `k` only through `x₀/k` and `16D/k`. -/
+lemma factor_change (l : ℕ) {x₀ a₀ : ℝ} (hb : ∀ x, x₀ ≤ x → |freeS l x| ≤ 2 ∧ |freeC l x| ≤ 2)
+    (hRa : R ≤ a₀) (ha1 : 1 ≤ a₀) (hxa : x₀ / k ≤ a₀) (hCa : 2 * (8 * D / k) ≤ a₀) {a b : ℝ}
+    (ha : a₀ ≤ a) (hab : a ≤ b) :
     |L.sineFactor l k b - L.sineFactor l k a| + |L.cosineFactor l k b - L.cosineFactor l k a| ≤
-      K / a * (|L.sineFactor l k a| + |L.cosineFactor l k a|) := by
+      2 * (8 * D / k) / a * (|L.sineFactor l k a| + |L.cosineFactor l k a|) := by
   have hR0 : 0 < R := L.core_nonneg.trans_lt hR
   have hD0 : 0 ≤ D := TailWave.tail_const_nonneg hR0 hD
-  obtain ⟨x₀, hx₀, hb⟩ := exists_free_bound l
   set C := 8 * D / k with hC
   have hC0 : 0 ≤ C := by positivity
-  set a₀ := max (max R 1) (max (x₀ / k) (2 * C)) with ha₀
-  have ha1 : 1 ≤ a₀ := (le_max_right _ _).trans (le_max_left _ _)
-  have hRa : R ≤ a₀ := (le_max_left _ _).trans (le_max_left _ _)
-  have hxa : x₀ / k ≤ a₀ := (le_max_left _ _).trans (le_max_right _ _)
-  have hCa : 2 * C ≤ a₀ := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨a₀, 2 * C, hRa, by linarith, by positivity, fun a b ha hab => ?_⟩
   have h := L.tailWave l k hR
   have ha0 : 0 < a := by linarith
   set A := L.sineFactor l k with hA
@@ -321,6 +317,19 @@ lemma exists_factor_change (l : ℕ) : ∃ a₀ K, R ≤ a₀ ∧ 0 < a₀ ∧ 0
     linarith
   refine (step b hab (2 * g a) fun r hr => (hmax hr).trans h4).trans (le_of_eq ?_)
   ring
+
+/-- Beyond some distance both factors change little: by at most `K/a` times their size at `a`. -/
+lemma exists_factor_change (l : ℕ) : ∃ a₀ K, R ≤ a₀ ∧ 0 < a₀ ∧ 0 ≤ K ∧ ∀ a b, a₀ ≤ a → a ≤ b →
+    |L.sineFactor l k b - L.sineFactor l k a| + |L.cosineFactor l k b - L.cosineFactor l k a| ≤
+      K / a * (|L.sineFactor l k a| + |L.cosineFactor l k a|) := by
+  have hD0 : 0 ≤ D := TailWave.tail_const_nonneg (L.core_nonneg.trans_lt hR) hD
+  obtain ⟨x₀, -, hb⟩ := exists_free_bound l
+  have ha1 : 1 ≤ max (max R 1) (max (x₀ / k) (2 * (8 * D / k))) :=
+    (le_max_right _ _).trans (le_max_left _ _)
+  exact ⟨max (max R 1) (max (x₀ / k) (2 * (8 * D / k))), 2 * (8 * D / k),
+    (le_max_left _ _).trans (le_max_left _ _), by linarith, by positivity, fun a b ha hab =>
+      factor_change hR hD hk l hb ((le_max_left _ _).trans (le_max_left _ _)) ha1
+        ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _)) ha hab⟩
 
 /-- **The two factors have limits**, and these do not vanish together. -/
 theorem tendsto_factors (l : ℕ) : Tendsto (L.sineFactor l k) atTop (𝓝 (L.farSin l k)) ∧

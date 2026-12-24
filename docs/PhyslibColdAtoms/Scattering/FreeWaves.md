@@ -363,6 +363,28 @@ theorem PhyslibColdAtoms.Scattering.tendsto_freeC (l : ℕ) :
     Filter.atTop (nhds 0)
 ```
 
+### `PhyslibColdAtoms.Scattering.tendsto_freeS'`
+
+Far away the slope of `ŝ_l` is `cos(x - lπ/2)`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.tendsto_freeS' (l : ℕ) :
+  Filter.Tendsto
+    (fun x => PhyslibColdAtoms.Scattering.freeS' l x - Real.cos (x - ↑l * (Real.pi / 2)))
+    Filter.atTop (nhds 0)
+```
+
+### `PhyslibColdAtoms.Scattering.tendsto_freeC'`
+
+Far away the slope of `ĉ_l` is `-sin(x - lπ/2)`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.tendsto_freeC' (l : ℕ) :
+  Filter.Tendsto
+    (fun x => PhyslibColdAtoms.Scattering.freeC' l x + Real.sin (x - ↑l * (Real.pi / 2)))
+    Filter.atTop (nhds 0)
+```
+
 ## D. Sizes for `x ≤ 1`
 
 ### `PhyslibColdAtoms.Scattering.besS_bounds`

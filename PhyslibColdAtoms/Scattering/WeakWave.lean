@@ -30,6 +30,36 @@ open scoped Topology ContDiff Laplacian
 
 /-! ## A. Polar coordinates -/
 
+/-- A function in space at the distance `r` and in the direction `n`. -/
+private lemma polar_apply {E : Type*} (F : Space3 → E) (x : ({(0)}ᶜ : Set Space3)) :
+    (fun y : Direction × Ioi (0 : ℝ) => F ((y.2 : ℝ) • (y.1 : Space3))) (homeomorphUnitSphereProd Space3 x) =
+      F x := by
+  have hx : ‖(x : Space3)‖ ≠ 0 := norm_ne_zero_iff.2 x.2
+  simp only [homeomorphUnitSphereProd_apply_snd_coe, homeomorphUnitSphereProd_apply_fst_coe,
+    smul_smul, mul_inv_cancel₀ hx, one_smul]
+
+private lemma integrable_polar {E : Type*} [NormedAddCommGroup E] {F : Space3 → E} (hF : Integrable F) :
+    Integrable (fun y : Direction × Ioi (0 : ℝ) => F ((y.2 : ℝ) • (y.1 : Space3)))
+      ((volume : Measure Space3).toSphere.prod (Measure.volumeIoiPow 2)) := by
+  have hmp := (volume : Measure Space3).measurePreserving_homeomorphUnitSphereProd
+  have hem := (homeomorphUnitSphereProd Space3).measurableEmbedding
+  have hd : Module.finrank ℝ Space3 - 1 = 2 := by simp
+  rw [← hd, ← hmp.integrable_comp_emb hem]
+  have h1 : Integrable (fun x : ({(0)}ᶜ : Set Space3) => F x) (Measure.comap Subtype.val volume) :=
+    (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hF.integrableOn
+  exact h1.congr (ae_of_all _ fun x => (polar_apply F x).symm)
+
+/-- The integral over the directions, with the weight `r²`, is integrable over the distance. -/
+theorem integrableOn_directions {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Space3 → E}
+    (hF : Integrable F) :
+    IntegrableOn (fun r : ℝ => r ^ 2 • ∫ n : Direction, F (r • (n : Space3)) ∂solidAngle) (Ioi 0) := by
+  have h := (integrable_polar hF).integral_prod_right
+  rw [Measure.volumeIoiPow, integrable_withDensity_iff_integrable_smul' (by fun_prop) (by simp)] at h
+  rw [integrableOn_iff_comap_subtypeVal measurableSet_Ioi]
+  refine h.congr (ae_of_all _ fun r => ?_)
+  simp only [Function.comp, ENNReal.toReal_ofReal (sq_nonneg _)]
+  rfl
+
 /-- An integral over space, first over the directions and then over the distance. -/
 theorem integral_space_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Space3 → E}
     (hF : Integrable F) :
@@ -39,16 +69,10 @@ theorem integral_space_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   obtain ⟨g, hg⟩ : ∃ g : Direction × Ioi (0 : ℝ) → E, g = fun y => F ((y.2 : ℝ) • (y.1 : Space3)) :=
     ⟨_, rfl⟩
   have hcomp : ∀ x : ({(0)}ᶜ : Set Space3), g (homeomorphUnitSphereProd Space3 x) = F x := fun x => by
-    have hx : ‖(x : Space3)‖ ≠ 0 := norm_ne_zero_iff.2 x.2
-    rw [hg]
-    simp only [homeomorphUnitSphereProd_apply_snd_coe, homeomorphUnitSphereProd_apply_fst_coe,
-      smul_smul, mul_inv_cancel₀ hx, one_smul]
+    rw [hg]; exact polar_apply F x
   have hd : Module.finrank ℝ Space3 - 1 = 2 := by simp
   have hint : Integrable g ((volume : Measure Space3).toSphere.prod (Measure.volumeIoiPow 2)) := by
-    rw [← hd, ← hmp.integrable_comp_emb hem]
-    have h1 : Integrable (fun x : ({(0)}ᶜ : Set Space3) => F x) (Measure.comap Subtype.val volume) :=
-      (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hF.integrableOn
-    exact h1.congr (ae_of_all _ fun x => (hcomp x).symm)
+    rw [hg]; exact integrable_polar hF
   calc ∫ x, F x = ∫ x : ({(0)}ᶜ : Set Space3), F x ∂(Measure.comap Subtype.val volume) := by
         rw [integral_subtype_comap (measurableSet_singleton _).compl F, restrict_compl_singleton]
     _ = ∫ y, g y ∂((volume : Measure Space3).toSphere.prod (Measure.volumeIoiPow 2)) := by
