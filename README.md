@@ -160,6 +160,34 @@ equal chance (`ClassicalField/`).
 | With this angle the average of `c²` still misses the rate `G - L` by terms of order `1/X²` | `gain_sq_exchangeAngle`, `loss_sq_exchangeAngle` (`AtomExchange`) | proved |
 | The weight `(G/L)^X` balances each gain with the loss that undoes it, and the angle plays no part | `exchange_balance` (`AtomExchange`) | proved; not that this weight is the only stationary one or is reached |
 
+## The classical field at a finite temperature
+
+Below an energy cutoff the field is `ψ = ∑ᵢ cᵢφᵢ` with finitely many modes and the energy
+`K = ∑ᵢ (εᵢ - μ)|cᵢ|² + (g/2)∫|ψ|⁴`, which contains the chemical potential. With damping and noise it obeys
+`dcᵢ = -(i/ħ + Gᵢ) ∂K/∂cᵢ* dt + dηᵢ`, `⟨|dηᵢ|²⟩ = 2Gᵢ kT dt`, the stochastic projected Gross-Pitaevskii
+equation. This section proves that it settles to the thermal state `e^{-K/kT}/Z` (`ClassicalField/`).
+
+**The Fokker-Planck equation for the probability density is the starting point.** Mathlib has no
+stochastic integral yet, so the step from the noisy equation to it is not proved. A *solution* below is
+twice differentiable, and its ratio to the thermal state grows at most like a power of the amplitudes.
+That such a solution exists for a given start is a hypothesis, except in the rows that give one.
+That a classical field describes the gas at all is a hypothesis throughout.
+
+| Result | Lean | Status |
+|---|---|---|
+| **The equation without damping and noise** has exactly one solution for all times from every field, conserves `K` and the number of atoms, and keeps volumes in the space of amplitudes (Liouville) | `Modes.exists_projected_flow` (`ThermalFlow`), `exists_flow` (`Flow`), `Modes.energy_conserved`, `Modes.number_conserved` (`ThermalField`) | proved for either sign of `g`; finitely many modes with finite `∫\|φᵢ\|⁴`, in space or on the nodes of a grid on which they are orthonormal |
+| **The thermal state exists**: `Z` is finite for `g > 0` at every `μ`, and for `g = 0` when `μ` lies below every level. The motion of the row above keeps it exactly | `Modes.confined` (`ThermalField`), `Modes.isProbabilityMeasure_gibbs`, `Modes.measurePreserving_gibbs` (`ThermalFlow`) | proved |
+| **Noise must match damping**: if each friction is `1/kT` times the noise strength, the thermal state is stationary; if every friction is at least that large, or every one at most, it is stationary only then, for all directions in which the energy changes. One set of strengths fits one temperature | `fokkerPlanck_gibbs`, `current_gibbs_iff`, `fokkerPlanck_gibbs_iff`, `temperature_unique` (`FokkerPlanck`), `growth_stationary` (`ModeSpace`) | proved for any energy that grows at least like `\|c\|²`; without the condition on the signs, the converse holds for the current along each direction |
+| **The free energy never rises**: `d/dt ∫p log(p/p_Gibbs) = -∑ₖ Dₖ ∫ (∂ₖh)²/h p_Gibbs ≤ 0` with `h = p/p_Gibbs`, and with noise in every mode it stands still only in the thermal state; it is `(⟨K⟩ - TS)/kT` up to a constant | `hasDerivAt_entropy`, `entropy_antitone`, `eq_one_of_entropy_stationary`, `freeEnergy_eq` (`FreeEnergy`) | proved for solutions with `p > 0` whose `log h` also grows at most like a power |
+| Without an equation: any random step that keeps the thermal state cannot raise the free energy, so this holds for a program with finite steps too, for the state that its steps keep | `klDiv_kernel_le`, `klDiv_run_antitone` (`FreeEnergy`) | proved, from Mathlib's data-processing inequality |
+| **The interacting field reaches the thermal state exponentially fast**: with damping and noise in every mode there is one rate `λ > 0` for all starts, and every average obeys `\|⟨A⟩ₜ - ⟨A⟩\| ≤ e^{-λ(t-s)} (⟨A²⟩⟨(hₛ - 1)²⟩)^{1/2}` | `Modes.thermal_gap` (`ThermalField`), `Modes.average_approaches` (`IdealModes`), `exists_gap`, `chiSq_decay` (`Gap`) | proved for every solution, for `g > 0` at any `μ`. **The proof shows that a rate exists, not a useful number**, and it may depend on the cutoff |
+| **Without interactions, solved**: a Gaussian with centre `e^{-(Gᵢ + i/ħ)Δᵢt}mᵢ` and mean square width `nᵢ + (sᵢ - nᵢ)e^{-2GᵢΔᵢt}`, where `Δᵢ = εᵢ - μ` and `nᵢ = kT/Δᵢ`, solves the equation from any start, a known field included, and tends to the thermal state | `gaussian_fokkerPlanck`, `integral_gaussian`, `tendsto_gaussian` (`IdealModes`) | proved |
+| For every solution without interactions `⟨\|cᵢ\|²⟩` approaches `kT/(εᵢ - μ)` exactly like `e^{-2Gᵢ(εᵢ - μ)t}`: the levels closest to `μ` are the slowest | `Modes.ideal_approach`, `Modes.ideal_solution` (`IdealModes`) | proved; the second gives a solution that starts away from equilibrium |
+| Energy per mode in the thermal state: `⟨Re(cᵢ* ∂K/∂cᵢ*)⟩ = kT` for each mode, `⟨∑ᵢ(εᵢ - μ)\|cᵢ\|² + g∫\|ψ\|⁴⟩ = MkT` for `M` modes; without interactions `⟨\|cᵢ\|²⟩ = kT/(εᵢ - μ)` and `⟨\|cᵢ\|⁴⟩` is twice its square | `equipartition` (`ModeSpace`), `Modes.virial`, `Modes.mean_normSq_ideal`, `Modes.mean_normSq_sq_ideal` (`ThermalField`) | proved; the first two are tests of a simulation with interactions |
+| **Noise that only turns phases** (energy damping, with Hermitian matrices) keeps the thermal state, but the average of any function of the number of atoms never changes. So alone it does not bring the field to the thermal state at `μ` | `scattering_stationary`, `scattering_number` (`ThermalFlow`), `average_const` (`Averages`) | proved for every solution |
+| **Which modes may be classical**: with `x = (ε - μ)/kT` the classical `1/x` is above the Bose value `n = 1/(eˣ - 1)` by less than `1/2` atom, so the relative error is below `1/(2n)`; `M` modes hold less than `M/2` atoms too many | `classical_sub_bose`, `classical_rel_error`, `classical_rel_error_lt`, `sum_classical_sub_bose` (`ClassicalLimit`) | proved without interactions, each mode in equilibrium |
+| Read as `n + 1/2`, the classical value is too small by at most `x/12`; the variance `n²` misses the fraction `1/(1 + n)` of `n² + n`; without a cutoff the total is infinite when the levels rise at most linearly | `inv_le_bose_add_half`, `bose_add_half_le`, `variance_rel_error`, `not_summable_classical` (`ClassicalLimit`) | proved; same conditions |
+
 ## Building
 
 ```
