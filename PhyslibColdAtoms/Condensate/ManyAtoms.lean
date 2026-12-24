@@ -39,10 +39,11 @@ takes the range of `w` to zero.
 
 ## What is assumed
 
-That all atoms share one state is an assumption about `Ψ`, not a theorem. `groundEnergy_le` is the
-easy half of its justification. The other half, that for many weakly interacting atoms no correlated
-state does better to leading order, is stated as `MeanFieldLimit` and used nowhere. Its counterpart
-for dilute gases with a short-range force is the theorem of Lieb, Seiringer and Yngvason.
+That all atoms share one state is an assumption about `Ψ` in this file. `groundEnergy_le` is the easy
+half of its justification. The other half, that for many weakly interacting atoms no correlated state
+does better to leading order, is stated here as `MeanFieldLimit` and proved in `MeanField` for bounded
+interactions of a certain kind. Its counterpart for dilute gases with a short-range force is the
+theorem of Lieb, Seiringer and Yngvason, which is not in this library.
 
 The coupling found here is `g = ∫ w`. This is the Born value, not `4πħ²a/m` with the scattering
 length `a`: a product state ignores that two atoms avoid each other at short distance, and for a
@@ -490,9 +491,10 @@ theorem groundEnergy_le {m : ℝ} (hm : 0 < m) {V w : Pos d → ℝ} (hV : ∀ x
   rintro _ ⟨Ψ, _, rfl⟩
   exact manyEnergy_nonneg hm hV hw Ψ
 
-/-- **Not proved here.** Mean-field limit: with an interaction `w/(N-1)`, weak enough that each atom
-feels a potential of fixed size, the lowest energy per atom tends to the lowest energy of a condensate.
-`groundEnergy_le` shows that it cannot end up higher. Nothing in this library uses this statement. -/
+/-- Mean-field limit: with an interaction `w/(N-1)`, weak enough that each atom feels a potential of
+fixed size, the lowest energy per atom tends to the lowest energy of a condensate. `groundEnergy_le`
+shows that it cannot end up higher. `ManyAtoms.meanFieldLimit` in `MeanField` proves the limit for `V ≥ 0`
+and every `w` that is a difference of two interactions of positive type. -/
 def MeanFieldLimit (m : ℝ) (V w : Pos d → ℝ) : Prop :=
   Tendsto (fun N : ℕ => groundEnergy N m V (fun x => w x / (N - 1)) / N) atTop
     (𝓝 (sInf {E | ∃ ψ, IsOneState V w ψ ∧ oneBody m V ψ + 1 / 2 * pairEnergy w ψ = E}))
