@@ -58,6 +58,21 @@ physlib_QuantumMechanics, pinned to `6a29ac2`.
 No `sorry` and no added axioms: `scripts/CheckAxioms.lean` checks every declaration in the
 library and fails unless it uses only `propext`, `Classical.choice` and `Quot.sound`.
 
+## Time of flight
+
+How a cloud expands and falls once its trap is switched off (`TimeOfFlight/`).
+
+| Result | Lean | Status |
+|---|---|---|
+| **Free fall and free flight of a wave** in any dimension: `Ψ` with the spectrum `𝓕 ψ₀` solves `iħ∂ₜΨ = -(ħ²/2m)ΔΨ - m⟨g,x⟩Ψ` and starts from `ψ₀`; gravity moves the density by `½gt²` and changes nothing else; for `t > 0` it is the Fresnel integral | `wave_solves`, `wave_fourier_zero`, `norm_wave_gravity`, `wave_eq_fresnel` (`FreeWave`) | proved; no interactions; `ψ₀` and its spectrum integrable, and `\|w\|²𝓕ψ₀` too for the wave equation |
+| **A long flight shows the momentum distribution**: with `L = ht/m`, `Lᵈ\|Ψ(½gt² + Lw, t)\|² = \|𝓕(e^{iπ\|y\|²/L}ψ₀)(w)\|²` exactly, so the picture summed over all positions is off by at most `(m/ħt)·(∫\|ψ₀\|²)^{1/2}(∫\|y\|⁴\|ψ₀\|²)^{1/2}`, and tends to it with no moment condition | `norm_sq_wave_eq`, `far_field_error`, `far_field_error_gas`, `tendsto_far_field` (`FarField`) | proved; no interactions |
+| Plancherel's theorem for the Fourier integral of a function in `L¹ ∩ L²` | `fourier_toLp_ae`, `integral_norm_sq_fourier` (`FarField`) | proved |
+| **Ideal gas released from a harmonic trap**: every level, and so a gas with any occupation of the levels, keeps its shape exactly, stretched by `√(1 + ωᵢ²t²)`. With the Bose occupation this holds at every temperature, condensate included | `scaled_solves`, `released_solves`, `norm_sq_released`, `gasDensity_eq`, `width_released`, `boseGas_released` (`TrapRelease`) | proved; no interactions, **no semiclassical approximation** |
+| Classical atoms: `Var x(t) = Var x + 2t Cov(x,v) + t² Var v`; averages over `x(t)/t` give the velocity distribution up to `K·E\|x\|/t`; any distribution `F(E)` in a trap only changes its scale; a thermal cloud is Gaussian with `σᵢ² = (k_BT/m)(1/ωᵢ² + t²)` and ends up round | `variance_flight`, `velocity_error`, `cloudDensity_eq`, `thermal_density`, `tendsto_thermal_ratio` (`Ballistic`) | proved; no collisions |
+| **Released condensate**: `n_TF(x/b)/(b₁b₂b₃)` with the velocity `(ḃᵢ/bᵢ)xᵢ` obeys the equations of an ideal fluid when `b̈ᵢ = ωᵢ²/(bᵢb₁b₂b₃)`, and `√n e^{iS}` satisfies the Gross-Pitaevskii equation up to **exactly** the quantum pressure | `continuity`, `euler`, `gross_pitaevskii_residual` (`CondensateExpansion`) | proved inside the cloud; hypotheses: the Gross-Pitaevskii equation is the starting point, and the quantum pressure is dropped with no estimate of its effect |
+| These scaling equations have one solution, for all times and in any dimension, with `∑(ḃᵢ/ωᵢ)² = 2(1 - 1/∏bⱼ)`; the interaction energy `(2/7)μN` ends up as motion | `exists_isScaling`, `IsScaling.unique`, `IsScaling.sum_sq_eq`, `IsScaling.exists_velocity` (`ScalingEquations`), `kinetic_energy`, `tendsto_kinetic_energy` (`CondensateExpansion`) | proved; same hypotheses for the energies |
+| **The aspect ratio inverts**: for any two axes with different frequencies, however close, the cloud is shorter along the tight axis until one time `t₁` and longer ever after, with a final ratio above one | `IsScaling.inversion`, `IsScaling.limit_ratio` (`ScalingEquations`), `condensate_inversion`, `condensate_final_ratio` (`CondensateExpansion`) | proved from the scaling equations, with no expansion in the aspect ratio |
+
 ## Building
 
 ```
