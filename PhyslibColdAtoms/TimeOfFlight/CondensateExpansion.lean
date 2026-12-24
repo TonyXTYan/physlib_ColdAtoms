@@ -19,8 +19,8 @@ an ideal fluid exactly, when the `bᵢ` obey `b̈ᵢ = ωᵢ²/(bᵢ b₁b₂b�
 quantum pressure `-(ħ²/2m) Δ√n`. `gross_pitaevskii_residual` says exactly how the two are related: the
 wave `√n e^{iS}` made from the scaling solution satisfies the Gross-Pitaevskii equation inside the cloud
 up to this one term. Dropping it is the approximation, both for the profile in the trap and during the
-flight. Its size is not estimated here, and at the edge of the cloud, where `Δ√n` is not bounded, it is
-not small.
+flight. At the edge of the cloud, where `Δ√n` is not bounded, it is not small. What it does to the density
+and to the size of the cloud all the same is bounded in `TimeOfFlight/QuantumPressure`.
 
 ## Key results
 
