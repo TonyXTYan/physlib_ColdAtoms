@@ -9,10 +9,15 @@ import PhyslibColdAtoms.BoseGas.SaturatedNumber
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
 import PhyslibColdAtoms.Condensate.Bogoliubov
+import PhyslibColdAtoms.Condensate.BoxSum
+import PhyslibColdAtoms.Condensate.DepletedDensity
+import PhyslibColdAtoms.Condensate.Depletion
 import PhyslibColdAtoms.Condensate.GrossPitaevskii
+import PhyslibColdAtoms.Condensate.GroundEnergy
 import PhyslibColdAtoms.Condensate.Linearised
 import PhyslibColdAtoms.Condensate.ManyAtoms
 import PhyslibColdAtoms.Condensate.PairHamiltonian
+import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
