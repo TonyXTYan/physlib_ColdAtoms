@@ -34,8 +34,8 @@ can be summed over all `l`.
 potential cut at `R` grow at the edge for all `k ≤ κ ≤ 1/R`. `SixTail.of_pWave` gets the last one
 from one p-wave without a zero, `SixTail.of_scatteringLength` from the scattering length of the cut
 potential, `SixTail.of_nonneg` from repulsion inside `R`; `NodeCount` treats waves with zeros. The constants `680` and `683` are not
-sharp. The amplitude is taken as the partial-wave series; each term is read off from a wave that is
-the free one far away (`LongTail.tendsto_radial_sub`).
+sharp. The amplitude is defined here as the partial-wave series; `WaveInSpace` and `WaveFarAway` show
+that this series is the scattering wave of the two atoms in space, without the conditions on growth.
 -/
 
 namespace PhyslibColdAtoms.Scattering
