@@ -27,8 +27,8 @@ for a finite range as well as for a `1/r⁶` tail, at any energy.
 
 ## Hypotheses
 
-That no other wave has this form far away is not shown. Of the potential only `|U| ≤ D/r⁶` from some
-distance on is used, and that it is bounded outside the core.
+Of the potential only `|U| ≤ D/r⁶` from some distance on is used, and that it is bounded outside the
+core. `OnlyWave` shows that no other wave has this form far away.
 -/
 
 namespace PhyslibColdAtoms.Scattering

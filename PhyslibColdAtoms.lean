@@ -42,8 +42,10 @@ import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
+import PhyslibColdAtoms.Scattering.AverageByParts
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.Directions
+import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.FreeEnvelope
@@ -61,6 +63,7 @@ import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NodeCount
+import PhyslibColdAtoms.Scattering.OnlyWave
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
 import PhyslibColdAtoms.Scattering.PacketBell
@@ -68,6 +71,7 @@ import PhyslibColdAtoms.Scattering.PacketScattering
 import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PlaneWave
+import PhyslibColdAtoms.Scattering.RadialUnique
 import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ReducedMass
 import PhyslibColdAtoms.Scattering.RegularSolution
@@ -81,6 +85,9 @@ import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.WaveFarAway
 import PhyslibColdAtoms.Scattering.WaveInSpace
+import PhyslibColdAtoms.Scattering.WaveUnique
+import PhyslibColdAtoms.Scattering.WeakRadial
+import PhyslibColdAtoms.Scattering.WeakWave
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.PairCollisions
