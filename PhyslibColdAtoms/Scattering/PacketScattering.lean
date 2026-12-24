@@ -456,11 +456,11 @@ lemma turnedOp_potentialOp (hσ : ∀ r, W (σ r) = W r) (f : Packet S) :
     with r a b d g
   rw [a, b, d, g, hσ]
 
-lemma integral_turn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (g : S → F) :
+lemma integral_turned {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (g : S → F) :
     ∫ k, g (σ k) = ∫ k, g k :=
   σ.measurePreserving.integral_comp σ.toHomeomorph.measurableEmbedding g
 
-lemma integrable_turn {F : Type*} [NormedAddCommGroup F] {g : S → F} (hg : Integrable g) :
+lemma integrable_turned {F : Type*} [NormedAddCommGroup F] {g : S → F} (hg : Integrable g) :
     Integrable fun k => g (σ k) := σ.measurePreserving.integrable_comp_of_integrable hg
 
 lemma coeFn_turned_sub (f : Packet S) :
@@ -472,13 +472,13 @@ lemma coeFn_turned_sub (f : Packet S) :
 lemma integral_free_turned_sub (hω : Measurable ω) (hσω : ∀ k, ω (σ k) = ω k) (h1 : Integrable φ)
     (s : ℝ) : ∫ k, freePhase ω s k * (turnedOp σ φ - φ : Packet S) k = 0 := by
   have i3 := integrable_freePhase_mul hω h1 s
-  have i4 := integrable_turn σ i3
+  have i4 := integrable_turned σ i3
   have e3 : ∫ k, freePhase ω s k * (turnedOp σ φ - φ : Packet S) k =
       ∫ k, (freePhase ω s (σ k) * φ (σ k) - freePhase ω s k * φ k) := by
     refine integral_congr_ae ?_
     filter_upwards [coeFn_turned_sub σ φ] with k e
     rw [e, mul_sub, freePhase, freePhase, hσω]
-  rw [e3, integral_sub i4 i3, integral_turn σ fun k => freePhase ω s k * φ k, sub_self]
+  rw [e3, integral_sub i4 i3, integral_turned σ fun k => freePhase ω s k * φ k, sub_self]
 
 /-- Its first moment is at most twice that of the packet. -/
 lemma turned_sub_moment (hk : Integrable fun k => ‖k‖ * ‖φ k‖) :
@@ -486,7 +486,7 @@ lemma turned_sub_moment (hk : Integrable fun k => ‖k‖ * ‖φ k‖) :
       ∫ k, ‖k‖ * ‖(turnedOp σ φ - φ : Packet S) k‖ ≤ 2 * ∫ k, ‖k‖ * ‖φ k‖ := by
   have eφ := coeFn_turned_sub σ φ
   have i2 : Integrable fun k => ‖k‖ * ‖φ (σ k)‖ := by
-    simpa only [LinearIsometryEquiv.norm_map] using integrable_turn σ hk
+    simpa only [LinearIsometryEquiv.norm_map] using integrable_turned σ hk
   have hb : ∀ᵐ k, ‖k‖ * ‖(turnedOp σ φ - φ : Packet S) k‖ ≤ ‖k‖ * ‖φ (σ k)‖ + ‖k‖ * ‖φ k‖ := by
     filter_upwards [eφ] with k e
     rw [e, ← mul_add]
@@ -499,7 +499,7 @@ lemma turned_sub_moment (hk : Integrable fun k => ‖k‖ * ‖φ k‖) :
       filter_upwards [hb] with k e
       rwa [Real.norm_of_nonneg (by positivity)])
   have e2 : ∫ k, ‖k‖ * ‖φ (σ k)‖ = ∫ k, ‖k‖ * ‖φ k‖ := by
-    simpa only [LinearIsometryEquiv.norm_map] using integral_turn σ fun k => ‖k‖ * ‖φ k‖
+    simpa only [LinearIsometryEquiv.norm_map] using integral_turned σ fun k => ‖k‖ * ‖φ k‖
   refine ⟨hi, (integral_mono_ae hi (i2.add hk) hb).trans (le_of_eq ?_)⟩
   rw [integral_add' i2 hk, e2]
   ring
@@ -517,7 +517,7 @@ theorem norm_anisotropy_le (h : IsWave ħ (freeMotion ω hω) (potentialOp W hW 
     (turnedOp_freeMotion σ hσω) (turnedOp_potentialOp σ hσW) ht).trans
     (integral_const_bound hħ ht (continuous_norm_potential _) fun s => ?_)
   have hχ : Integrable (turnedOp σ φ - φ : Packet S) :=
-    ((integrable_turn σ h1).sub h1).congr (coeFn_turned_sub σ φ).symm
+    ((integrable_turned σ h1).sub h1).congr (coeFn_turned_sub σ φ).symm
   obtain ⟨hχk, hM⟩ := turned_sub_moment σ hk
   refine (norm_potentialOp_free_le hχ hχk hr s (integral_free_turned_sub σ hω hσω h1 s)).trans ?_
   calc _ ≤ 2 * Real.pi * (2 * ∫ k, ‖k‖ * ‖φ k‖) * Real.sqrt (∫ r, W r ^ 2 * ‖r‖ ^ 2) := by gcongr

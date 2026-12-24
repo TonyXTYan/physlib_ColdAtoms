@@ -51,11 +51,11 @@ open scoped ComplexConjugate
 /-! ## A. One value of the offset -/
 
 /-- How much more often than not an atom from the first momentum leaves the pulse in it. -/
-noncomputable def bias (U : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
+noncomputable def pulseBias (U : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   Complex.normSq (U 0 0) - Complex.normSq (U 1 0)
 
 /-- How the pulse turns the coherence of the two momenta into a difference of the outcomes. -/
-noncomputable def turn (U : Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
+noncomputable def pulseTurn (U : Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
   conj (U 0 0) * U 0 1 - conj (U 1 0) * U 1 1
 
 lemma outProb_selectedPair (U V : Matrix (Fin 2) (Fin 2) ℂ) (u w : ℂ) (i j : Fin 2) :
@@ -120,67 +120,67 @@ lemma sum_outProb (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matri
 /-- The correlation of one offset, times its weight. -/
 lemma corr_outProb (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ)
     (u w : ℂ) : corr (outProb U V (selectedPair u w)) =
-      bias U * bias V * (Complex.normSq u + Complex.normSq w) +
-        2 * (turn U * turn V * (conj u * w)).re := by
+      pulseBias U * pulseBias V * (Complex.normSq u + Complex.normSq w) +
+        2 * (pulseTurn U * pulseTurn V * (conj u * w)).re := by
   obtain ⟨a1, a2, a3, -⟩ := column_facts hU
   obtain ⟨b1, b2, b3, -⟩ := column_facts hV
-  have hA : Complex.normSq (U 0 1) - Complex.normSq (U 1 1) = -bias U := by rw [bias]; linarith
-  have hB : Complex.normSq (V 0 1) - Complex.normSq (V 1 1) = -bias V := by rw [bias]; linarith
+  have hA : Complex.normSq (U 0 1) - Complex.normSq (U 1 1) = -pulseBias U := by rw [pulseBias]; linarith
+  have hB : Complex.normSq (V 0 1) - Complex.normSq (V 1 1) = -pulseBias V := by rw [pulseBias]; linarith
   simp only [corr, outProb_selectedPair, normSq_two, Complex.normSq_mul]
   have h : (conj (U 0 0 * V 0 0 * u) * (U 0 1 * V 0 1 * w)).re +
       (conj (U 1 0 * V 1 0 * u) * (U 1 1 * V 1 1 * w)).re -
       (conj (U 0 0 * V 1 0 * u) * (U 0 1 * V 1 1 * w)).re -
-      (conj (U 1 0 * V 0 0 * u) * (U 1 1 * V 0 1 * w)).re = (turn U * turn V * (conj u * w)).re := by
+      (conj (U 1 0 * V 0 0 * u) * (U 1 1 * V 0 1 * w)).re = (pulseTurn U * pulseTurn V * (conj u * w)).re := by
     simp only [← Complex.add_re, ← Complex.sub_re]
     congr 1
-    simp only [map_mul, turn]
+    simp only [map_mul, pulseTurn]
     ring
   have h' : (Complex.normSq (U 0 1) - Complex.normSq (U 1 1)) *
-      (Complex.normSq (V 0 1) - Complex.normSq (V 1 1)) = bias U * bias V := by rw [hA, hB]; ring
+      (Complex.normSq (V 0 1) - Complex.normSq (V 1 1)) = pulseBias U * pulseBias V := by rw [hA, hB]; ring
   rw [← h]
-  simp only [bias] at h' ⊢
+  simp only [pulseBias] at h' ⊢
   linear_combination Complex.normSq w * h'
 
 /-- `|turn|² + bias² = 1`: what a pulse does not turn into a difference it leaves as a bias. -/
 lemma normSq_turn_add (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) :
-    Complex.normSq (turn U) + bias U ^ 2 = 1 := by
+    Complex.normSq (pulseTurn U) + pulseBias U ^ 2 = 1 := by
   obtain ⟨a1, a2, a3, a4⟩ := column_facts hU
-  have e : turn U = 2 * (conj (U 0 0) * U 0 1) := by rw [turn]; linear_combination -a4
-  rw [e, Complex.normSq_mul, Complex.normSq_mul, Complex.normSq_conj, bias]
+  have e : pulseTurn U = 2 * (conj (U 0 0) * U 0 1) := by rw [pulseTurn]; linear_combination -a4
+  rw [e, Complex.normSq_mul, Complex.normSq_mul, Complex.normSq_conj, pulseBias]
   have h2 : Complex.normSq 2 = 4 := by norm_num [Complex.normSq_apply]
   have h3 : Complex.normSq (U 0 1) = 1 - Complex.normSq (U 0 0) := by linarith
   have h4 : Complex.normSq (U 1 0) = 1 - Complex.normSq (U 0 0) := by linarith
   rw [h2, h3, h4]
   ring
 
-lemma abs_bias_le (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : |bias U| ≤ 1 := by
+lemma abs_bias_le (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : |pulseBias U| ≤ 1 := by
   have := normSq_turn_add hU
-  exact (sq_le_one_iff_abs_le_one _).1 (by nlinarith [Complex.normSq_nonneg (turn U)])
+  exact (sq_le_one_iff_abs_le_one _).1 (by nlinarith [Complex.normSq_nonneg (pulseTurn U)])
 
-lemma norm_turn_le (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : ‖turn U‖ ≤ 1 := by
+lemma norm_turn_le (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : ‖pulseTurn U‖ ≤ 1 := by
   have := normSq_turn_add hU
   rw [Complex.normSq_eq_norm_sq] at this
-  exact (sq_le_one_iff₀ (norm_nonneg _)).1 (by nlinarith [sq_nonneg (bias U)])
+  exact (sq_le_one_iff₀ (norm_nonneg _)).1 (by nlinarith [sq_nonneg (pulseBias U)])
 
 end Unitary
 
 lemma conj_ph' (φ : ℝ) : conj (ph φ) = ph (-φ) := conj_ph φ
 
 /-- An ideal `π/2` pulse has no bias. -/
-@[simp] lemma bias_splitter (φ : ℝ) : bias (splitter φ) = 0 := by
-  simp [bias, splitter, Complex.normSq_mul, normSq_ph]
+@[simp] lemma bias_splitter (φ : ℝ) : pulseBias (splitter φ) = 0 := by
+  simp [pulseBias, splitter, Complex.normSq_mul, normSq_ph]
 
 /-- An ideal `π/2` pulse turns the whole coherence into a difference of the outcomes. -/
-@[simp] lemma turn_splitter (φ : ℝ) : turn (splitter φ) = -(Complex.I * ph (-φ)) := by
+@[simp] lemma turn_splitter (φ : ℝ) : pulseTurn (splitter φ) = -(Complex.I * ph (-φ)) := by
   have h2 : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * ((Real.sqrt 2 / 2 : ℝ) : ℂ) = 1 / 2 := by
     rw [← Complex.ofReal_mul, half_sq]; norm_num
-  simp only [turn, splitter, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [pulseTurn, splitter, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val', Matrix.cons_val_fin_one, map_neg, map_mul, Complex.conj_ofReal, conj_ph',
     Complex.conj_I]
   linear_combination (-(2 * Complex.I * ph (-φ))) * h2
 
 lemma turn_splitter_mul (φA φB : ℝ) :
-    turn (splitter φA) * turn (splitter φB) = -ph (-(φA + φB)) := by
+    pulseTurn (splitter φA) * pulseTurn (splitter φB) = -ph (-(φA + φB)) := by
   rw [turn_splitter, turn_splitter, neg_add, ph_add]
   linear_combination (ph (-φA) * ph (-φB)) * Complex.I_sq
 
@@ -251,8 +251,8 @@ theorem packetCorr_pulses (hU : ∀ x, U x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
     (mU : ∀ i j, AEStronglyMeasurable (fun x => U x i j) ν)
     (mV : ∀ i j, AEStronglyMeasurable (fun x => V x i j) ν) (hu : MemLp u 2 ν)
     (hw : MemLp w 2 ν) : packetCorr ν U V u w =
-      (∫ x, (bias (U x) * bias (V x) * (‖u x‖ ^ 2 + ‖w x‖ ^ 2) +
-        2 * (turn (U x) * turn (V x) * (conj (u x) * w x)).re) ∂ν) / branchWeight ν u w := by
+      (∫ x, (pulseBias (U x) * pulseBias (V x) * (‖u x‖ ^ 2 + ‖w x‖ ^ 2) +
+        2 * (pulseTurn (U x) * pulseTurn (V x) * (conj (u x) * w x)).re) ∂ν) / branchWeight ν u w := by
   have hi := integrable_outProb hU hV mU mV hu hw
   simp only [packetCorr, corr, packetTable, ← add_div, ← sub_div]
   have i1 : Integrable (fun x => outProb (U x) (V x) (selectedPair (u x) (w x)) 0 0 +
@@ -526,8 +526,8 @@ theorem abs_packetCorr_sub_le (hU : ∀ x, U x ∈ Matrix.unitaryGroup (Fin 2) �
     (mU : ∀ i j, AEStronglyMeasurable (fun x => U x i j) ν)
     (mV : ∀ i j, AEStronglyMeasurable (fun x => V x i j) ν) (hu : MemLp u 2 ν)
     (hw : MemLp w 2 ν) (h0 : 0 < branchWeight ν u w) {φA φB ζ δ : ℝ}
-    (hζ : ∀ x, |bias (U x) * bias (V x)| ≤ ζ)
-    (hδ : ∀ x, ‖turn (U x) * turn (V x) - turn (splitter φA) * turn (splitter φB)‖ ≤ δ) :
+    (hζ : ∀ x, |pulseBias (U x) * pulseBias (V x)| ≤ ζ)
+    (hδ : ∀ x, ‖pulseTurn (U x) * pulseTurn (V x) - pulseTurn (splitter φA) * pulseTurn (splitter φB)‖ ≤ δ) :
     |packetCorr ν U V u w - packetCorr ν (fun _ => splitter φA) (fun _ => splitter φB) u w| ≤
       ζ + δ := by
   have hi := integrable_outProb hU hV mU mV hu hw
@@ -538,8 +538,8 @@ theorem abs_packetCorr_sub_le (hU : ∀ x, U x ∈ Matrix.unitaryGroup (Fin 2) �
   have int : ∀ {U V : X → Matrix (Fin 2) (Fin 2) ℂ}, (∀ x, U x ∈ Matrix.unitaryGroup (Fin 2) ℂ) →
       (∀ x, V x ∈ Matrix.unitaryGroup (Fin 2) ℂ) →
       (∀ i j, Integrable (fun x => outProb (U x) (V x) (selectedPair (u x) (w x)) i j) ν) →
-      Integrable (fun x => bias (U x) * bias (V x) * (‖u x‖ ^ 2 + ‖w x‖ ^ 2) +
-        2 * (turn (U x) * turn (V x) * (conj (u x) * w x)).re) ν := fun {U V} hU hV hi => by
+      Integrable (fun x => pulseBias (U x) * pulseBias (V x) * (‖u x‖ ^ 2 + ‖w x‖ ^ 2) +
+        2 * (pulseTurn (U x) * pulseTurn (V x) * (conj (u x) * w x)).re) ν := fun {U V} hU hV hi => by
     refine ((((hi 0 0).add (hi 1 1)).sub (hi 0 1)).sub (hi 1 0)).congr (ae_of_all _ fun x => ?_)
     have := corr_outProb (hU x) (hV x) (u x) (w x)
     simp only [corr, Complex.normSq_eq_norm_sq] at this
@@ -552,23 +552,23 @@ theorem abs_packetCorr_sub_le (hU : ∀ x, U x ∈ Matrix.unitaryGroup (Fin 2) �
   refine norm_integral_le_of_norm_le ((integrable_weight hu hw).const_mul _) (ae_of_all _ fun x => ?_)
   set N := ‖u x‖ ^ 2 + ‖w x‖ ^ 2 with hN
   have hN0 : 0 ≤ N := by positivity
-  have e : bias (U x) * bias (V x) * N + 2 * (turn (U x) * turn (V x) * (conj (u x) * w x)).re -
-      (bias (splitter φA) * bias (splitter φB) * N +
-        2 * (turn (splitter φA) * turn (splitter φB) * (conj (u x) * w x)).re) =
-      bias (U x) * bias (V x) * N + 2 * ((turn (U x) * turn (V x) -
-        turn (splitter φA) * turn (splitter φB)) * (conj (u x) * w x)).re := by
+  have e : pulseBias (U x) * pulseBias (V x) * N + 2 * (pulseTurn (U x) * pulseTurn (V x) * (conj (u x) * w x)).re -
+      (pulseBias (splitter φA) * pulseBias (splitter φB) * N +
+        2 * (pulseTurn (splitter φA) * pulseTurn (splitter φB) * (conj (u x) * w x)).re) =
+      pulseBias (U x) * pulseBias (V x) * N + 2 * ((pulseTurn (U x) * pulseTurn (V x) -
+        pulseTurn (splitter φA) * pulseTurn (splitter φB)) * (conj (u x) * w x)).re := by
     rw [sub_mul, Complex.sub_re, bias_splitter]; ring
   rw [e, Real.norm_eq_abs]
   refine (abs_add_le _ _).trans ?_
   rw [add_mul, abs_mul _ N, abs_of_nonneg hN0]
   refine add_le_add (mul_le_mul_of_nonneg_right (hζ x) hN0) ?_
   rw [abs_mul, abs_two]
-  have h1 := (Complex.abs_re_le_norm ((turn (U x) * turn (V x) -
-        turn (splitter φA) * turn (splitter φB)) * (conj (u x) * w x)))
+  have h1 := (Complex.abs_re_le_norm ((pulseTurn (U x) * pulseTurn (V x) -
+        pulseTurn (splitter φA) * pulseTurn (splitter φB)) * (conj (u x) * w x)))
   rw [norm_mul, norm_mul, RCLike.norm_conj] at h1
   have h2 : 2 * (‖u x‖ * ‖w x‖) ≤ N := by nlinarith [sq_nonneg (‖u x‖ - ‖w x‖)]
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans (hδ x)
-  calc _ ≤ 2 * (‖turn (U x) * turn (V x) - turn (splitter φA) * turn (splitter φB)‖ *
+  calc _ ≤ 2 * (‖pulseTurn (U x) * pulseTurn (V x) - pulseTurn (splitter φA) * pulseTurn (splitter φB)‖ *
         (‖u x‖ * ‖w x‖)) := by linarith
     _ ≤ 2 * (δ * (‖u x‖ * ‖w x‖)) := by have := hδ x; gcongr
     _ = δ * (2 * (‖u x‖ * ‖w x‖)) := by ring
@@ -603,7 +603,7 @@ lemma rabiFreq_bounds (hΩ : 0 < Ω) (Δ : ℝ) :
     nlinarith [sq_nonneg (Δ ^ 2 / (2 * Ω))]
 
 /-- The bias of a square pulse. -/
-lemma bias_pulse (hΩ : 0 < Ω) (Δ φ t : ℝ) : bias (pulse Ω Δ φ t) =
+lemma bias_pulse (hΩ : 0 < Ω) (Δ φ t : ℝ) : pulseBias (pulse Ω Δ φ t) =
     Real.cos (rabiFreq Ω Δ * t) + 2 * (Δ / rabiFreq Ω Δ) ^ 2 *
       Real.sin (rabiFreq Ω Δ * t / 2) ^ 2 := by
   have hW : Ω ^ 2 + Δ ^ 2 ≠ 0 := by positivity
@@ -619,22 +619,22 @@ lemma bias_pulse (hΩ : 0 < Ω) (Δ φ t : ℝ) : bias (pulse Ω Δ φ t) =
       Complex.normSq_I, normSq_ph, Complex.normSq_ofReal]
     ring
   have h2 := (column_facts (pulse_mem_unitaryGroup φ t hW)).1
-  rw [bias, e]
+  rw [pulseBias, e]
   have h3 : Complex.normSq (pulse Ω Δ φ t 0 0) = 1 - Complex.normSq (pulse Ω Δ φ t 1 0) := by
     linarith
   rw [h3, h1]
   linear_combination -2 * Real.sin (rabiFreq Ω Δ * t / 2) ^ 2 * hr
 
 /-- The turn of a square pulse. The second term is a shift of the laser phase by the detuning. -/
-lemma turn_pulse (Ω Δ φ t : ℝ) : turn (pulse Ω Δ φ t) =
-    turn (splitter φ) * (((Ω / rabiFreq Ω Δ * Real.sin (rabiFreq Ω Δ * t) : ℝ) : ℂ) +
+lemma turn_pulse (Ω Δ φ t : ℝ) : pulseTurn (pulse Ω Δ φ t) =
+    pulseTurn (splitter φ) * (((Ω / rabiFreq Ω Δ * Real.sin (rabiFreq Ω Δ * t) : ℝ) : ℂ) +
       ((2 * (Ω / rabiFreq Ω Δ) * (Δ / rabiFreq Ω Δ) * Real.sin (rabiFreq Ω Δ * t / 2) ^ 2 : ℝ) : ℂ) *
         Complex.I) := by
   have e : Real.sin (rabiFreq Ω Δ * t) =
       2 * Real.sin (rabiFreq Ω Δ * t / 2) * Real.cos (rabiFreq Ω Δ * t / 2) := by
     rw [← Real.sin_two_mul]; congr 1; ring
   rw [e, turn_splitter]
-  simp only [turn, pulse, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [pulseTurn, pulse, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val', Matrix.cons_val_fin_one, pc, ps, map_neg, map_mul, map_sub, Complex.conj_I,
     Complex.conj_ofReal, conj_ph']
   push_cast
@@ -642,7 +642,7 @@ lemma turn_pulse (Ω Δ φ t : ℝ) : turn (pulse Ω Δ φ t) =
 
 /-- **A detuned `π/2` pulse has a small bias**, of second order in `Δ/Ω`. -/
 theorem abs_bias_pulse_le (hΩ : 0 < Ω) (ht : Ω * t = Real.pi / 2) (Δ φ : ℝ) :
-    |bias (pulse Ω Δ φ t)| ≤ 3 * (Δ / Ω) ^ 2 := by
+    |pulseBias (pulse Ω Δ φ t)| ≤ 3 * (Δ / Ω) ^ 2 := by
   obtain ⟨h1, h2⟩ := rabiFreq_bounds hΩ Δ
   have hW : 0 < rabiFreq Ω Δ := hΩ.trans_le h1
   have ht0 : 0 < t := by by_contra h; nlinarith [Real.pi_pos]
@@ -669,12 +669,12 @@ theorem abs_bias_pulse_le (hΩ : 0 < Ω) (ht : Ω * t = Real.pi / 2) (Δ φ : �
 /-- **A detuned `π/2` pulse turns the coherence almost like the ideal one**: the difference is of
 first order in `Δ/Ω`. -/
 theorem norm_turn_pulse_sub_le (hΩ : 0 < Ω) (ht : Ω * t = Real.pi / 2) (Δ φ : ℝ) :
-    ‖turn (pulse Ω Δ φ t) - turn (splitter φ)‖ ≤ 2 * |Δ / Ω| + 2 * (Δ / Ω) ^ 2 := by
+    ‖pulseTurn (pulse Ω Δ φ t) - pulseTurn (splitter φ)‖ ≤ 2 * |Δ / Ω| + 2 * (Δ / Ω) ^ 2 := by
   obtain ⟨h1, h2⟩ := rabiFreq_bounds hΩ Δ
   set W := rabiFreq Ω Δ with hWdef
   have hW : 0 < W := hΩ.trans_le h1
   have ht0 : 0 < t := by by_contra h; nlinarith [Real.pi_pos]
-  have n1 : ‖turn (splitter φ)‖ = 1 := by
+  have n1 : ‖pulseTurn (splitter φ)‖ = 1 := by
     rw [turn_splitter, norm_neg, norm_mul, Complex.norm_I, norm_ph, one_mul]
   have hx : W - Ω ≤ Δ ^ 2 / (2 * Ω) := by linarith
   have b1 : 1 - Ω / W ≤ (Δ / Ω) ^ 2 / 2 := by
@@ -755,20 +755,20 @@ theorem abs_packetCorr_detuned_le (hu : MemLp u 2 ν) (hw : MemLp w 2 ν)
       (mul_le_mul_of_nonneg_left (rsq hB (dB x)) (by norm_num))
     calc _ ≤ 3 * rA ^ 2 * (3 * rB ^ 2) := mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
       _ = _ := by ring
-  · set a := turn (pulse ΩA (ΔA x) φA tA)
-    set b := turn (pulse ΩB (ΔB x) φB tB)
-    have h1 : ‖a - turn (splitter φA)‖ ≤ 2 * rA + 2 * rA ^ 2 :=
+  · set a := pulseTurn (pulse ΩA (ΔA x) φA tA)
+    set b := pulseTurn (pulse ΩB (ΔB x) φB tB)
+    have h1 : ‖a - pulseTurn (splitter φA)‖ ≤ 2 * rA + 2 * rA ^ 2 :=
       (norm_turn_pulse_sub_le hA hAt (ΔA x) φA).trans
         (add_le_add (mul_le_mul_of_nonneg_left (ratio hA (dA x)) two_pos.le)
           (mul_le_mul_of_nonneg_left (rsq hA (dA x)) two_pos.le))
-    have h2 : ‖b - turn (splitter φB)‖ ≤ 2 * rB + 2 * rB ^ 2 :=
+    have h2 : ‖b - pulseTurn (splitter φB)‖ ≤ 2 * rB + 2 * rB ^ 2 :=
       (norm_turn_pulse_sub_le hB hBt (ΔB x) φB).trans
         (add_le_add (mul_le_mul_of_nonneg_left (ratio hB (dB x)) two_pos.le)
           (mul_le_mul_of_nonneg_left (rsq hB (dB x)) two_pos.le))
-    have n1 : ‖turn (splitter φA)‖ ≤ 1 := norm_turn_le (splitter_mem_unitaryGroup φA)
+    have n1 : ‖pulseTurn (splitter φA)‖ ≤ 1 := norm_turn_le (splitter_mem_unitaryGroup φA)
     have n2 : ‖b‖ ≤ 1 := norm_turn_le (uni hB _ _ _)
-    have e : a * b - turn (splitter φA) * turn (splitter φB) =
-        (a - turn (splitter φA)) * b + turn (splitter φA) * (b - turn (splitter φB)) := by ring
+    have e : a * b - pulseTurn (splitter φA) * pulseTurn (splitter φB) =
+        (a - pulseTurn (splitter φA)) * b + pulseTurn (splitter φA) * (b - pulseTurn (splitter φB)) := by ring
     rw [e]
     refine (norm_add_le _ _).trans ?_
     rw [norm_mul, norm_mul]
