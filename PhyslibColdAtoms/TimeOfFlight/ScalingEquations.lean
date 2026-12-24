@@ -32,6 +32,7 @@ their solution, in any number of dimensions. No smallness of an aspect ratio is 
 * `IsScaling.inversion` : **the aspect ratio inverts**. If `ωⱼ < ωᵢ`, the cloud starts out shorter along
   `i`, the two lengths `bᵢ/ωᵢ` and `bⱼ/ωⱼ` are equal at exactly one time, and from then on the cloud
   is longer along `i`. `IsScaling.limit_ratio` : their ratio tends to a limit above one.
+* `IsScaling.speed_div_mono` : the speeds `ḃᵢ/ωᵢ` are ordered like the frequencies at all times.
 * `isScaling_tube` : for an infinitely long tube, `b = √(1 + ω²t²)` across and `1` along.
 -/
 
@@ -773,6 +774,24 @@ theorem IsScaling.eq_of_eq {ω : Fin d → ℝ} {b v : ℝ → Fin d → ℝ} (h
       pos := fun t k => h.pos t _ }
   have := congrFun (congrFun (h.unique h₁).1 t) i
   simpa [σ] using this
+
+/-- **The tight axis is the fast one**: in units of the trap frequencies the speeds `ḃᵢ/ωᵢ` are ordered
+like the frequencies at every time, before and after the lengths have crossed. -/
+theorem IsScaling.speed_div_mono {ω : Fin d → ℝ} {b v : ℝ → Fin d → ℝ} (h : IsScaling ω b v)
+    (hω : ∀ i, 0 < ω i) {i j : Fin d} (hij : ω j ≤ ω i) {t : ℝ} (ht : 0 ≤ t) :
+    v t j / ω j ≤ v t i / ω i := by
+  rcases hij.eq_or_lt with he | hlt
+  · have hb : (fun t => b t i) = fun t => b t j := funext fun t => h.eq_of_eq he.symm t
+    have hv : v t i = v t j := (h.deriv t i).unique (by rw [hb]; exact h.deriv t j)
+    rw [hv, he]
+  · obtain ⟨t₁, h1, hl, he⟩ := (h.pair hω hlt).exists_meet
+    rcases le_total t t₁ with h2 | h2
+    · rcases ht.eq_or_lt with rfl | h0
+      · simp [h.rest]
+      · exact ((h.pair hω hlt).slope_neg h0 fun s hs => hl s ⟨hs.1.le, hs.2.trans_le h2⟩).le
+    · obtain ⟨δ, hδ, hgap⟩ :=
+        (h.pair hω hlt).gap_after h1 hl he fun t ht => h.energy_after hω j h1.le ht
+      exact sub_nonneg.1 (hδ.le.trans (hgap t h2).2)
 
 /-- **An infinitely long tube**, with no confinement along the third axis, expands across as
 `√(1 + ω²t²)` and not at all along. -/

@@ -6,6 +6,7 @@ import PhyslibColdAtoms.BoseGas.Occupation
 import PhyslibColdAtoms.BoseGas.OccupationStates
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
+import PhyslibColdAtoms.Condensate.AxisVirial
 import PhyslibColdAtoms.Condensate.Bogoliubov
 import PhyslibColdAtoms.Condensate.GrossPitaevskii
 import PhyslibColdAtoms.Condensate.Linearised
@@ -27,8 +28,12 @@ import PhyslibColdAtoms.Trap.Counting
 import PhyslibColdAtoms.Trap.Levels
 import PhyslibColdAtoms.TimeOfFlight.Ballistic
 import PhyslibColdAtoms.TimeOfFlight.CondensateExpansion
+import PhyslibColdAtoms.TimeOfFlight.ExpansionRates
 import PhyslibColdAtoms.TimeOfFlight.FarField
 import PhyslibColdAtoms.TimeOfFlight.FreeWave
+import PhyslibColdAtoms.TimeOfFlight.MomentEquations
+import PhyslibColdAtoms.TimeOfFlight.QuantumPressure
 import PhyslibColdAtoms.TimeOfFlight.Rescale
 import PhyslibColdAtoms.TimeOfFlight.ScalingEquations
 import PhyslibColdAtoms.TimeOfFlight.TrapRelease
+import PhyslibColdAtoms.TimeOfFlight.Virial
