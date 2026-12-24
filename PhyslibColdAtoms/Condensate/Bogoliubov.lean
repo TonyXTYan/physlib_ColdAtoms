@@ -309,8 +309,8 @@ theorem bdg_nontrivial_iff {e w : ℝ} :
 /-- Weights of the Bogoliubov transformation, `u² = ((ε + gn)/E + 1)/2`. -/
 noncomputable def uAmp (m G k : ℝ) : ℝ := √(((kinetic m k + G) / energy m G k + 1) / 2)
 
-/-- `v² = ((ε + gn)/E - 1)/2`. It is usually read as the mean number of atoms in mode `k` at zero
-temperature; that reading is not proved here. -/
+/-- `v² = ((ε + gn)/E - 1)/2`. It is the mean number of atoms in mode `k` at zero temperature, which is
+proved in `Depletion.meanNumber_eq`. -/
 noncomputable def vAmp (m G k : ℝ) : ℝ := √(((kinetic m k + G) / energy m G k - 1) / 2)
 
 theorem energy_le (hm : 0 < m) (hG : 0 ≤ G) (k : ℝ) : energy m G k ≤ kinetic m k + G := by
