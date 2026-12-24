@@ -1,8 +1,16 @@
 import PhyslibColdAtoms.BoseGas.CriticalTemperature
+import PhyslibColdAtoms.BoseGas.GrandCanonical
+import PhyslibColdAtoms.BoseGas.ManyBosons
+import PhyslibColdAtoms.BoseGas.MaximumEntropy
 import PhyslibColdAtoms.BoseGas.Occupation
+import PhyslibColdAtoms.BoseGas.OccupationStates
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
 import PhyslibColdAtoms.Condensate.Bogoliubov
+import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
+import PhyslibColdAtoms.Condensate.ThomasFermiError
+import PhyslibColdAtoms.Trap.AllLevels
+import PhyslibColdAtoms.Trap.Completeness
 import PhyslibColdAtoms.Trap.Counting
 import PhyslibColdAtoms.Trap.Levels
