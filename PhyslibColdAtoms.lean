@@ -2,6 +2,10 @@ import PhyslibColdAtoms.BoseGas.CriticalTemperature
 import PhyslibColdAtoms.BoseGas.Occupation
 import PhyslibColdAtoms.BoseGas.TrapCondensation
 import PhyslibColdAtoms.BoseGas.ZetaSum
+import PhyslibColdAtoms.Condensate.GrossPitaevskii
+import PhyslibColdAtoms.Condensate.Linearised
+import PhyslibColdAtoms.Condensate.ManyAtoms
+import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.Bogoliubov
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Scattering.Coupling
