@@ -3,7 +3,7 @@ Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhyslibColdAtoms.Scattering.Examples
-import PhyslibColdAtoms.Scattering.RegularWave
+import PhyslibColdAtoms.Scattering.RegularSolution
 import PhyslibColdAtoms.Scattering.Statistics
 
 /-!
@@ -102,198 +102,37 @@ namespace ShortRange
 
 variable (S : ShortRange)
 
-/-- Initial data of the wave: `1` without a core, `∫_c^r t⁻⁴ dt` with one, so that it vanishes at
-the core. -/
-noncomputable def pStart (r : ℝ) : ℝ :=
-  if S.core = 0 then 1 else ∫ t in S.core..r, (max t S.core ^ 4)⁻¹
-
-/-- `r⁴v'` at the start. -/
-noncomputable def pFluxStart : ℝ := if S.core = 0 then 0 else 1
-
-lemma continuous_inv_max (h : S.core ≠ 0) : Continuous fun t : ℝ => (max t S.core ^ 4)⁻¹ := by
-  have h0 : 0 < S.core := S.core_nonneg.lt_of_ne' h
-  exact (by fun_prop : Continuous fun t : ℝ => max t S.core ^ 4).inv₀ fun t =>
-    (pow_pos (h0.trans_le (le_max_right _ _)) 4).ne'
-
-lemma hasDerivAt_pStart {r : ℝ} (hr : S.core ≤ r) :
-    HasDerivAt S.pStart (S.pFluxStart / r ^ 4) r := by
-  by_cases h : S.core = 0
-  · have e : S.pStart = fun _ => 1 := funext fun r => ite_eq_left h
-    rw [e, pFluxStart, ite_eq_left h, zero_div]
-    exact hasDerivAt_const r 1
-  · have e : S.pStart = fun r => ∫ t in S.core..r, (max t S.core ^ 4)⁻¹ :=
-      funext fun r => ite_eq_right h
-    rw [e, pFluxStart, ite_eq_right h, one_div]
-    have := ((S.continuous_inv_max h).integral_hasStrictDerivAt S.core r).hasDerivAt
-    rwa [max_eq_left hr] at this
-
-lemma continuous_pStart : Continuous S.pStart := by
-  by_cases h : S.core = 0
-  · have e : S.pStart = fun _ => 1 := funext fun r => ite_eq_left h
-    rw [e]; exact continuous_const
-  · have e : S.pStart = fun r => ∫ t in S.core..r, (max t S.core ^ 4)⁻¹ :=
-      funext fun r => ite_eq_right h
-    rw [e]
-    exact intervalIntegral.continuous_primitive
-      (fun a b => (S.continuous_inv_max h).intervalIntegrable a b) _
-
-/-- **The radial part `v(r)` of the p-wave** at wave number `k`. -/
-noncomputable def pWave (k : ℝ) : ℝ → ℝ := regWave (S.coeff k) S.core S.pStart
+/-- **The radial part `v(r)` of the p-wave** at wave number `k`: the wave of `RegularSolution` with
+`d = 4`. -/
+noncomputable def pWave (k : ℝ) : ℝ → ℝ := S.regular 4 k
 
 /-- `r⁴ v'(r)`. -/
-noncomputable def pFlux (k r : ℝ) : ℝ := S.pFluxStart + gained (S.coeff k) (S.pWave k) S.core r
+noncomputable def pFlux (k r : ℝ) : ℝ := S.flux 4 k r
 
-lemma continuous_pWave (k : ℝ) : Continuous (S.pWave k) :=
-  continuous_regWave (S.coeff_boundedBy k) S.continuous_pStart S.core_nonneg
+lemma continuous_pWave (k : ℝ) : Continuous (S.pWave k) := S.continuous_regular 4 k
 
-lemma continuous_pFlux (k : ℝ) : Continuous (S.pFlux k) :=
-  continuous_const.add (continuous_gained (S.coeff_boundedBy k) (S.continuous_pWave k) _)
+lemma continuous_pFlux (k : ℝ) : Continuous (S.pFlux k) := S.continuous_flux 4 k
 
 /-- `v' = r⁻⁴ (r⁴v')`. -/
 lemma hasDerivAt_pWave (k : ℝ) {r : ℝ} (hr : S.core ≤ r) :
-    HasDerivAt (S.pWave k) (S.pFlux k r / r ^ 4) r := by
-  have e : S.pWave k = fun r => S.pStart r +
-      ∫ t in S.core..r, gainSlope (S.coeff k) (S.pWave k) S.core t :=
-    funext (regWave_eq (S.coeff_boundedBy k) S.continuous_pStart S.core_nonneg)
-  have h := (S.hasDerivAt_pStart hr).add ((continuous_gainSlope (S.coeff_boundedBy k)
-    (S.continuous_pWave k) S.core_nonneg).integral_hasStrictDerivAt S.core r).hasDerivAt
-  rw [e]
-  refine h.congr_deriv ?_
-  rw [gainSlope_of_ge _ _ hr, ← add_div, pFlux]
+    HasDerivAt (S.pWave k) (S.pFlux k r / r ^ 4) r := S.hasDerivAt_regular 4 k hr
 
 /-- `(r⁴v')' = r⁴(U - k²)v`, integrated. -/
 lemma pFlux_sub (k a b : ℝ) : S.pFlux k b - S.pFlux k a =
-    ∫ s in a..b, s ^ 4 * (S.coeff k s * S.pWave k s) := by
-  have hi := intervalIntegrable_gained (S.coeff_boundedBy k) (S.continuous_pWave k)
-  rw [pFlux, pFlux, add_sub_add_left_eq_sub, gained, gained,
-    intervalIntegral.integral_interval_sub_left (hi _ _) (hi _ _)]
+    ∫ s in a..b, s ^ 4 * (S.coeff k s * S.pWave k s) := S.flux_sub 4 k a b
 
 /-- `(r⁴v')' = r⁴(U - k²)v` where the potential is continuous. -/
 lemma hasDerivAt_pFlux (k : ℝ) {r : ℝ} (hc : ContinuousAt S.U r) :
-    HasDerivAt (S.pFlux k) (r ^ 4 * (S.coeff k r * S.pWave k r)) r := by
-  have e : S.pFlux k = fun x => S.pFlux k 0 +
-      ∫ s in (0 : ℝ)..x, s ^ 4 * (S.coeff k s * S.pWave k s) :=
-    funext fun x => by rw [← pFlux_sub]; ring
-  have hm := (S.coeff_boundedBy k).meas
-  have cv := S.continuous_pWave k
-  rw [e]
-  refine (intervalIntegral.integral_hasDerivAt_right
-    (intervalIntegrable_gained (S.coeff_boundedBy k) cv 0 r) ?_ ?_).const_add _
-  · exact ((measurable_id.pow_const 4).mul
-      (hm.mul cv.measurable)).stronglyMeasurable.stronglyMeasurableAtFilter
-  · exact (continuousAt_id.pow 4).mul ((hc.sub continuousAt_const).mul cv.continuousAt)
+    HasDerivAt (S.pFlux k) (r ^ 4 * (S.coeff k r * S.pWave k r)) r := S.hasDerivAt_flux 4 k hc
 
 /-- Outside the range only the kinetic term is left. -/
 lemma hasDerivWithinAt_pFlux (k : ℝ) {r : ℝ} (hr : S.range ≤ r) :
-    HasDerivWithinAt (S.pFlux k) (r ^ 4 * (-k ^ 2 * S.pWave k r)) (Ici r) r := by
-  have cg : Continuous fun s => s ^ 4 * (-k ^ 2 * S.pWave k s) := by
-    have := S.continuous_pWave k
-    fun_prop
-  have e : ∀ x ∈ Ici r, S.pFlux k x =
-      S.pFlux k r + ∫ s in r..x, s ^ 4 * (-k ^ 2 * S.pWave k s) := fun x hx => by
-    have h := S.pFlux_sub k r x
-    have h2 : ∫ s in r..x, s ^ 4 * (S.coeff k s * S.pWave k s) =
-        ∫ s in r..x, s ^ 4 * (-k ^ 2 * S.pWave k s) := by
-      refine intervalIntegral.integral_congr_ae (ae_of_all _ fun s hs => ?_)
-      rw [uIoc_of_le hx] at hs
-      rw [S.coeff_outside k (hr.trans_lt hs.1)]
-    rw [← h2, ← h]; ring
-  exact (((cg.integral_hasStrictDerivAt r r).hasDerivAt.const_add _).hasDerivWithinAt).congr e
-    (e r self_mem_Ici)
+    HasDerivWithinAt (S.pFlux k) (r ^ 4 * (-k ^ 2 * S.pWave k r)) (Ici r) r :=
+  S.hasDerivWithinAt_flux 4 k hr
 
 /-- Value and flux of the wave never vanish together. -/
 theorem pWave_ne_zero_or_pFlux_ne_zero (k : ℝ) {R : ℝ} (hR : 0 < R) (hcR : S.core ≤ R) :
-    S.pWave k R ≠ 0 ∨ S.pFlux k R ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hv, hF⟩ := hcon
-  have cv := S.continuous_pWave k
-  have cF := S.continuous_pFlux k
-  have hW := S.coeff_boundedBy k
-  set Mk := S.bound + k ^ 2 with hMk
-  have hM := hW.nonneg
-  -- going inwards from `R`, both stay zero
-  have key : ∀ ε, 0 < ε → S.core ≤ ε → ε ≤ R → S.pWave k ε = 0 ∧ S.pFlux k ε = 0 := by
-    intro ε hε hcε hεR
-    set K := (ε ^ 4)⁻¹ + R ^ 4 * Mk with hK
-    have hK0 : 0 ≤ K := by positivity
-    set f : ℝ → ℝ := fun t => |S.pWave k (R - t)| + |S.pFlux k (R - t)| with hf
-    have cf : Continuous f := by simp only [hf]; fun_prop
-    have hint : ∀ t ∈ Icc 0 (R - ε), f t ≤ 0 + K * ∫ s in (0 : ℝ)..t, f s := by
-      intro t ht
-      have hx : R - t ≤ R := by linarith [ht.1]
-      have hεx : ε ≤ R - t := by linarith [ht.2]
-      have hsub : ∫ s in (0 : ℝ)..t, f s =
-          ∫ s in (R - t)..R, (|S.pWave k s| + |S.pFlux k s|) := by
-        have := intervalIntegral.integral_comp_sub_left (a := 0) (b := t)
-          (fun s => |S.pWave k s| + |S.pFlux k s|) R
-        rw [sub_zero] at this
-        exact this
-      have i1 : IntervalIntegrable (fun s => |S.pWave k s|) volume (R - t) R :=
-        cv.abs.intervalIntegrable _ _
-      have i2 : IntervalIntegrable (fun s => |S.pFlux k s|) volume (R - t) R :=
-        cF.abs.intervalIntegrable _ _
-      -- the value
-      have h1 : |S.pWave k (R - t)| ≤ (ε ^ 4)⁻¹ * ∫ s in (R - t)..R, |S.pFlux k s| := by
-        have hd : ∀ x ∈ uIcc (R - t) R, HasDerivAt (S.pWave k) (S.pFlux k x / x ^ 4) x :=
-          fun x hx' => by
-            rw [uIcc_of_le hx] at hx'
-            exact S.hasDerivAt_pWave k (hcε.trans (hεx.trans hx'.1))
-        have hc' : ContinuousOn (fun x => S.pFlux k x / x ^ 4) (uIcc (R - t) R) := by
-          refine cF.continuousOn.div (by fun_prop) fun x hx' => ?_
-          rw [uIcc_of_le hx] at hx'
-          exact (pow_pos (hε.trans_le (hεx.trans hx'.1)) 4).ne'
-        have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc'.intervalIntegrable
-        rw [hv, zero_sub] at h2
-        rw [← abs_neg, ← h2, ← Real.norm_eq_abs, ← intervalIntegral.integral_const_mul]
-        refine intervalIntegral.norm_integral_le_of_norm_le hx (ae_of_all _ fun s hs => ?_)
-          (i2.const_mul _)
-        have hs0 : ε ≤ s := hεx.trans hs.1.le
-        rw [norm_div, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity), div_eq_inv_mul]
-        gcongr
-      -- the flux
-      have h3 : |S.pFlux k (R - t)| ≤ R ^ 4 * Mk * ∫ s in (R - t)..R, |S.pWave k s| := by
-        have h2 := S.pFlux_sub k (R - t) R
-        rw [hF, zero_sub] at h2
-        rw [← abs_neg, h2, ← Real.norm_eq_abs, ← intervalIntegral.integral_const_mul]
-        refine intervalIntegral.norm_integral_le_of_norm_le hx (ae_of_all _ fun s hs => ?_)
-          (i1.const_mul _)
-        have hs0 : 0 ≤ s := hε.le.trans (hεx.trans hs.1.le)
-        rw [norm_mul, norm_mul, Real.norm_of_nonneg (by positivity : 0 ≤ s ^ 4), mul_assoc]
-        refine mul_le_mul (by gcongr; exact hs.2) ?_ (by positivity) (by positivity)
-        exact mul_le_mul_of_nonneg_right (hW.abs_le s) (abs_nonneg _)
-      have j1 : 0 ≤ ∫ s in (R - t)..R, |S.pWave k s| :=
-        intervalIntegral.integral_nonneg hx fun _ _ => abs_nonneg _
-      have j2 : 0 ≤ ∫ s in (R - t)..R, |S.pFlux k s| :=
-        intervalIntegral.integral_nonneg hx fun _ _ => abs_nonneg _
-      rw [zero_add, hsub, intervalIntegral.integral_add i1 i2]
-      have hε4 : 0 ≤ (ε ^ 4)⁻¹ := by positivity
-      have hRM : 0 ≤ R ^ 4 * Mk := by positivity
-      simp only [hf]
-      nlinarith [mul_nonneg hε4 j1, mul_nonneg hRM j2]
-    have h := le_mul_exp_of_le_integral cf hK0 hint (right_mem_Icc.2 (by linarith : 0 ≤ R - ε))
-    rw [zero_mul] at h
-    simp only [hf, sub_sub_cancel] at h
-    have a1 := abs_nonneg (S.pWave k ε)
-    have a2 := abs_nonneg (S.pFlux k ε)
-    exact ⟨abs_eq_zero.1 (by linarith), abs_eq_zero.1 (by linarith)⟩
-  -- which contradicts the start
-  by_cases hc : S.core = 0
-  · have h1 : S.pWave k 0 = 1 := by
-      rw [pWave, regWave_eq hW S.continuous_pStart S.core_nonneg, pStart, ite_eq_left hc, hc]
-      simp
-    have h2 : Tendsto (S.pWave k) (𝓝[>] 0) (𝓝 (S.pWave k 0)) :=
-      (cv.tendsto 0).mono_left nhdsWithin_le_nhds
-    have h3 : Tendsto (S.pWave k) (𝓝[>] 0) (𝓝 0) := by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [Ioo_mem_nhdsGT hR] with x hx
-      exact (key x hx.1 (hc ▸ hx.1.le) hx.2.le).1.symm
-    have h4 := tendsto_nhds_unique h2 h3
-    rw [h1] at h4
-    exact one_ne_zero h4
-  · have h1 := (key S.core (S.core_nonneg.lt_of_ne' hc) le_rfl hcR).2
-    rw [pFlux, gained_self, add_zero, pFluxStart, ite_eq_right hc] at h1
-    exact one_ne_zero h1
+    S.pWave k R ≠ 0 ∨ S.pFlux k R ≠ 0 := S.regular_ne_zero_or_flux_ne_zero 4 k hR hcR
 
 /-! ## C. Outside the range -/
 
@@ -534,16 +373,10 @@ end ShortRange
 /-- **A hard sphere has the scattering volume `R³/3`.** -/
 theorem hardSphere_scatteringVolume {R : ℝ} (hR : 0 < R) :
     (hardSphere R hR.le).pFar ≠ 0 ∧ (hardSphere R hR.le).scatteringVolume = R ^ 3 / 3 := by
-  have h1 : (hardSphere R hR.le).pWave 0 R = 0 := by
-    rw [ShortRange.pWave, regWave_eq ((hardSphere R hR.le).coeff_boundedBy 0)
-      (hardSphere R hR.le).continuous_pStart (hardSphere R hR.le).core_nonneg, ShortRange.pStart,
-      ite_eq_right (by exact hR.ne')]
-    simp
-  have h2 : (hardSphere R hR.le).pFlux 0 R = 1 := by
-    have : gained ((hardSphere R hR.le).coeff 0) ((hardSphere R hR.le).pWave 0) R R = 0 :=
-      gained_self _ _ _
-    rw [ShortRange.pFlux, ShortRange.pFluxStart, ite_eq_right (by exact hR.ne')]
-    simp
+  have h1 : (hardSphere R hR.le).pWave 0 R = 0 :=
+    (hardSphere R hR.le).regular_core 4 0 hR.ne'
+  have h2 : (hardSphere R hR.le).pFlux 0 R = 1 :=
+    (hardSphere R hR.le).flux_core 4 0 hR.ne'
   have h3 : (hardSphere R hR.le).pFar = 1 / (3 * R ^ 3) := by
     rw [ShortRange.pFar, hardSphere_range, h1, h2, zero_add]
   refine ⟨by rw [h3]; positivity, ?_⟩
@@ -634,7 +467,8 @@ lemma tendsto_pWave_pFlux : Tendsto (fun k => S.pWave k S.range) (𝓝 0) (𝓝 
   have h0 : BoundedBy (S.coeff 0) (S.bound + 1) := by
     refine ⟨(S.coeff_boundedBy 0).meas, fun s => ((S.coeff_boundedBy 0).abs_le s).trans ?_⟩
     norm_num
-  obtain ⟨C, -, hC⟩ := exists_regWave_sub_le h0 S.continuous_pStart S.core_nonneg S.core_le
+  obtain ⟨C, -, hC⟩ :=
+    exists_regWave_sub_le (d := 4) h0 (S.continuous_regStart 4) S.core_nonneg S.core_le
   have key : ∀ k : ℝ, |k| ≤ 1 → |S.pWave k S.range - S.pWave 0 S.range| ≤ k ^ 2 * C ∧
       |S.pFlux k S.range - S.pFlux 0 S.range| ≤ k ^ 2 * C := fun k hk => by
     have h1 : BoundedBy (S.coeff k) (S.bound + 1) := by
@@ -643,7 +477,7 @@ lemma tendsto_pWave_pFlux : Tendsto (fun k => S.pWave k S.range) (𝓝 0) (𝓝 
       linarith
     have h := hC (S.coeff k) (k ^ 2) h1 fun s => by simp [coeff]
     refine ⟨h.1, ?_⟩
-    rw [pFlux, pFlux, add_sub_add_left_eq_sub]
+    rw [pFlux, pFlux, flux, flux, add_sub_add_left_eq_sub]
     exact h.2
   exact ⟨tendsto_of_sq_bound fun k hk => (key k hk).1, tendsto_of_sq_bound fun k hk => (key k hk).2⟩
 

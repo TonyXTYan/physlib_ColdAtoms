@@ -43,10 +43,14 @@ import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.Directions
+import PhyslibColdAtoms.Scattering.EdgeGrowth
 import PhyslibColdAtoms.Scattering.Examples
+import PhyslibColdAtoms.Scattering.FreeWaves
 import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloPairs
+import PhyslibColdAtoms.Scattering.HigherWaves
+import PhyslibColdAtoms.Scattering.Legendre
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
@@ -55,8 +59,10 @@ import PhyslibColdAtoms.Scattering.PWaveSpace
 import PhyslibColdAtoms.Scattering.PacketBell
 import PhyslibColdAtoms.Scattering.PacketScattering
 import PhyslibColdAtoms.Scattering.PairLevels
+import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ReducedMass
+import PhyslibColdAtoms.Scattering.RegularSolution
 import PhyslibColdAtoms.Scattering.RegularWave
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
