@@ -13,7 +13,9 @@ import Mathlib.Topology.Instances.RealVectorSpace
 ## Overview
 
 `bose x = 1 / (eˣ - 1)` is the mean number of bosons in a level, with `x = (E - μ) / kT > 0`.
-It is derived here for one level from the grand canonical weights `e^{-nx}`, `n = 0, 1, 2, …`.
+It is derived here for one level from the grand canonical weights `e^{-nx}`, `n = 0, 1, 2, …`. These
+weights are themselves derived in `PhyslibColdAtoms.BoseGas.GrandCanonical`, from the states of many
+identical bosons and the largest entropy at given mean energy and number of atoms.
 
 ## Key results
 

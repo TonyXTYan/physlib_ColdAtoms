@@ -24,8 +24,8 @@ along each axis. Its levels are labelled by `n : Fin d → ℕ` with energy `∑
 * `ncard_shell_three`, `six_mul_numLevels_round` : a round trap has `(N+1)(N+2)/2` levels with `N` quanta
   (from `physlib_QuantumMechanics`) and `(N+1)(N+2)(N+3)/6` with at most `N`.
 
-That the products are all the levels of the trap is standard and is not proved here; in one
-dimension it is `PhyslibQuantumMechanics.Oscillator.energies_are_levels`.
+That the products are all the levels of the trap, each counted with its multiplicity, is proved in
+`PhyslibColdAtoms.Trap.AllLevels`.
 -/
 
 namespace PhyslibColdAtoms
@@ -83,12 +83,12 @@ others held fixed. -/
 noncomputable def hamiltonian (ψ : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) : ℂ :=
   ∑ i, (T.axis i).schrodingerOperator (fun y => ψ (Function.update x i y)) (x i)
 
-private theorem schrodinger_const_mul (Q : HarmonicOscillator) (c : ℂ) (f : ℝ → ℂ) (y : ℝ) :
+theorem schrodinger_const_mul (Q : HarmonicOscillator) (c : ℂ) (f : ℝ → ℂ) (y : ℝ) :
     Q.schrodingerOperator (fun y => c * f y) y = c * Q.schrodingerOperator f y := by
   simp only [HarmonicOscillator.schrodingerOperator, deriv_const_mul_field']
   ring
 
-private theorem prod_update (f : Fin d → ℝ → ℂ) (x : Fin d → ℝ) (i : Fin d) (y : ℝ) :
+theorem prod_update (f : Fin d → ℝ → ℂ) (x : Fin d → ℝ) (i : Fin d) (y : ℝ) :
     ∏ j, f j (Function.update x i y j) = (∏ j ∈ univ.erase i, f j (x j)) * f i y := by
   rw [← prod_erase_mul univ _ (mem_univ i), Function.update_self]
   congr 1

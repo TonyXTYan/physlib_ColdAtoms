@@ -15,9 +15,9 @@ import PhyslibColdAtoms.Trap.Levels
 
 A condensate at rest has the Gross-Pitaevskii energy. For many atoms with repulsion `g > 0` the
 kinetic term is small, and dropping it leaves `𝓔[n] = ∫ (V n + ½ g n²)` for the density `n ≥ 0`.
-**That step is the hypothesis of this file**: the functional without the kinetic term is the starting
-point, and its error is not estimated. Everything after it is proved, for the anisotropic trap
-`V = ½ m ∑ ωᵢ² xᵢ²` in space.
+The functional without the kinetic term is the starting point of this file, for the anisotropic trap
+`V = ½ m ∑ ωᵢ² xᵢ²` in space. The error made by dropping the kinetic term is bounded in
+`PhyslibColdAtoms.Condensate.ThomasFermiError`.
 
 ## Key results
 
@@ -138,7 +138,7 @@ theorem potential_eq (hμ : 0 < μ) (x : Fin 3 → ℝ) :
   rw [potential, radiusSq, sum_congr rfl fun i _ => h i, ← mul_sum]
   field_simp
 
-private theorem density_eq (hμ : 0 < μ) (x : Fin 3 → ℝ) :
+theorem density_eq (hμ : 0 < μ) (x : Fin 3 → ℝ) :
     density T g μ x = μ / g * max 0 (1 - √(radiusSq (radius T μ) x) ^ 2) := by
   have h : max 0 (μ * (1 - radiusSq (radius T μ) x)) =
       μ * max 0 (1 - radiusSq (radius T μ) x) := by
