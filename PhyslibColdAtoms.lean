@@ -30,11 +30,16 @@ import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.Coupling
+import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.Examples
+import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.LowEnergy
+import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.RadialWave
+import PhyslibColdAtoms.Scattering.ReducedMass
 import PhyslibColdAtoms.Scattering.ScatteringLength
+import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
