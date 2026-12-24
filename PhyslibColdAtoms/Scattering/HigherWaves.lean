@@ -38,7 +38,7 @@ of two real atoms as well as for a hard sphere. It replaces, for sharp momenta, 
 
 The waves with `l ≥ 1` grow at the edge, which `EdgeGrowth` reduces to one wave without a zero. For a
 potential with bound states in the higher waves it has to be checked wave by wave, until one has no
-zero. The potential has a finite range; `TailAllWaves` adds a `1/r⁶` tail. The amplitude is taken as
+zero; `NodeCount` does this from two energies. The potential has a finite range; `TailAllWaves` adds a `1/r⁶` tail. The amplitude is taken as
 the partial-wave series; that this series is the wave of the two atoms in space is shown for the
 s-wave and the p-wave only.
 -/
