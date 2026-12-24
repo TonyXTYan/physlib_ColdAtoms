@@ -1,8 +1,8 @@
 # physlib_ColdAtoms
 
 Lean 4 formalisations of textbook cold atom physics: levels of a harmonic trap, the ideal Bose gas
-and its condensation, and the Thomas-Fermi and Bogoliubov pictures of a condensate. General quantum
-mechanics lives in
+and its condensation, the Thomas-Fermi and Bogoliubov pictures of a condensate, and the methods by
+which such gases are simulated. General quantum mechanics lives in
 [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), quantum optics in
 [physlib_QuantumOptics](https://github.com/TonyXTYan/physlib_QuantumOptics), relativity in
 [physlib_Relativity](https://github.com/TonyXTYan/physlib_Relativity).
@@ -101,6 +101,27 @@ How a cloud expands and falls once its trap is switched off (`TimeOfFlight/`).
 | **Quantum pressure, size**: for a condensate released from its ground state, the mean square along each axis is that of the scaling solution up to the fraction `(2 + √5 L)²(𝓔/𝓔_TF - 1)`, with `L ≤ √6·√(b - 1)` in any trap and `L ≤ √6(π/2)ω_max/ω_min` **at all times** | `meanSquare_released`, `meanSquare_released_early`, `meanSquare_released_uniform` (`QuantumPressure`) | proved; hypotheses: the ground state and the solution `ψ` exist, smooth and falling off as above. The numbers are not optimal |
 | **Quantum pressure, aspect ratio**: the ratio of the mean squares follows the scaling solution at all times up to a factor that tends to one as `Na/a_ho → ∞`, uniformly in time, so for large `Na/a_ho` the true aspect ratio inverts as well | `aspectRatio_released`, `tendsto_meanSquare`, `aspectRatio_inverts` (`QuantumPressure`) | proved; same hypotheses; that it crosses one only once is proved for the scaling solution, not for `ψ` |
 | Without a trap `Ẇᵢ = 2Sᵢ` and `mṠᵢ = 2Tᵢ + I` for the mean square `Wᵢ`, the outward current `Sᵢ`, the kinetic energy `Tᵢ` along an axis and the interaction energy `I`; in the trap the ground state has `2Tᵢ + I = mωᵢ²Wᵢ` and `Sᵢ = 0` | `hasDerivAt_meanSquare`, `hasDerivAt_outflow` (`Virial`), `axis_virial`, `axis_rest` (`Condensate/AxisVirial`) | proved; same hypotheses |
+
+## Simulation methods
+
+What the textbook methods for simulating a Bose gas keep exactly, and how large their errors are
+(`Simulation/`, `BoseGas/Clusters`). The methods are mathematical objects here. That a given program
+implements them is never part of a statement, and arithmetic is exact.
+
+| Result | Lean | Status |
+|---|---|---|
+| **Collisions by trials**: a proposal of density `q`, kept with probability `a` and carried out with `min(1, hr/(qa))`, gives events at exactly the rate `r`, whatever `q` and `a` are, until `hr` exceeds `qa`; beyond that the excess is lost, and `M` trials never give more than `M` expected events | `keep_mul_min`, `sum_marks`, `sum_marks_lost`, `trials_ge` (`JumpStep`) | proved |
+| **Equilibrium under any step length**: if the rates satisfy detailed balance, a trial keeps the equilibrium exactly for every step for which its probabilities stay below one, and so do trials in any order | `isReversible_jumpStep`, `invariant_jumpStep`, `isReversible_withDensity`, `invariant_foldr` (`JumpStep`) | proved for any measurable state space |
+| A step chosen by looking at the state is safe if the choice does not change in the step, and **can destroy the equilibrium** otherwise, even if every single step keeps it | `invariant_piecewise`, `not_invariant_piecewise` (`JumpStep`) | proved, the second by an example with two states |
+| **Pair collisions of numbered atoms** that arrive in a cell with `n` others with a factor `r(n)`: detailed balance with an explicit weight for **every** `r`; for `r = 1 + n` the cells have the ideal Bose weights, for `r = 1` those of independent atoms | `weight_mul_pairRate`, `weight_mul_pairRate_boltzmann`, `sum_weight_bose`, `sum_weight_classical` (`PairCollisions`) | proved for a fixed number of atoms and discrete cells; the limit of small cells is not treated |
+| **Bose occupation as independent clusters**: a Poisson number with mean `qˡ/l` of clusters of `l` atoms, `q = e^{-(E-μ)/k_BT}`; an atom has on average `n̄` partners in its cluster, and there are `log(1 + n̄)` clusters | `hasProd_clusters`, `hasSum_occupation`, `hasSum_cluster_partners`, `hasSum_cluster_number` (`BoseGas/Clusters`) | proved with generating functions |
+| **Damping and noise with a finite step** `s`: the equilibrium variance is `1/(1 - s/2)` for Euler's step and `1/(1 + s²/(4 - 2s))` for Heun's, and exactly `1` for the implicit midpoint and the exact step at every `s` | `euler_variance`, `heun_variance`, `heun_error`, `midpoint_variance`, `exact_variance`, `tendsto_variance` (`LinearDamping`) | proved for one linear amplitude |
+| **Symmetric splitting** `e^{hA/2}e^{hB}e^{hA/2}`: after `n` steps over the time `T` it is off by at most `T³/n² · (‖[A,[A,B]]‖/24 + ‖[B,[B,A]]‖/12)`; the simple splitting is of first order, but it is the symmetric one seen half a step earlier, so its error does not build up faster | `norm_strang_pow_sub_le_comm` (`SplitStepUnitary`), `norm_strang_pow_sub_le`, `norm_lie_sub_le`, `lie_pow_eq` (`SplitStep`) | proved for bounded `A` and `B` (finitely many modes) that keep the norm and do not depend on time; for a field equation this means at fixed density |
+| **Rates frozen during a step**: `n` steps of single trials approach the continuous process with an error proportional to the step, and a Poisson number of trials gives it exactly | `norm_trials_sub_exp_le`, `hasSum_poisson_trials`, `norm_trials_apply_sub_le` (`SplitStep`) | proved for bounded rates |
+| The classical Runge-Kutta step of fourth order loses the fraction `z⁶/72 - z⁸/576` of an oscillating amplitude, `z` the phase per step | `rk4_stages`, `normSq_rk4`, `rk4_normSq_lt` (`SplitStep`) | proved |
+| **Projected Gross-Pitaevskii equation** on finitely many modes, with the interaction summed over nodes: it conserves the number of atoms and its own energy for every cutoff and **every grid, however coarse**; with modes of degree below `m`, `2m` Gauss nodes per axis make the interaction exact, `3m` three-body terms | `number_conserved`, `energy_conserved`, `gauss_exact_four`, `gauss_exact_six` (`ProjectedField`) | proved in continuous time; that the Gauss nodes exist is a hypothesis |
+| Flight in a trap, kicks, a mirror and a common rescaling of velocities: what each keeps exactly at any step length | `flight_energy`, `step_reverse`, `reflect_norm`, `rescale_energy`, `rescale_momentum` (`ParticleMoves`) | proved |
+| **Runs that a mean needs**: `v/(δε²)` runs for an error `ε` with probability `1 - δ`; if one run costs at most `KN^a` and scatters by `v ≤ c/N`, the total cost grows like `N^{a-1}`, plus one run | `prob_mean_ge`, `runs_enough`, `total_cost_le` (`Sampling`) | proved; `v ≤ c/N` is a hypothesis |
 
 ## Building
 

@@ -1,3 +1,4 @@
+import PhyslibColdAtoms.BoseGas.Clusters
 import PhyslibColdAtoms.BoseGas.CriticalTemperature
 import PhyslibColdAtoms.BoseGas.FiniteNumberShift
 import PhyslibColdAtoms.BoseGas.GrandCanonical
@@ -35,6 +36,14 @@ import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.TwoAtoms
+import PhyslibColdAtoms.Simulation.JumpStep
+import PhyslibColdAtoms.Simulation.LinearDamping
+import PhyslibColdAtoms.Simulation.PairCollisions
+import PhyslibColdAtoms.Simulation.ParticleMoves
+import PhyslibColdAtoms.Simulation.ProjectedField
+import PhyslibColdAtoms.Simulation.Sampling
+import PhyslibColdAtoms.Simulation.SplitStep
+import PhyslibColdAtoms.Simulation.SplitStepUnitary
 import PhyslibColdAtoms.Trap.AllLevels
 import PhyslibColdAtoms.Trap.Completeness
 import PhyslibColdAtoms.Trap.Counting
