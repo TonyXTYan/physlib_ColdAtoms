@@ -308,7 +308,8 @@ theorem ae_eq_of_energy_le (hg : 0 < g) (hμ : 0 < μ) {n : (Fin 3 → ℝ) → 
 
 /-! ## D. The chemical potential from the number of atoms -/
 
-/-- Contact interaction for scattering length `a`: `g = 4πħ²a/m`. -/
+/-- Contact interaction for scattering length `a`: `g = 4πħ²a/m`. It is derived from two atoms with
+a short-range potential in `Scattering/Coupling.lean` and `Scattering/PairLevels.lean`. -/
 noncomputable def coupling (a : ℝ) : ℝ := 4 * Real.pi * ℏ ^ 2 * a / T.m
 
 /-- `(2μ)⁵ = (15 N a)² ħ⁴ m (ω₁ω₂ω₃)²`, with no roots. -/
