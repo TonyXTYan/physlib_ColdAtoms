@@ -159,7 +159,8 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.LongTail.norm_haloAmplitude_sub_le`
 
 **A narrow beam measures `|f|²`**: if `f` hardly changes over the packet, `‖f - f₀‖ ≤ δ`, the
-amplitude in the direction `n` is `f₀` times what the packet holds at `k`, up to `δ`.
+amplitude in the direction `n` is `f₀ k² ∫ φ(ke) dΩ(e)`, up to `δ k² ∫ |φ(ke)| dΩ(e)`. This is a small part of
+it if the beam does not cancel in the sum over its directions.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.norm_haloAmplitude_sub_le

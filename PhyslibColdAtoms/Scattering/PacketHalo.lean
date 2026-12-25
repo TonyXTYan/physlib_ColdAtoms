@@ -233,7 +233,8 @@ lemma integral_scatteredPacket {C : Set Space3} (hC : IsCone C) :
   exact ⟨r1, r2, r3⟩
 
 /-- **A narrow beam measures `|f|²`**: if `f` hardly changes over the packet, `‖f - f₀‖ ≤ δ`, the
-amplitude in the direction `n` is `f₀` times what the packet holds at `k`, up to `δ`. -/
+amplitude in the direction `n` is `f₀ k² ∫ φ(ke) dΩ(e)`, up to `δ k² ∫ |φ(ke)| dΩ(e)`. This is a small part of
+it if the beam does not cancel in the sum over its directions. -/
 theorem norm_haloAmplitude_sub_le {f₀ : ℂ} {δ k : ℝ} (n : Direction) (hk : k ∈ Icc k₁ k₂)
     (hδ : ∀ e : Direction, φ (k • (e : Space3)) ≠ 0 → ‖L.fullAmplitude k e n - f₀‖ ≤ δ) :
     ‖L.haloAmplitude φ n k - f₀ * ((k ^ 2 : ℝ) * ∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle)‖ ≤

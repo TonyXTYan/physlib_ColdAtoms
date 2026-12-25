@@ -20,7 +20,8 @@ At low energy and for small selections `S` comes as close to `2√2` as one like
 ## Key results
 
 * `LongTail.collisionBranch` : the momentum amplitude in one selection, at the time of the last pulse.
-* `LongTail.tendsto_collision_bellS` : **`S` settles**, for any selection and any four laser phases.
+* `LongTail.tendsto_collision_bellS` : **`S` settles**, for any selection that holds some of the atoms, and any
+  four laser phases.
 * `LongTail.collision_chsh` : the best value is `2√2 𝒱`, with the contrast `𝒱` of `outMomenta`.
 * `LongTail.collision_chsh_small` : for small selections it is that of two directions of `scatteredMomenta`.
 * `LongTail.chsh_scatteredMomenta_ge` : a bound for this from `|f - f₀| ≤ δ` on the packet.
@@ -29,9 +30,11 @@ At low energy and for small selections `S` comes as close to `2√2` as one like
 ## Hypotheses
 
 Those of `PacketParts` for the potential and the packet. The packet has no amplitude at `p` and `p'`
-themselves. The pulses are ideal, act long after the collision, and couple only `p + x` and `p' + x`; the two
-atoms get opposite momenta from them, so that the total momentum plays no role (`visibility_total`). A real
-test needs two different directions, and selections so small that they do not meet. The low-energy
+themselves. The selection holds some of the atoms: its weight in `outMomenta` is not zero. The pulses are
+ideal, act long after the collision, and couple only `p + x` and `p' + x`. The two atoms get opposite momenta
+from them, so the total momentum drops out if the wave is a product `g(P) φ(K)` (`visibility_total`); a wave in
+which the total and the relative momentum are correlated is not covered. A real test needs two different
+directions, and selections so small that they do not meet. The low-energy
 statement needs the conditions of `SixTail`, a scattering length that is finite and not zero, and a beam whose
 amplitudes do not cancel in the sum over its directions.
 -/
@@ -92,8 +95,8 @@ variable {L : LongTail} {φ : Space3 → ℂ} {c : ℝ} {D R k₁ k₂ : ℝ}
   (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) (h : IsPacket k₁ k₂ φ)
 include hR hD h
 
-/-- **`S` settles after the collision**, for any selection and any laser phases, to the value of the amplitudes
-`outMomenta`: the beam and the scattered atoms with the stationary amplitude `f`. -/
+/-- **`S` settles after the collision**, for any selection with a weight that is not zero and any laser phases, to
+the value of the amplitudes `outMomenta`: the beam and the scattered atoms with the stationary amplitude `f`. -/
 theorem tendsto_collision_bellS (hc : 0 < c) (p p' : Space3) (B : Set Space3)
     (h0 : 0 < branchWeight (volume.restrict B) (fun x => L.outMomenta φ (p + x)) fun x => L.outMomenta φ (p' + x))
     (a₀ a₁ b₀ b₁ : ℝ) :

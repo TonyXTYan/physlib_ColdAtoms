@@ -13,7 +13,8 @@ collision needs: branches that settle at late times, and selections that become 
 * `packetCorr_splitter_eq` : the correlation is `-2 Re(e^{-i(φ_A + φ_B)} ⟨u, w⟩)/(⟨u, u⟩ + ⟨w, w⟩)`.
 * `tendsto_packetCorr`, `tendsto_bellS` : **if the two branches settle, so does every correlation**.
 * `tendsto_visibility_ball` : **small selections**: the contrast tends to that of two sharp momenta.
-* `visibility_total` : a total momentum that both branches share does not matter.
+* `visibility_total` : a total momentum whose amplitude is a common factor of both branches does not
+  matter.
 
 ## Hypotheses
 
@@ -248,8 +249,9 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.visibility_total`
 
-**A total momentum `P` with any amplitude `g(P)` does not matter**: the pulses move the two atoms of a
-pair by opposite momenta, so both branches have the same `g`.
+**A total momentum `P` does not matter if the wave is a product** of any amplitude `g(P)` and a wave of the
+relative motion: the pulses move the two atoms of a pair by opposite momenta, so both branches have the same
+factor `g`. If the branches depend on `P` in other ways, use `visibility_ge_of_slices`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.visibility_total.{u_1, u_2} {Λ : Type u_1} {X : Type u_2}
