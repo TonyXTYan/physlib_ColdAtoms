@@ -1322,6 +1322,127 @@ PhyslibColdAtoms.DiluteGas.gasPrice	def	docs/PhyslibColdAtoms/DiluteGas/GasTrial
 PhyslibColdAtoms.DiluteGas.lintegral_atomDensity_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GasTrial.md	PhyslibColdAtoms/DiluteGas/GasTrial.lean	One atom, integrated over the positions of all.
 PhyslibColdAtoms.DiluteGas.gasWave_norm_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/GasTrial.md	PhyslibColdAtoms/DiluteGas/GasTrial.lean	The wave of a gas that has room in the cube is not zero.
 PhyslibColdAtoms.DiluteGas.gasWave_energy_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GasTrial.md	PhyslibColdAtoms/DiluteGas/GasTrial.lean	**The energy of the wave of the gas**, for any number `N` of atoms that leave room in the cube: at most `N` times `gasPrice`, in units of `ħ²/2m`, times its norm.
+PhyslibColdAtoms.DiluteGas.sqDist_neg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.source_sub_comm	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.rest_sub_comm	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.IsTest.shift	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.IsWeakState	def	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	The equation, with the derivatives on a test function.
+PhyslibColdAtoms.DiluteGas.weak_at_source	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	**The equation, tested against the wave of a point source.**
+PhyslibColdAtoms.DiluteGas.nearby	def	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	The number of atoms within a distance 2 of `x`.
+PhyslibColdAtoms.DiluteGas.abs_integral_le_nearby	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	Cauchy and Schwarz near `x`.
+PhyslibColdAtoms.DiluteGas.two_lt_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.source_far	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.rest_far	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.exists_integral_source_sq_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.exists_le_nearby	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	**At almost every point, the state is bounded by the number of atoms nearby.**
+PhyslibColdAtoms.DiluteGas.nearby_small	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	The number of atoms near `x` is small far away.
+PhyslibColdAtoms.DiluteGas.nearby_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundBound.md	PhyslibColdAtoms/DiluteGas/GroundBound.lean	
+PhyslibColdAtoms.DiluteGas.slopeSq	def	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The squared slope `|∇ψ|²` of a real wave.
+PhyslibColdAtoms.DiluteGas.slopeSq_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.gradSq_eq_slopeSq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.continuous_slopeSq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.compactSupport_slopeSq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integrable_slopeSq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integral_cubeUnif	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integral_sq_cell_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The mean and the slope bound a wave in a cell.
+PhyslibColdAtoms.DiluteGas.sq_integral_cell_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The mean is bounded by the number of atoms in the cell.
+PhyslibColdAtoms.DiluteGas.integral_cube_cells	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	An integral over a large cube is a sum over its cells.
+PhyslibColdAtoms.DiluteGas.fderiv_shift	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integral_sq_cells_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	**A wave in a cube from its means over the cells.**
+PhyslibColdAtoms.DiluteGas.slopeSq_sub_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integrable_mul_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integral_le_of_two	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.energy_sub_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The energies of the difference of two waves.
+PhyslibColdAtoms.DiluteGas.setIntegral_shift	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.integral_sq_parts_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The three small parts of a wave: outside the cube, the slope in the cells, and the means over the cells.
+PhyslibColdAtoms.DiluteGas.exists_cube	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	Outside a large cube, the trap is high.
+PhyslibColdAtoms.DiluteGas.exists_labels	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	Finitely many labels fix the waves of bounded energy up to `ε`.
+PhyslibColdAtoms.DiluteGas.sq_norm_toLp	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	
+PhyslibColdAtoms.DiluteGas.abs_integral_mul_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	The inequality of Cauchy and Schwarz.
+PhyslibColdAtoms.DiluteGas.exists_limit_wave	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundCompact.md	PhyslibColdAtoms/DiluteGas/GroundCompact.lean	**Waves of bounded energy in a trap that grows at infinity have a limit**: a subsequence converges in the mean square and at almost every point.
+PhyslibColdAtoms.DiluteGas.partialD_cutoff_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	
+PhyslibColdAtoms.DiluteGas.gradSq_cutoff_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	The gradient of a wave with a cut-off.
+PhyslibColdAtoms.DiluteGas.continuous_gradSq_wave	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_cutoff_kinetic'	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	The kinetic energy of a wave with a cut-off far out.
+PhyslibColdAtoms.DiluteGas.IsCondensate.le_energy_of_finite	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	**The condensate has the lowest energy among all states of finite energy.**
+PhyslibColdAtoms.DiluteGas.gpEnergy_eq_scaled	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	The Gross-Pitaevskii energy in units of `ħ²/2m`, with the trap counted from `V₀`.
+PhyslibColdAtoms.DiluteGas.exists_gp_state	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	**The Gross-Pitaevskii equation has a positive ground state**: for `g ≥ 0`, in a trap `V` that is continuously differentiable and grows at infinity.
+PhyslibColdAtoms.DiluteGas.gpEnergies	def	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	The Gross-Pitaevskii energies of one atom in the trap `V`.
+PhyslibColdAtoms.DiluteGas.lowestGP	def	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	**The lowest Gross-Pitaevskii energy** of one atom in the trap `V`, as an infimum.
+PhyslibColdAtoms.DiluteGas.lowestGP_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	The ground state has the lowest Gross-Pitaevskii energy.
+PhyslibColdAtoms.DiluteGas.tendsto_trapGround_lowestGP	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	**The energy of a dilute gas in a trap is the lowest Gross-Pitaevskii energy, with `g = 4πħ²a/m`.**
+PhyslibColdAtoms.DiluteGas.harmonicTrap	def	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	A harmonic trap with the frequencies `ω a` along the three axes.
+PhyslibColdAtoms.DiluteGas.contDiff_harmonicTrap	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_harmonicTrap	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_trapGround_harmonic	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundLimit.md	PhyslibColdAtoms/DiluteGas/GroundLimit.lean	**The energy of a dilute gas in a harmonic trap** of any three frequencies.
+PhyslibColdAtoms.DiluteGas.hasFDerivAt_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	
+PhyslibColdAtoms.DiluteGas.hasFDerivAt_sqDist_sub	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	
+PhyslibColdAtoms.DiluteGas.fderiv_radial	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	The derivative of a radial function along an axis.
+PhyslibColdAtoms.DiluteGas.lapR_radial	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	**The Laplacian of a radial function** of `s = |x - y|²` is `6F' + 4sF''`.
+PhyslibColdAtoms.DiluteGas.second_deriv_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	The second derivative is not negative at a minimum.
+PhyslibColdAtoms.DiluteGas.hasDerivAt_line	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	
+PhyslibColdAtoms.DiluteGas.lapR_nonneg_of_min	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	`Δg ≥ 0` at a local minimum.
+PhyslibColdAtoms.DiluteGas.lapR_sub_const_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_sqDist_sub	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	
+PhyslibColdAtoms.DiluteGas.lapR_hopf_gt	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	Far from its centre, a narrow Gaussian grows under `Δ - K`.
+PhyslibColdAtoms.DiluteGas.pos_of_equation	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundPositive.md	PhyslibColdAtoms/DiluteGas/GroundPositive.lean	**A solution `φ ≥ 0` of `Δφ = qφ` that is not zero everywhere has no zero.**
+PhyslibColdAtoms.DiluteGas.le_of_ae_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	A bound at almost every point of an open set holds at every point, for a continuous function.
+PhyslibColdAtoms.DiluteGas.sources	def	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	The sources of the state.
+PhyslibColdAtoms.DiluteGas.sources_bounded	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	
+PhyslibColdAtoms.DiluteGas.integral_sources	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	
+PhyslibColdAtoms.DiluteGas.ae_eq_field	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	**At almost every point, the state is the field of its sources**, up to a smooth term.
+PhyslibColdAtoms.DiluteGas.integral_slope_mul'	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	Integration by parts, with a wave `ψ` that vanishes outside a bounded set.
+PhyslibColdAtoms.DiluteGas.integral_lapR_comm	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	The Laplacian may be moved from the state to a test function.
+PhyslibColdAtoms.DiluteGas.equation_of_weak	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	A smooth weak solution solves the equation at every point.
+PhyslibColdAtoms.DiluteGas.IsWeakState.congr	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	
+PhyslibColdAtoms.DiluteGas.exists_smooth_state	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	A bounded weak solution is equal, at almost every point, to one with two continuous derivatives.
+PhyslibColdAtoms.DiluteGas.tendsto_zero_of_nearby	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	A continuous state that is bounded by the number of atoms nearby goes to zero far away.
+PhyslibColdAtoms.DiluteGas.IsCondensate.integrable_gradSq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	The kinetic energy of a condensate in a trap `w ≥ 0` is finite.
+PhyslibColdAtoms.DiluteGas.exists_condensate	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundState.md	PhyslibColdAtoms/DiluteGas/GroundState.lean	**The condensate state exists**: in a trap `w ≥ 0` that is continuously differentiable and grows at infinity, with a repulsion `c ≥ 0`, the equation `-Δφ + wφ + 2cφ³ = νφ` has a solution `φ > 0` with two continuous derivatives, that holds one atom, goes to zero far away, and has a finite energy.
+PhyslibColdAtoms.DiluteGas.IsTest	structure	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	A smooth function that vanishes outside a bounded set.
+PhyslibColdAtoms.DiluteGas.linEnergy	def	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The kinetic and the potential energy, in units of `ħ²/2m`.
+PhyslibColdAtoms.DiluteGas.stateEnergies	def	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The Gross-Pitaevskii energies of one atom.
+PhyslibColdAtoms.DiluteGas.lowestEnergy	def	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The lowest Gross-Pitaevskii energy of one atom.
+PhyslibColdAtoms.DiluteGas.IsTest.integrable	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.IsTest.integrable_pow	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.linEnergy_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.pow_four_nonneg'	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.slopeSq_mul_const	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.linEnergy_mul_const	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.stateEnergies_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.lowestEnergy_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.lowestEnergy_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The lowest energy bounds every wave, also when it does not hold exactly one atom.
+PhyslibColdAtoms.DiluteGas.stateEnergies_nonempty	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.softAbs	def	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	A smooth version of `|t|`.
+PhyslibColdAtoms.DiluteGas.softAbs_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.sqrt_le_add	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.softAbs_sq_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.le_softAbs_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_softAbs	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_softAbs	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.softAbs_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.slopeSq_softAbs_le	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.exists_trial	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	**Waves `ψ ≥ 0` with nearly one atom and nearly the lowest energy.**
+PhyslibColdAtoms.DiluteGas.integrable_of_limit	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The lemma of Fatou, for a bounded sequence of integrals.
+PhyslibColdAtoms.DiluteGas.tendsto_integral_mul_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	If `d → 0` in the mean square and `G` is bounded in the mean square, then `∫dG → 0`.
+PhyslibColdAtoms.DiluteGas.IsTest.memLp	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.IsTest.memLp_pow_three	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.IsTest.exists_bound	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_integral_one	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_integral_two	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_integral_three	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.linear_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.integral_slope_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	Integration by parts, with a test function `η`.
+PhyslibColdAtoms.DiluteGas.compactSupport_lapR	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.slopeSq_add	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.IsTest.add_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.integral_quad	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.linEnergy_add	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.integral_sq_add	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.integral_four_add	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	
+PhyslibColdAtoms.DiluteGas.exists_minimising	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	A sequence of waves whose energy goes to the lowest value, with a limit.
+PhyslibColdAtoms.DiluteGas.equation_of_ineq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The energy near its lowest value has no linear term.
+PhyslibColdAtoms.DiluteGas.exists_weak_state	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	**The limit of the waves of lowest energy solves the Gross-Pitaevskii equation** `-Δφ + wφ + 2cφ³ = νφ`, with the derivatives on a test function `η`.
 PhyslibColdAtoms.DiluteGas.dotL	def	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	`∑ₐ xₐ dxₐ`.
 PhyslibColdAtoms.DiluteGas.dotL_single	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	
 PhyslibColdAtoms.DiluteGas.continuous_dotL	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	
@@ -1385,6 +1506,86 @@ PhyslibColdAtoms.DiluteGas.lintegral_radial_pairTrial_le	theorem	docs/PhyslibCol
 PhyslibColdAtoms.DiluteGas.measurable_pairTrial	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	
 PhyslibColdAtoms.DiluteGas.lintegral_pairTrial_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	**The energy of the wave in space**: `∫ (|∇f|² + U f²) d³x ≤ 4πa/(1-4η)²`.
 PhyslibColdAtoms.DiluteGas.lintegral_slope_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	The slope has a finite integral over space.
+PhyslibColdAtoms.DiluteGas.hasDerivAt_glue	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	Two functions that meet with the same slope.
+PhyslibColdAtoms.DiluteGas.rnd	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	`1/√s`, rounded off for `s ≤ 1`.
+PhyslibColdAtoms.DiluteGas.rnd'	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The slope of `rnd`.
+PhyslibColdAtoms.DiluteGas.rnd''	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The second derivative of `rnd`.
+PhyslibColdAtoms.DiluteGas.hasDerivAt_inv_sqrt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_rnd	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_rnd'	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_rnd''	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rnd_lap	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The Laplacian of `rnd |x|²`: a small ball.
+PhyslibColdAtoms.DiluteGas.contDiff_two_of_deriv	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.inv_sqrt_ge_one	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rnd_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rnd_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.abs_rnd'_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rndAt	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	`1/√s`, rounded off for `s ≤ ε²`.
+PhyslibColdAtoms.DiluteGas.rndAt'	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The slope of `rndAt`.
+PhyslibColdAtoms.DiluteGas.rndAt''	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The second derivative of `rndAt`.
+PhyslibColdAtoms.DiluteGas.hasDerivAt_rndAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_rndAt'	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_rndAt''	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.sqrt_div_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rndAt_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	Away from the source, nothing is rounded off.
+PhyslibColdAtoms.DiluteGas.rndAt_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rndAt_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.abs_rndAt'_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.rndAt_lap	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.cutAt	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The cut-off as a function of `s = |x|²`: one for `s ≤ 1`, zero for `s ≥ 2`.
+PhyslibColdAtoms.DiluteGas.contDiff_cutAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.cutAt_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.cutAt_le_one	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.cutAt_one	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.cutAt_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_deriv_cutAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_deriv2_cutAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_cutAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_deriv_cutAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.deriv_cutAt_eq_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The derivatives of the cut-off vanish near the source and far away.
+PhyslibColdAtoms.DiluteGas.exists_deriv_cutAt_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.ballWeight	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The weight of the small ball.
+PhyslibColdAtoms.DiluteGas.continuous_ballWeight	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.ballWeight_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.norm_sq_le_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.abs_apply_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.sqDist_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.compactSupport_of_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	A function of `|x|²` that vanishes for `|x|² > 2` has compact support.
+PhyslibColdAtoms.DiluteGas.compactSupport_ballWeight	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.sourceMass	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The total weight of the ball; its value is `4π`, which is not needed.
+PhyslibColdAtoms.DiluteGas.sourceMass_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.source	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The wave of a point source, rounded off within `ε` and cut off.
+PhyslibColdAtoms.DiluteGas.smallBall	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The small ball of weight one.
+PhyslibColdAtoms.DiluteGas.restAt	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	What the cut-off leaves, as a function of `s = |x|²`.
+PhyslibColdAtoms.DiluteGas.rest	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	What the cut-off leaves.
+PhyslibColdAtoms.DiluteGas.sourceSlope	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The slope of the source, as a function of `s = |x|²`.
+PhyslibColdAtoms.DiluteGas.sourceCurv	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The second derivative of the source, as a function of `s = |x|²`.
+PhyslibColdAtoms.DiluteGas.hasDerivAt_source	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.hasDerivAt_sourceSlope	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_rndAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_rndAt'	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_sourceCurv	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.isTest_source	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.lapR_source	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	**The source solves `-Δ(source) = ball + rest`**, with a rest that does not depend on `ε`.
+PhyslibColdAtoms.DiluteGas.contDiff_restAt	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.isTest_rest	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.smallBall_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.continuous_smallBall	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.smallBall_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.smallBall_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.smallBall_eq_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.compactSupport_smallBall	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.integral_smallBall	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.invSq	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	`1/|x|²` within the cut-off.
+PhyslibColdAtoms.DiluteGas.invSq_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.measurable_invSq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.integrable_invSq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	`1/|x|²` is integrable near the source.
+PhyslibColdAtoms.DiluteGas.source₀	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The wave of the point source itself, cut off.
+PhyslibColdAtoms.DiluteGas.slope₀	def	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	The slope of the wave of the point source itself.
+PhyslibColdAtoms.DiluteGas.fderiv_source	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.source_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	
+PhyslibColdAtoms.DiluteGas.source_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	Away from the source, nothing is rounded off.
+PhyslibColdAtoms.DiluteGas.exists_source_le	theorem	docs/PhyslibColdAtoms/DiluteGas/PointSource.md	PhyslibColdAtoms/DiluteGas/PointSource.lean	**Bounds that do not depend on `ε`.**
 PhyslibColdAtoms.DiluteGas.shell	def	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	The constant weight between the radii `R₀` and `R`, with `∫ r² w dr = 1`.
 PhyslibColdAtoms.DiluteGas.cube_sub_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	
 PhyslibColdAtoms.DiluteGas.measurable_shell	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	
@@ -1404,6 +1605,30 @@ PhyslibColdAtoms.DiluteGas.nearest_le	theorem	docs/PhyslibColdAtoms/DiluteGas/So
 PhyslibColdAtoms.DiluteGas.nearest_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	
 PhyslibColdAtoms.DiluteGas.softAt_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	Every atom within `R` counts, unless a third one is within `R` as well.
 PhyslibColdAtoms.DiluteGas.integral_soft_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	**The average of the soft potential** of independent atoms in a cube.
+PhyslibColdAtoms.DiluteGas.tiny	def	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	The radius `1/(n+1)` of the small ball.
+PhyslibColdAtoms.DiluteGas.tiny_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.tiny_le_one	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_tiny	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.eventually_source_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.ae_ne_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_integral_abs_sub	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	If functions with one integrable bound become equal to `f` at every point but the source, then the integral of the difference goes to zero.
+PhyslibColdAtoms.DiluteGas.fderiv_source_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.source_limit	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.slope_limit	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.field	def	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	The field of sources with density `g`.
+PhyslibColdAtoms.DiluteGas.field_sub_le	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.norm_le_sum_axes	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	The norm of a linear form from its values on the axes.
+PhyslibColdAtoms.DiluteGas.contDiff_field_one	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	**Bounded sources make a `C¹` field.**
+PhyslibColdAtoms.DiluteGas.contDiff_field_two	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	**Smooth sources make a field with two derivatives.**
+PhyslibColdAtoms.DiluteGas.source₀_eq_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.field_eq_cutoff	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	Near a point, the field needs the nearby sources only.
+PhyslibColdAtoms.DiluteGas.cutoff_sources	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	Cut off, sources that are bounded on every bounded set are bounded and integrable.
+PhyslibColdAtoms.DiluteGas.contDiff_field_one_of_local	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	Sources that are bounded on every bounded set make a `C¹` field.
+PhyslibColdAtoms.DiluteGas.tendsto_field_of_local	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	The field of the rounded sources goes to the field of the sources.
+PhyslibColdAtoms.DiluteGas.contDiff_field_two_of_local	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	`C¹` sources make a `C²` field.
+PhyslibColdAtoms.DiluteGas.contDiff_smooth_average	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	A field that is smoothed by a test function is smooth.
+PhyslibColdAtoms.DiluteGas.volume_closedBall_real	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_smallBall	theorem	docs/PhyslibColdAtoms/DiluteGas/SourceField.md	PhyslibColdAtoms/DiluteGas/SourceField.lean	**The average over a small ball goes to the value**, at almost every point.
 PhyslibColdAtoms.DiluteGas.tangent_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	If every group of `n ≤ p` atoms has at least `κ n(n-1)`, and groups only add energy to one another, then any number `n` of atoms has at least `κ ((2k-1)n - k²)`, for every `k` with `2k ≤ p`.
 PhyslibColdAtoms.DiluteGas.gradAt_others	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	The weight of the atoms outside of a group is a constant for the group.
 PhyslibColdAtoms.DiluteGas.weighted_group_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	**A group of atoms in one cell, with the weight `∏ Φ²` of all atoms.** The bound without the weight holds up to the largest ratio of the weights of the group.

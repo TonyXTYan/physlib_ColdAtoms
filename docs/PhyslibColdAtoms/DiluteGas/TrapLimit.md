@@ -24,8 +24,9 @@ No assumption is made about the state of the atoms.
 
 ## What is assumed
 
-The state `φ` is assumed to exist: positive, twice continuously differentiable, normalised, of finite energy, and
-zero at infinity. `TrapExample` has a trap where it can be written down. The interaction is repulsive. The
+The state `φ` is a hypothesis here: positive, twice continuously differentiable, normalised, of finite energy, and
+zero at infinity. `GroundLimit` proves that it exists in every continuously differentiable trap that grows at
+infinity, and `TrapExample` has a trap where it can be written down. The interaction is repulsive. The
 waves of the gas have compact support, as large as one likes. No rate is given, and it is not proved here that
 the atoms condense.
 
@@ -340,8 +341,9 @@ Hypotheses:
 factor `L = λN`. So `Na/L` stays fixed while `N` grows, and the gas gets dilute. Then the lowest energy per atom,
 times `L²`, tends to the Gross-Pitaevskii energy `∫((ħ²/2m)|∇φ|² + Vφ² + ½(Ng/L)φ⁴)`, with `Ng/L = g/λ`.
 
-That the state `φ` exists is assumed: a positive solution of the stationary Gross-Pitaevskii equation for one atom,
-twice continuously differentiable, normalised, of finite energy, and zero at infinity.
+The state `φ` is given here: a positive solution of the stationary Gross-Pitaevskii equation for one atom, twice
+continuously differentiable, normalised, of finite energy, and zero at infinity. `tendsto_trapGround_lowestGP` in
+`GroundLimit` needs no such state.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.tendsto_trapGround {S : PhyslibColdAtoms.Scattering.ShortRange} {m : ℝ}

@@ -21,7 +21,7 @@ Nothing is assumed about the state of the atoms or about `φ`.
 
 * `exists_gp_state` : **the Gross-Pitaevskii equation has a positive ground state** in such a trap, and it has the
   lowest energy among all states of finite energy.
-* `tendsto_trapGround_gpGround` : **the energy of the gas**, with no assumption about `φ`.
+* `tendsto_trapGround_lowestGP` : **the energy of the gas**, with no assumption about `φ`.
 * `tendsto_trapGround_harmonic` : the same for a harmonic trap with three frequencies.
 
 ## What is assumed
@@ -213,11 +213,11 @@ def gpEnergies (m g : ℝ) (V : Pos 3 → ℝ) : Set ℝ :=
   {E | ∃ χ : Pos 3 → ℂ, ContDiff ℝ 1 χ ∧ FiniteEnergy V χ ∧ ∫ x, ‖χ x‖ ^ 2 = 1 ∧ gpEnergy m g V χ = E}
 
 /-- **The lowest Gross-Pitaevskii energy** of one atom in the trap `V`, as an infimum. -/
-noncomputable def gpGround (m g : ℝ) (V : Pos 3 → ℝ) : ℝ := sInf (gpEnergies m g V)
+noncomputable def lowestGP (m g : ℝ) (V : Pos 3 → ℝ) : ℝ := sInf (gpEnergies m g V)
 
 /-- The ground state has the lowest Gross-Pitaevskii energy. -/
-lemma gpGround_eq {g : ℝ} {V : Pos 3 → ℝ} {φ : Pos 3 → ℂ} (hφ : ContDiff ℝ 1 φ) (hf : FiniteEnergy V φ)
-    (hn : ∫ x, ‖φ x‖ ^ 2 = 1) (h : IsMinimiser m g V φ) : gpGround m g V = gpEnergy m g V φ := by
+lemma lowestGP_eq {g : ℝ} {V : Pos 3 → ℝ} {φ : Pos 3 → ℂ} (hφ : ContDiff ℝ 1 φ) (hf : FiniteEnergy V φ)
+    (hn : ∫ x, ‖φ x‖ ^ 2 = 1) (h : IsMinimiser m g V φ) : lowestGP m g V = gpEnergy m g V φ := by
   have hmem : gpEnergy m g V φ ∈ gpEnergies m g V := ⟨φ, hφ, hf, hn, rfl⟩
   have hle : ∀ E ∈ gpEnergies m g V, gpEnergy m g V φ ≤ E := by
     rintro _ ⟨χ, h1, h2, h3, rfl⟩
@@ -234,10 +234,10 @@ variable {S : ShortRange}
 factor `L = λN`. The trap is continuously differentiable and grows at infinity. Then the lowest energy per atom,
 times `L²`, tends to the lowest Gross-Pitaevskii energy with the coupling `Ng/L = g/λ`. Nothing is assumed about
 the state of the atoms. -/
-theorem tendsto_trapGround_gpGround (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam)
+theorem tendsto_trapGround_lowestGP (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam)
     {V : Pos 3 → ℝ} (hV : ContDiff ℝ 1 V) (hinf : Tendsto V (cocompact (Pos 3)) atTop) :
     Tendsto (fun N : ℕ => (lam * N) ^ 2 * trapGround m S (stretch V (lam * N)) N / N) atTop
-      (𝓝 (gpGround m (pairCoupling m S / lam) V)) := by
+      (𝓝 (lowestGP m (pairCoupling m S / lam) V)) := by
   have ha : 0 ≤ pairCoupling m S / lam := by
     have := scatteringLength_nonneg S hU
     have := ℏ_pos
@@ -246,7 +246,7 @@ theorem tendsto_trapGround_gpGround (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0
   obtain ⟨φ, μ, h1, h2, h3, h4, h5, h6, h7⟩ := exists_gp_state hm ha hV hinf
   have h8 : ∫ x, ‖(φ x : ℂ)‖ ^ 2 = 1 := by
     simpa only [Complex.norm_real, Real.norm_eq_abs, sq_abs] using h4
-  rw [gpGround_eq (Complex.ofRealCLM.contDiff.comp (h1.of_le (by norm_num))) h6 h8 h7]
+  rw [lowestGP_eq (Complex.ofRealCLM.contDiff.comp (h1.of_le (by norm_num))) h6 h8 h7]
   exact tendsto_trapGround hm hU hlam hV.continuous h1 h2 h3 h4 h5 h6
 
 /-! ## D. A harmonic trap -/
@@ -273,7 +273,7 @@ lemma tendsto_harmonicTrap (hm : 0 < m) {ω : Fin 3 → ℝ} (hω : ∀ a, 0 < �
 theorem tendsto_trapGround_harmonic (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam)
     {ω : Fin 3 → ℝ} (hω : ∀ a, 0 < ω a) :
     Tendsto (fun N : ℕ => (lam * N) ^ 2 * trapGround m S (stretch (harmonicTrap m ω) (lam * N)) N / N) atTop
-      (𝓝 (gpGround m (pairCoupling m S / lam) (harmonicTrap m ω))) :=
-  tendsto_trapGround_gpGround hm hU hlam (contDiff_harmonicTrap m ω) (tendsto_harmonicTrap hm hω)
+      (𝓝 (lowestGP m (pairCoupling m S / lam) (harmonicTrap m ω))) :=
+  tendsto_trapGround_lowestGP hm hU hlam (contDiff_harmonicTrap m ω) (tendsto_harmonicTrap hm hω)
 
 end PhyslibColdAtoms.DiluteGas
