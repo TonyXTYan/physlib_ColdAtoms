@@ -98,6 +98,7 @@ import PhyslibColdAtoms.Scattering.CrossedPairs
 import PhyslibColdAtoms.Scattering.CrossedShare
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
+import PhyslibColdAtoms.Scattering.DerivedTrials
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
@@ -154,6 +155,7 @@ import PhyslibColdAtoms.Scattering.OutMomenta
 import PhyslibColdAtoms.Scattering.OutcomeLimit
 import PhyslibColdAtoms.Scattering.OutcomeOperators
 import PhyslibColdAtoms.Scattering.OutgoingRate
+import PhyslibColdAtoms.Scattering.OutsideStays
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
 import PhyslibColdAtoms.Scattering.PacketBell
@@ -209,6 +211,8 @@ import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments
 import PhyslibColdAtoms.Scattering.TrialBell
+import PhyslibColdAtoms.Scattering.TrialLaw
+import PhyslibColdAtoms.Scattering.TrialMeans
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians
@@ -219,6 +223,7 @@ import PhyslibColdAtoms.Scattering.WaveUnique
 import PhyslibColdAtoms.Scattering.WavesOfARange
 import PhyslibColdAtoms.Scattering.WeakRadial
 import PhyslibColdAtoms.Scattering.WeakWave
+import PhyslibColdAtoms.Scattering.WholeWave
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.PairCollisions
