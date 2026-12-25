@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2281 theorems and 508 definitions (with structures and instances) in
-125 files.
+2396 theorems and 526 definitions (with structures and instances) in
+134 files.
 
 **How to find something**
 
@@ -91,8 +91,11 @@ they are out of date.
 `Scattering/`
 
 - [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
+- [No atoms are lost in the collision](PhyslibColdAtoms/Scattering/AtomsConserved.md): `PhyslibColdAtoms.Scattering.AtomsConserved`, 9 theorems, 0 definitions
 - [A solution of the equation solves it on average](PhyslibColdAtoms/Scattering/AverageByParts.md): `PhyslibColdAtoms.Scattering.AverageByParts`, 2 theorems, 0 definitions
-- [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 5 theorems, 0 definitions
+- [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
+- [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
+- [A Bell test on the atoms of a colliding wave packet](PhyslibColdAtoms/Scattering/CollisionBell.md): `PhyslibColdAtoms.Scattering.CollisionBell`, 9 theorems, 3 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
 - [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 4 theorems, 0 definitions
@@ -110,24 +113,29 @@ they are out of date.
 - [Waves of large angular momentum](PhyslibColdAtoms/Scattering/HighWaves.md): `PhyslibColdAtoms.Scattering.HighWaves`, 13 theorems, 1 definition
 - [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
 - [Legendre polynomials](PhyslibColdAtoms/Scattering/Legendre.md): `PhyslibColdAtoms.Scattering.Legendre`, 13 theorems, 4 definitions
+- [The partial waves do not mix over the directions](PhyslibColdAtoms/Scattering/LegendreProjections.md): `PhyslibColdAtoms.Scattering.LegendreProjections`, 23 theorems, 3 definitions
 - [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
 - [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
 - [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
+- [The momentum amplitudes of the colliding packet](PhyslibColdAtoms/Scattering/MeasuredMomenta.md): `PhyslibColdAtoms.Scattering.MeasuredMomenta`, 7 theorems, 1 definition
 - [Amplitudes that are nearly the same in every direction](PhyslibColdAtoms/Scattering/NearlyIsotropic.md): `PhyslibColdAtoms.Scattering.NearlyIsotropic`, 13 theorems, 1 definition
 - [Waves with nodes: two energies decide about all in between](PhyslibColdAtoms/Scattering/NodeCount.md): `PhyslibColdAtoms.Scattering.NodeCount`, 12 theorems, 2 definitions
 - [The sum of all partial waves is the only scattering wave](PhyslibColdAtoms/Scattering/OnlyWave.md): `PhyslibColdAtoms.Scattering.OnlyWave`, 9 theorems, 1 definition
+- [The optical theorem and the balance on a sphere of momenta](PhyslibColdAtoms/Scattering/OpticalTheorem.md): `PhyslibColdAtoms.Scattering.OpticalTheorem`, 19 theorems, 3 definitions
+- [The momenta of two atoms after a collision](PhyslibColdAtoms/Scattering/OutMomenta.md): `PhyslibColdAtoms.Scattering.OutMomenta`, 19 theorems, 4 definitions
 - [How fast an outgoing wave takes its final form](PhyslibColdAtoms/Scattering/OutgoingRate.md): `PhyslibColdAtoms.Scattering.OutgoingRate`, 3 theorems, 0 definitions
 - [The p-wave at low energy](PhyslibColdAtoms/Scattering/PWave.md): `PhyslibColdAtoms.Scattering.PWave`, 37 theorems, 14 definitions
 - [The p-wave in space](PhyslibColdAtoms/Scattering/PWaveSpace.md): `PhyslibColdAtoms.Scattering.PWaveSpace`, 4 theorems, 1 definition
 - [A Bell test with wave packets instead of sharp momenta](PhyslibColdAtoms/Scattering/PacketBell.md): `PhyslibColdAtoms.Scattering.PacketBell`, 45 theorems, 8 definitions
 - [The colliding wave packet solves the equation of motion](PhyslibColdAtoms/Scattering/PacketEquation.md): `PhyslibColdAtoms.Scattering.PacketEquation`, 2 theorems, 0 definitions
-- [Where a colliding wave packet goes](PhyslibColdAtoms/Scattering/PacketHalo.md): `PhyslibColdAtoms.Scattering.PacketHalo`, 7 theorems, 2 definitions
+- [Where a colliding wave packet goes](PhyslibColdAtoms/Scattering/PacketHalo.md): `PhyslibColdAtoms.Scattering.PacketHalo`, 9 theorems, 2 definitions
 - [A colliding wave packet](PhyslibColdAtoms/Scattering/PacketParts.md): `PhyslibColdAtoms.Scattering.PacketParts`, 18 theorems, 6 definitions
 - [Wave packets in a potential: how much is not an s-wave](PhyslibColdAtoms/Scattering/PacketScattering.md): `PhyslibColdAtoms.Scattering.PacketScattering`, 33 theorems, 6 definitions
 - [Two atoms in a large sphere: the energy that the contact term reproduces](PhyslibColdAtoms/Scattering/PairLevels.md): `PhyslibColdAtoms.Scattering.PairLevels`, 11 theorems, 2 definitions
 - [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
 - [The plane wave in partial waves](PhyslibColdAtoms/Scattering/PlaneWave.md): `PhyslibColdAtoms.Scattering.PlaneWave`, 16 theorems, 3 definitions
 - [Polar coordinates, first over the distance](PhyslibColdAtoms/Scattering/PolarFirst.md): `PhyslibColdAtoms.Scattering.PolarFirst`, 1 theorem, 0 definitions
+- [A packet of outgoing waves after a long flight](PhyslibColdAtoms/Scattering/RadialFar.md): `PhyslibColdAtoms.Scattering.RadialFar`, 4 theorems, 2 definitions
 - [A packet of outgoing waves](PhyslibColdAtoms/Scattering/RadialPacket.md): `PhyslibColdAtoms.Scattering.RadialPacket`, 5 theorems, 1 definition
 - [One radial wave that vanishes at the core](PhyslibColdAtoms/Scattering/RadialUnique.md): `PhyslibColdAtoms.Scattering.RadialUnique`, 6 theorems, 1 definition
 - [The radial equation `u'' = W u`](PhyslibColdAtoms/Scattering/RadialWave.md): `PhyslibColdAtoms.Scattering.RadialWave`, 45 theorems, 6 definitions
@@ -167,6 +175,7 @@ they are out of date.
 - [After a long flight there are no atoms where no momentum points](PhyslibColdAtoms/TimeOfFlight/Cones.md): `PhyslibColdAtoms.TimeOfFlight.Cones`, 2 theorems, 0 definitions
 - [How fast every axis of a released condensate expands](PhyslibColdAtoms/TimeOfFlight/ExpansionRates.md): `PhyslibColdAtoms.TimeOfFlight.ExpansionRates`, 18 theorems, 3 definitions
 - [A long flight shows the momentum distribution](PhyslibColdAtoms/TimeOfFlight/FarField.md): `PhyslibColdAtoms.TimeOfFlight.FarField`, 18 theorems, 3 definitions
+- [The wave itself after a long flight](PhyslibColdAtoms/TimeOfFlight/FarWave.md): `PhyslibColdAtoms.TimeOfFlight.FarWave`, 11 theorems, 2 definitions
 - [A released matter wave: free flight and free fall](PhyslibColdAtoms/TimeOfFlight/FreeWave.md): `PhyslibColdAtoms.TimeOfFlight.FreeWave`, 7 theorems, 2 definitions
 - [A released cloud with quantum pressure, in terms of a few averages](PhyslibColdAtoms/TimeOfFlight/MomentEquations.md): `PhyslibColdAtoms.TimeOfFlight.MomentEquations`, 19 theorems, 8 definitions
 - [What the quantum pressure does to a released condensate](PhyslibColdAtoms/TimeOfFlight/QuantumPressure.md): `PhyslibColdAtoms.TimeOfFlight.QuantumPressure`, 20 theorems, 4 definitions

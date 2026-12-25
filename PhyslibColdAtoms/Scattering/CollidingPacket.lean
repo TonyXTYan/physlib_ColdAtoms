@@ -26,8 +26,8 @@ the atoms found afterwards are counted by `|f|²`.
 ## Hypotheses
 
 Those of `PacketParts`. The integrals go over all space beyond the core. The exact packet solves the
-equation of motion by `PacketEquation`. Not proved: that it is the only solution with this start, and
-the interference with the beam in the directions of the beam.
+equation of motion by `PacketEquation`. Not proved: that it is the only solution with this start. The
+directions of the beam, where the beam interferes with the scattered atoms, are in `OutMomenta`.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -102,7 +102,8 @@ variable {k₁ k₂ c : ℝ} {φ : Space3 → ℂ} (h : IsPacket k₁ k₂ φ)
 include h
 
 omit h in
-private lemma freePacket_eq (t : ℝ) (x : Space3) : freePacket φ c t x =
+/-- The free packet as a free wave with the spectrum `φ(2πw)`. -/
+lemma freePacket_eq (t : ℝ) (x : Space3) : freePacket φ c t x =
     ((2 * Real.pi) ^ 3 : ℝ) • TimeOfFlight.wave (2 * c) 1 (0 : Space3) (fun w => φ ((2 * Real.pi) • w)) x t := by
   have hπ := Real.pi_pos
   have h1 := Measure.integral_comp_smul_of_nonneg (volume : Measure Space3)
