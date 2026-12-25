@@ -16,11 +16,11 @@ average over smooth functions `ζ`, because the potential may jump.
 ## Key results
 
 * `LongTail.packet_equation` : **the equation of motion**.
-* `LongTail.packet_core` : `|x| Ψ → 0` at the core.
+* `LongTail.packet_core_uniform`, `LongTail.packet_core` : `|x| Ψ → 0` at the core, at all times at once.
 
 ## Hypotheses
 
-Those of `PacketParts`. That there is no other solution with the same start is not proved here.
+Those of `PacketParts`. `OnlySolution` shows that there is no other solution with the same start.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -35,7 +35,7 @@ variable {L : LongTail} {φ : Space3 → ℂ} {c : ℝ} {D R k₁ k₂ : ℝ}
 include hR hD h
 
 /-- The exact waves of a range have one bound away from the core. -/
-private lemma exists_wave_bound {a : ℝ} (ha : L.core < a) : ∃ B, 0 ≤ B ∧ ∀ K ∈ shell k₁ k₂, ∀ x : Space3,
+lemma exists_wave_bound {a : ℝ} (ha : L.core < a) : ∃ B, 0 ≤ B ∧ ∀ K ∈ shell k₁ k₂, ∀ x : Space3,
     a ≤ ‖x‖ → ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ B := by
   obtain ⟨H, hH0, hH⟩ := exists_range_bound hR hD h.pos h.le
   have ha0 := L.core_nonneg.trans_lt ha
@@ -263,65 +263,75 @@ theorem packet_equation {ζ : Space3 → ℝ} (hζ : IsTestInSpace L.core ζ) (t
       gcongr
     · rw [h.range K hK, zero_mul, norm_zero, mul_zero, mul_zero]
 
-/-- The distance times the packet vanishes at the core. -/
-theorem packet_core (t : ℝ) :
-    Tendsto (fun x => ‖x‖ * ‖L.packet φ c t x‖) (comap norm (𝓝[>] L.core)) (𝓝 0) := by
+/-- Close to the core the distance times the exact waves of a range has one bound. -/
+private lemma exists_near_bound : ∃ C, ∀ K ∈ shell k₁ k₂, ∀ x : Space3, L.core < ‖x‖ → ‖x‖ ≤ L.core + 1 →
+    ‖x‖ * ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ C := by
   obtain ⟨H, hH0, hH⟩ := exists_range_bound hR hD h.pos h.le
-  have hc0 := L.core_nonneg
+  refine ⟨L.core + 1 + 2 * H, fun K hK x hx1 hx2 => ?_⟩
+  have hx0 := L.core_nonneg.trans_lt hx1
+  obtain ⟨h1, h2⟩ := hH ‖K‖ hK _ (shell_facts h.pos hK).2 x
+  have h3 := h2 hx1
+  have e : L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x = Complex.exp (Complex.I * (inner ℝ (‖K‖ • ‖K‖⁻¹ • K) x : ℝ)) +
+      L.outgoing ‖K‖ (‖K‖⁻¹ • K) x + L.rest ‖K‖ (‖K‖⁻¹ • K) x := by rw [rest]; ring
+  have h4 : (1 + ‖x‖) ^ (-(5 / 8) : ℝ) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
+  have h5 : ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ 1 + H / ‖x‖ + H / ‖x‖ := by
+    rw [e]
+    refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) (h3.trans ?_))
+    · rw [mul_comm]; exact (Complex.norm_exp_ofReal_mul_I _).le
+    · rw [outgoing, norm_div, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, mul_one,
+        Complex.norm_real, norm_norm]
+      gcongr
+    · gcongr
+      exact mul_le_of_le_one_right hH0 h4
+  calc ‖x‖ * ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ ‖x‖ * (1 + H / ‖x‖ + H / ‖x‖) := by gcongr
+    _ = ‖x‖ + 2 * H := by field_simp; ring
+    _ ≤ _ := by linarith
+
+/-- The distance times the packet vanishes at the core, at all times at once. -/
+theorem packet_core_uniform {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : Space3 in comap norm (𝓝[>] L.core), ∀ c t, ‖x‖ * ‖L.packet φ c t x‖ ≤ ε := by
+  obtain ⟨C, hC⟩ := exists_near_bound hR hD h
   have hev : ∀ᶠ x : Space3 in comap norm (𝓝[>] L.core), L.core < ‖x‖ ∧ ‖x‖ ≤ L.core + 1 := by
     refine Filter.Eventually.comap (p := fun r => L.core < r ∧ r ≤ L.core + 1) ?_ _
     filter_upwards [Ioo_mem_nhdsGT (lt_add_one L.core)] with r hr using ⟨hr.1, hr.2.le⟩
-  have h0 : ∫ _K : Space3, (0 : ℂ) = 0 := integral_zero _ _
-  have hlim : Tendsto (fun x : Space3 => ∫ K, energyPhase c t ‖K‖ * (φ K *
-      ((‖x‖ : ℂ) * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x))) (comap norm (𝓝[>] L.core)) (𝓝 0) := by
+  have h0 : ∫ _K : Space3, (0 : ℝ) = 0 := integral_zero _ _
+  have hm : ∀ x : Space3, L.core < ‖x‖ → Integrable fun K => ‖φ K * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ := fun x hx =>
+    (h.integrable_mul (continuousOn_waveInSpace_vector hR hD h hx)).norm
+  have hlim : Tendsto (fun x : Space3 => ∫ K, ‖x‖ * ‖φ K * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖)
+      (comap norm (𝓝[>] L.core)) (𝓝 0) := by
     rw [← h0]
-    refine tendsto_integral_filter_of_dominated_convergence (fun K => (L.core + 1 + 2 * H) * ‖φ K‖) ?_ ?_
+    refine tendsto_integral_filter_of_dominated_convergence (fun K => C * ‖φ K‖) ?_ ?_
       (h.integrable.norm.const_mul _) (ae_of_all _ fun K => ?_)
-    · filter_upwards [hev] with x hx
-      exact (h.integrable_phase (continuousOn_const.mul (continuousOn_waveInSpace_vector hR hD h hx.1))).aestronglyMeasurable
+    · filter_upwards [hev] with x hx using ((hm x hx.1).const_mul _).aestronglyMeasurable
     · filter_upwards [hev] with x hx
       refine ae_of_all _ fun K => ?_
-      rw [norm_mul, norm_energyPhase, one_mul, norm_mul]
+      rw [Real.norm_of_nonneg (by positivity), norm_mul]
       by_cases hK : K ∈ shell k₁ k₂
-      · have hx0 := hc0.trans_lt hx.1
-        obtain ⟨h1, h2⟩ := hH ‖K‖ hK _ (shell_facts h.pos hK).2 x
-        have h3 := h2 hx.1
-        have e : L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x = Complex.exp (Complex.I * (inner ℝ (‖K‖ • ‖K‖⁻¹ • K) x : ℝ)) +
-            L.outgoing ‖K‖ (‖K‖⁻¹ • K) x + L.rest ‖K‖ (‖K‖⁻¹ • K) x := by rw [rest]; ring
-        have h4 : (1 + ‖x‖) ^ (-(5 / 8) : ℝ) ≤ 1 :=
-          Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-        have h5 : ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ 1 + H / ‖x‖ + H / ‖x‖ := by
-          rw [e]
-          refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) (h3.trans ?_))
-          · rw [mul_comm]; exact (Complex.norm_exp_ofReal_mul_I _).le
-          · rw [outgoing, norm_div, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, mul_one,
-              Complex.norm_real, norm_norm]
-            gcongr
-          · gcongr
-            exact mul_le_of_le_one_right hH0 h4
-        have h6 : ‖(‖x‖ : ℂ) * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ L.core + 1 + 2 * H := by
-          rw [norm_mul, Complex.norm_real, norm_norm]
-          calc ‖x‖ * ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ ‖x‖ * (1 + H / ‖x‖ + H / ‖x‖) := by gcongr
-            _ = ‖x‖ + 2 * H := by field_simp; ring
-            _ ≤ _ := by linarith [hx.2]
-        rw [mul_comm]
-        gcongr
+      · calc ‖x‖ * (‖φ K‖ * ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖) =
+            ‖x‖ * ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ * ‖φ K‖ := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_right (hC K hK x hx.1 hx.2) (norm_nonneg _)
       · rw [h.range K hK]; simp
     · by_cases hK : K ∈ shell k₁ k₂
       · obtain ⟨hk0, he⟩ := shell_facts h.pos hK
-        have h1 := (isScatteringWave_waveInSpace hR hD hk0 he).core
-        have h2 : Tendsto (fun x : Space3 => (‖x‖ : ℂ) * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x)
-            (comap norm (𝓝[>] L.core)) (𝓝 0) := by
-          refine squeeze_zero_norm (fun x => le_of_eq ?_) h1
-          rw [norm_mul, Complex.norm_real, norm_norm]
-        simpa using (h2.const_mul (φ K)).const_mul (energyPhase c t ‖K‖)
-      · simp only [h.range K hK, zero_mul, mul_zero]; exact tendsto_const_nhds
-  refine (tendsto_zero_iff_norm_tendsto_zero.1 hlim).congr fun x => ?_
-  have e : ∫ K, energyPhase c t ‖K‖ * (φ K * ((‖x‖ : ℂ) * L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x)) =
-      (‖x‖ : ℂ) * L.packet φ c t x := by
-    rw [packet, superpose, ← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun K => by ring)
-  rw [e, norm_mul, Complex.norm_real, norm_norm]
+        have h1 := (isScatteringWave_waveInSpace hR hD hk0 he).core.const_mul ‖φ K‖
+        rw [mul_zero] at h1
+        exact h1.congr fun x => by rw [norm_mul]; ring
+      · simp only [h.range K hK, zero_mul, norm_zero, mul_zero]; exact tendsto_const_nhds
+  filter_upwards [hlim.eventually_lt_const hε, hev] with x hx hx1 c t
+  refine le_trans ?_ hx.le
+  rw [integral_const_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  refine norm_integral_le_of_norm_le (hm x hx1.1) (ae_of_all _ fun K => ?_)
+  rw [norm_mul, norm_energyPhase, one_mul]
+
+/-- The distance times the packet vanishes at the core. -/
+theorem packet_core (t : ℝ) :
+    Tendsto (fun x => ‖x‖ * ‖L.packet φ c t x‖) (comap norm (𝓝[>] L.core)) (𝓝 0) := by
+  refine Metric.tendsto_nhds.2 fun ε hε => ?_
+  filter_upwards [packet_core_uniform hR hD h (half_pos hε)] with x hx
+  rw [dist_zero_right, Real.norm_of_nonneg (by positivity)]
+  exact (hx c t).trans_lt (half_lt_self hε)
 
 end LongTail
 

@@ -76,6 +76,9 @@ import PhyslibColdAtoms.Scattering.OpticalTheorem
 import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
+import PhyslibColdAtoms.Scattering.NoFlow
+import PhyslibColdAtoms.Scattering.RadialFlight
+import PhyslibColdAtoms.Scattering.OnlySolution
 import PhyslibColdAtoms.Scattering.OutgoingRate
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
