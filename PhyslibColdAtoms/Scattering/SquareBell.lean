@@ -135,7 +135,7 @@ theorem square_chsh (B : BraggBeams) {C X K Y : ℝ} (P₀ : Space3) {p p' : Spa
     · rw [e, hψ]; exact Lp.ext ((start φ₁ φ₂ m ω i).trans (start 0 0 m ω₀ i).symm)
     · rw [e]; exact empty φ₁ φ₂ m ω j hj
   obtain ⟨f, hf, offD, f0⟩ := exists_final hR hD M hF2 hG P₀ p p' held mE
-  have lim := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (a₀ := ψ) (fun m i => by rw [hψ]; exact start 0 0 m ω₀ i) hf
+  have lim := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (a₀ := ψ) (fun m i => by rw [hψ]; exact start 0 0 m ω₀ i) hf
   exact eventually_square_of_two Q mD offD f0 hδ hδ' off ht lim (fun {a b} h h0 => two h fun φ₁ φ₂ m i => by rw [h0, hψ]; exact start 0 0 m ω₀ i) ν hW fly begins meas
 
 end LongTail

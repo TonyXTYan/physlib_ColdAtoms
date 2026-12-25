@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4151 theorems and 953 definitions (with structures and instances) in
-252 files.
+4200 theorems and 963 definitions (with structures and instances) in
+256 files.
 
 **How to find something**
 
@@ -131,7 +131,7 @@ they are out of date.
 `Scattering/`
 
 - [Collisions of every square-integrable packet](PhyslibColdAtoms/Scattering/AllPackets.md): `PhyslibColdAtoms.Scattering.AllPackets`, 20 theorems, 4 definitions
-- [How often one atom alone has a selected momentum](PhyslibColdAtoms/Scattering/AloneCount.md): `PhyslibColdAtoms.Scattering.AloneCount`, 14 theorems, 2 definitions
+- [How often one atom alone has a selected momentum](PhyslibColdAtoms/Scattering/AloneCount.md): `PhyslibColdAtoms.Scattering.AloneCount`, 17 theorems, 7 definitions
 - [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
 - [The three places of an atom, from its equation of motion](PhyslibColdAtoms/Scattering/AtomPlaces.md): `PhyslibColdAtoms.Scattering.AtomPlaces`, 21 theorems, 22 definitions
 - [What is done to one atom of a pair commutes with what is done to the other](PhyslibColdAtoms/Scattering/AtomsApart.md): `PhyslibColdAtoms.Scattering.AtomsApart`, 4 theorems, 1 definition
@@ -151,7 +151,7 @@ they are out of date.
 - [How many crossed pairs two Gaussian atoms make](PhyslibColdAtoms/Scattering/CrossedShare.md): `PhyslibColdAtoms.Scattering.CrossedShare`, 11 theorems, 0 definitions
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 22 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
-- [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 8 theorems, 4 definitions
+- [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 7 theorems, 4 definitions
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
 - [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 6 theorems, 0 definitions
 - [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
@@ -166,11 +166,14 @@ they are out of date.
 - [A Gaussian beam summed over all directions](PhyslibColdAtoms/Scattering/GaussianBeam.md): `PhyslibColdAtoms.Scattering.GaussianBeam`, 2 theorems, 0 definitions
 - [The Bell test on a colliding Gaussian packet](PhyslibColdAtoms/Scattering/GaussianBell.md): `PhyslibColdAtoms.Scattering.GaussianBell`, 17 theorems, 0 definitions
 - [A Gaussian packet in a collision](PhyslibColdAtoms/Scattering/GaussianPacket.md): `PhyslibColdAtoms.Scattering.GaussianPacket`, 4 theorems, 2 definitions
+- [How many pairs a trial may hold, for two Gaussian atoms](PhyslibColdAtoms/Scattering/GaussianTrials.md): `PhyslibColdAtoms.Scattering.GaussianTrials`, 2 theorems, 0 definitions
 - [Pulses that are gentle and short enough at once](PhyslibColdAtoms/Scattering/GentleBeams.md): `PhyslibColdAtoms.Scattering.GentleBeams`, 6 theorems, 0 definitions
 - [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
+- [How dense the momenta of two colliding Gaussian atoms are](PhyslibColdAtoms/Scattering/HaloDensity.md): `PhyslibColdAtoms.Scattering.HaloDensity`, 14 theorems, 1 definition
 - [The entangled pair that a collision makes](PhyslibColdAtoms/Scattering/HaloPairs.md): `PhyslibColdAtoms.Scattering.HaloPairs`, 25 theorems, 8 definitions
-- [Summable bounds for all partial waves](PhyslibColdAtoms/Scattering/HighWaveSeries.md): `PhyslibColdAtoms.Scattering.HighWaveSeries`, 13 theorems, 2 definitions
+- [The scattering amplitude at high energy](PhyslibColdAtoms/Scattering/HighEnergy.md): `PhyslibColdAtoms.Scattering.HighEnergy`, 12 theorems, 1 definition
+- [Summable bounds for all partial waves](PhyslibColdAtoms/Scattering/HighWaveSeries.md): `PhyslibColdAtoms.Scattering.HighWaveSeries`, 15 theorems, 2 definitions
 - [The size of a wave of large angular momentum](PhyslibColdAtoms/Scattering/HighWaveSizes.md): `PhyslibColdAtoms.Scattering.HighWaveSizes`, 18 theorems, 0 definitions
 - [Waves of large angular momentum](PhyslibColdAtoms/Scattering/HighWaves.md): `PhyslibColdAtoms.Scattering.HighWaves`, 13 theorems, 1 definition
 - [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
@@ -276,6 +279,7 @@ they are out of date.
 - [The scattering waves of a range of energies](PhyslibColdAtoms/Scattering/WavesOfARange.md): `PhyslibColdAtoms.Scattering.WavesOfARange`, 8 theorems, 3 definitions
 - [A radial wave known only through its averages solves the radial equation](PhyslibColdAtoms/Scattering/WeakRadial.md): `PhyslibColdAtoms.Scattering.WeakRadial`, 20 theorems, 1 definition
 - [From a wave in space to one radial wave for each angular momentum](PhyslibColdAtoms/Scattering/WeakWave.md): `PhyslibColdAtoms.Scattering.WeakWave`, 10 theorems, 3 definitions
+- [The whole pair at the start of the pulses](PhyslibColdAtoms/Scattering/WholePair.md): `PhyslibColdAtoms.Scattering.WholePair`, 17 theorems, 3 definitions
 - [The counts of the selected momenta don't notice the other atoms](PhyslibColdAtoms/Scattering/WholeWave.md): `PhyslibColdAtoms.Scattering.WholeWave`, 18 theorems, 1 definition
 
 `Simulation/`

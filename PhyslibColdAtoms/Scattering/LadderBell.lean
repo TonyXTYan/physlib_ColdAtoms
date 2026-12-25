@@ -158,7 +158,7 @@ theorem exists_two_states (B : BraggBeams) {C X K : ℝ} (P₀ : Space3) {p p' :
         rcases extend_cases (fun i => a φ₁ φ₂ n 0 (rung₂ i)) j with ⟨i, rfl, e⟩ | ⟨hj, e⟩
         · exact e.symm
         · rw [e]; exact empty φ₁ φ₂ n j hj)
-      (tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (start₂ φ₁ φ₂) hf) hε
+      (tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (start₂ φ₁ φ₂) hf) hε
   filter_upwards [all] with n hn Ω _ ν _ g' hg meas
   refine (abs_countCHSH_sub_le (x := x + ε + y * (1 + ε)) fun φ₁ h1 φ₂ h2 => ?_).trans_lt hεζ
   obtain ⟨l0, l1, l2⟩ := hn φ₁ h1 φ₂ h2

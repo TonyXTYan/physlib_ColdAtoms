@@ -114,10 +114,13 @@ import PhyslibColdAtoms.Scattering.FreeWaves
 import PhyslibColdAtoms.Scattering.GaussianBeam
 import PhyslibColdAtoms.Scattering.GaussianBell
 import PhyslibColdAtoms.Scattering.GaussianPacket
+import PhyslibColdAtoms.Scattering.GaussianTrials
 import PhyslibColdAtoms.Scattering.GentleBeams
 import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
+import PhyslibColdAtoms.Scattering.HaloDensity
 import PhyslibColdAtoms.Scattering.HaloPairs
+import PhyslibColdAtoms.Scattering.HighEnergy
 import PhyslibColdAtoms.Scattering.HighWaveSeries
 import PhyslibColdAtoms.Scattering.HighWaveSizes
 import PhyslibColdAtoms.Scattering.HighWaves
@@ -224,6 +227,7 @@ import PhyslibColdAtoms.Scattering.WaveUnique
 import PhyslibColdAtoms.Scattering.WavesOfARange
 import PhyslibColdAtoms.Scattering.WeakRadial
 import PhyslibColdAtoms.Scattering.WeakWave
+import PhyslibColdAtoms.Scattering.WholePair
 import PhyslibColdAtoms.Scattering.WholeWave
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping

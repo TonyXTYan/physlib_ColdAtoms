@@ -61,10 +61,10 @@ lemma unphase {c : ℂ} (hc : ‖c‖ = 1) {x : Packet (Both Space3 Space3)} {g 
   rw [s2, Pi.smul_apply, s1, smul_eq_mul, ← mul_assoc, cc, one_mul]
 
 /-- **The start of a pair settles** to fixed momenta, in the frame that turns with the lasers. -/
-theorem tendsto_start (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E : Set (Space3 × Space3)} (mE : MeasurableSet E) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+theorem tendsto_start (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i)) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     {Φ : ℕ → Space3 → Space3 → ℂ} (hΦ : ∀ n, IsWaveOfPair M (t n) (fun P => flight hR hD M.c_pos (t n) (F P)) (Φ n)) {a₀ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
     (start : ∀ n i, a₀ n i =ᵐ[volume] fun κ => ph (t n * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
-      nearSelected p p' E (Φ n) i κ) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : f = fun i => (memLp_near_final hR hD M hF2 hG p p' mE i).toLp _) :
+      nearSelected p p' (E i) (Φ n) i κ) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : f = fun i => (memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) :
     Tendsto (fun n => ‖a₀ n - fun i => mult (fun κ => ph (-(t n * (pairMirror (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂)).energy i κ))) (f i)‖) atTop (𝓝 0) := by
   have k := fun n i => unphase (norm_ph _) (start n i)
   refine tendsto_frame _ _ (fun n i => (k n i).1) ?_
@@ -105,7 +105,7 @@ theorem tendsto_derived_chsh (B : BraggBeams) {C : ℝ} (hC : ∀ κ, B.mirror�
     rw [hψ, s2, Pi.smul_apply, s1, ← e, smul_eq_mul, ← mul_assoc, cc, one_mul]
   obtain ⟨g, hg⟩ : ∃ g : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3), g = fun n i => mult (pairPhase A₁ A₂ (t n) i) (f i) := ⟨_, rfl⟩
   have near : ∀ φ₁ φ₂, Tendsto (fun n => ‖ψ φ₁ φ₂ n - g n‖) atTop (𝓝 0) := fun φ₁ φ₂ => by
-    rw [hg, hf, hA₁, hA₂]; exact tendsto_near hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (ψΦ φ₁ φ₂)
+    rw [hg, hf, hA₁, hA₂]; exact tendsto_near hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (ψΦ φ₁ φ₂)
   -- the limit
   obtain ⟨N₀, hN₀⟩ : ∃ N₀ : ℝ → ℝ → Fin 2 → Fin 2 → ℝ, N₀ = fun φ₁ φ₂ i j => ∫ κ in bothIn (M.selected W V), modelCount A₁ A₂ φ₁ φ₂ (fun n => f n) 0 i j κ := ⟨_, rfl⟩
   have counts : ∀ φ₁ φ₂ i j τ, Tendsto (fun n => countIn (bothIn (M.selected W V)) (b φ₁ φ₂ n ρ₁ (i, j))) atTop
@@ -114,7 +114,7 @@ theorem tendsto_derived_chsh (B : BraggBeams) {C : ℝ} (hC : ∀ κ, B.mirror�
       (by rw [hA₁]; exact h₁) (by rw [hA₂]; exact h₂) (by rw [hA₁]; exact j₁) (by rw [hA₂]; exact j₂) (by rw [hA₁]; exact k₁) (by rw [hA₂]; exact k₂) f ht
       (a := a φ₁ φ₂) (b := b φ₁ φ₂) (by rw [hA₁, hA₂]; exact fly φ₁ φ₂) ?_ mD i j τ
     rw [hf, hA₁, hA₂]
-    exact tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (start φ₁ φ₂) rfl
+    exact tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (start φ₁ φ₂) rfl
   have same : ∀ φ₁ φ₂ i j τ, ∫ κ in bothIn (M.selected W V), modelCount A₁ A₂ φ₁ φ₂ (fun n => f n) τ i j κ = N₀ φ₁ φ₂ i j := fun φ₁ φ₂ i j τ => by
     rw [hN₀]; exact tendsto_nhds_unique (counts φ₁ φ₂ i j τ) (counts φ₁ φ₂ i j 0)
   have exact_counts : ∀ φ₁ φ₂ i j, Tendsto (fun n => countIn (bothIn (M.selected W V)) (b φ₁ φ₂ n ρ₁ (i, j))) atTop (𝓝 (N₀ φ₁ φ₂ i j)) := fun φ₁ φ₂ i j => by
