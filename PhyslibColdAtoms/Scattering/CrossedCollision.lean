@@ -16,15 +16,15 @@ momentum is found in a window `W`.
 ## Key results
 
 * `atomWave`, `atomWave_eq` : the wave of a pair in the momenta of the two atoms.
-* `windowCHSH` : `S` from the four outcomes, for all pairs with a total momentum in `W`.
+* `windowCHSH` : `S` from the four outcomes, for all pairs with a total momentum in `W`, with splitting pulses that may come late.
 * `label_four_ge` : from one momentum of the atoms to all of them.
 * `LongTail.window_chsh_ge` : the bound at each time after the collision.
 * `LongTail.eventually_window_chsh` : **the bound long after the collision**.
 
 ## Hypotheses
 
-Square pulses, one pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
-an atom to one other momentum. An atom outside all the selected momenta gives no click, and the pair is not counted.
+Square pulses and one pair in each trial. The time of flight after the mirror pulse differs from the one before it by a fixed `T₁` for the
+first atom and `T₂` for the second. A laser couples each momentum of an atom to one other momentum. An atom outside all the selected momenta gives no click, and the pair is not counted.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -153,15 +153,16 @@ noncomputable def fourState (t : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' P x
     (atomWave M t Ψ (M.μ₁ • P + (p' + x)) (M.μ₂ • P - (p + x))) (atomWave M t Ψ (M.μ₁ • P + (p' + x)) (M.μ₂ • P - (p' + x)))
 
 /-- **The CHSH value of every pair that the detectors see**, with real pulses: `P₀₀ + P₁₁ - P₀₁ - P₁₀` over the sum of the four, for the
-total momenta in `W` and the offsets in `V`. -/
-noncomputable def windowCHSH (W : Set Space3) (P₀ : Space3) (t : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' : Space3) (V : Set Space3)
+total momenta in `W` and the offsets in `V`. The mirror pulses come a time `t` after the collision, and the splitting pulses `t + T₁` and
+`t + T₂` after them. -/
+noncomputable def windowCHSH (W : Set Space3) (P₀ : Space3) (t T₁ T₂ : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' : Space3) (V : Set Space3)
     (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
-  bellS (fun φ₁ φ₂ => (∫ P in W, ∫ x in V, corr (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x)
+  bellS (fun φ₁ φ₂ => (∫ P in W, ∫ x in V, corr (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x)
       (fourState M t Ψ p p' P x))) /
-    ∫ P in W, ∫ x in V, (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 1 1)) a₀ a₁ b₀ b₁
+    ∫ P in W, ∫ x in V, (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 1)) a₀ a₁ b₀ b₁
 
 /-- The relative momentum of a crossed pair with the first atom at `p`. -/
 noncomputable def crossPoint (p p' : Space3) : Space3 := M.μ₂ • p + M.μ₁ • p'
@@ -324,15 +325,21 @@ include hF hF2 hV
 
 /-- **The bound at the time `t` of the mirror pulse**, with every pair that the detectors see. Beside the terms of `pulsed_chsh_ge` it
 has the number of crossed pairs for each Bell pair. -/
-theorem window_chsh_ge {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) {q : Space3 → ℝ} (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P)
-    (hq2 : IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W) (hq : ∀ P, ∀ x ∈ V, (1 + τ) * pairPrice M B κ P₀ (p' - p) P x ≤ q P) (t α : ℝ)
+theorem window_chsh_ge {κ σ τ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) {q : Space3 → ℝ} (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P)
+    (hq2 : IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W) (t T₁ T₂ α : ℝ)
+    (hq : ∀ P, ∀ x ∈ V, (1 + τ) * pairPrice M B κ P₀ (p' - p) P x + turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤ q P)
     (h0 : 0 < ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) :
-    2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
-        ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re / ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) - κ) -
+    2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * (2 * (ph (α + M.flightPhase T₁ T₂ P₀ p p') * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+        ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re / ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) -
+          (κ + σ + κ * σ)) -
         (∫ P in W, q P * selWeight p p' V (settled hR hD M.c_pos t (F P))) / (∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) -
         (4 + 16 / τ + 2 * Real.sqrt 2) * (crossCount M W V p p' (fun P => settled hR hD M.c_pos t (F P)) /
           ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) ≤
-      windowCHSH M B W P₀ t (fun P => flight hR hD M.c_pos t (F P)) p p' V α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+      windowCHSH M B W P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p' V α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨A, hA⟩ : ∃ A, A = α + M.flightPhase T₁ T₂ P₀ p p' := ⟨_, rfl⟩
+  obtain ⟨K, hK⟩ : ∃ K, K = κ + σ + κ * σ := ⟨_, rfl⟩
+  have K0 : 0 < K := by rw [hK]; positivity
+  rw [← hA, ← hK]
   obtain ⟨c1, c2⟩ := continuous_sel p p' V
   have cG : Continuous fun P => settled hR hD M.c_pos t (F P) := (continuous_settled hR hD M.c_pos t).comp hF
   have hG2 : Integrable fun P => ‖settled hR hD M.c_pos t (F P)‖ ^ 2 := by simpa only [norm_settled] using hF2
@@ -371,25 +378,25 @@ theorem window_chsh_ge {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) {q : Space3 �
   have io : ∀ P, Integrable (fun x => ph (-(2 * (B.phase₁ + B.phase₂))) *
       (conj (conj (energyPhase M.c t ‖p + x‖) * m P (p + x)) * (conj (energyPhase M.c t ‖p' + x‖) * m P (p' + x)))) (volume.restrict V) :=
     fun P => (integrable_overlap (mE p P) (mE p' P)).const_mul _
-  have eg1 : ∀ P, ∫ x in V, 2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+  have eg1 : ∀ P, ∫ x in V, 2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) *
       (conj (conj (energyPhase M.c t ‖p + x‖) * m P (p + x)) * (conj (energyPhase M.c t ‖p' + x‖) * m P (p' + x))))).re =
-        2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) * selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re := fun P => by
-    rw [integral_const_mul, ← eO, ← integral_const_mul (ph α)]
+        2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) * selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re := fun P => by
+    rw [integral_const_mul, ← eO, ← integral_const_mul (ph A)]
     congr 1
-    exact Complex.reCLM.integral_comp_comm ((io P).const_mul (ph α))
-  have hg : HasSum₂ (volume.restrict W) (volume.restrict V) fun P x => 2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+    exact Complex.reCLM.integral_comp_comm ((io P).const_mul (ph A))
+  have hg : HasSum₂ (volume.restrict W) (volume.restrict V) fun P x => 2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) *
       (conj (conj (energyPhase M.c t ‖p + x‖) * m P (p + x)) * (conj (energyPhase M.c t ‖p' + x‖) * m P (p' + x))))).re := by
-    refine ⟨fun P => (((io P).const_mul (ph α)).re).const_mul 2, ?_⟩
+    refine ⟨fun P => (((io P).const_mul (ph A)).re).const_mul 2, ?_⟩
     simp only [eg1]
-    exact (((iO.const_mul _).const_mul (ph α)).re).const_mul 2
-  have eg : sum₂ (volume.restrict W) (volume.restrict V) (fun P x => 2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+    exact (((iO.const_mul _).const_mul (ph A)).re).const_mul 2
+  have eg : sum₂ (volume.restrict W) (volume.restrict V) (fun P x => 2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) *
       (conj (conj (energyPhase M.c t ‖p + x‖) * m P (p + x)) * (conj (energyPhase M.c t ‖p' + x‖) * m P (p' + x))))).re) =
-        2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re := by
+        2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re := by
     rw [sum₂]
     simp only [eg1]
-    rw [integral_const_mul, ← integral_const_mul (ph (-(2 * (B.phase₁ + B.phase₂)))), ← integral_const_mul (ph α)]
+    rw [integral_const_mul, ← integral_const_mul (ph (-(2 * (B.phase₁ + B.phase₂)))), ← integral_const_mul (ph A)]
     congr 1
-    exact Complex.reCLM.integral_comp_comm ((iO.const_mul _).const_mul (ph α))
+    exact Complex.reCLM.integral_comp_comm ((iO.const_mul _).const_mul (ph A))
   -- the crossed pairs
   have eC : ∀ P, ∫ x in V, (‖m (P - (p' - p)) (crossPoint M p p' + x)‖ ^ 2 + ‖m (P + (p' - p)) (crossPoint M p' p + x)‖ ^ 2) =
       selWeight (crossPoint M p p') (crossPoint M p p') V (settled hR hD M.c_pos t (F (P - (p' - p)))) / 2 +
@@ -430,49 +437,49 @@ theorem window_chsh_ge {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) {q : Space3 �
   simp only [← sub_eq_add_neg] at v1 v2
   have nE : ∀ (P : Space3) (z : ℂ), ‖energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * z‖ = ‖z‖ := fun P z => by
     rw [norm_mul, norm_energyPhase, one_mul]
-  have U1 := fun φ P x => (pulses_mem M B P₀ p p' t φ P x).1
-  have U2 := fun φ P x => (pulses_mem M B P₀ p p' t φ P x).2
-  have hc : ∀ φ₁ φ₂, HasSum₂ (volume.restrict W) (volume.restrict V) fun P x => corr (outProb (pulses₁ M B P₀ p p' t φ₁ P x)
-      (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x)) := fun φ₁ φ₂ => by
+  have U1 := fun φ P x => (pulses_mem M B P₀ p p' (t + T₁) φ P x).1
+  have U2 := fun φ P x => (pulses_mem M B P₀ p p' (t + T₂) φ P x).2
+  have hc : ∀ φ₁ φ₂, HasSum₂ (volume.restrict W) (volume.restrict V) fun P x => corr (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x)
+      (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x)) := fun φ₁ φ₂ => by
     have h := hasSum_corr (ρ := volume.restrict W) (ν := volume.restrict V) (U1 φ₁) (U2 φ₂)
-      (fun P i j => (continuous_pulses M B P₀ p p' t φ₁ continuous_const continuous_id i j).1.aestronglyMeasurable)
-      (fun P i j => (continuous_pulses M B P₀ p p' t φ₂ continuous_const continuous_id i j).2.aestronglyMeasurable)
-      (fun x i j => (continuous_pulses M B P₀ p p' t φ₁ continuous_id continuous_const i j).1)
-      (fun x i j => (continuous_pulses M B P₀ p p' t φ₂ continuous_id continuous_const i j).2) u1 v1 y1 w1 u2 v2 y2 w2
+      (fun P i j => (continuous_pulses M B P₀ p p' (t + T₁) φ₁ continuous_const continuous_id i j).1.aestronglyMeasurable)
+      (fun P i j => (continuous_pulses M B P₀ p p' (t + T₂) φ₂ continuous_const continuous_id i j).2.aestronglyMeasurable)
+      (fun x i j => (continuous_pulses M B P₀ p p' (t + T₁) φ₁ continuous_id continuous_const i j).1)
+      (fun x i j => (continuous_pulses M B P₀ p p' (t + T₂) φ₂ continuous_id continuous_const i j).2) u1 v1 y1 w1 u2 v2 y2 w2
       (by simp only [nE]; exact (hN.add hN').1)
     simp only [fourState_eq]
     rw [hm] at h
     exact h
   have eT : ∀ φ₁ φ₂, ∫ P in W, ∫ x in V,
-      (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 0 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 0 1 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 1 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 1 1) =
+      (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 0 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 0 1 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 1 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t (fun P => flight hR hD M.c_pos t (F P)) p p' P x) 1 1) =
       (∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) + crossCount M W V p p' (fun P => settled hR hD M.c_pos t (F P)) :=
     fun φ₁ φ₂ => by
       rw [← eN, ← eN', ← (hN.add hN').2, sum₂]
       refine integral_congr_ae (ae_of_all _ fun P => integral_congr_ae (ae_of_all _ fun x => ?_))
       dsimp only
       rw [fourState_eq, sum_outProb_four (U1 φ₁ P x) (U2 φ₂ P x), nE, nE, nE, nE, hm]
-  have hle : (1 + κ) * (2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re /
-      ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) - κ ≤ 1 := by
+  have hle : (1 + K) * (2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re /
+      ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) - K ≤ 1 := by
     have n1 := norm_integral_le_of_norm_le (iW.div_const 2) (ae_of_all _ fun P => norm_selOverlap_le p p' V (Lp.memLp
       (settled hR hD M.c_pos t (F P))))
     rw [integral_div] at n1
-    have n2 := (Complex.re_le_norm (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))))
+    have n2 := (Complex.re_le_norm (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))))
     rw [norm_mul, norm_mul, norm_ph, norm_ph, one_mul, one_mul] at n2
-    have n3 : 2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re /
+    have n3 : 2 * (ph A * (ph (-(2 * (B.phase₁ + B.phase₂))) * ∫ P in W, selOverlap p p' V (settled hR hD M.c_pos t (F P)))).re /
         (∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) ≤ 1 := by rw [div_le_one h0]; linarith
-    have := mul_le_mul_of_nonneg_left n3 (by positivity : 0 ≤ 1 + κ)
+    have := mul_le_mul_of_nonneg_left n3 (by positivity : 0 ≤ 1 + K)
     linarith
-  have key := label_four_ge (ρ := volume.restrict W) (ν := volume.restrict V) hc hg hN hN' hQ (C := 4 + 16 / τ) (κ := κ) (a₀ := α)
+  have key := label_four_ge (ρ := volume.restrict W) (ν := volume.restrict V) hc hg hN hN' hQ (C := 4 + 16 / τ) (κ := K) (a₀ := α)
     (a₁ := α + Real.pi / 2) (b₀ := 3 * Real.pi / 4) (b₁ := 5 * Real.pi / 4) (by positivity) (fun P => by
       filter_upwards [ae_restrict_mem hV] with x hx
-      have h := four_point_ge M B P₀ p p' t hκ hτ P x (energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * m P (p + x))
+      have h := four_point_ge M B P₀ p p' t T₁ T₂ hκ hσ hτ P x (energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * m P (p + x))
         (energyPhase (M.ħ / (2 * M.total)) t ‖P - (p' - p)‖ * m (P - (p' - p)) (crossPoint M p p' + x))
         (energyPhase (M.ħ / (2 * M.total)) t ‖P + (p' - p)‖ * m (P + (p' - p)) (crossPoint M p' p + x))
         (energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * m P (p' + x)) α
-      rw [nE, nE, nE, nE] at h
+      rw [nE, nE, nE, nE, ← hA, ← hK] at h
       have e1 : conj (conj (energyPhase M.c t ‖p + x‖) * (energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * m P (p + x))) *
           (conj (energyPhase M.c t ‖p' + x‖) * (energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * m P (p' + x))) =
           conj (conj (energyPhase M.c t ‖p + x‖) * m P (p + x)) * (conj (energyPhase M.c t ‖p' + x‖) * m P (p' + x)) := by
@@ -496,16 +503,16 @@ theorem window_chsh_ge {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) {q : Space3 �
 
 omit hF2 in
 /-- **The bound long after the collision**, with every pair that the detectors see. -/
-theorem eventually_window_chsh (hF2 : Integrable fun P => ‖F P‖ ^ 2) {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) {q : Space3 → ℝ}
+theorem eventually_window_chsh (hF2 : Integrable fun P => ‖F P‖ ^ 2) {κ σ τ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) {q : Space3 → ℝ}
     (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P) (hq2 : IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W)
-    (hq : ∀ P, ∀ x ∈ V, (1 + τ) * pairPrice M B κ P₀ (p' - p) P x ≤ q P)
+    {T₁ T₂ : ℝ} (hq : ∀ P, ∀ x ∈ V, (1 + τ) * pairPrice M B κ P₀ (p' - p) P x + turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤ q P)
     (h0 : 0 < ∫ P in W, selWeight p p' V (scatteringOperator hR hD (F P))) {S : ℝ}
-    (hS : S < 2 * Real.sqrt 2 * ((1 + κ) * (2 * ‖∫ P in W, selOverlap p p' V (scatteringOperator hR hD (F P))‖ /
-      ∫ P in W, selWeight p p' V (scatteringOperator hR hD (F P))) - κ) -
+    (hS : S < 2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * (2 * ‖∫ P in W, selOverlap p p' V (scatteringOperator hR hD (F P))‖ /
+      ∫ P in W, selWeight p p' V (scatteringOperator hR hD (F P))) - (κ + σ + κ * σ)) -
         (∫ P in W, q P * selWeight p p' V (scatteringOperator hR hD (F P))) / (∫ P in W, selWeight p p' V (scatteringOperator hR hD (F P))) -
         (4 + 16 / τ + 2 * Real.sqrt 2) * (crossCount M W V p p' (fun P => scatteringOperator hR hD (F P)) /
           ∫ P in W, selWeight p p' V (scatteringOperator hR hD (F P)))) :
-    ∃ α : ℝ, ∀ᶠ t in atTop, S < windowCHSH M B W P₀ t (fun P => flight hR hD M.c_pos t (F P)) p p' V α (α + Real.pi / 2)
+    ∃ α : ℝ, ∀ᶠ t in atTop, S < windowCHSH M B W P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p' V α (α + Real.pi / 2)
       (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨O, hO⟩ : ∃ O, O = ∫ P in W, selOverlap p p' V (scatteringOperator hR hD (F P)) := ⟨_, rfl⟩
   have lim : ∀ {G : Space3 → SquareIntegrable}, Continuous G → Integrable (fun P => ‖G P‖ ^ 2) → ∀ r r' : Space3,
@@ -528,7 +535,7 @@ theorem eventually_window_chsh (hF2 : Integrable fun P => ‖F P‖ ^ 2) {κ τ 
     simp only [e, Function.comp]
     exact ((lim (G := fun P => F (P - (p' - p))) (hF.comp (continuous_id.sub continuous_const)) (hF2.comp_sub_right (p' - p)) _ _).2.div_const 2).add
       ((lim (G := fun P => F (P + (p' - p))) (hF.comp (continuous_id.add continuous_const)) (hF2.comp_add_right (p' - p)) _ _).2.div_const 2)
-  refine ⟨2 * (B.phase₁ + B.phase₂) - O.arg, ?_⟩
+  refine ⟨2 * (B.phase₁ + B.phase₂) - O.arg - M.flightPhase T₁ T₂ P₀ p p', ?_⟩
   have e0 : ph (2 * (B.phase₁ + B.phase₂) - O.arg) * (ph (-(2 * (B.phase₁ + B.phase₂))) * O) = ‖O‖ := by
     have e : O = ‖O‖ * ph O.arg := by rw [ph]; exact (Complex.norm_mul_exp_arg_mul_I O).symm
     have e2 : ph (2 * (B.phase₁ + B.phase₂) - O.arg) * ph (-(2 * (B.phase₁ + B.phase₂))) = ph (-O.arg) := by
@@ -540,10 +547,13 @@ theorem eventually_window_chsh (hF2 : Integrable fun P => ‖F P‖ ^ 2) {κ τ 
     (ph (2 * (B.phase₁ + B.phase₂) - O.arg)))).const_mul 2).div t2 h0.ne'
   rw [← hO, e0, Complex.ofReal_re] at t4
   rw [← hO] at hS
-  have t5 := ((((t4.const_mul (1 + κ)).sub_const κ).const_mul (2 * Real.sqrt 2)).sub (t3.div t2 h0.ne')).sub
+  have t5 := ((((t4.const_mul (1 + (κ + σ + κ * σ))).sub_const (κ + σ + κ * σ)).const_mul (2 * Real.sqrt 2)).sub (t3.div t2 h0.ne')).sub
     ((t6.div t2 h0.ne').const_mul (4 + 16 / τ + 2 * Real.sqrt 2))
   filter_upwards [t5.eventually (lt_mem_nhds hS), t2.eventually (lt_mem_nhds h0)] with t h1 h2
-  exact h1.trans_le (window_chsh_ge hR hD M B hF hF2 P₀ p p' hV hκ hτ cq q0 hq2 hq t _ h2)
+  have key := window_chsh_ge hR hD M B hF hF2 P₀ p p' hV hκ hσ hτ cq q0 hq2 t T₁ T₂
+    (2 * (B.phase₁ + B.phase₂) - O.arg - M.flightPhase T₁ T₂ P₀ p p') hq h2
+  rw [sub_add_cancel] at key
+  exact h1.trans_le key
 
 end Time
 
@@ -649,22 +659,23 @@ lemma crossCount_le (W : Set Space3) (p p' : Space3) {η Z : ℝ} (hZ : ∀ x : 
 /-- **Small selections, real pulses and every pair that the detectors see.** `Z` bounds the number of crossed pairs with offsets near
 zero, as the two branch weights count the Bell pairs. -/
 theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2) (hφ : ∀ P K, ‖φ P K‖ ≤ b P) (P₀ : Space3) (W : Set Space3)
-    {k κ τ : ℝ} (hk : 0 < k) (hκ : 0 < κ) (hτ : 0 < τ) {n n' : Direction} {q : Space3 → ℝ} (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P)
+    {k κ σ τ : ℝ} (hk : 0 < k) (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) {n n' : Direction} {q : Space3 → ℝ} (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P)
     (hq2 : IntegrableOn (fun P => q P * ∫ K, ‖φ P K‖ ^ 2) W) (hqb : IntegrableOn (fun P => q P * b P ^ 2) W) {r : ℝ} (hr : 0 < r)
-    (hq : ∀ P x, ‖x‖ < r → (1 + τ) * pairPrice M B κ P₀ (k • (n' : Space3) - k • (n : Space3)) P x ≤ q P)
+    {T₁ T₂ : ℝ} (hq : ∀ P x, ‖x‖ < r → (1 + τ) * pairPrice M B κ P₀ (k • (n' : Space3) - k • (n : Space3)) P x +
+      turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (k • (n' : Space3) - k • (n : Space3)) P x) ≤ q P)
     (h0 : 0 < branchWeight (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3))) fun P => L.outMomenta (φ P) (k • (n' : Space3)))
     {Z : ℝ} (hZ : ∀ ζ > (0 : ℝ), ∃ r > (0 : ℝ), ∀ x : Space3, ‖x‖ < r →
       ∫ P in W, (‖L.outMomenta (φ (P - (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n : Space3)) (k • (n' : Space3)) + x)‖ ^ 2 +
         ‖L.outMomenta (φ (P + (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n' : Space3)) (k • (n : Space3)) + x)‖ ^ 2) ≤ Z + ζ)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop,
-      2 * Real.sqrt 2 * ((1 + κ) * visibility (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3)))
-          (fun P => L.outMomenta (φ P) (k • (n' : Space3))) - κ) -
+      2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * visibility (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3)))
+          (fun P => L.outMomenta (φ P) (k • (n' : Space3))) - (κ + σ + κ * σ)) -
         (∫ P in W, q P * (‖L.outMomenta (φ P) (k • (n : Space3))‖ ^ 2 + ‖L.outMomenta (φ P) (k • (n' : Space3))‖ ^ 2)) /
           branchWeight (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3))) (fun P => L.outMomenta (φ P) (k • (n' : Space3))) -
         (4 + 16 / τ + 2 * Real.sqrt 2) * (Z / branchWeight (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3)))
           (fun P => L.outMomenta (φ P) (k • (n' : Space3)))) - δ <
-        windowCHSH M B W P₀ t (fun P => flight hR hD M.c_pos t ((h.memLp P).toLp (φ P))) (k • (n : Space3)) (k • (n' : Space3))
+        windowCHSH M B W P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t ((h.memLp P).toLp (φ P))) (k • (n : Space3)) (k • (n' : Space3))
           (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨p, hp⟩ : ∃ p, p = k • (n : Space3) := ⟨_, rfl⟩
   obtain ⟨p', hp'⟩ : ∃ p, p = k • (n' : Space3) := ⟨_, rfl⟩
@@ -687,7 +698,7 @@ theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2
   have C0 : 0 < C := by rw [hC]; positivity
   have hw0 : 0 < w := by rw [hw]; exact h0'
   obtain ⟨r', hr', hZr⟩ := hZ (δ * w / (2 * C)) (by positivity)
-  have t4 := (((((t1.norm.const_mul 2).div t2 h0'.ne').const_mul (1 + κ)).sub_const κ).const_mul (2 * Real.sqrt 2)).sub
+  have t4 := (((((t1.norm.const_mul 2).div t2 h0'.ne').const_mul (1 + (κ + σ + κ * σ))).sub_const (κ + σ + κ * σ)).const_mul (2 * Real.sqrt 2)).sub
     (t3.div t2 h0'.ne') |>.sub (((tendsto_const_nhds (x := Z + δ * w / (2 * C))).div t2 h0'.ne').const_mul C)
   have near : ∀ᶠ η in 𝓝[>] (0 : ℝ), 0 < η ∧ η < min r r' := Ioo_mem_nhdsGT (lt_min hr hr')
   have eC : C * ((Z + δ * w / (2 * C)) / w) = C * (Z / w) + δ / 2 := by field_simp
@@ -714,10 +725,10 @@ theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2
   have eX : crossCount M W (Metric.ball 0 η) p p' (fun P => scatteringOperator hR hD (F P)) =
       crossCount M W (Metric.ball 0 η) p p' (fun P => L.outMomenta (φ P)) := crossCount_congr M (fun P => by
     rw [hF]; exact scatteringOperator_continuous hR hD (continuous_slice h P) (h.memLp P)) _ _ _ _
-  have key := eventually_window_chsh hR hD M B cF P₀ p p' (W := W) (V := Metric.ball 0 η) Metric.isOpen_ball.measurableSet hF2 hκ hτ cq q0 hFq
+  have key := eventually_window_chsh hR hD M B cF P₀ p p' (W := W) (V := Metric.ball 0 η) Metric.isOpen_ball.measurableSet hF2 hκ hσ hτ cq q0 hFq
     (fun P x hx => by rw [hp, hp']; exact hq P x ((mem_ball_zero_iff.1 hx).trans (h6.2.trans_le (min_le_left _ _))))
     (by simp only [fun P => (eS P (Metric.ball 0 η)).2]; exact h5')
-    (S := 2 * Real.sqrt 2 * ((1 + κ) * visibility (volume.restrict W) (fun P => L.outMomenta (φ P) p) (fun P => L.outMomenta (φ P) p') - κ) -
+    (S := 2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * visibility (volume.restrict W) (fun P => L.outMomenta (φ P) p) (fun P => L.outMomenta (φ P) p') - (κ + σ + κ * σ)) -
         (∫ P in W, q P * (‖L.outMomenta (φ P) p‖ ^ 2 + ‖L.outMomenta (φ P) p'‖ ^ 2)) /
           branchWeight (volume.restrict W) (fun P => L.outMomenta (φ P) p) (fun P => L.outMomenta (φ P) p') -
         C * (Z / branchWeight (volume.restrict W) (fun P => L.outMomenta (φ P) p) (fun P => L.outMomenta (φ P) p')) - δ)

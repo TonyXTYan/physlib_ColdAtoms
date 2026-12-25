@@ -12,6 +12,8 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
 
 * `doppler_eq_energy₁`, `doppler_eq_energy₂` : the detunings from the kinetic energies.
 * `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
+* `flightTurn_eq` : **two late splitting pulses turn the phase by the difference of their delays times the shift of the centre of mass.**
+* `turn_ge`, `pulses_point_delay` : what this costs one pair.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
@@ -223,6 +225,108 @@ theorem PhyslibColdAtoms.Scattering.TwoMasses.energyPhase_mul (M : PhyslibColdAt
       PhyslibColdAtoms.Scattering.energyPhase M.c t ‖K‖
 ```
 
+### `PhyslibColdAtoms.Scattering.TwoMasses.flightPhase`
+
+The phase between the two paths that all pairs get when the splitting pulses come `T₁` and `T₂` too late.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.flightPhase (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (T₁ T₂ : ℝ) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def flightPhase (T₁ T₂ : ℝ) (P₀ p p' : Space3) : ℝ :=
+  T₁ * (M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p'‖ ^ 2 - M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p‖ ^ 2) +
+    T₂ * (M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p'‖ ^ 2 - M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p‖ ^ 2)
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.flightTurn`
+
+The rest of this phase, which depends on the pair through its two Doppler shifts.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.flightTurn (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (T₁ T₂ : ℝ) (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def flightTurn (T₁ T₂ : ℝ) (P₀ q P x : Space3) : ℝ := -(T₁ * M.doppler₁ P₀ q P x + T₂ * M.doppler₂ P₀ q P x)
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.flightTurn_eq`
+
+**Only the difference of the two delays meets the motion of the centre of mass.** A common delay leaves the offset `x` alone.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.flightTurn_eq (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (T₁ T₂ : ℝ) (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.flightTurn T₁ T₂ P₀ q P x =
+    (T₁ - T₂) * M.centreShift P₀ q P + (T₁ * (M.ħ / M.m₁) + T₂ * (M.ħ / M.m₂)) * inner ℝ q x
+```
+
+### `PhyslibColdAtoms.Scattering.energyPhase_add`
+
+A flight that takes `T` longer.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.energyPhase_add (c t T k : ℝ) :
+  PhyslibColdAtoms.Scattering.energyPhase c (t + T) k =
+    PhyslibColdAtoms.Scattering.energyPhase c t k *
+      PhyslibQuantumMechanics.Bragg.ph (-(T * (c * k ^ 2)))
+```
+
+### `PhyslibColdAtoms.Scattering.conj_ph`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.conj_ph (θ : ℝ) :
+  (starRingEnd ℂ) (PhyslibQuantumMechanics.Bragg.ph θ) = PhyslibQuantumMechanics.Bragg.ph (-θ)
+```
+
+### `PhyslibColdAtoms.Scattering.energyPhase_delay`
+
+**The phase from two delays of the splitting pulses.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.energyPhase_delay (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (t T₁ T₂ : ℝ) (P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3) :
+  (starRingEnd ℂ)
+          (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) (t + T₁)
+            ‖M.μ₁ • P + (p' + x)‖) *
+        PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) (t + T₁) ‖M.μ₁ • P + (p + x)‖ *
+      ((starRingEnd ℂ)
+          (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) (t + T₂)
+            ‖M.μ₂ • P - (p' + x)‖) *
+        PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) (t + T₂) ‖M.μ₂ • P - (p + x)‖) =
+    PhyslibQuantumMechanics.Bragg.ph
+        (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) *
+      ((starRingEnd ℂ)
+            (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) *
+          PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ *
+        ((starRingEnd ℂ)
+            (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) *
+          PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖))
+```
+
+### `PhyslibColdAtoms.Scattering.turn_ge`
+
+**What a turn of the phase costs**: the second order of the angle, for a small part `σ` of the contrast that is missing already.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.turn_ge {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) {z : ℂ} {N : ℝ}
+  (hz : 2 * ‖z‖ ≤ N) :
+  (1 + σ) * (2 * z.re) - σ * N - (1 + 1 / σ) * (θ ^ 2 / 2) * N ≤
+    2 * (PhyslibQuantumMechanics.Bragg.ph θ * z).re
+```
+
+Hypotheses:
+
+- `hσ : 0 < σ`
+- `hz : 2 * ‖z‖ ≤ N`
+
 ## B. The sequence of pulses
 
 ### `PhyslibColdAtoms.Scattering.BraggLasers`
@@ -427,6 +531,146 @@ Hypotheses:
 
 - `hf : Continuous f`
 - `hg : Continuous g`
+
+### `PhyslibColdAtoms.Scattering.pair_phase`
+
+The phase of a pair on the way through both mirrors.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pair_phase (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (p p' : PhyslibColdAtoms.Scattering.Space3) (t : ℝ)
+  (P x : PhyslibColdAtoms.Scattering.Space3) (u w : ℂ) :
+  (starRingEnd ℂ)
+              (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) *
+            PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ *
+          PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₁)) *
+        ((starRingEnd ℂ)
+              (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) *
+            PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖ *
+          PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₂))) *
+      ((starRingEnd ℂ) u * w) =
+    PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
+      ((starRingEnd ℂ)
+          ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) * u) *
+        ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) * w))
+```
+
+### `PhyslibColdAtoms.Scattering.pair_phase_delay`
+
+The same with two delays.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pair_phase_delay (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t T₁ T₂ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) (u w : ℂ) :
+  (starRingEnd ℂ)
+              (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) (t + T₁)
+                ‖M.μ₁ • P + (p' + x)‖) *
+            PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) (t + T₁)
+              ‖M.μ₁ • P + (p + x)‖ *
+          PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₁)) *
+        ((starRingEnd ℂ)
+              (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) (t + T₂)
+                ‖M.μ₂ • P - (p' + x)‖) *
+            PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) (t + T₂)
+              ‖M.μ₂ • P - (p + x)‖ *
+          PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₂))) *
+      ((starRingEnd ℂ) u * w) =
+    PhyslibQuantumMechanics.Bragg.ph
+        (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) *
+      (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
+        ((starRingEnd ℂ)
+            ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) * u) *
+          ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) * w)))
+```
+
+### `PhyslibColdAtoms.Scattering.mirror_flight_mem`
+
+The mirror pulse and the flight of the second atom keep the atom.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.mirror_flight_mem (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t₂ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
+  !![PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖, 0;
+        0, PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖] *
+      PhyslibQuantumMechanics.Bragg.pulse B.mirror₂ (M.doppler₂ P₀ (p' - p) P x) B.phase₂
+        (Real.pi / B.mirror₂) ∈
+    Matrix.unitaryGroup (Fin 2) ℂ
+```
+
+### `PhyslibColdAtoms.Scattering.pulses_point_times`
+
+One pair, with the phases of two free flights of any length.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pulses_point_times (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t₁ t₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : PhyslibColdAtoms.Scattering.Space3) (u w : ℂ) (α : ℝ) :
+  2 * √2 *
+        ((1 + κ) *
+            (2 *
+              (PhyslibQuantumMechanics.Bragg.ph α *
+                  ((starRingEnd ℂ)
+                            (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁
+                              ‖M.μ₁ • P + (p' + x)‖) *
+                          PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁
+                            ‖M.μ₁ • P + (p + x)‖ *
+                        PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₁)) *
+                      ((starRingEnd ℂ)
+                            (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂
+                              ‖M.μ₂ • P - (p' + x)‖) *
+                          PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂
+                            ‖M.μ₂ • P - (p + x)‖ *
+                        PhyslibQuantumMechanics.Bragg.ph (-(2 * B.phase₂))) *
+                    ((starRingEnd ℂ) u * w))).re) -
+          κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+      PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+    PhyslibQuantumMechanics.Bell.bellS
+      (fun φ₁ φ₂ =>
+        PhyslibColdAtoms.Scattering.pointCorr
+          (PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t₁ φ₁ P x)
+          (PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t₂ φ₂ P x) u w)
+      α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hκ : 0 < κ`
+
+### `PhyslibColdAtoms.Scattering.pulses_point_delay`
+
+**One pair and two delays**: the CHSH sum with real pulses when the splitting pulses come `T₁` and `T₂` too late.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pulses_point_delay (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t T₁ T₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : PhyslibColdAtoms.Scattering.Space3) (u w : ℂ) (α : ℝ) :
+  2 * √2 *
+        ((1 + κ) *
+            (2 *
+              (PhyslibQuantumMechanics.Bragg.ph α *
+                  (PhyslibQuantumMechanics.Bragg.ph
+                      (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) *
+                    (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
+                      ((starRingEnd ℂ)
+                          ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) *
+                            u) *
+                        ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) *
+                          w))))).re) -
+          κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+      PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+    PhyslibQuantumMechanics.Bell.bellS
+      (fun φ₁ φ₂ =>
+        PhyslibColdAtoms.Scattering.pointCorr
+          (PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' (t + T₁) φ₁ P x)
+          (PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) u w)
+      α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hκ : 0 < κ`
 
 ### `PhyslibColdAtoms.Scattering.pulses_point_ge`
 

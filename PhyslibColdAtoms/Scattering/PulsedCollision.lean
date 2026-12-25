@@ -18,6 +18,8 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
 
 * `doppler_eq_energy₁`, `doppler_eq_energy₂` : the detunings from the kinetic energies.
 * `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
+* `flightTurn_eq` : **two late splitting pulses turn the phase by the difference of their delays times the shift of the centre of mass.**
+* `turn_ge`, `pulses_point_delay` : what this costs one pair.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
@@ -146,7 +148,81 @@ lemma energyPhase_mul (t : ℝ) (P K : Space3) :
     rw [← Complex.ofReal_add, ← Complex.ofReal_add, e]
   linear_combination (-Complex.I) * e'
 
+/-- The phase between the two paths that all pairs get when the splitting pulses come `T₁` and `T₂` too late. -/
+noncomputable def flightPhase (T₁ T₂ : ℝ) (P₀ p p' : Space3) : ℝ :=
+  T₁ * (M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p'‖ ^ 2 - M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p‖ ^ 2) +
+    T₂ * (M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p'‖ ^ 2 - M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p‖ ^ 2)
+
+/-- The rest of this phase, which depends on the pair through its two Doppler shifts. -/
+noncomputable def flightTurn (T₁ T₂ : ℝ) (P₀ q P x : Space3) : ℝ := -(T₁ * M.doppler₁ P₀ q P x + T₂ * M.doppler₂ P₀ q P x)
+
+/-- **Only the difference of the two delays meets the motion of the centre of mass.** A common delay leaves the offset `x` alone. -/
+theorem flightTurn_eq (T₁ T₂ : ℝ) (P₀ q P x : Space3) : M.flightTurn T₁ T₂ P₀ q P x =
+    (T₁ - T₂) * M.centreShift P₀ q P + (T₁ * (M.ħ / M.m₁) + T₂ * (M.ħ / M.m₂)) * inner ℝ q x := by
+  rw [flightTurn, doppler₁_eq, doppler₂_eq]; ring
+
 end TwoMasses
+
+/-- A flight that takes `T` longer. -/
+lemma energyPhase_add (c t T k : ℝ) : energyPhase c (t + T) k = energyPhase c t k * ph (-(T * (c * k ^ 2))) := by
+  rw [energyPhase, energyPhase, ph, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+lemma conj_ph (θ : ℝ) : conj (ph θ) = ph (-θ) := by
+  rw [ph, ph, ← Complex.exp_conj]
+  congr 1
+  simp
+
+/-- **The phase from two delays of the splitting pulses.** -/
+theorem energyPhase_delay (M : TwoMasses) (t T₁ T₂ : ℝ) (P₀ p p' P x : Space3) :
+    conj (energyPhase (M.ħ / (2 * M.m₁)) (t + T₁) ‖M.μ₁ • P + (p' + x)‖) * energyPhase (M.ħ / (2 * M.m₁)) (t + T₁) ‖M.μ₁ • P + (p + x)‖ *
+        (conj (energyPhase (M.ħ / (2 * M.m₂)) (t + T₂) ‖M.μ₂ • P - (p' + x)‖) *
+          energyPhase (M.ħ / (2 * M.m₂)) (t + T₂) ‖M.μ₂ • P - (p + x)‖) =
+      ph (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) *
+        (conj (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) * energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ *
+          (conj (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) * energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)) := by
+  have h1 := M.doppler_eq_energy₁ P₀ p p' P x
+  have h2 := M.doppler_eq_energy₂ P₀ p p' P x
+  have e : M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x =
+      T₁ * (M.ħ / (2 * M.m₁) * ‖M.μ₁ • P + (p' + x)‖ ^ 2) + -(T₁ * (M.ħ / (2 * M.m₁) * ‖M.μ₁ • P + (p + x)‖ ^ 2)) +
+        (T₂ * (M.ħ / (2 * M.m₂) * ‖M.μ₂ • P - (p' + x)‖ ^ 2) + -(T₂ * (M.ħ / (2 * M.m₂) * ‖M.μ₂ • P - (p + x)‖ ^ 2))) := by
+    rw [TwoMasses.flightPhase, TwoMasses.flightTurn]
+    linear_combination (-T₁) * h1 - T₂ * h2
+  simp only [energyPhase_add, map_mul, conj_ph, neg_neg]
+  rw [e, ph_add, ph_add, ph_add]
+  ring
+
+/-- **What a turn of the phase costs**: the second order of the angle, for a small part `σ` of the contrast that is missing already. -/
+theorem turn_ge {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) {z : ℂ} {N : ℝ} (hz : 2 * ‖z‖ ≤ N) :
+    (1 + σ) * (2 * z.re) - σ * N - (1 + 1 / σ) * (θ ^ 2 / 2) * N ≤ 2 * (ph θ * z).re := by
+  obtain ⟨c, hc⟩ : ∃ c, c = 1 - Real.cos θ := ⟨_, rfl⟩
+  have hs : Real.sin θ ^ 2 = 2 * c - c ^ 2 := by have := Real.sin_sq_add_cos_sq θ; rw [hc]; linear_combination this
+  have c0 : 0 ≤ c := by rw [hc]; linarith [Real.cos_le_one θ]
+  have c1 : c ≤ θ ^ 2 / 2 := by rw [hc]; linarith [Real.one_sub_sq_div_two_le_cos (x := θ)]
+  have N0 : 0 ≤ N := (by positivity : 0 ≤ 2 * ‖z‖).trans hz
+  have hre : (ph θ * z).re = Real.cos θ * z.re - Real.sin θ * z.im := by
+    rw [Complex.mul_re, ph_re, ph, Complex.exp_ofReal_mul_I_im]
+  have hn : z.re ^ 2 + z.im ^ 2 ≤ (N / 2) ^ 2 := by
+    have h1 := pow_le_pow_left₀ (norm_nonneg z) (show ‖z‖ ≤ N / 2 by linarith) 2
+    rw [Complex.sq_norm, Complex.normSq_apply] at h1
+    linarith
+  have key : |(σ + c) * z.re + Real.sin θ * z.im| ≤ (σ + (1 + 1 / σ) * c) * (N / 2) := by
+    refine abs_le_of_sq_le_sq ?_ (by positivity)
+    have a1 : ((σ + c) * z.re + Real.sin θ * z.im) ^ 2 ≤ ((σ + c) ^ 2 + Real.sin θ ^ 2) * (z.re ^ 2 + z.im ^ 2) := by
+      linarith [sq_nonneg ((σ + c) * z.im - Real.sin θ * z.re)]
+    have a2 : (σ + c) ^ 2 + Real.sin θ ^ 2 ≤ (σ + (1 + 1 / σ) * c) ^ 2 := by
+      have e : (σ + (1 + 1 / σ) * c) ^ 2 = σ ^ 2 + 2 * (σ + 1) * c + ((1 + 1 / σ) * c) ^ 2 := by field_simp; ring
+      rw [e, hs]
+      linarith [sq_nonneg ((1 + 1 / σ) * c)]
+    rw [mul_pow]
+    exact a1.trans (mul_le_mul a2 hn (by positivity) (sq_nonneg _))
+  have h3 := (abs_le.1 key).2
+  have h4 : (1 + 1 / σ) * c * N ≤ (1 + 1 / σ) * (θ ^ 2 / 2) * N := by gcongr
+  have h5 : Real.cos θ = 1 - c := by rw [hc]; ring
+  rw [hre, h5]
+  linarith
 
 /-! ## B. The sequence of pulses -/
 
@@ -244,6 +320,78 @@ lemma continuous_pulses {α : Type*} [TopologicalSpace α] {f g : α → Space3}
   · refine continuous_atomPulses c2 ?_ ?_ B.split₂_pos B.mirror₂_pos _ _ i j <;>
       exact (continuous_energyPhase _ _).comp (by fun_prop)
 
+/-- The phase of a pair on the way through both mirrors. -/
+lemma pair_phase (P x : Space3) (u w : ℂ) :
+    conj (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) * energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ *
+        ph (-(2 * B.phase₁)) * (conj (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) *
+          energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖ * ph (-(2 * B.phase₂))) * (conj u * w) =
+      ph (-(2 * (B.phase₁ + B.phase₂))) * (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)) := by
+  have h1 := M.energyPhase_mul t P (p + x)
+  have h2 := congrArg conj (M.energyPhase_mul t P (p' + x))
+  have h3 := conj_energyPhase_mul (M.ħ / (2 * M.total)) t ‖P‖
+  have h4 : ph (-(2 * (B.phase₁ + B.phase₂))) = ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) := by rw [← ph_add]; congr 1; ring
+  simp only [map_mul, Complex.conj_conj] at h2 ⊢
+  rw [h4]
+  generalize energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ = A at *
+  generalize energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖ = A' at *
+  generalize conj (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) = C at *
+  generalize conj (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) = C' at *
+  linear_combination (ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) * (conj u * w)) * (C * C' * h1 +
+    energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * energyPhase M.c t ‖p + x‖ * h2 +
+      energyPhase M.c t ‖p + x‖ * conj (energyPhase M.c t ‖p' + x‖) * h3)
+
+/-- The same with two delays. -/
+lemma pair_phase_delay (T₁ T₂ : ℝ) (P x : Space3) (u w : ℂ) :
+    conj (energyPhase (M.ħ / (2 * M.m₁)) (t + T₁) ‖M.μ₁ • P + (p' + x)‖) *
+        energyPhase (M.ħ / (2 * M.m₁)) (t + T₁) ‖M.μ₁ • P + (p + x)‖ * ph (-(2 * B.phase₁)) *
+          (conj (energyPhase (M.ħ / (2 * M.m₂)) (t + T₂) ‖M.μ₂ • P - (p' + x)‖) *
+            energyPhase (M.ħ / (2 * M.m₂)) (t + T₂) ‖M.μ₂ • P - (p + x)‖ * ph (-(2 * B.phase₂))) * (conj u * w) =
+      ph (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+        (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w))) := by
+  have d := energyPhase_delay M t T₁ T₂ P₀ p p' P x
+  rw [← pair_phase]
+  linear_combination (ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) * (conj u * w)) * d
+
+/-- The mirror pulse and the flight of the second atom keep the atom. -/
+lemma mirror_flight_mem (t₂ : ℝ) (P x : Space3) :
+    !![energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖, 0; 0, energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖] *
+      pulse B.mirror₂ (M.doppler₂ P₀ (p' - p) P x) B.phase₂ (Real.pi / B.mirror₂) ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+  have h1 := (pulses_mem M B P₀ p p' t₂ 0 P x).2
+  rw [pulses₂, atomPulses] at h1
+  have h2 := pulse_mem_unitaryGroup (Ω := B.split₂) (Δ := M.doppler₂ P₀ (p' - p) P x) 0 (Real.pi / (2 * B.split₂))
+    (by have := B.split₂_pos; positivity)
+  have h3 := mul_mem (Unitary.star_mem h2) h1
+  rwa [← mul_assoc, Matrix.mem_unitaryGroup_iff'.1 h2, one_mul] at h3
+
+/-- One pair, with the phases of two free flights of any length. -/
+lemma pulses_point_times (t₁ t₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α : ℝ) :
+    2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (conj (energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖) *
+        energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖ * ph (-(2 * B.phase₁)) *
+          (conj (energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖) *
+            energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖ * ph (-(2 * B.phase₂))) * (conj u * w))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => pointCorr (pulses₁ M B P₀ p p' t₁ φ₁ P x) (pulses₂ M B P₀ p p' t₂ φ₂ P x) u w) α (α + Real.pi / 2)
+        (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_pos (M.doppler₁ P₀ (p' - p) P x) B.phase₁
+    (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖)
+  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_pos (M.doppler₂ P₀ (p' - p) P x) B.phase₂
+    (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖)
+  have n : ∀ (c c' t k k' χ : ℝ), ‖conj (energyPhase c t k) * energyPhase c' t k' * ph (-(2 * χ))‖ = 1 := fun c c' t k k' χ => by
+    rw [norm_mul, norm_mul, RCLike.norm_conj, norm_energyPhase, norm_energyPhase, norm_ph]; norm_num
+  exact chsh_point_ge B.split₁_pos B.split₂_pos (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ
+    (mirror_flight_mem M B P₀ p p' t₂ P x) mA mB (n _ _ _ _ _ _) (n _ _ _ _ _ _) zA zB u w α
+
+/-- **One pair and two delays**: the CHSH sum with real pulses when the splitting pulses come `T₁` and `T₂` too late. -/
+theorem pulses_point_delay (T₁ T₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α : ℝ) :
+    2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (ph (M.flightPhase T₁ T₂ P₀ p p' + M.flightTurn T₁ T₂ P₀ (p' - p) P x) *
+        (ph (-(2 * (B.phase₁ + B.phase₂))) *
+          (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w))))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => pointCorr (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) u w) α (α + Real.pi / 2)
+        (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  have key := pulses_point_times M B P₀ p p' (t + T₁) (t + T₂) hκ P x u w α
+  rwa [pair_phase_delay] at key
+
 /-- **One pair**: the CHSH sum with real pulses, in the momenta without the phase of the free flight. -/
 theorem pulses_point_ge {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α : ℝ) :
     2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
@@ -251,41 +399,10 @@ theorem pulses_point_ge {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α
         pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
       bellS (fun φ₁ φ₂ => pointCorr (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) u w) α (α + Real.pi / 2)
         (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_pos (M.doppler₁ P₀ (p' - p) P x) B.phase₁
-    (norm_energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖)
-  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_pos (M.doppler₂ P₀ (p' - p) P x) B.phase₂
-    (norm_energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖)
-  have n : ∀ (c c' k k' χ : ℝ), ‖conj (energyPhase c t k) * energyPhase c' t k' * ph (-(2 * χ))‖ = 1 := fun c c' k k' χ => by
-    rw [norm_mul, norm_mul, RCLike.norm_conj, norm_energyPhase, norm_energyPhase, norm_ph]; norm_num
-  have uB : !![energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖, 0; 0, energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖] *
-      pulse B.mirror₂ (M.doppler₂ P₀ (p' - p) P x) B.phase₂ (Real.pi / B.mirror₂) ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
-    have h1 := (pulses_mem M B P₀ p p' t 0 P x).2
-    rw [pulses₂, atomPulses] at h1
-    have h2 := pulse_mem_unitaryGroup (Ω := B.split₂) (Δ := M.doppler₂ P₀ (p' - p) P x) 0 (Real.pi / (2 * B.split₂))
-      (by have := B.split₂_pos; positivity)
-    have h3 := mul_mem (Unitary.star_mem h2) h1
-    rwa [← mul_assoc, Matrix.mem_unitaryGroup_iff'.1 h2, one_mul] at h3
-  have key := chsh_point_ge B.split₁_pos B.split₂_pos (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ uB mA mB
-    (n _ _ _ _ _) (n _ _ _ _ _) zA zB u w α
-  have e : conj (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) * energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ *
-        ph (-(2 * B.phase₁)) * (conj (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) *
-          energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖ * ph (-(2 * B.phase₂))) * (conj u * w) =
-      ph (-(2 * (B.phase₁ + B.phase₂))) * (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)) := by
-    have h1 := M.energyPhase_mul t P (p + x)
-    have h2 := congrArg conj (M.energyPhase_mul t P (p' + x))
-    have h3 := conj_energyPhase_mul (M.ħ / (2 * M.total)) t ‖P‖
-    have h4 : ph (-(2 * (B.phase₁ + B.phase₂))) = ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) := by rw [← ph_add]; congr 1; ring
-    simp only [map_mul, Complex.conj_conj] at h2 ⊢
-    rw [h4]
-    generalize energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖ = A at *
-    generalize energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖ = A' at *
-    generalize conj (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) = C at *
-    generalize conj (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) = C' at *
-    linear_combination (ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) * (conj u * w)) * (C * C' * h1 +
-      energyPhase (M.ħ / (2 * M.total)) t ‖P‖ * energyPhase M.c t ‖p + x‖ * h2 +
-        energyPhase M.c t ‖p + x‖ * conj (energyPhase M.c t ‖p' + x‖) * h3)
-  rw [e] at key
-  exact key
+  have h := pulses_point_delay M B P₀ p p' t 0 0 hκ P x u w α
+  have e : M.flightPhase 0 0 P₀ p p' + M.flightTurn 0 0 P₀ (p' - p) P x = 0 := by
+    rw [TwoMasses.flightPhase, TwoMasses.flightTurn]; ring
+  rwa [e, ph_zero, one_mul, add_zero] at h
 
 end Pulses
 

@@ -18,11 +18,13 @@ hit the detectors too, so they count.
 * `corr_fourPair` : the correlation of all four amplitudes, for any two pulses.
 * `abs_corr_four_sub_le` : what the crossed pairs change in it. **Without a bias of the pulses the two kinds of pairs don't interfere.**
 * `chsh_four_ge` : the same for the CHSH sum.
-* `bias_atomPulses_le`, `four_point_ge` : **the CHSH sum of one momentum of the atoms with real pulses**.
+* `bias_atomPulses_le`, `turnPrice`, `four_point_ge` : **the CHSH sum of one momentum of the atoms with real pulses**, also with two
+  delays of the splitting pulses.
 
 ## Hypotheses
 
-Those of `PulsedCollision`, without the one that the pair is found only in `(p, -p)` and `(p', -p')`.
+Those of `PulsedCollision`, without the ones that the pair is found only in `(p, -p)` and `(p', -p')` and that the times of flight
+before and after the mirror pulse are equal.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -222,21 +224,26 @@ lemma bias_atomPulses_le {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ Δ :
   rw [atomPulses]
   linarith [rotB_le (Δ / Ω)]
 
+/-- What a turn of the phase by `θ` costs a pair, for the share `σ` of it that goes to the contrast. -/
+noncomputable def turnPrice (κ σ θ : ℝ) : ℝ := Real.sqrt 2 * (1 + κ) * (1 + 1 / σ) * θ ^ 2
+
 /-- **One momentum of the atoms**: the CHSH sum with real pulses and all four combinations of momenta. The factor `1 + τ` on the price
-of the pulses pays for the interference with the crossed pairs. -/
-theorem four_point_ge (M : TwoMasses) (B : BraggLasers) (P₀ p p' : Space3) (t : ℝ) {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) (P x : Space3)
+of the pulses pays for the interference with the crossed pairs. The splitting pulses come `T₁` and `T₂` too late, and `σ` shares the turn of
+the phase between the contrast and `turnPrice`. -/
+theorem four_point_ge (M : TwoMasses) (B : BraggLasers) (P₀ p p' : Space3) (t T₁ T₂ : ℝ) {κ σ τ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) (P x : Space3)
     (u v v' w : ℂ) (α : ℝ) :
-    2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (ph (-(2 * (B.phase₁ + B.phase₂))) *
-        (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
-        (1 + τ) * pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) - (4 + 16 / τ) * (‖v‖ ^ 2 + ‖v'‖ ^ 2) ≤
-      bellS (fun φ₁ φ₂ => corr (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourPair u v v' w))) α
+    2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * (2 * (ph (α + M.flightPhase T₁ T₂ P₀ p p') * (ph (-(2 * (B.phase₁ + B.phase₂))) *
+        (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)))).re) -
+          (κ + σ + κ * σ) * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        ((1 + τ) * pairPrice M B κ P₀ (p' - p) P x + turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x)) * (‖u‖ ^ 2 + ‖w‖ ^ 2) - (4 + 16 / τ) * (‖v‖ ^ 2 + ‖v'‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => corr (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourPair u v v' w))) α
         (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = M.doppler₁ P₀ (p' - p) P x := ⟨_, rfl⟩
   obtain ⟨Δ', hΔ'⟩ : ∃ Δ, Δ = M.doppler₂ P₀ (p' - p) P x := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = ((Δ / B.split₁) ^ 2 + 2 * |Δ / B.mirror₁|) + ((Δ' / B.split₂) ^ 2 + 2 * |Δ' / B.mirror₂|) := ⟨_, rfl⟩
-  have k1 := pulses_point_ge M B P₀ p p' t hκ P x u w α
-  have k2 := chsh_four_ge (UA := fun φ => pulses₁ M B P₀ p p' t φ P x) (UB := fun φ => pulses₂ M B P₀ p p' t φ P x) (b := b)
-    (fun φ => (pulses_mem M B P₀ p p' t φ P x).1) (fun φ => (pulses_mem M B P₀ p p' t φ P x).2) (fun φ φ' => by
+  have k1 := pulses_point_delay M B P₀ p p' t T₁ T₂ hκ P x u w α
+  have k2 := chsh_four_ge (UA := fun φ => pulses₁ M B P₀ p p' (t + T₁) φ P x) (UB := fun φ => pulses₂ M B P₀ p p' (t + T₂) φ P x) (b := b)
+    (fun φ => (pulses_mem M B P₀ p p' (t + T₁) φ P x).1) (fun φ => (pulses_mem M B P₀ p p' (t + T₂) φ P x).2) (fun φ φ' => by
       rw [hb, hΔ, hΔ']
       exact add_le_add (bias_atomPulses_le B.split₁_pos B.mirror₁_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
         (bias_atomPulses_le B.split₂_pos B.mirror₂_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)) hτ u v v' w α
@@ -256,6 +263,20 @@ theorem four_point_ge (M : TwoMasses) (B : BraggLasers) (P₀ p p' : Space3) (t 
     have := sq_nonneg (Δ' / B.mirror₂)
     linarith
   have k4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left k3 hτ.le) (by positivity : 0 ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2)
+  -- the turn of the phase
+  obtain ⟨z, hz⟩ : ∃ z, z = ph (-(2 * (B.phase₁ + B.phase₂))) *
+    (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)) := ⟨_, rfl⟩
+  obtain ⟨θ, hθ⟩ : ∃ θ, θ = M.flightTurn T₁ T₂ P₀ (p' - p) P x := ⟨_, rfl⟩
+  obtain ⟨A, hA⟩ : ∃ A, A = M.flightPhase T₁ T₂ P₀ p p' := ⟨_, rfl⟩
+  have nz : 2 * ‖ph (α + A) * z‖ ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2 := by
+    rw [hz]
+    simp only [norm_mul, RCLike.norm_conj, norm_energyPhase, norm_ph, one_mul]
+    linarith [sq_nonneg (‖u‖ - ‖w‖)]
+  have k5 := mul_le_mul_of_nonneg_left (turn_ge hσ θ nz) (by positivity : 0 ≤ 2 * Real.sqrt 2 * (1 + κ))
+  have e1 : ph α * (ph (A + θ) * z) = ph θ * (ph (α + A) * z) := by rw [ph_add, ph_add]; ring
+  rw [← hz, ← hA, ← hθ, e1] at k1
+  rw [← hz, ← hA, ← hθ, turnPrice]
+  clear hz hθ hA nz e1 k3 hb
   linarith
 
 end PhyslibColdAtoms.Scattering
