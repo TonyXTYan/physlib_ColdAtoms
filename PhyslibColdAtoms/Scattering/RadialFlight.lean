@@ -21,6 +21,7 @@ integrals over short stretches hold none either.
 * `integral_sq_eq_of_solves` : the number of atoms of a solution with a slope in time stays the same.
 * `IsRadialFlight` : a partial wave in time.
 * `IsRadialFlight.eq_zero_of_start` : **a partial wave that starts at zero stays zero**.
+* `IsRadialFlight.lintegral_sq_le` : a partial wave never holds more atoms than over some stretch of time.
 * `IsRadialFlight.eq_zero_of_small` : one that holds as few atoms as you like at some times is zero.
 
 ## Hypotheses
@@ -32,7 +33,7 @@ over any stretch of time, and holds a bounded number of atoms over any stretch o
 namespace PhyslibColdAtoms.Scattering
 
 open MeasureTheory Set Filter
-open scoped Topology Interval ComplexConjugate
+open scoped Topology Interval ComplexConjugate ENNReal
 
 /-! ## A. The space of square integrable functions of the time -/
 
@@ -264,6 +265,18 @@ private lemma eq_zero_of_integral_sq {f : ℝ → ℂ} (hf : ContinuousOn f (Ioi
     simpa using hr
   exact fun r hr => Measure.eqOn_open_of_ae_eq h2 isOpen_Ioi hf continuousOn_const hr
 
+/-- A limit has at most the mean square of the functions that approach it. -/
+lemma lintegral_sq_le_of_tendsto {α : Type*} [MeasurableSpace α] {μ : Measure α} {g : ℕ → α → ℂ} {f : α → ℂ} {C : ℝ≥0∞}
+    (hg : ∀ n, AEStronglyMeasurable (g n) μ) (hb : ∀ n, ∫⁻ r, ‖g n r‖ₑ ^ 2 ∂μ ≤ C)
+    (hl : ∀ᵐ r ∂μ, Tendsto (fun n => g n r) atTop (𝓝 (f r))) : ∫⁻ r, ‖f r‖ₑ ^ 2 ∂μ ≤ C := by
+  have hp : ∀ᵐ r ∂μ, ‖f r‖ₑ ^ 2 = liminf (fun n => ‖g n r‖ₑ ^ 2) atTop := by
+    filter_upwards [hl] with r hr
+    exact (((ENNReal.continuous_pow 2).tendsto _).comp hr.eNorm).liminf_eq.symm
+  rw [lintegral_congr_ae hp]
+  refine (lintegral_liminf_le' fun n => (hg n).eNorm.pow_const 2).trans (liminf_le_of_le (by isBoundedDefault) fun b hb' => ?_)
+  obtain ⟨n, hn⟩ := hb'.exists
+  exact hn.trans (hb n)
+
 namespace IsRadialFlight
 
 variable {q : ℝ → ℝ} {c B : ℝ} {u : ℝ → ℝ → ℂ} (h : IsRadialFlight q κ c u)
@@ -471,25 +484,65 @@ theorem eq_zero_of_start (hc : c ≠ 0) (hq : LocallyIntegrableOn q (Ioi κ)) (h
   rw [h0 r hr, sub_zero] at h1
   refine h1.unique ((hasDerivAt_const t (0 : ℂ)).congr_of_eventuallyEq (Eventually.of_forall fun t => key t r hr))
 
+/-- The number of atoms in the integral over the next stretch of time `ε` is the same at every time. -/
+private lemma integral_sq_stretch_eq (hc : c ≠ 0) (hq : LocallyIntegrableOn q (Ioi κ)) (hB : ∀ r, κ < r → -B ≤ q r)
+    (ε s t : ℝ) : ∫ r in Ioi κ, ‖stretch u t (t + ε) r‖ ^ 2 = ∫ r in Ioi κ, ‖stretch u s (s + ε) r‖ ^ 2 := by
+  have hd : ∀ r, κ < r → ∀ t, HasDerivAt (fun t => stretch u t (t + ε) r) (u (t + ε) r - u t r) t := fun r hr t => by
+    have c1 := h.continuous_time hr
+    have h1 : ∀ t, HasDerivAt (fun t => ∫ x in (0 : ℝ)..t, u x r) (u t r) t := fun t =>
+      (c1.integral_hasStrictDerivAt 0 t).hasDerivAt
+    refine (((h1 (t + ε)).comp_add_const t ε).sub (h1 t)).congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)
+    exact (intervalIntegral.integral_interval_sub_left (c1.intervalIntegrable _ _) (c1.intervalIntegrable _ _)).symm
+  rcases le_total s t with hst | hst
+  · exact h.window_const hc hq hB (α := fun t => t) (β := fun t => t + ε) continuous_id (by fun_prop) hd hst
+  · exact (h.window_const hc hq hB (α := fun t => t) (β := fun t => t + ε) continuous_id (by fun_prop) hd hst).symm
+
+/-- **A partial wave never holds more atoms than it does over some stretch of time.** -/
+theorem lintegral_sq_le (hc : c ≠ 0) (hq : LocallyIntegrableOn q (Ioi κ)) (hB : ∀ r, κ < r → -B ≤ q r) {η : ℝ}
+    (hs : ∃ s, ∀ t ∈ Icc s (s + 1), ∫ r in Ioi κ, ‖u t r‖ ^ 2 ≤ η) (t : ℝ) :
+    ∫⁻ r in Ioi κ, ‖u t r‖ₑ ^ 2 ≤ ENNReal.ofReal η := by
+  obtain ⟨s, hs⟩ := hs
+  obtain ⟨M', hM'⟩ := h.atoms s (s + 1)
+  obtain ⟨M, hM⟩ := h.atoms t (t + 1)
+  -- the mean over a short stretch of time
+  have key : ∀ n : ℕ, ∫⁻ r in Ioi κ, ‖((1 / ((n : ℝ) + 1))⁻¹ : ℝ) • stretch u t (t + 1 / ((n : ℝ) + 1)) r‖ₑ ^ 2 ≤ ENNReal.ofReal η := by
+    intro n
+    obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = 1 / ((n : ℝ) + 1) := ⟨_, rfl⟩
+    have h0 : 0 < ε := by rw [hε]; positivity
+    have h1 : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    rw [← hε]
+    have b1 := (h.atoms_window (S := s) (T := s + ε) (a := s) (b := s + ε) ⟨le_rfl, by linarith⟩ ⟨by linarith, le_rfl⟩
+      fun t ht => ⟨(hM' t ⟨ht.1, ht.2.trans (by linarith)⟩).1, hs t ⟨ht.1, ht.2.trans (by linarith)⟩⟩).2
+    rw [← h.integral_sq_stretch_eq hc hq hB ε s t, add_sub_cancel_left] at b1
+    have i1 := (h.atoms_window (S := t) (T := t + 1) (a := t) (b := t + ε) ⟨le_rfl, by linarith⟩ ⟨by linarith, by linarith⟩ hM).1
+    have e : ∀ r, ‖(ε⁻¹ : ℝ) • stretch u t (t + ε) r‖ₑ ^ 2 = ENNReal.ofReal ((ε⁻¹) ^ 2 * ‖stretch u t (t + ε) r‖ ^ 2) := fun r => by
+      rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), norm_smul, mul_pow, Real.norm_of_nonneg (by positivity)]
+    simp only [e]
+    rw [← ofReal_integral_eq_lintegral_ofReal (i1.const_mul _) (ae_of_all _ fun r => by positivity), integral_const_mul]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc (ε⁻¹) ^ 2 * _ ≤ (ε⁻¹) ^ 2 * (ε ^ 2 * η) := mul_le_mul_of_nonneg_left b1 (by positivity)
+      _ = η := by field_simp
+  have hlim : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat, Eventually.of_forall fun n => by
+      change (0 : ℝ) < 1 / ((n : ℝ) + 1); positivity⟩
+  refine lintegral_sq_le_of_tendsto (g := fun (n : ℕ) r => ((1 / ((n : ℝ) + 1))⁻¹ : ℝ) • stretch u t (t + 1 / ((n : ℝ) + 1)) r)
+    (fun n => ?_) key ((ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun r hr => ?_))
+  · have c1 := h.continuousOn_stretch t (t + 1 / ((n : ℝ) + 1))
+    exact (c1.const_smul ((1 / ((n : ℝ) + 1))⁻¹ : ℝ)).aestronglyMeasurable measurableSet_Ioi
+  · have h1 : HasDerivAt (fun x => stretch u t x r) (u t r) t :=
+      ((h.continuous_time hr).integral_hasStrictDerivAt t t).hasDerivAt
+    have h2 := h1.tendsto_slope_zero_right.comp hlim
+    simpa only [Function.comp_def, stretch, intervalIntegral.integral_same, sub_zero] using h2
+
 /-- **A partial wave that holds as few atoms as you like at some times is zero.** -/
 theorem eq_zero_of_small (hc : c ≠ 0) (hq : LocallyIntegrableOn q (Ioi κ)) (hB : ∀ r, κ < r → -B ≤ q r)
     (hs : ∀ η, 0 < η → ∃ s, ∀ t ∈ Icc s (s + 1), ∫ r in Ioi κ, ‖u t r‖ ^ 2 ≤ η) (t : ℝ) {r : ℝ} (hr : κ < r) :
     u t r = 0 := by
   have key : ∀ ε ∈ Icc (0 : ℝ) 1, ∀ t, ∀ r, κ < r → stretch u t (t + ε) r = 0 := fun ε hε t => by
-    have hd : ∀ r, κ < r → ∀ t, HasDerivAt (fun t => stretch u t (t + ε) r) (u (t + ε) r - u t r) t := fun r hr t => by
-      have c1 := h.continuous_time hr
-      have h1 : ∀ t, HasDerivAt (fun t => ∫ x in (0 : ℝ)..t, u x r) (u t r) t := fun t =>
-        (c1.integral_hasStrictDerivAt 0 t).hasDerivAt
-      refine (((h1 (t + ε)).comp_add_const t ε).sub (h1 t)).congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)
-      exact (intervalIntegral.integral_interval_sub_left (c1.intervalIntegrable _ _) (c1.intervalIntegrable _ _)).symm
-    have hall : ∀ s, ∫ r in Ioi κ, ‖stretch u t (t + ε) r‖ ^ 2 = ∫ r in Ioi κ, ‖stretch u s (s + ε) r‖ ^ 2 := fun s => by
-      rcases le_total s t with hst | hst
-      · exact h.window_const hc hq hB (α := fun t => t) (β := fun t => t + ε) continuous_id (by fun_prop) hd hst
-      · exact (h.window_const hc hq hB (α := fun t => t) (β := fun t => t + ε) continuous_id (by fun_prop) hd hst).symm
     refine h.stretch_eq_zero (le_of_forall_pos_le_add fun η hη => ?_)
     obtain ⟨s, hs⟩ := hs η hη
     obtain ⟨M', hM'⟩ := h.atoms s (s + 1)
-    rw [hall s, zero_add]
+    rw [h.integral_sq_stretch_eq hc hq hB ε s t, zero_add]
     refine (h.atoms_window (S := s) (T := s + 1) (a := s) (b := s + ε) ⟨le_rfl, by linarith⟩
         ⟨by linarith [hε.1], by linarith [hε.2]⟩ fun t ht => ⟨(hM' t ht).1, hs t ht⟩).2.trans (le_of_eq (by ring))
   have c1 := h.continuous_time hr

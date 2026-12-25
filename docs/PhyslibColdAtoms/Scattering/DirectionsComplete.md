@@ -4,7 +4,7 @@ Module `PhyslibColdAtoms.Scattering.DirectionsComplete`, source [`PhyslibColdAto
 
 ## Overview
 
-A continuous function of the direction whose integrals with `P_l(n·m)` vanish for every angular
+A square-integrable function of the direction whose integrals with `P_l(n·m)` vanish for every angular
 momentum `l` and every axis `m` is zero. By Rayleigh's expansion its integrals with the plane waves
 `e^{in·v}` vanish too, and by the Stone-Weierstrass theorem these are enough to approximate any
 continuous function on the sphere.
@@ -12,7 +12,8 @@ continuous function on the sphere.
 ## Key results
 
 * `integral_planeWave_eq_zero` : from the Legendre polynomials to the plane waves.
-* `eq_zero_of_integral_legendre` : the function is zero.
+* `ae_eq_zero_of_integral_legendre` : a square-integrable function is zero, up to a set of measure zero.
+* `eq_zero_of_integral_legendre` : a continuous function is zero.
 
 ### `PhyslibColdAtoms.Scattering.norm_direction`
 
@@ -33,7 +34,8 @@ If all Legendre integrals vanish, so do the integrals with plane waves.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.integral_planeWave_eq_zero
-  {F : ↑PhyslibColdAtoms.Scattering.Direction → ℂ} (hF : Continuous F)
+  {F : ↑PhyslibColdAtoms.Scattering.Direction → ℂ}
+  (hF : MeasureTheory.Integrable F PhyslibColdAtoms.Scattering.solidAngle)
   (h :
     ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction),
       ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
@@ -49,12 +51,61 @@ theorem PhyslibColdAtoms.Scattering.integral_planeWave_eq_zero
 
 Hypotheses:
 
-- `hF : Continuous F`
+- `hF : MeasureTheory.Integrable F PhyslibColdAtoms.Scattering.solidAngle`
 - `h : ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction), ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction), F n * ↑(PhyslibColdAtoms.Scattering.legendre l (inner ℝ ↑n ↑m)) ∂PhyslibColdAtoms.Scattering.solidAngle = 0`
+
+### `PhyslibColdAtoms.Scattering.integral_mul_continuous_eq_zero`
+
+The integral with any continuous function vanishes.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integral_mul_continuous_eq_zero
+  {F : ↑PhyslibColdAtoms.Scattering.Direction → ℂ}
+  (hF : MeasureTheory.Integrable F PhyslibColdAtoms.Scattering.solidAngle)
+  (h :
+    ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction),
+      ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
+          F n *
+            ↑(PhyslibColdAtoms.Scattering.legendre l
+                (inner ℝ ↑n ↑m)) ∂PhyslibColdAtoms.Scattering.solidAngle =
+        0)
+  (g : C(↑PhyslibColdAtoms.Scattering.Direction, ℂ)) :
+  ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
+      F n * g n ∂PhyslibColdAtoms.Scattering.solidAngle =
+    0
+```
+
+Hypotheses:
+
+- `hF : MeasureTheory.Integrable F PhyslibColdAtoms.Scattering.solidAngle`
+- `h : ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction), ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction), F n * ↑(PhyslibColdAtoms.Scattering.legendre l (inner ℝ ↑n ↑m)) ∂PhyslibColdAtoms.Scattering.solidAngle = 0`
+
+### `PhyslibColdAtoms.Scattering.ae_eq_zero_of_integral_legendre`
+
+**The partial waves of all axes leave nothing out**, for a square-integrable function of the direction.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.ae_eq_zero_of_integral_legendre
+  {F : ↑PhyslibColdAtoms.Scattering.Direction → ℂ}
+  (h :
+    ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction),
+      ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
+          F n *
+            ↑(PhyslibColdAtoms.Scattering.legendre l
+                (inner ℝ ↑n ↑m)) ∂PhyslibColdAtoms.Scattering.solidAngle =
+        0)
+  (hF : MeasureTheory.MemLp F 2 PhyslibColdAtoms.Scattering.solidAngle) :
+  F =ᵐ[PhyslibColdAtoms.Scattering.solidAngle] 0
+```
+
+Hypotheses:
+
+- `h : ∀ (l : ℕ) (m : ↑PhyslibColdAtoms.Scattering.Direction), ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction), F n * ↑(PhyslibColdAtoms.Scattering.legendre l (inner ℝ ↑n ↑m)) ∂PhyslibColdAtoms.Scattering.solidAngle = 0`
+- `hF : MeasureTheory.MemLp F 2 PhyslibColdAtoms.Scattering.solidAngle`
 
 ### `PhyslibColdAtoms.Scattering.eq_zero_of_integral_legendre`
 
-**The partial waves of all axes leave nothing out.**
+**The partial waves of all axes leave nothing out**, for a continuous function of the direction.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.eq_zero_of_integral_legendre
