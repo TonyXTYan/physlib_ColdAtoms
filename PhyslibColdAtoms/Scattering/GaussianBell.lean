@@ -331,13 +331,15 @@ lemma exists_slow (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A :
     (hβ1 : β < 1) (hδ : 0 < δ) :
     ∃ ρ k₀ : ℝ, 0 < ρ ∧ ρ < 1 ∧ 0 ≤ |A| * ρ + β / (1 - ρ) ∧ |A| * ρ + β / (1 - ρ) < 1 ∧
       2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
-        2 * Real.sqrt 2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧ 0 < k₀ ∧
+        2 * Real.sqrt 2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧
+      ((1 + (|A| * ρ + β / (1 - ρ))) / (1 - (|A| * ρ + β / (1 - ρ)))) ^ 2 ≤ 22 / 21 * ((1 + β) / (1 - β)) ^ 2 ∧ 0 < k₀ ∧
       ∀ k ∈ Ioo 0 k₀, L.amplitude k ≠ 0 ∧ (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ ∧
         ∀ e n : Direction, ‖L.fullAmplitude k e n - L.amplitude k‖ ≤ ρ * ‖L.amplitude k‖ := by
   have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
-  obtain ⟨ρ, hρ, hρ1, hpos, hs, hv⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ 0 ≤ |A| * ρ + β / (1 - ρ) ∧ |A| * ρ + β / (1 - ρ) < 1 ∧
+  obtain ⟨ρ, hρ, hρ1, hpos, hs, hv, hF⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ 0 ≤ |A| * ρ + β / (1 - ρ) ∧ |A| * ρ + β / (1 - ρ) < 1 ∧
       2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
-        2 * Real.sqrt 2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) := by
+        2 * Real.sqrt 2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧
+      ((1 + (|A| * ρ + β / (1 - ρ))) / (1 - (|A| * ρ + β / (1 - ρ)))) ^ 2 ≤ 22 / 21 * ((1 + β) / (1 - β)) ^ 2 := by
     have c0 : ContinuousAt (fun ρ : ℝ => 1 - ρ) 0 := (continuous_const.sub continuous_id).continuousAt
     have c1 : ContinuousAt (fun ρ : ℝ => |A| * ρ + β / (1 - ρ)) 0 :=
       (continuous_const.mul continuous_id).continuousAt.add
@@ -354,11 +356,19 @@ lemma exists_slow (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A :
       t2.eventually (lt_mem_nhds (sub_lt_self _ (half_pos hδ)))
     simp only [hF] at h1
     have h2 := t1.eventually (gt_mem_nhds hβ1)
-    obtain ⟨ρ, ⟨⟨a, b⟩, d⟩, e⟩ := (((h1.and h2).and (gt_mem_nhds (zero_lt_one (α := ℝ)))).filter_mono nhdsWithin_le_nhds |>.and
+    have hb0 : 0 < 1 - β := sub_pos.2 hβ1
+    have c3 : ContinuousAt (fun u : ℝ => ((1 + u) / (1 - u)) ^ 2) β := by
+      have d1 : ContinuousAt (fun u : ℝ => 1 + u) β := by fun_prop
+      have d2 : ContinuousAt (fun u : ℝ => 1 - u) β := by fun_prop
+      exact (d1.div d2 hb0.ne').pow 2
+    have h3 := (c3.tendsto.comp t1).eventually (gt_mem_nhds (show ((1 + β) / (1 - β)) ^ 2 < 22 / 21 * ((1 + β) / (1 - β)) ^ 2 by
+      have : 0 < ((1 + β) / (1 - β)) ^ 2 := by positivity
+      linarith))
+    obtain ⟨ρ, ⟨⟨⟨a, b⟩, f⟩, d⟩, e⟩ := ((((h1.and h2).and h3).and (gt_mem_nhds (zero_lt_one (α := ℝ)))).filter_mono nhdsWithin_le_nhds |>.and
       (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
     have e' : 0 < ρ := e
     have : 0 < 1 - ρ := sub_pos.2 d
-    exact ⟨ρ, e', d, by positivity, b, a⟩
+    exact ⟨ρ, e', d, by positivity, b, a, f.le⟩
   obtain ⟨k₀, hk₀, hiso⟩ := H.exists_isotropic h0 ha hρ
   -- at low energy the size of the amplitude is `|a|`
   have low : ∀ᶠ k in 𝓝[>] (0 : ℝ), (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ := by
@@ -366,7 +376,7 @@ lemma exists_slow (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A :
     rw [Complex.norm_real, Real.norm_eq_abs, abs_neg] at h1
     exact h1.eventually (lt_mem_nhds (by nlinarith))
   obtain ⟨k₁, hk₁, hlow⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 low
-  refine ⟨ρ, min k₀ k₁, hρ, hρ1, hpos, hs, hv, lt_min hk₀ hk₁, fun k hk => ?_⟩
+  refine ⟨ρ, min k₀ k₁, hρ, hρ1, hpos, hs, hv, hF, lt_min hk₀ hk₁, fun k hk => ?_⟩
   obtain ⟨hf₀, hf⟩ := hiso k ⟨hk.1, hk.2.trans_le (min_le_left _ _)⟩
   exact ⟨hf₀, hlow ⟨hk.1, hk.2.trans_le (min_le_right _ _)⟩, hf⟩
 
@@ -389,7 +399,7 @@ theorem flight_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
           echoCHSH c t (LongTail.flight H.core_lt H.tail_le hc t (h2.toLp φ)) (k • (n : Space3)) (k • (n' : Space3))
             (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   have hπ := Real.pi_pos
-  obtain ⟨ρ, k₀, hρ, hρ1, hpos, hs, hv, hk₀, hslow⟩ := H.exists_slow h0 ha A hβ hβ1 hδ
+  obtain ⟨ρ, k₀, hρ, hρ1, hpos, hs, hv, -, hk₀, hslow⟩ := H.exists_slow h0 ha A hβ hβ1 hδ
   refine ⟨k₀, hk₀, fun {φ c} hφ h2 hc k hk hb hA n n' hn hn' => ?_⟩
   obtain ⟨hf₀, hl, hf⟩ := hslow k hk
   have hk0 := hk.1

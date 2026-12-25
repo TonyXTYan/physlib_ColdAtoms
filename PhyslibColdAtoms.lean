@@ -79,6 +79,7 @@ import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
 import PhyslibColdAtoms.Scattering.Coupling
+import PhyslibColdAtoms.Scattering.DetunedPulses
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
@@ -107,6 +108,9 @@ import PhyslibColdAtoms.Scattering.LegendreProjections
 import PhyslibColdAtoms.Scattering.OpticalTheorem
 import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.Backwards
+import PhyslibColdAtoms.Scattering.PulsedCollision
+import PhyslibColdAtoms.Scattering.PulsedGaussianBell
+import PhyslibColdAtoms.Scattering.PulsedPair
 import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
 import PhyslibColdAtoms.Scattering.GaussianBeam
@@ -145,6 +149,7 @@ import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
+import PhyslibColdAtoms.Scattering.TotalMoments
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians

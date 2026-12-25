@@ -1,0 +1,694 @@
+# Two colliding atoms and real Bragg pulses
+
+Module `PhyslibColdAtoms.Scattering.PulsedCollision`, source [`PhyslibColdAtoms/Scattering/PulsedCollision.lean`](../../../PhyslibColdAtoms/Scattering/PulsedCollision.lean).
+
+## Overview
+
+After the collision the two atoms fly apart. A mirror pulse swaps the momenta `p` and `p'` of the first atom, and `-p` and `-p'` of
+the second. After the same time of flight a splitting pulse mixes them. The lasers are on resonance for the mean total momentum
+`P₀` and the centres of the selections. Every other pair is detuned by its Doppler shift.
+
+## Key results
+
+* `doppler_eq_energy₁`, `doppler_eq_energy₂` : the detunings from the kinetic energies.
+* `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
+* `pulsedCHSH` : `S` for the whole sequence of real pulses.
+* `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
+* `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
+
+## Hypotheses
+
+Square pulses, one pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
+an atom to one other momentum. The pair is found only in the two selected pairs of momenta.
+
+## A. The Doppler shifts
+
+### `PhyslibColdAtoms.Scattering.TwoMasses`
+
+Two atoms with their masses, and the value of `ħ`.
+
+```lean
+structure PhyslibColdAtoms.Scattering.TwoMasses : Type
+```
+
+Definition:
+
+```lean
+structure TwoMasses where
+  ħ : ℝ
+  m₁ : ℝ
+  m₂ : ℝ
+  ħ_pos : 0 < ħ
+  m₁_pos : 0 < m₁
+  m₂_pos : 0 < m₂
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.total`
+
+The total mass.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.total (M : PhyslibColdAtoms.Scattering.TwoMasses) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def total : ℝ := M.m₁ + M.m₂
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.μ₁`
+
+The first atom's fraction of the mass.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.μ₁ (M : PhyslibColdAtoms.Scattering.TwoMasses) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def μ₁ : ℝ := M.m₁ / M.total
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.μ₂`
+
+The second atom's fraction of the mass.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.μ₂ (M : PhyslibColdAtoms.Scattering.TwoMasses) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def μ₂ : ℝ := M.m₂ / M.total
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.c`
+
+`ħ/2m_r` with the reduced mass `m_r = m₁m₂/(m₁ + m₂)`. The relative wave obeys `i∂ψ/∂t = -c∇²ψ` with this `c`.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.c (M : PhyslibColdAtoms.Scattering.TwoMasses) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def c : ℝ := M.ħ * M.total / (2 * (M.m₁ * M.m₂))
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.total_pos`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.total_pos (M : PhyslibColdAtoms.Scattering.TwoMasses) :
+  0 < M.total
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.c_pos`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.c_pos (M : PhyslibColdAtoms.Scattering.TwoMasses) : 0 < M.c
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.μ_add`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.μ_add (M : PhyslibColdAtoms.Scattering.TwoMasses) :
+  M.μ₁ + M.μ₂ = 1
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler₁`
+
+The detuning of the first atom, `-ħq·y/m₁` for the offset `y = μ₁(P - P₀) + x` of its momentum. The laser takes it from `p + y`
+to `p + q + y`.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.doppler₁ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def doppler₁ (P₀ q P x : Space3) : ℝ := -(M.ħ / M.m₁ * inner ℝ q (M.μ₁ • (P - P₀) + x))
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler₂`
+
+The detuning of the second atom, which gets the opposite momentum, with the offset `μ₂(P - P₀) - x`.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.doppler₂ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def doppler₂ (P₀ q P x : Space3) : ℝ := M.ħ / M.m₂ * inner ℝ q (M.μ₂ • (P - P₀) - x)
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.centreShift`
+
+The Doppler shift `ħq·(P - P₀)/(m₁ + m₂)` from the motion of the centre of mass.
+
+```lean
+def PhyslibColdAtoms.Scattering.TwoMasses.centreShift (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def centreShift (P₀ q P : Space3) : ℝ := M.ħ / M.total * inner ℝ q (P - P₀)
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler_eq_energy₁`
+
+The first atom's detuning from its kinetic energies: the step of `ħk²/2m₁` from `k₁` to `k₁ + q` for the atom at hand, against
+the one for the centre.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.doppler_eq_energy₁ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.ħ / (2 * M.m₁) * ‖M.μ₁ • P + (p' + x)‖ ^ 2 - M.ħ / (2 * M.m₁) * ‖M.μ₁ • P + (p + x)‖ ^ 2 -
+      (M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p'‖ ^ 2 - M.ħ / (2 * M.m₁) * ‖M.μ₁ • P₀ + p‖ ^ 2) =
+    -M.doppler₁ P₀ (p' - p) P x
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler_eq_energy₂`
+
+The same for the second atom, which goes from `-p` to `-p'`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.doppler_eq_energy₂ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.ħ / (2 * M.m₂) * ‖M.μ₂ • P - (p' + x)‖ ^ 2 - M.ħ / (2 * M.m₂) * ‖M.μ₂ • P - (p + x)‖ ^ 2 -
+      (M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p'‖ ^ 2 - M.ħ / (2 * M.m₂) * ‖M.μ₂ • P₀ - p‖ ^ 2) =
+    -M.doppler₂ P₀ (p' - p) P x
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler₁_eq`
+
+**The motion of the centre of mass detunes the first atom by `-ħq·(P - P₀)/(m₁ + m₂)`**, whatever its mass ...
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.doppler₁_eq (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.doppler₁ P₀ q P x = -M.centreShift P₀ q P - M.ħ / M.m₁ * inner ℝ q x
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.doppler₂_eq`
+
+**... and the second by the opposite of that.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.doppler₂_eq (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.doppler₂ P₀ q P x = M.centreShift P₀ q P - M.ħ / M.m₂ * inner ℝ q x
+```
+
+### `PhyslibColdAtoms.Scattering.TwoMasses.energyPhase_mul`
+
+The phases of the two atoms in free flight are those of the total and of the relative momentum.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.energyPhase_mul (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (t : ℝ) (P K : PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + K‖ *
+      PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - K‖ =
+    PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.total)) t ‖P‖ *
+      PhyslibColdAtoms.Scattering.energyPhase M.c t ‖K‖
+```
+
+## B. The sequence of pulses
+
+### `PhyslibColdAtoms.Scattering.BraggLasers`
+
+The Rabi frequencies of the four pulses, and the laser phases of the two mirror pulses.
+
+```lean
+structure PhyslibColdAtoms.Scattering.BraggLasers : Type
+```
+
+Definition:
+
+```lean
+structure BraggLasers where
+  split₁ : ℝ
+  split₂ : ℝ
+  mirror₁ : ℝ
+  mirror₂ : ℝ
+  phase₁ : ℝ
+  phase₂ : ℝ
+  split₁_pos : 0 < split₁
+  split₂_pos : 0 < split₂
+  mirror₁_pos : 0 < mirror₁
+  mirror₂_pos : 0 < mirror₂
+```
+
+### `PhyslibColdAtoms.Scattering.atomPulses`
+
+What one atom goes through: a mirror pulse, the flight with the phases `d₀`, `d₁`, and a splitting pulse with the phase `φ`.
+
+```lean
+def PhyslibColdAtoms.Scattering.atomPulses (Ω Ω' χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def atomPulses (Ω Ω' χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  pulse Ω Δ φ (Real.pi / (2 * Ω)) * (!![d₀, 0; 0, d₁] * pulse Ω' Δ χ (Real.pi / Ω'))
+```
+
+### `PhyslibColdAtoms.Scattering.pulses₁`
+
+The pulses of the first atom, for the total momentum `P` and the offset `x`.
+
+```lean
+def PhyslibColdAtoms.Scattering.pulses₁ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def pulses₁ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
+    (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) φ
+```
+
+### `PhyslibColdAtoms.Scattering.pulses₂`
+
+The pulses of the second atom.
+
+```lean
+def PhyslibColdAtoms.Scattering.pulses₂ (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def pulses₂ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
+    (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) φ
+```
+
+### `PhyslibColdAtoms.Scattering.pulsedCHSH`
+
+**The CHSH value with real pulses.** The pairs have the relative wave `Ψ P` when the mirror pulse comes, a time `t` after the
+collision, and the splitting pulse comes after the same time again. The selections are `p + V` and `p' + V`.
+
+```lean
+def PhyslibColdAtoms.Scattering.pulsedCHSH (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers)
+  (ρ : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
+  (P₀ : PhyslibColdAtoms.Scattering.Space3) (t : ℝ)
+  (Ψ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ)
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (V : Set PhyslibColdAtoms.Scattering.Space3)
+  (a₀ a₁ b₀ b₁ : ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def pulsedCHSH (ρ : Measure Space3) (P₀ : Space3) (t : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' : Space3) (V : Set Space3)
+    (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
+  bellS (fun φ₁ φ₂ => labelPulseCorr ρ (volume.restrict V) (pulses₁ M B P₀ p p' t φ₁) (pulses₂ M B P₀ p p' t φ₂)
+    (fun P x => momenta (Ψ P) (p + x)) fun P x => momenta (Ψ P) (p' + x)) a₀ a₁ b₀ b₁
+```
+
+### `PhyslibColdAtoms.Scattering.pairPrice`
+
+What the pulses cost for one total momentum `P` and one offset `x`.
+
+```lean
+def PhyslibColdAtoms.Scattering.pairPrice (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (κ : ℝ)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def pairPrice (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
+  pulsePrice κ (M.doppler₁ P₀ q P x / B.split₁) (M.doppler₂ P₀ q P x / B.split₂) (M.doppler₁ P₀ q P x / B.mirror₁)
+    (M.doppler₂ P₀ q P x / B.mirror₂)
+```
+
+### `PhyslibColdAtoms.Scattering.continuous_doppler`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_doppler.{u_1} (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {α : Type u_1} [TopologicalSpace α] {f g : α → PhyslibColdAtoms.Scattering.Space3}
+  (hf : Continuous f) (hg : Continuous g) (P₀ q : PhyslibColdAtoms.Scattering.Space3) :
+  (Continuous fun a => M.doppler₁ P₀ q (f a) (g a)) ∧
+    Continuous fun a => M.doppler₂ P₀ q (f a) (g a)
+```
+
+Hypotheses:
+
+- `hf : Continuous f`
+- `hg : Continuous g`
+
+### `PhyslibColdAtoms.Scattering.atomPulses_mem`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.atomPulses_mem {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ Δ : ℝ)
+  {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
+  PhyslibColdAtoms.Scattering.atomPulses Ω Ω' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+```
+
+Hypotheses:
+
+- `hΩ : 0 < Ω`
+- `hΩ' : 0 < Ω'`
+- `h₀ : ‖d₀‖ = 1`
+- `h₁ : ‖d₁‖ = 1`
+
+### `PhyslibColdAtoms.Scattering.continuous_pulse_entry`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_pulse_entry.{u_1} {α : Type u_1} [TopologicalSpace α]
+  {Δ : α → ℝ} (hΔ : Continuous Δ) {Ω : ℝ} (hΩ : 0 < Ω) (φ t : ℝ) (i j : Fin 2) :
+  Continuous fun a => PhyslibQuantumMechanics.Bragg.pulse Ω (Δ a) φ t i j
+```
+
+Hypotheses:
+
+- `hΔ : Continuous Δ`
+- `hΩ : 0 < Ω`
+
+### `PhyslibColdAtoms.Scattering.continuous_atomPulses`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_atomPulses.{u_1} {α : Type u_1} [TopologicalSpace α]
+  {Δ : α → ℝ} (hΔ : Continuous Δ) {d₀ d₁ : α → ℂ} (h₀ : Continuous d₀) (h₁ : Continuous d₁)
+  {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ φ : ℝ) (i j : Fin 2) :
+  Continuous fun a => PhyslibColdAtoms.Scattering.atomPulses Ω Ω' χ (Δ a) (d₀ a) (d₁ a) φ i j
+```
+
+Hypotheses:
+
+- `hΔ : Continuous Δ`
+- `h₀ : Continuous d₀`
+- `h₁ : Continuous d₁`
+- `hΩ : 0 < Ω`
+- `hΩ' : 0 < Ω'`
+
+### `PhyslibColdAtoms.Scattering.pulses_mem`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pulses_mem (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
+    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ
+```
+
+### `PhyslibColdAtoms.Scattering.continuous_pulses`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_pulses.{u_1} (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) {α : Type u_1} [TopologicalSpace α] {f g : α → PhyslibColdAtoms.Scattering.Space3}
+  (hf : Continuous f) (hg : Continuous g) (i j : Fin 2) :
+  (Continuous fun a => PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ (f a) (g a) i j) ∧
+    Continuous fun a => PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ (f a) (g a) i j
+```
+
+Hypotheses:
+
+- `hf : Continuous f`
+- `hg : Continuous g`
+
+### `PhyslibColdAtoms.Scattering.pulses_point_ge`
+
+**One pair**: the CHSH sum with real pulses, in the momenta without the phase of the free flight.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pulses_point_ge (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : PhyslibColdAtoms.Scattering.Space3) (u w : ℂ) (α : ℝ) :
+  2 * √2 *
+        ((1 + κ) *
+            (2 *
+              (PhyslibQuantumMechanics.Bragg.ph α *
+                  (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
+                    ((starRingEnd ℂ)
+                        ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) *
+                          u) *
+                      ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) *
+                        w)))).re) -
+          κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+      PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+    PhyslibQuantumMechanics.Bell.bellS
+      (fun φ₁ φ₂ =>
+        PhyslibColdAtoms.Scattering.pointCorr
+          (PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ₁ P x)
+          (PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ₂ P x) u w)
+      α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hκ : 0 < κ`
+
+## C. After the collision
+
+### `PhyslibColdAtoms.Scattering.LongTail.tendsto_momenta_sub`
+
+The momenta in a selection change continuously, in the mean square, with the wave.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_momenta_sub {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF : Continuous F) {c : ℝ} (hc : 0 < c) (t : ℝ) (V : Set PhyslibColdAtoms.Scattering.Space3)
+  (r P₁ : PhyslibColdAtoms.Scattering.Space3) :
+  Filter.Tendsto
+    (fun P =>
+      ∫ (x : PhyslibColdAtoms.Scattering.Space3) in V,
+        ‖PhyslibColdAtoms.Scattering.momenta
+                (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD hc t) (F P))) (r + x) -
+              PhyslibColdAtoms.Scattering.momenta
+                (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD hc t) (F P₁))) (r + x)‖ ^
+          2)
+    (nhds P₁) (nhds 0)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF : Continuous F`
+- `hc : 0 < c`
+
+### `PhyslibColdAtoms.Scattering.LongTail.pulsed_chsh_ge`
+
+**The bound at the time `t` of the mirror pulse**, for any correlation of total and relative momentum. The price of the pulses
+is at most `q P` for each total momentum.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.pulsed_chsh_ge {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
+  {ρ : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3}
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF : Continuous F) (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) ρ)
+  (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) {V : Set PhyslibColdAtoms.Scattering.Space3}
+  (hV : MeasurableSet V) {κ : ℝ} (hκ : 0 < κ) {q : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (cq : Continuous q) (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
+  (hq2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ)
+  (hq :
+    ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
+      x ∈ V → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P)
+  (t α : ℝ)
+  (h0 :
+    0 <
+      ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+        PhyslibColdAtoms.Scattering.selWeight p p' V
+          ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ) :
+  2 * √2 *
+        ((1 + κ) *
+            (2 *
+                (PhyslibQuantumMechanics.Bragg.ph α *
+                    (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
+                      ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                        PhyslibColdAtoms.Scattering.selOverlap p p' V
+                          ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ)).re /
+              ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                PhyslibColdAtoms.Scattering.selWeight p p' V
+                  ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ) -
+          κ) -
+      (∫ (P : PhyslibColdAtoms.Scattering.Space3),
+          q P *
+            PhyslibColdAtoms.Scattering.selWeight p p' V
+              ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ) /
+        ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+          PhyslibColdAtoms.Scattering.selWeight p p' V
+            ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ ≤
+    PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
+      (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) p p' V α
+      (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF : Continuous F`
+- `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) ρ`
+- `hV : MeasurableSet V`
+- `hκ : 0 < κ`
+- `cq : Continuous q`
+- `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
+- `hq2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P`
+- `h0 : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P)) ∂ρ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.eventually_pulsed_chsh`
+
+**The bound long after the collision.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.eventually_pulsed_chsh
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (B : PhyslibColdAtoms.Scattering.BraggLasers)
+  {ρ : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3}
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF : Continuous F) (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) ρ)
+  (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) {V : Set PhyslibColdAtoms.Scattering.Space3}
+  (hV : MeasurableSet V) {κ : ℝ} (hκ : 0 < κ) {q : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (cq : Continuous q) (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
+  (hq2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ)
+  (hq :
+    ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
+      x ∈ V → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P)
+  (h0 :
+    0 <
+      ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+        PhyslibColdAtoms.Scattering.selWeight p p' V
+          ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ)
+  {S : ℝ}
+  (hS :
+    S <
+      2 * √2 *
+          ((1 + κ) *
+              (2 *
+                  ‖∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                      PhyslibColdAtoms.Scattering.selOverlap p p' V
+                        ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD)
+                              (F P)) ∂ρ‖ /
+                ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                  PhyslibColdAtoms.Scattering.selWeight p p' V
+                    ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ) -
+            κ) -
+        (∫ (P : PhyslibColdAtoms.Scattering.Space3),
+            q P *
+              PhyslibColdAtoms.Scattering.selWeight p p' V
+                ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ) /
+          ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+            PhyslibColdAtoms.Scattering.selWeight p p' V
+              ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ) :
+  ∃ α,
+    ∀ᶠ (t : ℝ) in Filter.atTop,
+      S <
+        PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
+          (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) p p' V α
+          (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF : Continuous F`
+- `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) ρ`
+- `hV : MeasurableSet V`
+- `hκ : 0 < κ`
+- `cq : Continuous q`
+- `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
+- `hq2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P`
+- `h0 : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ`
+- `hS : S < 2 * √2 * ((1 + κ) * (2 * ‖∫ (P : PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.selOverlap p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ‖ / ∫ (P : PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ) - κ) - (∫ (P : PhyslibColdAtoms.Scattering.Space3), q P * PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ) / ∫ (P : PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.pulsed_pair_chsh`
+
+**Two small selections and real pulses.** The pair has any wave `φ(P, K)`, below `b P` for each total momentum. If the pulses
+cost at most `q P` for the total momentum `P` and small offsets, `S` comes as close as one likes to `2√2` times the contrast, less
+the mean of `q` over the pairs in the two directions.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.pulsed_pair_chsh {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
+  {ρ : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.IsPairWave ρ φ) {b : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (hb2 : MeasureTheory.Integrable (fun P => b P ^ 2) ρ)
+  (hφ : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P)
+  (P₀ : PhyslibColdAtoms.Scattering.Space3) {k κ : ℝ} (hk : 0 < k) (hκ : 0 < κ)
+  {n n' : ↑PhyslibColdAtoms.Scattering.Direction} {q : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (cq : Continuous q) (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
+  (hq2 :
+    MeasureTheory.Integrable
+      (fun P => q P * ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ^ 2) ρ)
+  (hqb : MeasureTheory.Integrable (fun P => q P * b P ^ 2) ρ) {r : ℝ} (hr : 0 < r)
+  (hq :
+    ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
+      ‖x‖ < r → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x ≤ q P)
+  (h0 :
+    0 <
+      PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+        L.outMomenta (φ P) (k • ↑n'))
+  {δ : ℝ} (hδ : 0 < δ) :
+  ∃ η₀ > 0,
+    ∀ η ∈ Set.Ioo 0 η₀,
+      ∃ α,
+        ∀ᶠ (t : ℝ) in Filter.atTop,
+          (2 * √2 *
+                  (((1 + κ) *
+                      PhyslibColdAtoms.Scattering.visibility ρ
+                        (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+                        L.outMomenta (φ P) (k • ↑n')) -
+                    κ) -
+                (∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                    q P *
+                      (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 + ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2) ∂ρ) /
+                  PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n))
+                    fun P => L.outMomenta (φ P) (k • ↑n')) -
+              δ <
+            PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
+              (fun P =>
+                ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
+                      (MeasureTheory.MemLp.toLp (φ P) ⋯)))
+              (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4)
+              (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPairWave ρ φ`
+- `hb2 : MeasureTheory.Integrable (fun P => b P ^ 2) ρ`
+- `hφ : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P`
+- `hk : 0 < k`
+- `hκ : 0 < κ`
+- `cq : Continuous q`
+- `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
+- `hq2 : MeasureTheory.Integrable (fun P => q P * ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ^ 2) ρ`
+- `hqb : MeasureTheory.Integrable (fun P => q P * b P ^ 2) ρ`
+- `hr : 0 < r`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x ≤ q P`
+- `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P => L.outMomenta (φ P) (k • ↑n')`
+- `hδ : 0 < δ`

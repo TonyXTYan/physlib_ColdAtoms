@@ -17,6 +17,7 @@ energy this costs nothing in the scattered atoms, and it only makes the beam wid
 
 * `integral_beam` : the beam's atoms in one direction, summed over the total momentum.
 * `integral_scattered_ge` : a lower bound for the scattered ones.
+* `two_atoms_share`, `exists_narrow_share` : the beam's share of the atoms in one direction, and how it falls with the spread.
 * `SixTail.two_gaussian_chsh` : **the bound on `S`**, with the beam's share
   `β = 2(sk)² e^{-(σk)²|n - n₀|²} / (k|a|(1 - e^{-4(sk)²}))`, `s² = s₁² + s₂²`, `1/σ² = μ₂²/s₁² + μ₁²/s₂²`.
 * `SixTail.two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs with narrow enough spreads of momenta, in any two
@@ -186,34 +187,42 @@ theorem integral_scattered_ge : pairNumber s₁ s₂ μ₁ μ₂ *
 
 end Share
 
-/-! ## B. The Bell test -/
+/-- The atoms of the beam that scatter into one direction, for each total momentum. -/
+lemma norm_integral_twoAtoms {s₁ s₂ μ₁ μ₂ : ℝ} (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : Space3) (k : ℝ) (P : Space3) :
+    ‖∫ e : Direction, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ =
+      ∫ e : Direction, pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle := by
+  have e1 : ∀ P K, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K = (pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K : ℝ) := fun P K => twoAtoms_eq hμ q₁ q₂ P K
+  simp only [e1]
+  rw [integral_complex_ofReal, Complex.norm_real, Real.norm_of_nonneg (integral_nonneg fun _ => (pairAmp_pos _ _ _ _).le)]
 
-namespace SixTail
+/-- The number of pairs with the total momentum `P` falls off like a Gaussian. -/
+lemma integral_twoAtoms_le {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : Space3) :
+    ∃ C : ℝ, ∀ P, ∫ K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ ^ 2 ≤
+      C * Real.exp (-(s₁ ^ 2 * s₂ ^ 2 / (s₁ ^ 2 + s₂ ^ 2) * ‖P - (q₁ + q₂)‖ ^ 2)) ^ 2 := by
+  have hS : 0 < 2 * (s₁ ^ 2 + s₂ ^ 2) := by positivity
+  refine ⟨∫ K : Space3, Real.exp (-(2 * (s₁ ^ 2 + s₂ ^ 2) * ‖K‖ ^ 2)), fun P => ?_⟩
+  obtain ⟨w, hw⟩ : ∃ w, w = (μ₂ • q₁ - μ₁ • q₂) + ((s₂ ^ 2 * μ₂ - s₁ ^ 2 * μ₁) / (s₁ ^ 2 + s₂ ^ 2)) • (P - (q₁ + q₂)) := ⟨_, rfl⟩
+  rw [mul_comm, ← integral_sub_right_eq_self (fun K : Space3 => Real.exp (-(2 * (s₁ ^ 2 + s₂ ^ 2) * ‖K‖ ^ 2))) w, ← integral_const_mul]
+  refine integral_mono (((isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂).memLp P).integrable_norm_pow two_ne_zero)
+    ((integrable_exp_sq hS w).const_mul _) fun K => ?_
+  have h1 := pow_le_pow_left₀ (norm_nonneg _) (norm_twoAtoms_le h₁ h₂ hμ q₁ q₂ P K) 2
+  refine h1.trans (le_of_eq ?_)
+  have e : Real.exp (-((s₁ ^ 2 + s₂ ^ 2) * ‖K - w‖ ^ 2)) ^ 2 = Real.exp (-(2 * (s₁ ^ 2 + s₂ ^ 2) * ‖K - w‖ ^ 2)) := by
+    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+  rw [sub_sub, ← hw, mul_pow, e]
 
-variable {L : LongTail} {D R κ : ℝ} (H : SixTail L D R κ)
-include H
-
-/-- **The Bell test on two Gaussian atoms**, of any masses and any widths. The atoms have the momenta `p₁`, `p₂` with the
-amplitude `e^{-s₁²|p₁ - q₁|²} e^{-s₂²|p₂ - q₂|²}`, and `kn₀ = μ₂q₁ - μ₁q₂` is the mean relative momentum, with
-`μᵢ = mᵢ/(m₁ + m₂)`. With `s² = s₁² + s₂²` and the width of the relative momentum `1/σ² = μ₂²/s₁² + μ₁²/s₂²` the beam has at most the
-share `2(sk)² e^{-(σk)²|n - n₀|²} / (k|a|(1 - e^{-4(sk)²}))` in the direction `n`. If this is at most `β < 1` in both directions, a
-slow enough pair gives `S > 2√2 (1 - 2β²/(1 - β)²) - δ`. -/
-theorem two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
-    (hδ : 0 < δ) :
-    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
-      (q₁ q₂ : Space3) (n₀ n n' : Direction), μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3) →
-      2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 * ‖(n : Space3) - n₀‖ ^ 2)) ≤
-        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
-      2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 * ‖(n' : Space3) - n₀‖ ^ 2)) ≤
-        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
-      ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
-        pairCHSH (volume : Measure Space3) c t (fun P => LongTail.flight H.core_lt H.tail_le hc t
-          (((isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂).memLp P).toLp (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P))) (k • (n : Space3))
-          (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+/-- **The beam's share for two Gaussian atoms**, in the form that slow pairs of any wave need. -/
+theorem two_atoms_share {L : LongTail} (ha : L.scatteringLength ≠ 0) {s₁ s₂ μ₁ μ₂ k β : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+    (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : Space3) (hk0 : 0 < k) {n₀ : Direction} (hq : μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3)) :
+    0 < ∫ P, ‖∫ e : Direction, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∧
+      (∀ P, ∫ e : Direction, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3))‖ ∂solidAngle ≤
+        1 * ‖∫ e : Direction, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖) ∧
+      ∀ m : Direction, 2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
+          Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 * ‖(m : Space3) - n₀‖ ^ 2)) ≤
+            β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
+        ∫ P, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (m : Space3))‖ ^ 2 ≤ (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+            ∫ P, ‖∫ e : Direction, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 := by
   have hπ := Real.pi_pos
-  obtain ⟨k₀, hk₀, hmain⟩ := H.pair_chsh_near_max h0 ha 1 hβ hβ1 hδ
-  refine ⟨k₀, hk₀, fun k hk s₁ s₂ μ₁ μ₂ c h₁ h₂ hμ hc q₁ q₂ n₀ n n' hq hn hn' => ?_⟩
-  have hk0 := hk.1
   have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
   have hN := pairNumber_pos h₁ h₂ hμ
   obtain ⟨y, hy⟩ : ∃ y, y = (s₁ ^ 2 + s₂ ^ 2) * k ^ 2 := ⟨_, rfl⟩
@@ -227,10 +236,7 @@ theorem two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠
   have e1 : ∀ P K, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K = (pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K : ℝ) := fun P K => twoAtoms_eq hμ q₁ q₂ P K
   have e2 : ∀ P K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ = pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K := fun P K => by
     rw [e1, Complex.norm_real, Real.norm_of_nonneg (pairAmp_pos _ _ _ _).le]
-  have e3 : ∀ P, ‖∫ e : Direction, twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ =
-      ∫ e : Direction, pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle := fun P => by
-    simp only [e1]
-    rw [integral_complex_ofReal, Complex.norm_real, Real.norm_of_nonneg (integral_nonneg fun _ => (pairAmp_pos _ _ _ _).le)]
+  have e3 := norm_integral_twoAtoms (s₁ := s₁) (s₂ := s₂) hμ q₁ q₂ k
   have hsc := integral_scattered_ge h₁ h₂ hμ q₁ q₂ hk0 hq
   rw [hJ] at hsc
   have conv : ∀ m : Direction, 2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
@@ -248,27 +254,21 @@ theorem two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠
         β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * y)))) / (2 * y) := by field_simp
     rw [e4, le_div_iff₀ (by positivity)]
     linarith
-  refine hmain (isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂) hc k hk ?_ (fun P => ?_) n n' (conv n hn) (conv n' hn')
+  refine ⟨?_, fun P => ?_, conv⟩
   · simp only [e3]
     exact lt_of_lt_of_le (by positivity) hsc
   · rw [e3]; simp only [e2]; rw [one_mul]
 
-/-- **`S > 2√2 - δ` for two Gaussian atoms**, however their total and relative momentum are correlated: for every `δ > 0`, any
-slow enough pair with a narrow enough spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) breaks the Bell
-inequality this strongly, in any two directions other than the beam's. -/
-theorem two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
-      (q₁ q₂ : Space3) (n₀ n n' : Direction), μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ →
-      ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l →
-        ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
-          pairCHSH (volume : Measure Space3) c t (fun P => LongTail.flight H.core_lt H.tail_le hc t
-            (((isPairWave_twoAtoms (mul_pos hl h₁) (mul_pos hl h₂) hμ q₁ q₂).memLp P).toLp
-              (twoAtoms (l * s₁) (l * s₂) μ₁ μ₂ q₁ q₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
-            (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  obtain ⟨β, hβ, hβ1, hv⟩ := exists_small_share hδ
-  obtain ⟨k₀, hk₀, hmain⟩ := H.two_gaussian_chsh h0 ha hβ.le hβ1 (half_pos hδ)
-  refine ⟨k₀, hk₀, fun k hk s₁ s₂ μ₁ μ₂ c h₁ h₂ hμ hc q₁ q₂ n₀ n n' hq hn hn' => ?_⟩
-  have hk0 := hk.1
+/-- With a narrow enough spread of momenta the beam's share is as small as one likes, in any two directions other than its own. -/
+lemma exists_narrow_share {L : LongTail} (ha : L.scatteringLength ≠ 0) {s₁ s₂ μ₁ μ₂ k β : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+    (hμ : μ₁ + μ₂ = 1) (hk0 : 0 < k) {n₀ n n' : Direction} (hn : n ≠ n₀) (hn' : n' ≠ n₀) (hβ : 0 < β) :
+    ∃ l₀ > (0 : ℝ), ∀ l : ℝ, l₀ < l →
+      2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2) *
+          Real.exp (-(relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * k ^ 2 * ‖(n : Space3) - n₀‖ ^ 2)) ≤
+        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2))))) ∧
+      2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2) *
+          Real.exp (-(relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * k ^ 2 * ‖(n' : Space3) - n₀‖ ^ 2)) ≤
+        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2))))) := by
   have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
   have hσ := relativeWidthSq_pos h₁ h₂ hμ
   have eσ : ∀ l : ℝ, l ≠ 0 → relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ = l ^ 2 * relativeWidthSq s₁ s₂ μ₁ μ₂ := fun l hl => by
@@ -309,8 +309,56 @@ theorem two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringL
     rw [a1, a2]
     exact h4.le
   obtain ⟨l₀, hl₀⟩ := eventually_atTop.1 ((share n hn).and (share n' hn'))
-  refine ⟨max l₀ 1, lt_max_of_lt_right one_pos, fun {l} hl hlt => ?_⟩
-  obtain ⟨a, b⟩ := hl₀ l ((le_max_left _ _).trans hlt.le)
+  exact ⟨max l₀ 1, lt_max_of_lt_right one_pos, fun l hlt => hl₀ l ((le_max_left _ _).trans hlt.le)⟩
+
+/-! ## B. The Bell test -/
+
+namespace SixTail
+
+variable {L : LongTail} {D R κ : ℝ} (H : SixTail L D R κ)
+include H
+
+/-- **The Bell test on two Gaussian atoms**, of any masses and any widths. The atoms have the momenta `p₁`, `p₂` with the
+amplitude `e^{-s₁²|p₁ - q₁|²} e^{-s₂²|p₂ - q₂|²}`, and `kn₀ = μ₂q₁ - μ₁q₂` is the mean relative momentum, with
+`μᵢ = mᵢ/(m₁ + m₂)`. With `s² = s₁² + s₂²` and the width of the relative momentum `1/σ² = μ₂²/s₁² + μ₁²/s₂²` the beam has at most the
+share `2(sk)² e^{-(σk)²|n - n₀|²} / (k|a|(1 - e^{-4(sk)²}))` in the direction `n`. If this is at most `β < 1` in both directions, a
+slow enough pair gives `S > 2√2 (1 - 2β²/(1 - β)²) - δ`. -/
+theorem two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
+    (hδ : 0 < δ) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
+      (q₁ q₂ : Space3) (n₀ n n' : Direction), μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3) →
+      2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 * ‖(n : Space3) - n₀‖ ^ 2)) ≤
+        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
+      2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 * ‖(n' : Space3) - n₀‖ ^ 2)) ≤
+        β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
+      ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+        pairCHSH (volume : Measure Space3) c t (fun P => LongTail.flight H.core_lt H.tail_le hc t
+          (((isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂).memLp P).toLp (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P))) (k • (n : Space3))
+          (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨k₀, hk₀, hmain⟩ := H.pair_chsh_near_max h0 ha 1 hβ hβ1 hδ
+  refine ⟨k₀, hk₀, fun k hk s₁ s₂ μ₁ μ₂ c h₁ h₂ hμ hc q₁ q₂ n₀ n n' hq hn hn' => ?_⟩
+  obtain ⟨hpos, hA, share⟩ := two_atoms_share ha h₁ h₂ hμ q₁ q₂ hk.1 hq
+  exact hmain (isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂) hc k hk hpos hA n n' (share n hn) (share n' hn')
+
+/-- **`S > 2√2 - δ` for two Gaussian atoms**, however their total and relative momentum are correlated: for every `δ > 0`, any
+slow enough pair with a narrow enough spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) breaks the Bell
+inequality this strongly, in any two directions other than the beam's. -/
+theorem two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
+      (q₁ q₂ : Space3) (n₀ n n' : Direction), μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ →
+      ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l →
+        ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
+          pairCHSH (volume : Measure Space3) c t (fun P => LongTail.flight H.core_lt H.tail_le hc t
+            (((isPairWave_twoAtoms (mul_pos hl h₁) (mul_pos hl h₂) hμ q₁ q₂).memLp P).toLp
+              (twoAtoms (l * s₁) (l * s₂) μ₁ μ₂ q₁ q₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
+            (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨β, hβ, hβ1, hv⟩ := exists_small_share hδ
+  obtain ⟨k₀, hk₀, hmain⟩ := H.two_gaussian_chsh h0 ha hβ.le hβ1 (half_pos hδ)
+  refine ⟨k₀, hk₀, fun k hk s₁ s₂ μ₁ μ₂ c h₁ h₂ hμ hc q₁ q₂ n₀ n n' hq hn hn' => ?_⟩
+  have hk0 := hk.1
+  obtain ⟨l₀, hl₀, hshare⟩ := exists_narrow_share ha h₁ h₂ hμ hk0 hn hn' hβ
+  refine ⟨l₀, hl₀, fun {l} hl hlt => ?_⟩
+  obtain ⟨a, b⟩ := hshare l hlt
   obtain ⟨η₀, hη₀, hη⟩ := hmain k hk (mul_pos hl h₁) (mul_pos hl h₂) hμ hc q₁ q₂ n₀ n n' hq a b
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm

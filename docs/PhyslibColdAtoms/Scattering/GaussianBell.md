@@ -371,12 +371,14 @@ theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow {L : PhyslibColdAtoms.Sc
           |A| * ρ + β / (1 - ρ) < 1 ∧
             2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
                 2 * √2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧
-              0 < k₀ ∧
-                ∀ k ∈ Set.Ioo 0 k₀,
-                  L.amplitude k ≠ 0 ∧
-                    (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ ∧
-                      ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction),
-                        ‖L.fullAmplitude k (↑e) n - L.amplitude k‖ ≤ ρ * ‖L.amplitude k‖
+              ((1 + (|A| * ρ + β / (1 - ρ))) / (1 - (|A| * ρ + β / (1 - ρ)))) ^ 2 ≤
+                  22 / 21 * ((1 + β) / (1 - β)) ^ 2 ∧
+                0 < k₀ ∧
+                  ∀ k ∈ Set.Ioo 0 k₀,
+                    L.amplitude k ≠ 0 ∧
+                      (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ ∧
+                        ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction),
+                          ‖L.fullAmplitude k (↑e) n - L.amplitude k‖ ≤ ρ * ‖L.amplitude k‖
 ```
 
 Hypotheses:

@@ -12,6 +12,7 @@ energy this costs nothing in the scattered atoms, and it only makes the beam wid
 
 * `integral_beam` : the beam's atoms in one direction, summed over the total momentum.
 * `integral_scattered_ge` : a lower bound for the scattered ones.
+* `two_atoms_share`, `exists_narrow_share` : the beam's share of the atoms in one direction, and how it falls with the spread.
 * `SixTail.two_gaussian_chsh` : **the bound on `S`**, with the beam's share
   `β = 2(sk)² e^{-(σk)²|n - n₀|²} / (k|a|(1 - e^{-4(sk)²}))`, `s² = s₁² + s₂²`, `1/σ² = μ₂²/s₁² + μ₁²/s₂²`.
 * `SixTail.two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs with narrow enough spreads of momenta, in any two
@@ -196,6 +197,132 @@ Hypotheses:
 - `hμ : μ₁ + μ₂ = 1`
 - `hk : 0 < k`
 - `hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀`
+
+### `PhyslibColdAtoms.Scattering.norm_integral_twoAtoms`
+
+The atoms of the beam that scatter into one direction, for each total momentum.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.norm_integral_twoAtoms {s₁ s₂ μ₁ μ₂ : ℝ} (hμ : μ₁ + μ₂ = 1)
+  (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3) (k : ℝ) (P : PhyslibColdAtoms.Scattering.Space3) :
+  ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+        PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P
+          (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ =
+    ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+      PhyslibColdAtoms.Scattering.pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P
+        (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle
+```
+
+Hypotheses:
+
+- `hμ : μ₁ + μ₂ = 1`
+
+### `PhyslibColdAtoms.Scattering.integral_twoAtoms_le`
+
+The number of pairs with the total momentum `P` falls off like a Gaussian.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integral_twoAtoms_le {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+  (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3) :
+  ∃ C,
+    ∀ (P : PhyslibColdAtoms.Scattering.Space3),
+      ∫ (K : PhyslibColdAtoms.Scattering.Space3),
+          ‖PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ ^ 2 ≤
+        C * Real.exp (-(s₁ ^ 2 * s₂ ^ 2 / (s₁ ^ 2 + s₂ ^ 2) * ‖P - (q₁ + q₂)‖ ^ 2)) ^ 2
+```
+
+Hypotheses:
+
+- `h₁ : 0 < s₁`
+- `h₂ : 0 < s₂`
+- `hμ : μ₁ + μ₂ = 1`
+
+### `PhyslibColdAtoms.Scattering.two_atoms_share`
+
+**The beam's share for two Gaussian atoms**, in the form that slow pairs of any wave need.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.two_atoms_share {L : PhyslibColdAtoms.Scattering.LongTail}
+  (ha : L.scatteringLength ≠ 0) {s₁ s₂ μ₁ μ₂ k β : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1)
+  (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3) (hk0 : 0 < k)
+  {n₀ : ↑PhyslibColdAtoms.Scattering.Direction} (hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀) :
+  0 <
+      ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+        ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+              PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P
+                (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
+          2 ∧
+    (∀ (P : PhyslibColdAtoms.Scattering.Space3),
+        ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+            ‖PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P
+                (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤
+          1 *
+            ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+                PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P
+                  (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖) ∧
+      ∀ (m : ↑PhyslibColdAtoms.Scattering.Direction),
+        2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
+              Real.exp
+                (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ μ₁ μ₂ * k ^ 2 *
+                    ‖↑m - ↑n₀‖ ^ 2)) ≤
+            β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
+          ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+              ‖PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P (k • ↑m)‖ ^ 2 ≤
+            (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+              ∫ (P : PhyslibColdAtoms.Scattering.Space3),
+                ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+                      PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P
+                        (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
+                  2
+```
+
+Hypotheses:
+
+- `ha : L.scatteringLength ≠ 0`
+- `h₁ : 0 < s₁`
+- `h₂ : 0 < s₂`
+- `hμ : μ₁ + μ₂ = 1`
+- `hk0 : 0 < k`
+- `hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀`
+
+### `PhyslibColdAtoms.Scattering.exists_narrow_share`
+
+With a narrow enough spread of momenta the beam's share is as small as one likes, in any two directions other than its own.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_narrow_share {L : PhyslibColdAtoms.Scattering.LongTail}
+  (ha : L.scatteringLength ≠ 0) {s₁ s₂ μ₁ μ₂ k β : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1)
+  (hk0 : 0 < k) {n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction} (hn : n ≠ n₀) (hn' : n' ≠ n₀)
+  (hβ : 0 < β) :
+  ∃ l₀ > 0,
+    ∀ (l : ℝ),
+      l₀ < l →
+        2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2) *
+              Real.exp
+                (-(PhyslibColdAtoms.Scattering.relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * k ^ 2 *
+                    ‖↑n - ↑n₀‖ ^ 2)) ≤
+            β *
+              (k * |L.scatteringLength| *
+                (1 - Real.exp (-(4 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2))))) ∧
+          2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2) *
+              Real.exp
+                (-(PhyslibColdAtoms.Scattering.relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * k ^ 2 *
+                    ‖↑n' - ↑n₀‖ ^ 2)) ≤
+            β *
+              (k * |L.scatteringLength| *
+                (1 - Real.exp (-(4 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2)))))
+```
+
+Hypotheses:
+
+- `ha : L.scatteringLength ≠ 0`
+- `h₁ : 0 < s₁`
+- `h₂ : 0 < s₂`
+- `hμ : μ₁ + μ₂ = 1`
+- `hk0 : 0 < k`
+- `hn : n ≠ n₀`
+- `hn' : n' ≠ n₀`
+- `hβ : 0 < β`
 
 ## B. The Bell test
 

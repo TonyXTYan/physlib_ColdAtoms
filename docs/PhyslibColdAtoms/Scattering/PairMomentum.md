@@ -510,6 +510,56 @@ Hypotheses:
 - `hG : Continuous G`
 - `hG2 : MeasureTheory.Integrable (fun P => ‖G P‖ ^ 2) ρ`
 
+### `PhyslibColdAtoms.Scattering.LongTail.tendsto_integral_sel`
+
+Overlap and weight of all total momenta settle, also if each total momentum counts with a factor `q P`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_integral_sel.{u_1}
+  {L : PhyslibColdAtoms.Scattering.LongTail} {c D R : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) {Λ : Type u_1} [TopologicalSpace Λ]
+  [MeasurableSpace Λ] [OpensMeasurableSpace Λ] {ρ : MeasureTheory.Measure Λ}
+  {F : Λ → PhyslibColdAtoms.Scattering.SquareIntegrable} (hc : 0 < c) (hF : Continuous F)
+  {q : Λ → ℝ} (cq : Continuous q) (hq : ∀ (P : Λ), 0 ≤ q P)
+  (hF2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ)
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (B : Set PhyslibColdAtoms.Scattering.Space3) :
+  Filter.Tendsto
+      (fun t =>
+        ∫ (P : Λ),
+          ↑(q P) *
+            PhyslibColdAtoms.Scattering.selOverlap p p' B
+              ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD hc t (F P)) ∂ρ)
+      Filter.atTop
+      (nhds
+        (∫ (P : Λ),
+          ↑(q P) *
+            PhyslibColdAtoms.Scattering.selOverlap p p' B
+              ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ)) ∧
+    Filter.Tendsto
+      (fun t =>
+        ∫ (P : Λ),
+          q P *
+            PhyslibColdAtoms.Scattering.selWeight p p' B
+              ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD hc t (F P)) ∂ρ)
+      Filter.atTop
+      (nhds
+        (∫ (P : Λ),
+          q P *
+            PhyslibColdAtoms.Scattering.selWeight p p' B
+              ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)) ∂ρ))
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `[OpensMeasurableSpace Λ]`
+- `hc : 0 < c`
+- `hF : Continuous F`
+- `cq : Continuous q`
+- `hq : ∀ (P : Λ), 0 ≤ q P`
+- `hF2 : MeasureTheory.Integrable (fun P => q P * ‖F P‖ ^ 2) ρ`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.tendsto_pairCHSH`
 
 **`S` settles after the collision**, whatever the correlation of total and relative momentum.
