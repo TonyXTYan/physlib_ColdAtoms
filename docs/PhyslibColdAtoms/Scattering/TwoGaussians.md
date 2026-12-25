@@ -18,7 +18,7 @@ the ground states of two traps with the same frequency.
 
 ## Hypotheses
 
-Both Gaussians are centred on the collision in space, at the time zero of the free flight.
+Both Gaussians are centred on the collision in space, at the time zero of the free flight. `MissedCollision` allows any two places.
 
 ## A. The exponents
 
@@ -276,6 +276,29 @@ Hypotheses:
 - `h₁ : 0 < s₁`
 - `h₂ : 0 < s₂`
 - `hμ : μ₁ + μ₂ = 1`
+
+### `PhyslibColdAtoms.Scattering.isPairWave_of_le`
+
+A continuous wave below two Gaussian atoms is a pair wave, whatever its phase.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.isPairWave_of_le {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+  (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3)
+  {φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (cφ : Continuous fun y => φ y.1 y.2)
+  (hφ :
+    ∀ (P K : PhyslibColdAtoms.Scattering.Space3),
+      ‖φ P K‖ ≤ ‖PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖) :
+  PhyslibColdAtoms.Scattering.IsPairWave MeasureTheory.volume φ
+```
+
+Hypotheses:
+
+- `h₁ : 0 < s₁`
+- `h₂ : 0 < s₂`
+- `hμ : μ₁ + μ₂ = 1`
+- `cφ : Continuous fun y => φ y.1 y.2`
+- `hφ : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ ‖PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖`
 
 ### `PhyslibColdAtoms.Scattering.isPairWave_twoAtoms`
 

@@ -104,6 +104,7 @@ import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
+import PhyslibColdAtoms.Scattering.MissedCollision
 import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NodeCount
 import PhyslibColdAtoms.Scattering.OnlyWave

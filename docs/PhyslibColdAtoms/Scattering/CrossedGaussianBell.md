@@ -6,18 +6,20 @@ Module `PhyslibColdAtoms.Scattering.CrossedGaussianBell`, source [`PhyslibColdAt
 
 Two Gaussian atoms collide, fly apart, and meet real Bragg pulses. The first atom is found near `kn` or `kn'`, the second near `-kn` or
 `-kn'`, and all four combinations count. The total momentum lies in a window `|P - P₀| < w`. A crossed pair has a relative momentum
-inside the sphere `|K| = k`, so energy conservation makes it rare.
+inside the sphere `|K| = k`, so energy conservation makes it rare. The atoms may start about any two places, so that they pass each other
+at a distance or come at different times. That makes the scattered atoms rarer, and the two directions still get the same amplitude.
 
 ## Key results
 
 * `flight_numbers`, `exists_turnPrice_le` : what two delays of the splitting pulses cost, for small selections.
 * `SixTail.window_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
 * `SixTail.window_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths. The splitting pulses come `T₁`
-  and `T₂` later than at equal times of flight, and only `(T₁ - T₂)²` has a price.
+  and `T₂` later than at equal times of flight, and only `(T₁ - T₂)²` has a price. The distance between the places of the two atoms
+  only enters the conditions for `β` and `γ`, by a factor `1 - ν`.
 * `SixTail.window_two_gaussian_chsh_common` : **a common delay costs nothing**,
   `S > 2√2(1 - 2β²/(1 - β)²) - (1 + τ)((1 + β)/(1 - β))²(18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - (9 + 20/τ)(γ/(1 - β))² - δ`.
 * `SixTail.window_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta, strong enough pulses and
-  nearly equal delays, for any window.
+  nearly equal delays, for any window, and for any two places if the window is narrower than `k`.
 
 ## Hypotheses
 
@@ -145,7 +147,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_chsh_near_max {L : PhyslibCol
               ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
                     φ P (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
                 2 →
-          (∀ (P : PhyslibColdAtoms.Scattering.Space3),
+          (∀ᵐ (P : PhyslibColdAtoms.Scattering.Space3) ∂MeasureTheory.volume.restrict W,
               ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
                   ‖φ P (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤
                 A *
@@ -391,7 +393,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.exists_cross_near {L : PhyslibColdAt
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n‖ ≤ A)
   {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1)
-  (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3) {k : ℝ} (hk : 0 < k)
+  (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3) {k : ℝ} (hk : 0 < k)
   {n₀ : ↑PhyslibColdAtoms.Scattering.Direction} (hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀)
   (W : Set PhyslibColdAtoms.Scattering.Space3) {c : PhyslibColdAtoms.Scattering.Space3}
   (hc : ‖c‖ < k₀) (s : PhyslibColdAtoms.Scattering.Space3) {ζ : ℝ} (hζ : 0 < ζ) :
@@ -400,12 +402,12 @@ theorem PhyslibColdAtoms.Scattering.SixTail.exists_cross_near {L : PhyslibColdAt
       ‖x‖ < r →
         MeasureTheory.IntegrableOn
             (fun P =>
-              ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ (P + s))
+              ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtomsAt s₁ s₂ μ₁ μ₂ q₁ q₂ x₁ x₂ (P + s))
                     (c + x)‖ ^
                 2)
             W MeasureTheory.volume ∧
           ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
-              ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ (P + s))
+              ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtomsAt s₁ s₂ μ₁ μ₂ q₁ q₂ x₁ x₂ (P + s))
                     (c + x)‖ ^
                 2 ≤
             PhyslibColdAtoms.Scattering.pairNumber s₁ s₂ μ₁ μ₂ *
@@ -438,6 +440,8 @@ Hypotheses:
 **The Bell test on two Gaussian atoms with every pair that the detectors see**, for any masses and widths. With `s² = s₁² + s₂²`,
 `a = s₁²μ₁² + s₂²μ₂²` and the width of the relative momentum `1/σ² = μ₂²/s₁² + μ₁²/s₂²`:
 * the window `|P - P₀| < w` holds the scattered atoms up to the part `θ ≥ 2(s²/σ²) e^{-aw²/2}` of their amplitude;
+* the atoms start about any places `x₁`, `x₂`, and the scattered amplitude loses at most the part `ν` to the distance between them, with
+  `|x₁ - x₂|² ≤ 2νs²(1 - w/k)` unless `x₁ = x₂`;
 * the beam's share in both directions is at most `β`, as in `two_gaussian_chsh`;
 * the crossed pairs, at the relative momenta `c = μ₂p + μ₁p'` and `μ₂p' + μ₁p`, have at most the part `γ` of the scattered amplitude. Their
   own part is the one of the beam at `c`, and `(s²/σ²) e^{-σ²(k - |c|)²}` from the collision, with `|c|² = k² - μ₁μ₂|p' - p|²`.
@@ -451,76 +455,77 @@ Doppler shift in the window.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ σ τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hδ : 0 < δ) (hσ : 0 < σ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν σ τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hσ : 0 < σ) (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
-        {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3)
+        {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
         (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
         0 < w →
           B.split₁ = B.split₂ →
             M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
-              2 *
-                      ((s₁ ^ 2 + s₂ ^ 2) /
-                        PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂) *
-                    Real.exp (-((s₁ ^ 2 * M.μ₁ ^ 2 + s₂ ^ 2 * M.μ₂ ^ 2) * w ^ 2 / 2)) ≤
-                  θ →
-                (∀ m ∈ {n, n'},
-                    2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
-                        Real.exp
-                          (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
-                              ‖↑m - ↑n₀‖ ^ 2)) ≤
-                      β * (1 - θ) *
-                        (k * |L.scatteringLength| *
-                          (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
-                  (∀
-                      c ∈
-                        {PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n'),
-                          PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n)},
+              (x₁ ≠ x₂ → ‖x₁ - x₂‖ ^ 2 ≤ 2 * ν * (s₁ ^ 2 + s₂ ^ 2) * (1 - w / k)) →
+                2 *
+                        ((s₁ ^ 2 + s₂ ^ 2) /
+                          PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂) *
+                      Real.exp (-((s₁ ^ 2 * M.μ₁ ^ 2 + s₂ ^ 2 * M.μ₂ ^ 2) * w ^ 2 / 2)) ≤
+                    θ →
+                  (∀ m ∈ {n, n'},
                       2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
-                            Real.exp
-                              (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                                  ‖c - k • ↑n₀‖ ^ 2)) +
-                          (s₁ ^ 2 + s₂ ^ 2) /
-                                PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                              Real.exp
-                                (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                                    (k - ‖c‖) ^ 2)) *
-                            (k * |L.scatteringLength|) ≤
-                        γ * (1 - θ) *
+                          Real.exp
+                            (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
+                                ‖↑m - ↑n₀‖ ^ 2)) ≤
+                        β * ((1 - ν) * (1 - θ)) *
                           (k * |L.scatteringLength| *
                             (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
-                    ∀ (T₁ T₂ : ℝ),
-                      ∃ η₀ > 0,
-                        ∀ η ∈ Set.Ioo 0 η₀,
-                          ∃ α,
-                            ∀ᶠ (t : ℝ) in Filter.atTop,
-                              2 * √2 * (1 - (1 + σ) * (2 * β ^ 2 / (1 - β) ^ 2)) -
-                                        (1 + τ) *
+                    (∀
+                        c ∈
+                          {PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n'),
+                            PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n)},
+                        2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
+                              Real.exp
+                                (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                    ‖c - k • ↑n₀‖ ^ 2)) +
+                            (s₁ ^ 2 + s₂ ^ 2) /
+                                  PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                Real.exp
+                                  (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                      (k - ‖c‖) ^ 2)) *
+                              (k * |L.scatteringLength|) ≤
+                          γ * ((1 - ν) * (1 - θ)) *
+                            (k * |L.scatteringLength| *
+                              (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
+                      ∀ (T₁ T₂ : ℝ),
+                        ∃ η₀ > 0,
+                          ∀ η ∈ Set.Ioo 0 η₀,
+                            ∃ α,
+                              ∀ᶠ (t : ℝ) in Filter.atTop,
+                                2 * √2 * (1 - (1 + σ) * (2 * β ^ 2 / (1 - β) ^ 2)) -
+                                          (1 + τ) *
+                                            (((1 + β) / (1 - β)) ^ 2 *
+                                              (18 * (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2 *
+                                                  (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
+                                                44 *
+                                                    ((M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2) ^
+                                                      2 *
+                                                  (1 / B.split₁ ^ 4))) -
+                                        3 / 2 * (1 + 1 / σ) *
                                           (((1 + β) / (1 - β)) ^ 2 *
-                                            (18 * (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2 *
-                                                (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
-                                              44 *
-                                                  ((M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2) ^
-                                                    2 *
-                                                (1 / B.split₁ ^ 4))) -
-                                      3 / 2 * (1 + 1 / σ) *
-                                        (((1 + β) / (1 - β)) ^ 2 *
-                                          ((T₁ - T₂) ^ 2 *
-                                            (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2)) -
-                                    (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                  δ <
-                                PhyslibColdAtoms.Scattering.windowCHSH M B (Metric.ball (q₁ + q₂) w)
-                                  (q₁ + q₂) t T₁ T₂
-                                  (fun P =>
-                                    ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
-                                          (MeasureTheory.MemLp.toLp
-                                            (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁
-                                              q₂ P)
-                                            ⋯)))
-                                  (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
-                                  (3 * Real.pi / 4) (5 * Real.pi / 4)
+                                            ((T₁ - T₂) ^ 2 *
+                                              (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2)) -
+                                      (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
+                                    δ <
+                                  PhyslibColdAtoms.Scattering.windowCHSH M B
+                                    (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂
+                                    (fun P =>
+                                      ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
+                                            (MeasureTheory.MemLp.toLp
+                                              (PhyslibColdAtoms.Scattering.twoAtomsAt s₁ s₂ M.μ₁
+                                                M.μ₂ q₁ q₂ x₁ x₂ P)
+                                              ⋯)))
+                                    (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
+                                    (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
 
 Hypotheses:
@@ -531,6 +536,8 @@ Hypotheses:
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
 - `hθ1 : θ < 1`
+- `hν : 0 ≤ ν`
+- `hν1 : ν < 1`
 - `hδ : 0 < δ`
 - `hσ : 0 < σ`
 - `hτ : 0 < τ`
@@ -545,71 +552,73 @@ flights are equally long.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_common
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hδ : 0 < δ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
-        {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3)
+        {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
         (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
         0 < w →
           B.split₁ = B.split₂ →
             M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
-              2 *
-                      ((s₁ ^ 2 + s₂ ^ 2) /
-                        PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂) *
-                    Real.exp (-((s₁ ^ 2 * M.μ₁ ^ 2 + s₂ ^ 2 * M.μ₂ ^ 2) * w ^ 2 / 2)) ≤
-                  θ →
-                (∀ m ∈ {n, n'},
-                    2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
-                        Real.exp
-                          (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
-                              ‖↑m - ↑n₀‖ ^ 2)) ≤
-                      β * (1 - θ) *
-                        (k * |L.scatteringLength| *
-                          (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
-                  (∀
-                      c ∈
-                        {PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n'),
-                          PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n)},
+              (x₁ ≠ x₂ → ‖x₁ - x₂‖ ^ 2 ≤ 2 * ν * (s₁ ^ 2 + s₂ ^ 2) * (1 - w / k)) →
+                2 *
+                        ((s₁ ^ 2 + s₂ ^ 2) /
+                          PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂) *
+                      Real.exp (-((s₁ ^ 2 * M.μ₁ ^ 2 + s₂ ^ 2 * M.μ₂ ^ 2) * w ^ 2 / 2)) ≤
+                    θ →
+                  (∀ m ∈ {n, n'},
                       2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
-                            Real.exp
-                              (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                                  ‖c - k • ↑n₀‖ ^ 2)) +
-                          (s₁ ^ 2 + s₂ ^ 2) /
-                                PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                              Real.exp
-                                (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
-                                    (k - ‖c‖) ^ 2)) *
-                            (k * |L.scatteringLength|) ≤
-                        γ * (1 - θ) *
+                          Real.exp
+                            (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
+                                ‖↑m - ↑n₀‖ ^ 2)) ≤
+                        β * ((1 - ν) * (1 - θ)) *
                           (k * |L.scatteringLength| *
                             (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
-                    ∀ (T : ℝ),
-                      ∃ η₀ > 0,
-                        ∀ η ∈ Set.Ioo 0 η₀,
-                          ∃ α,
-                            ∀ᶠ (t : ℝ) in Filter.atTop,
-                              2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
-                                      (1 + τ) *
-                                        (((1 + β) / (1 - β)) ^ 2 *
-                                          (18 * (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2 *
-                                              (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
-                                            44 *
-                                                ((M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2) ^ 2 *
-                                              (1 / B.split₁ ^ 4))) -
-                                    (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                  δ <
-                                PhyslibColdAtoms.Scattering.windowCHSH M B (Metric.ball (q₁ + q₂) w)
-                                  (q₁ + q₂) t T T
-                                  (fun P =>
-                                    ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
-                                          (MeasureTheory.MemLp.toLp
-                                            (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁
-                                              q₂ P)
-                                            ⋯)))
-                                  (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
-                                  (3 * Real.pi / 4) (5 * Real.pi / 4)
+                    (∀
+                        c ∈
+                          {PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n'),
+                            PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n)},
+                        2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
+                              Real.exp
+                                (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                    ‖c - k • ↑n₀‖ ^ 2)) +
+                            (s₁ ^ 2 + s₂ ^ 2) /
+                                  PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                Real.exp
+                                  (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ *
+                                      (k - ‖c‖) ^ 2)) *
+                              (k * |L.scatteringLength|) ≤
+                          γ * ((1 - ν) * (1 - θ)) *
+                            (k * |L.scatteringLength| *
+                              (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
+                      ∀ (T : ℝ),
+                        ∃ η₀ > 0,
+                          ∀ η ∈ Set.Ioo 0 η₀,
+                            ∃ α,
+                              ∀ᶠ (t : ℝ) in Filter.atTop,
+                                2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
+                                        (1 + τ) *
+                                          (((1 + β) / (1 - β)) ^ 2 *
+                                            (18 * (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2 *
+                                                (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
+                                              44 *
+                                                  ((M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^ 2) ^
+                                                    2 *
+                                                (1 / B.split₁ ^ 4))) -
+                                      (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
+                                    δ <
+                                  PhyslibColdAtoms.Scattering.windowCHSH M B
+                                    (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T T
+                                    (fun P =>
+                                      ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
+                                            (MeasureTheory.MemLp.toLp
+                                              (PhyslibColdAtoms.Scattering.twoAtomsAt s₁ s₂ M.μ₁
+                                                M.μ₂ q₁ q₂ x₁ x₂ P)
+                                              ⋯)))
+                                    (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
+                                    (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
 
 Hypotheses:
@@ -620,15 +629,36 @@ Hypotheses:
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
 - `hθ1 : θ < 1`
+- `hν : 0 ≤ ν`
+- `hν1 : ν < 1`
 - `hδ : 0 < δ`
 - `hτ : 0 < τ`
+
+### `PhyslibColdAtoms.Scattering.SixTail.exists_wide_enough`
+
+Wide enough packets meet in spite of the distance between them.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.exists_wide_enough {s₁ s₂ k w : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+  (hk : 0 < k) (x₁ x₂ : PhyslibColdAtoms.Scattering.Space3) (hw : x₁ ≠ x₂ → w < k) :
+  ∃ l₃,
+    ∀ l ≥ l₃, x₁ ≠ x₂ → ‖x₁ - x₂‖ ^ 2 ≤ 2 * (1 / 2) * ((l * s₁) ^ 2 + (l * s₂) ^ 2) * (1 - w / k)
+```
+
+Hypotheses:
+
+- `h₁ : 0 < s₁`
+- `h₂ : 0 < s₂`
+- `hk : 0 < k`
+- `hw : x₁ ≠ x₂ → w < k`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max`
 
 **Two Gaussian atoms with real Bragg pulses reach `2√2` with every pair that the detectors see.** For any `δ > 0`, any masses, any
 beam direction away from two different selected directions, and total momenta in a window of any radius `w > 0`: a slow enough pair with
 narrow enough beams and strong enough pulses gives `S > 2√2 - δ`, the crossed pairs included. The splitting
-pulses may come late by any `T₁`, `T₂` whose difference is below some `D₀`.
+pulses may come late by any `T₁`, `T₂` whose difference is below some `D₀`. The atoms may start about any places `x₁`, `x₂`. If these
+differ, the window must be narrower than `k`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max
@@ -638,43 +668,44 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
-        (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3)
+        (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
         (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
         0 < w →
           M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
             n ≠ n₀ →
               n' ≠ n₀ →
                 n ≠ n' →
-                  ∃ D₀ > 0,
-                    ∃ l₀ > 0,
-                      ∀ {l : ℝ} (hl : 0 < l),
-                        l₀ < l →
-                          ∃ Ω₀ > 0,
-                            ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-                              B.split₁ = B.split₂ →
-                                Ω₀ < B.split₁ →
-                                  Ω₀ < B.mirror₁ →
-                                    Ω₀ < B.mirror₂ →
-                                      ∀ (T₁ T₂ : ℝ),
-                                        |T₁ - T₂| < D₀ →
-                                          ∃ η₀ > 0,
-                                            ∀ η ∈ Set.Ioo 0 η₀,
-                                              ∃ α,
-                                                ∀ᶠ (t : ℝ) in Filter.atTop,
-                                                  2 * √2 - δ <
-                                                    PhyslibColdAtoms.Scattering.windowCHSH M B
-                                                      (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂
-                                                      (fun P =>
-                                                        ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
-                                                                ⋯ ⋯ ⋯ t)
-                                                              (MeasureTheory.MemLp.toLp
-                                                                (PhyslibColdAtoms.Scattering.twoAtoms
-                                                                  (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂
-                                                                  P)
-                                                                ⋯)))
-                                                      (k • ↑n) (k • ↑n') (Metric.ball 0 η) α
-                                                      (α + Real.pi / 2) (3 * Real.pi / 4)
-                                                      (5 * Real.pi / 4)
+                  (x₁ ≠ x₂ → w < k) →
+                    ∃ D₀ > 0,
+                      ∃ l₀ > 0,
+                        ∀ {l : ℝ} (hl : 0 < l),
+                          l₀ < l →
+                            ∃ Ω₀ > 0,
+                              ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
+                                B.split₁ = B.split₂ →
+                                  Ω₀ < B.split₁ →
+                                    Ω₀ < B.mirror₁ →
+                                      Ω₀ < B.mirror₂ →
+                                        ∀ (T₁ T₂ : ℝ),
+                                          |T₁ - T₂| < D₀ →
+                                            ∃ η₀ > 0,
+                                              ∀ η ∈ Set.Ioo 0 η₀,
+                                                ∃ α,
+                                                  ∀ᶠ (t : ℝ) in Filter.atTop,
+                                                    2 * √2 - δ <
+                                                      PhyslibColdAtoms.Scattering.windowCHSH M B
+                                                        (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂
+                                                        (fun P =>
+                                                          ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
+                                                                  ⋯ ⋯ ⋯ t)
+                                                                (MeasureTheory.MemLp.toLp
+                                                                  (PhyslibColdAtoms.Scattering.twoAtomsAt
+                                                                    (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁
+                                                                    q₂ x₁ x₂ P)
+                                                                  ⋯)))
+                                                        (k • ↑n) (k • ↑n') (Metric.ball 0 η) α
+                                                        (α + Real.pi / 2) (3 * Real.pi / 4)
+                                                        (5 * Real.pi / 4)
 ```
 
 Hypotheses:
