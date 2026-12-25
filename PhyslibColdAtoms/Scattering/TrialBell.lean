@@ -24,7 +24,7 @@ detector registers an atom with some probability.
 
 ## Hypotheses
 
-Those of `CrossedCollision` without the one pair in each trial. The laser beams are the same in every trial. The pairs are independent and have the same state, the efficiency of a
+Those of `CrossedCollision` without the one pair in each trial. The lasers are the same in every trial. The pairs are independent and have the same state, the efficiency of a
 detector is the same for all momenta, and the two selected regions of an atom don't overlap. Only coincidences are counted, so the
 result assumes that the atoms that are missed are like the others.
 -/
@@ -37,7 +37,7 @@ open scoped ENNReal Topology
 
 /-! ## A. From the momenta of the atoms to the total momentum and the offset -/
 
-variable (M : TwoMasses) (B : BraggBeams)
+variable (M : TwoMasses) (B : PulseSequence M)
 
 /-- The momenta of both atoms, up to `±p` or `±p'`, for the total momentum `P` and the offset `x`. -/
 noncomputable def TwoMasses.split (y : Space3 × Space3) : Space3 × Space3 := (M.μ₁ • y.1 + y.2, M.μ₂ • y.1 - y.2)
@@ -105,55 +105,20 @@ lemma IsWaveOfPair.four {t : ℝ} {Ψ Φ : Space3 → Space3 → ℂ} (h : IsWav
 
 /-- The number of pairs of such a wave. -/
 lemma IsWaveOfPair.lintegral_eq {t : ℝ} {Ψ Φ : Space3 → Space3 → ℂ} (h : IsWaveOfPair M t Ψ Φ) :
-    ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 = ∫⁻ P, ∫⁻ K, ‖momenta (Ψ P) K‖ₑ ^ 2 := by
+    ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 = ∫⁻ P, ∫⁻ K, ‖momenta (Ψ P) K‖ₑ ^ 2 := by
   have h3 : M.μ₂ = 1 - M.μ₁ := by linarith [M.μ_add]
-  have m : Measurable fun y : Space3 × Space3 => ‖Φ y.1 y.2‖ₑ ^ 2 := h.measurable.eNorm.pow_const 2
+  have m : Measurable fun y : Space3 × Space3 => density Φ y.1 y.2 := measurable_density h.measurable
   have mS := (measurePreserving_split M).measurable
-  have m2 : Measurable fun y : Space3 × Space3 => ‖Φ (M.split y).1 (M.split y).2‖ₑ ^ 2 := m.comp mS
+  have m2 : Measurable fun y : Space3 × Space3 => density Φ (M.split y).1 (M.split y).2 := m.comp mS
   rw [← (measurePreserving_split M).lintegral_comp m, Measure.volume_eq_prod, lintegral_prod _ m2.aemeasurable]
   refine lintegral_congr fun P => lintegral_congr_ae ?_
   filter_upwards [h.ae P] with K hK
   have e := atomWave_eq M t Ψ P K K
   have e4 : M.μ₂ • K + M.μ₁ • K = K := by rw [h3]; module
-  simp only [TwoMasses.split]
+  simp only [TwoMasses.split, density]
   rw [hK, e, e4, eNorm_mul, ← ofReal_norm (energyPhase _ _ _), norm_energyPhase, ENNReal.ofReal_one, one_mul, sub_self, add_zero]
 
-/-! ## B. The pulses in terms of each atom's own momentum -/
-
-/-- The pulses of the first atom at the momentum `κ` up to `p` or `p'`, with the strength of the beams that it sees. -/
-noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulses₁ M (B.seen κ κ) P₀ p p' t φ 0 κ
-
-/-- The pulses of the second atom at the momentum `κ` up to `-p` or `-p'`. -/
-noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulses₂ M (B.seen κ κ) P₀ p p' t φ 0 (-κ)
-
-lemma firstPulses_split (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : firstPulses M B P₀ p p' t φ (M.split (P, x)).1 =
-    pulses₁ M (B.at M P x) P₀ p p' t φ P x := by
-  have e : ∀ a : Space3, M.μ₁ • (0 : Space3) + (a + (M.μ₁ • P + x)) = M.μ₁ • P + (a + x) := fun a => by module
-  have e1 : M.μ₁ • ((0 : Space3) - P₀) + (M.μ₁ • P + x) = M.μ₁ • (P - P₀) + x := by module
-  simp only [firstPulses, pulses₁, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, TwoMasses.split, e, TwoMasses.doppler₁, e1]
-
-lemma secondPulses_split (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) :
-    secondPulses M B P₀ p p' t φ (M.split (P, x)).2 = pulses₂ M (B.at M P x) P₀ p p' t φ P x := by
-  have e : ∀ a : Space3, M.μ₂ • (0 : Space3) - (a + -(M.μ₂ • P - x)) = M.μ₂ • P - (a + x) := fun a => by module
-  have e1 : M.μ₂ • ((0 : Space3) - P₀) - -(M.μ₂ • P - x) = M.μ₂ • (P - P₀) - x := by module
-  simp only [secondPulses, pulses₂, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, TwoMasses.split, e, TwoMasses.doppler₂, e1]
-
-lemma pulses_facts (P₀ p p' : Space3) (t φ : ℝ) : (∀ κ, firstPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧
-    (∀ κ, secondPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧ (∀ i j, Measurable fun κ => firstPulses M B P₀ p p' t φ κ i j) ∧
-      ∀ i j, Measurable fun κ => secondPulses M B P₀ p p' t φ κ i j := by
-  have e₁ : ∀ κ, firstPulses M B P₀ p p' t φ κ = pulses₁ M (B.at M 0 κ) P₀ p p' t φ 0 κ := fun κ => by
-    simp only [firstPulses, pulses₁, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, smul_zero, zero_add]
-  have e₂ : ∀ κ, secondPulses M B P₀ p p' t φ κ = pulses₂ M (B.at M 0 (-κ)) P₀ p p' t φ 0 (-κ) := fun κ => by
-    simp only [secondPulses, pulses₂, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, smul_zero, zero_sub, neg_neg]
-  refine ⟨fun κ => (pulses_mem M (B.seen κ κ) P₀ p p' t φ 0 κ).1, fun κ => (pulses_mem M (B.seen κ κ) P₀ p p' t φ 0 (-κ)).2, fun i j => ?_, fun i j => ?_⟩
-  · simp only [e₁]
-    exact (continuous_beamPulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_id i j).1.measurable
-  · simp only [e₂]
-    exact (continuous_beamPulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_neg i j).2.measurable
-
-/-! ## C. `S` from the counts of whole trials -/
+/-! ## B. `S` from the counts of whole trials -/
 
 /-- The correlation from four mean counts. -/
 noncomputable def countCorr (N : Fin 2 → Fin 2 → ℝ≥0∞) : ℝ :=
@@ -190,8 +155,8 @@ register an atom of the first kind with the probability `e₁` and one of the se
 mirror pulses come. A coincidence is one atom of each kind with a total momentum closer than `w` to `P₀` and an offset below `η`. -/
 noncomputable def trialCHSH (ρ : Measure ℕ) (e₁ e₂ : ℝ≥0∞) (P₀ : Space3) (w η t T₁ T₂ : ℝ) (Φ : Space3 → Space3 → ℂ) (p p' : Space3)
     (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
-  bellS (fun φ₁ φ₂ => countCorr fun i j => meanCount ρ (momentumLaw (pairAfter (firstPulses M B P₀ p p' (t + T₁) φ₁)
-      (secondPulses M B P₀ p p' (t + T₂) φ₂) p p' (Metric.ball (M.μ₁ • P₀) (M.μ₁ * w + η)) (Metric.ball (M.μ₂ • P₀) (M.μ₂ * w + η)) Φ))
+  bellS (fun φ₁ φ₂ => countCorr fun i j => meanCount ρ (momentumLaw (afterDensity (B.first P₀ p p' (t + T₁) φ₁)
+      (B.second P₀ p p' (t + T₂) φ₂) p p' (Metric.ball (M.μ₁ • P₀) (M.μ₁ * w + η)) (Metric.ball (M.μ₂ • P₀) (M.μ₂ * w + η)) Φ))
     ((outcomeSet p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) i j).indicator fun _ => e₁ * e₂)) a₀ a₁ b₀ b₁
 
 /-- The regions of the two atoms hold every selected pair. -/
@@ -226,30 +191,31 @@ lemma apart_ball {p p' c : Space3} {R : ℝ} (h : 2 * R ≤ ‖p' - p‖) : Apar
   linarith
 
 /-- Outcomes of one pair: from the probabilities to the integrals over the total momentum and the offset. -/
-lemma toReal_outcome {U V : Space3 → Matrix (Fin 2) (Fin 2) ℂ} (mU : ∀ i j, Measurable fun κ => U κ i j) (mV : ∀ i j, Measurable fun κ => V κ i j)
+lemma toReal_outcome {U V : Space3 → Branches} (mU : ∀ m i j, Measurable fun κ => U κ m i j) (mV : ∀ m i j, Measurable fun κ => V κ m i j)
     {Φ : Space3 → Space3 → ℂ} (mΦ : Measurable (Function.uncurry Φ)) (p p' : Space3) {W O : Set Space3} (hW : MeasurableSet W) (hO : MeasurableSet O)
-    (i j : Fin 2) (fin : ∫⁻ κ in M.selected W O, ENNReal.ofReal (outProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
+    (i j : Fin 2) (fin : ∫⁻ κ in M.selected W O, ENNReal.ofReal (branchProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
       (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2))) i j) ≠ ⊤) :
-    IntegrableOn (fun y : Space3 × Space3 => outProb (U (M.split y).1) (V (M.split y).2) (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
+    IntegrableOn (fun y : Space3 × Space3 => branchProb (U (M.split y).1) (V (M.split y).2) (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
         (Φ (p + (M.split y).1) (-p' + (M.split y).2)) (Φ (p' + (M.split y).1) (-p + (M.split y).2)) (Φ (p' + (M.split y).1) (-p' + (M.split y).2))) i j)
         (W ×ˢ O) ∧
-      (∫⁻ κ in M.selected W O, ENNReal.ofReal (outProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
+      (∫⁻ κ in M.selected W O, ENNReal.ofReal (branchProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
         (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2))) i j)).toReal =
-        ∫ y in W ×ˢ O, outProb (U (M.split y).1) (V (M.split y).2) (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
+        ∫ y in W ×ˢ O, branchProb (U (M.split y).1) (V (M.split y).2) (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
           (Φ (p + (M.split y).1) (-p' + (M.split y).2)) (Φ (p' + (M.split y).1) (-p + (M.split y).2)) (Φ (p' + (M.split y).1) (-p' + (M.split y).2))) i j := by
-  obtain ⟨o, ho⟩ : ∃ o : Space3 × Space3 → ℝ, o = fun κ => outProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
+  obtain ⟨o, ho⟩ : ∃ o : Space3 × Space3 → ℝ, o = fun κ => branchProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
       (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2))) i j := ⟨_, rfl⟩
-  have o0 : ∀ κ, 0 ≤ o κ := fun κ => by rw [ho]; exact Complex.normSq_nonneg _
+  have o0 : ∀ κ, 0 ≤ o κ := fun κ => by rw [ho]; exact branchProb_nonneg _ _ _ _ _
   have mo : Measurable o := by
     have a : ∀ r r' : Space3, Measurable fun κ : Space3 × Space3 => Φ (r + κ.1) (r' + κ.2) := fun r r' =>
       mΦ.comp (by fun_prop : Measurable fun κ : Space3 × Space3 => (r + κ.1, r' + κ.2))
-    have u : ∀ a b, Measurable fun κ : Space3 × Space3 => U κ.1 a b := fun a b => (mU a b).comp measurable_fst
-    have v : ∀ a b, Measurable fun κ : Space3 × Space3 => V κ.2 a b := fun a b => (mV a b).comp measurable_snd
+    have u : ∀ m a b, Measurable fun κ : Space3 × Space3 => U κ.1 m a b := fun m a b => (mU m a b).comp measurable_fst
+    have v : ∀ m a b, Measurable fun κ : Space3 × Space3 => V κ.2 m a b := fun m a b => (mV m a b).comp measurable_snd
     rw [ho]
-    simp only [outProb_fourPair]
-    exact Complex.continuous_normSq.measurable.comp (((((u i 0).mul (v j 0)).mul (a p (-p))).add (((u i 0).mul (v j 1)).mul (a p (-p')))).add
-      (((u i 1).mul (v j 0)).mul (a p' (-p))) |>.add (((u i 1).mul (v j 1)).mul (a p' (-p'))))
-  have e : ∀ κ, outProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2)) (Φ (p' + κ.1) (-p + κ.2))
+    simp only [branchProb, outProb_fourPair]
+    refine Finset.measurable_sum _ fun m _ => Finset.measurable_sum _ fun l _ => ?_
+    exact Complex.continuous_normSq.measurable.comp (((((u m i 0).mul (v l j 0)).mul (a p (-p))).add (((u m i 0).mul (v l j 1)).mul (a p (-p')))).add
+      (((u m i 1).mul (v l j 0)).mul (a p' (-p))) |>.add (((u m i 1).mul (v l j 1)).mul (a p' (-p'))))
+  have e : ∀ κ, branchProb (U κ.1) (V κ.2) (fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2)) (Φ (p' + κ.1) (-p + κ.2))
       (Φ (p' + κ.1) (-p' + κ.2))) i j = o κ := fun κ => by rw [ho]
   simp only [e] at fin ⊢
   have ms : Measurable fun y => o (M.split y) := mo.comp (measurePreserving_split M).measurable
@@ -275,10 +241,10 @@ variable {M B}
 the two chances. The efficiencies of the detectors drop out. -/
 theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPairs ρ ≠ ⊤) (ho : meanOthers ρ ≠ ⊤) {e₁ e₂ : ℝ≥0∞} (h₁ : e₁ ≠ 0) (h₁' : e₁ ≠ ⊤)
     (h₂ : e₂ ≠ 0) (h₂' : e₂ ≠ ⊤) {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁ * w + η) ≤ ‖p' - p‖) (hq₂ : 2 * (M.μ₂ * w + η) ≤ ‖p' - p‖) {t T₁ T₂ : ℝ}
-    {Ψ Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfPair M t Ψ Φ) (h0 : ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 ≠ 0)
-    (h1 : ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 ≠ ⊤) (hs : trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ 0) {r : ℝ}
-    (hr : r = (meanOthers ρ).toReal / (meanPairs ρ).toReal * ((accidentalShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal /
-      (trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)) (a₀ a₁ b₀ b₁ : ℝ) :
+    {Ψ Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfPair M t Ψ Φ) (h0 : ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 ≠ 0)
+    (h1 : ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 ≠ ⊤) (hs : trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ 0) {r : ℝ}
+    (hr : r = (meanOthers ρ).toReal / (meanPairs ρ).toReal * ((accidentalShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal /
+      (trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)) (a₀ a₁ b₀ b₁ : ℝ) :
     (windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ Ψ p p' (Metric.ball 0 η) a₀ a₁ b₀ b₁ - 4 * r) / (1 + r) ≤
       trialCHSH M B ρ e₁ e₂ P₀ w η t T₁ T₂ Φ p p' a₀ a₁ b₀ b₁ := by
   obtain ⟨W, hW⟩ : ∃ W, W = Metric.ball P₀ w := ⟨_, rfl⟩
@@ -296,15 +262,15 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
   have mΦ := hΦ.measurable
   rw [← hW, ← hO] at hs hr ⊢
   obtain ⟨D, hD⟩ : ∃ D, D = M.selected W O := ⟨_, rfl⟩
-  obtain ⟨Z, hZ⟩ : ∃ Z, Z = ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 := ⟨_, rfl⟩
-  obtain ⟨U, hU⟩ : ∃ U : ℝ → Space3 → Matrix (Fin 2) (Fin 2) ℂ, U = fun φ => firstPulses M B P₀ p p' (t + T₁) φ := ⟨_, rfl⟩
-  obtain ⟨V, hV⟩ : ∃ V : ℝ → Space3 → Matrix (Fin 2) (Fin 2) ℂ, V = fun φ => secondPulses M B P₀ p p' (t + T₂) φ := ⟨_, rfl⟩
-  have uU : ∀ φ κ, U φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ := fun φ κ => by rw [hU]; exact (pulses_facts M B P₀ p p' (t + T₁) φ).1 κ
-  have uV : ∀ φ κ, V φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ := fun φ κ => by rw [hV]; exact (pulses_facts M B P₀ p p' (t + T₂) φ).2.1 κ
-  have mU : ∀ φ i j, Measurable fun κ => U φ κ i j := fun φ i j => by rw [hU]; exact (pulses_facts M B P₀ p p' (t + T₁) φ).2.2.1 i j
-  have mV : ∀ φ i j, Measurable fun κ => V φ κ i j := fun φ i j => by rw [hV]; exact (pulses_facts M B P₀ p p' (t + T₂) φ).2.2.2 i j
-  obtain ⟨μ, hμ⟩ : ∃ μ : ℝ → ℝ → Measure (Space3 × Space3), μ = fun φ₁ φ₂ => momentumLaw (pairAfter (U φ₁) (V φ₂) p p' A₁ A₂ Φ) := ⟨_, rfl⟩
-  have eZ : ∀ φ₁ φ₂, ∫⁻ y : Space3 × Space3, ‖pairAfter (U φ₁) (V φ₂) p p' A₁ A₂ Φ y.1 y.2‖ₑ ^ 2 = Z := fun φ₁ φ₂ => by
+  obtain ⟨Z, hZ⟩ : ∃ Z, Z = ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 := ⟨_, rfl⟩
+  obtain ⟨U, hU⟩ : ∃ U : ℝ → Space3 → Branches, U = fun φ => B.first P₀ p p' (t + T₁) φ := ⟨_, rfl⟩
+  obtain ⟨V, hV⟩ : ∃ V : ℝ → Space3 → Branches, V = fun φ => B.second P₀ p p' (t + T₂) φ := ⟨_, rfl⟩
+  have uU : ∀ φ κ, (U φ κ).Complete := fun φ κ => by rw [hU]; exact B.complete₁ _ _ _ _ _ _
+  have uV : ∀ φ κ, (V φ κ).Complete := fun φ κ => by rw [hV]; exact B.complete₂ _ _ _ _ _ _
+  have mU : ∀ φ m i j, Measurable fun κ => U φ κ m i j := fun φ m i j => by rw [hU]; exact (B.cont₁ _ _ _ _ _ _ _ _).measurable
+  have mV : ∀ φ m i j, Measurable fun κ => V φ κ m i j := fun φ m i j => by rw [hV]; exact (B.cont₂ _ _ _ _ _ _ _ _).measurable
+  obtain ⟨μ, hμ⟩ : ∃ μ : ℝ → ℝ → Measure (Space3 × Space3), μ = fun φ₁ φ₂ => momentumLaw (afterDensity (U φ₁) (V φ₂) p p' A₁ A₂ Φ) := ⟨_, rfl⟩
+  have eZ : ∀ φ₁ φ₂, ∫⁻ y : Space3 × Space3, afterDensity (U φ₁) (V φ₂) p p' A₁ A₂ Φ y.1 y.2 = Z := fun φ₁ φ₂ => by
     rw [hZ]; exact lintegral_pairAfter (uU φ₁) (uV φ₂) (mU φ₁) (mV φ₂) m₁ m₂ ap₁ ap₂ mΦ
   rw [← hZ] at h0 h1
   have pμ : ∀ φ₁ φ₂, IsProbabilityMeasure (μ φ₁ φ₂) := fun φ₁ φ₂ => by
@@ -318,13 +284,13 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
       rw [meanCount_eq _ _ (measurable_const.indicator mS), lintegral_indicator_const mS, lintegral_indicator_const mS]
       ring
   have he : e₁ * e₂ ≠ ⊤ := ENNReal.mul_ne_top h₁' h₂'
-  have sT : ∀ φ₁ φ₂, ∑ i, ∑ j, μ φ₁ φ₂ (outcomeSet p p' D i j) = trueShare Φ p p' D := fun φ₁ φ₂ => by
-    have one : ∀ _ : Space3, (1 : Matrix (Fin 2) (Fin 2) ℂ) ∈ Matrix.unitaryGroup (Fin 2) ℂ := fun _ => one_mem _
+  have sT : ∀ φ₁ φ₂, ∑ i, ∑ j, μ φ₁ φ₂ (outcomeSet p p' D i j) = trueShare (density Φ) p p' D := fun φ₁ φ₂ => by
+    have one : ∀ _ : Space3, (Branches.single 1).Complete := fun _ => Branches.single_complete (one_mem _)
     have h2 := trueShare_eq (uU φ₁) (uV φ₂) (mU φ₁) (mV φ₂) m₁ m₂ ap₁ ap₂ mΦ mD sub
-    have h3 := trueShare_eq (U := fun _ => 1) (V := fun _ => 1) one one (fun _ _ => measurable_const) (fun _ _ => measurable_const) m₁ m₂ ap₁ ap₂ mΦ mD sub
-    rw [pairAfter_one] at h3
+    have h3 := trueShare_eq (U := fun _ => .single 1) (V := fun _ => .single 1) one one (fun _ _ _ => measurable_const) (fun _ _ _ => measurable_const) m₁ m₂ ap₁ ap₂ mΦ mD sub
+    rw [afterDensity_one] at h3
     rw [hD, h3, ← h2, hμ]; rfl
-  have sA : ∀ φ₁ φ₂, ∑ i, ∑ j, ((μ φ₁ φ₂).fst.prod (μ φ₁ φ₂).snd) (outcomeSet p p' D i j) = accidentalShare Φ p p' D := fun φ₁ φ₂ => by
+  have sA : ∀ φ₁ φ₂, ∑ i, ∑ j, ((μ φ₁ φ₂).fst.prod (μ φ₁ φ₂).snd) (outcomeSet p p' D i j) = accidentalShare (density Φ) p p' D := fun φ₁ φ₂ => by
     have h2 := accidentalShare_pairAfter (uU φ₁) (uV φ₂) (mU φ₁) (mV φ₂) m₁ m₂ ap₁ ap₂ mΦ mD sub
     rw [hD, ← h2, hμ]; rfl
   have finP : ∀ φ₁ φ₂ i j, μ φ₁ φ₂ (outcomeSet p p' D i j) ≠ ⊤ := fun φ₁ φ₂ i j => by have := pμ φ₁ φ₂; exact measure_ne_top _ _
@@ -333,13 +299,13 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
   have cc : ∀ φ₁ φ₂, countCorr (fun i j => meanCount ρ (μ φ₁ φ₂) ((outcomeSet p p' D i j).indicator fun _ => e₁ * e₂)) = _ := fun φ₁ φ₂ =>
     countCorr_add (ENNReal.mul_ne_top hm1 he) (ENNReal.mul_ne_top ho he) (finP φ₁ φ₂) (finA φ₁ φ₂) (cnt φ₁ φ₂)
   -- the correlation of one pair
-  have cP : ∀ φ₁ φ₂, corr (fun i j => (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal) / (trueShare Φ p p' D).toReal =
-      (∫ P in W, ∫ x in O, corr (outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x))) /
-        ∫ P in W, ∫ x in O, (outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
-          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
-          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
-          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 1) := fun φ₁ φ₂ => by
-    obtain ⟨o, hoo⟩ : ∃ o : Fin 2 → Fin 2 → Space3 × Space3 → ℝ, o = fun i j y => outProb (U φ₁ (M.split y).1) (V φ₂ (M.split y).2)
+  have cP : ∀ φ₁ φ₂, corr (fun i j => (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal) / (trueShare (density Φ) p p' D).toReal =
+      (∫ P in W, ∫ x in O, corr (B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x)) /
+        ∫ P in W, ∫ x in O, (B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x 0 0 +
+          B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x 0 1 +
+          B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x 1 0 +
+          B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x 1 1) := fun φ₁ φ₂ => by
+    obtain ⟨o, hoo⟩ : ∃ o : Fin 2 → Fin 2 → Space3 × Space3 → ℝ, o = fun i j y => branchProb (U φ₁ (M.split y).1) (V φ₂ (M.split y).2)
       (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2)) (Φ (p + (M.split y).1) (-p' + (M.split y).2)) (Φ (p' + (M.split y).1) (-p + (M.split y).2))
         (Φ (p' + (M.split y).1) (-p' + (M.split y).2))) i j := ⟨_, rfl⟩
     have law := fun i j => law_outcome (uU φ₁) (uV φ₂) (mU φ₁) (mV φ₂) m₁ m₂ ap₁ ap₂ mΦ mD sub i j
@@ -353,10 +319,9 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
     have eo : ∀ i j, (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal = Z⁻¹.toReal * ∫ y in W ×ˢ O, o i j y := fun i j => by
       rw [hoo, ← (fin i j).2, ← ENNReal.toReal_mul, hμ, hD]
       exact congrArg ENNReal.toReal (law i j)
-    have ae : ∀ P, ∀ᵐ x : Space3, ∀ i j, o i j (P, x) = outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x)
-        (fourState M t Ψ p p' P x) i j := fun P => by
+    have ae : ∀ P, ∀ᵐ x : Space3, ∀ i j, o i j (P, x) = B.outcome P₀ t T₁ T₂ Ψ p p' φ₁ φ₂ P x i j := fun P => by
       filter_upwards [hΦ.four p p' P] with x hx i j
-      rw [hoo, ← hx, ← firstPulses_split, ← secondPulses_split, hU, hV]
+      rw [hoo, PulseSequence.outcome, ← hx, hU, hV]; rfl
     have it : ∀ {g : Space3 × Space3 → ℝ} {f : Space3 → Space3 → ℝ}, IntegrableOn g (W ×ˢ O) → (∀ P, ∀ᵐ x : Space3, g (P, x) = f P x) →
         ∫ P in W, ∫ x in O, f P x = ∫ y in W ×ˢ O, g y := fun {g f} hg hf => by
       rw [Measure.volume_eq_prod, setIntegral_prod _ hg]
@@ -366,7 +331,7 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
     rw [it (g := fun y => o 0 0 y + o 1 1 y - o 0 1 y - o 1 0 y) i1 fun P => (ae P).mono fun x hx => by simp only [corr, hx],
       it (g := fun y => o 0 0 y + o 0 1 y + o 1 0 y + o 1 1 y) i2 fun P => (ae P).mono fun x hx => by simp only [hx]]
     have z0 : Z⁻¹.toReal ≠ 0 := (ENNReal.toReal_pos (ENNReal.inv_ne_zero.2 h1) (ENNReal.inv_ne_top.2 h0)).ne'
-    have s : (trueShare Φ p p' D).toReal = Z⁻¹.toReal * ∫ y in W ×ˢ O, (o 0 0 y + o 0 1 y + o 1 0 y + o 1 1 y) := by
+    have s : (trueShare (density Φ) p p' D).toReal = Z⁻¹.toReal * ∫ y in W ×ˢ O, (o 0 0 y + o 0 1 y + o 1 0 y + o 1 1 y) := by
       rw [← sT φ₁ φ₂, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, ENNReal.toReal_add (ENNReal.add_ne_top.2 ⟨finP _ _ _ _, finP _ _ _ _⟩)
         (ENNReal.add_ne_top.2 ⟨finP _ _ _ _, finP _ _ _ _⟩), ENNReal.toReal_add (finP _ _ _ _) (finP _ _ _ _),
         ENNReal.toReal_add (finP _ _ _ _) (finP _ _ _ _), eo, eo, eo, eo, (integral_four (io 0 0) (io 0 1) (io 1 0) (io 1 1)).1]
@@ -379,13 +344,13 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
   have a0 : 0 < (meanPairs ρ * (e₁ * e₂)).toReal := ENNReal.toReal_pos (mul_ne_zero hm (mul_ne_zero h₁ h₂)) (ENNReal.mul_ne_top hm1 he)
   have g0 : 0 < (e₁ * e₂).toReal := ENNReal.toReal_pos (mul_ne_zero h₁ h₂) he
   have k0 : 0 < (meanPairs ρ).toReal := ENNReal.toReal_pos hm hm1
-  have finT : trueShare Φ p p' D ≠ ⊤ := by
+  have finT : trueShare (density Φ) p p' D ≠ ⊤ := by
     rw [← sT 0 0]; exact ENNReal.sum_ne_top.2 fun i _ => ENNReal.sum_ne_top.2 fun j _ => finP 0 0 i j
   rw [← hD] at hs hr
-  have t0 : 0 < (trueShare Φ p p' D).toReal := ENNReal.toReal_pos hs finT
+  have t0 : 0 < (trueShare (density Φ) p p' D).toReal := ENNReal.toReal_pos hs finT
   have key := accidental_bellS (C := fun φ₁ φ₂ => (meanPairs ρ * (e₁ * e₂)).toReal * corr fun i j => (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal)
     (C' := fun φ₁ φ₂ => (meanOthers ρ * (e₁ * e₂)).toReal * corr fun i j => (((μ φ₁ φ₂).fst.prod (μ φ₁ φ₂).snd) (outcomeSet p p' D i j)).toReal)
-    (T := (meanPairs ρ * (e₁ * e₂)).toReal * (trueShare Φ p p' D).toReal) (T' := (meanOthers ρ * (e₁ * e₂)).toReal * (accidentalShare Φ p p' D).toReal)
+    (T := (meanPairs ρ * (e₁ * e₂)).toReal * (trueShare (density Φ) p p' D).toReal) (T' := (meanOthers ρ * (e₁ * e₂)).toReal * (accidentalShare (density Φ) p p' D).toReal)
     (r := r) (by positivity) (by
       have k1 : 0 < e₁.toReal * e₂.toReal := by rwa [ENNReal.toReal_mul] at g0
       rw [hr]; simp only [ENNReal.toReal_mul]; field_simp) (by rw [hr]; positivity) (fun φ₁ φ₂ => by

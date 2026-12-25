@@ -2,33 +2,37 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Scattering.PulsedCollision
+import PhyslibColdAtoms.Scattering.PathPulses
 
 /-!
 # Laser beams with a profile
 
 ## Overview
 
-A laser beam is strongest in its middle. Long after the collision the place of an atom follows from its momentum, so each atom sees a
-strength that depends on its own momentum. Both atoms of a pair, and every pair, may then see pulses of different areas. This file
-describes such beams, and bounds the errors of the pulses that the atoms see by a list of numbers.
+A laser beam is strongest in its middle. Long after the collision the place of an atom follows from its momentum. So a laser beam has another
+strength for every atom, and also for the two paths of one atom, which are far apart when the mirror pulse comes. This file has a general sequence of
+pulses for the two atoms of a pair, bounds what it costs by a list of errors, and shows that beams with a profile are an example.
 
 ## Key results
 
-* `BeamProfile` : the strength as a function of the momentum of an atom. `BeamProfile.gaussian` is an example.
-* `BraggBeams` : four pulses, each with a profile. `BraggBeams.at` has the pulses that one pair sees.
-* `continuous_beamPulses` : what the pulses do changes continuously from pair to pair.
+* `PulseSequence` : what the lasers do to each atom, as a function of its momentum. `PulseSequence.PriceAt` says that they cost one pair at most `c`.
+* `BraggLasers.sequence` : lasers with the same strength everywhere.
 * `PulseErrors` : the numbers that decide what pulses cost in `S`. `PulseErrors.Covers` says that they hold for given pulses.
-* `BraggLasers.exists_cheap_errors` : good enough pulses cost as little as one likes, with the same numbers for all of them.
-* `BraggBeams.within_of_strength` : **strengths that are right within a small part `e` for each atom** are good enough.
-* `BraggBeams.within_gaussian` : so are Gaussian beams that are much wider than the spread of the atoms.
-* `BraggBeams.exists_wide_enough` : for any window there is a width that is good enough.
+* `PulseErrors.small`, `BraggLasers.exists_cheap_errors` : small errors cost as little as one likes.
+* `PulseSequence.Fits` : the pulses cost at most what a list of errors says, for all pairs in a window. `BraggLasers.fits` has it for equal strengths.
+* `BeamProfile`, `BraggBeams` : four pulses, each with a profile. `BeamProfile.gaussian` is an example.
+* `BraggBeams.sequence` : **each path of an atom sees the strength at its own place**, for the mirror pulse and for the splitting pulse.
+* `BraggBeams.fits` : **such beams cost at most what their errors at the places of the atoms say**. The difference between the two paths enters by half
+  the difference of the two mirror areas, and only its square counts.
+* `BraggBeams.covered_of_strength` : strengths that are right within a small part `e` at all places make small errors.
+* `BraggBeams.exists_wide_enough` : so do Gaussian beams that are much wider than the distance between the two paths and the spread of the atoms.
 
 ## Hypotheses
 
-The momentum of an atom counts up to the momentum that the laser gives: both paths of an atom see the same strength. The shape of
-a pulse in time is the same everywhere in the beam. A width in momentum is a width in space over the time of flight, so a beam of a given
-width `b` here is the wider in space the longer the atoms fly.
+When the mirror pulse comes, an atom is at the place of its momentum since the collision. When the splitting pulse comes, about as long after the mirror pulse, it is
+at the place of its mean momentum. So the time of flight is long, and the difference of the two flights short against it. What a mirror pulse misses is then far from
+the rest, and doesn't interfere with it. The shape of a pulse in time and its laser phase are the same everywhere in the beam. A width in momentum is a width in space
+over the time of flight, so a beam of a given width `b` here is the wider in space the longer the atoms fly.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -65,45 +69,6 @@ lemma abs_gaussian_sub_one_le (κ₀ : Space3) (b : ℝ) (κ : Space3) : |(gauss
 
 end BeamProfile
 
-/-- **Four laser pulses with a profile each**: the pulses of the first and of the second atom, as a function of the atom's own momentum. -/
-structure BraggBeams where
-  lasers : BraggLasers
-  split₁ : BeamProfile
-  split₂ : BeamProfile
-  mirror₁ : BeamProfile
-  mirror₂ : BeamProfile
-
-namespace BraggBeams
-
-/-- The same pulses for all atoms. -/
-def uniform (B : BraggLasers) : BraggBeams := ⟨B, .flat, .flat, .flat, .flat⟩
-
-variable (B : BraggBeams)
-
-/-- The pulses that two atoms with the momenta `κ₁` and `κ₂` see. -/
-def seen (κ₁ κ₂ : Space3) : BraggLasers :=
-  B.lasers.scale (B.split₁.nonneg κ₁) (B.split₂.nonneg κ₂) (B.mirror₁.nonneg κ₁) (B.mirror₂.nonneg κ₂)
-
-/-- **The pulses that one pair sees**, with the total momentum `P` and the offset `x`. -/
-noncomputable def «at» (M : TwoMasses) (P x : Space3) : BraggLasers := B.seen (M.μ₁ • P + x) (M.μ₂ • P - x)
-
-/-- The sum of the laser phases of the two mirror pulses. It is the same for all atoms. -/
-noncomputable def phase : ℝ := B.lasers.phase₁ + B.lasers.phase₂
-
-end BraggBeams
-
-lemma scale_one (S : PulseShape) {r : ℝ} (hr : 0 ≤ r) (h : r = 1) : S.scale hr = S := by
-  subst h
-  cases S
-  simp [PulseShape.scale]
-
-/-- Beams without a profile are the lasers themselves. -/
-@[simp] lemma BraggBeams.at_uniform (B : BraggLasers) (M : TwoMasses) (P x : Space3) : (uniform B).at M P x = B := by
-  cases B
-  simp only [BraggBeams.at, BraggBeams.seen, uniform, BraggLasers.scale, scale_one _ _ (rfl : BeamProfile.flat.strength _ = 1)]
-
-/-! ## B. What the pulses do from pair to pair -/
-
 section Continuity
 
 variable {α : Type*} [TopologicalSpace α]
@@ -120,34 +85,130 @@ lemma continuous_wholePulse_scale (S : PulseShape) {r Δ : α → ℝ} (cr : Con
   · exact continuous_const.mul c2
   · exact c3
 
-/-- The same for a mirror pulse, a flight and a splitting pulse. -/
-lemma continuous_atomPulses_scale (S S' : PulseShape) {r r' Δ : α → ℝ} (cr : Continuous r) (r0 : ∀ a, 0 ≤ r a) (cr' : Continuous r')
-    (r0' : ∀ a, 0 ≤ r' a) (hΔ : Continuous Δ) {d₀ d₁ : α → ℂ} (h₀ : Continuous d₀) (h₁ : Continuous d₁) (χ φ : ℝ) (i j : Fin 2) :
-    Continuous fun a => atomPulses (S.scale (r0 a)) (S'.scale (r0' a)) χ (Δ a) (d₀ a) (d₁ a) φ i j := by
-  have c1 := fun i j => continuous_wholePulse_scale S cr r0 hΔ φ i j
-  have c2 := fun i j => continuous_wholePulse_scale S' cr' r0' hΔ χ i j
-  have e : ∀ a k, (!![d₀ a, 0; 0, d₁ a] * wholePulse (S'.scale (r0' a)) (Δ a) χ) k j = ![d₀ a, d₁ a] k * wholePulse (S'.scale (r0' a)) (Δ a) χ k j :=
-    fun a k => by fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [atomPulses, Matrix.mul_apply (M := wholePulse _ _ _), Fin.sum_univ_two, e, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
-  exact ((c1 i 0).mul (h₀.mul (c2 0 j))).add ((c1 i 1).mul (h₁.mul (c2 1 j)))
-
-variable (M : TwoMasses) (B : BraggBeams) (P₀ p p' : Space3) (t φ : ℝ)
-
-/-- **What the beams do to an atom changes continuously from pair to pair.** -/
-theorem continuous_beamPulses {f g : α → Space3} (hf : Continuous f) (hg : Continuous g) (i j : Fin 2) :
-    Continuous (fun a => pulses₁ M (B.at M (f a) (g a)) P₀ p p' t φ (f a) (g a) i j) ∧
-      Continuous fun a => pulses₂ M (B.at M (f a) (g a)) P₀ p p' t φ (f a) (g a) i j := by
-  obtain ⟨c1, c2⟩ := continuous_doppler M hf hg P₀ (p' - p)
-  have k1 : Continuous fun a => M.μ₁ • f a + g a := by fun_prop
-  have k2 : Continuous fun a => M.μ₂ • f a - g a := by fun_prop
-  constructor
-  · refine continuous_atomPulses_scale B.lasers.split₁ B.lasers.mirror₁ (B.split₁.cont.comp k1) (fun a => B.split₁.nonneg _) (B.mirror₁.cont.comp k1)
-      (fun a => B.mirror₁.nonneg _) c1 ?_ ?_ _ _ i j <;> exact (continuous_energyPhase _ _).comp (by fun_prop)
-  · refine continuous_atomPulses_scale B.lasers.split₂ B.lasers.mirror₂ (B.split₂.cont.comp k2) (fun a => B.split₂.nonneg _) (B.mirror₂.cont.comp k2)
-      (fun a => B.mirror₂.nonneg _) c2 ?_ ?_ _ _ i j <;> exact (continuous_energyPhase _ _).comp (by fun_prop)
-
 end Continuity
+
+/-! ## B. What a sequence of pulses does to a pair -/
+
+/-- **A sequence of laser pulses for the two atoms**: what it does to each atom, as a function of the atom's own momentum `κ` up to `p` or `p'`, and `-p` or
+`-p'` for the second one. The lasers are on resonance for the total momentum `P₀`, the flight after the mirror pulse takes the time `t`, and the splitting
+pulse has the laser phase `φ`. `phase` is the sum of the laser phases of the two mirror pulses. -/
+structure PulseSequence (M : TwoMasses) where
+  first : Space3 → Space3 → Space3 → ℝ → ℝ → Space3 → Branches
+  second : Space3 → Space3 → Space3 → ℝ → ℝ → Space3 → Branches
+  phase : ℝ
+  complete₁ : ∀ P₀ p p' t φ κ, (first P₀ p p' t φ κ).Complete
+  complete₂ : ∀ P₀ p p' t φ κ, (second P₀ p p' t φ κ).Complete
+  cont₁ : ∀ P₀ p p' t φ k i j, Continuous fun κ => first P₀ p p' t φ κ k i j
+  cont₂ : ∀ P₀ p p' t φ k i j, Continuous fun κ => second P₀ p p' t φ κ k i j
+
+namespace PulseSequence
+
+variable {M : TwoMasses} (B : PulseSequence M)
+
+/-- **The pulses cost a pair at most `c`**, for the total momentum `P` and the offset `x`: the CHSH sum of this pair with crossed pairs and two delays of the
+splitting pulses, as in `four_point_ge`. `κ` shares the mismatch of the two splitting pulses between the contrast and the price. -/
+def PriceAt (P₀ p p' P x : Space3) (κ c : ℝ) : Prop :=
+  ∀ σ > (0 : ℝ), ∀ τ > (0 : ℝ), ∀ (t T₁ T₂ : ℝ) (u v v' w : ℂ) (α : ℝ),
+    2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * (2 * (ph (α + M.flightPhase T₁ T₂ P₀ p p') * (ph (-(2 * B.phase)) *
+        (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)))).re) -
+          (κ + σ + κ * σ) * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        ((1 + τ) * c + turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x)) * (‖u‖ ^ 2 + ‖w‖ ^ 2) - (4 + 16 / τ) * (‖v‖ ^ 2 + ‖v'‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => corr (branchProb (B.first P₀ p p' (t + T₁) φ₁ (M.μ₁ • P + x)) (B.second P₀ p p' (t + T₂) φ₂ (M.μ₂ • P - x)) (fourPair u v v' w))) α
+        (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+
+variable {B}
+
+lemma PriceAt.mono {P₀ p p' P x : Space3} {κ c c' : ℝ} (h : B.PriceAt P₀ p p' P x κ c) (hc : c ≤ c') : B.PriceAt P₀ p p' P x κ c' := by
+  intro σ hσ τ hτ t T₁ T₂ u v v' w α
+  refine le_trans ?_ (h σ hσ τ hτ t T₁ T₂ u v v' w α)
+  have h1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (by linarith : 0 ≤ 1 + τ)) (by positivity : 0 ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2)
+  linarith
+
+/-- From the Bell pairs and the biases of the two measurements to the price. -/
+theorem priceAt_of (L : BraggLasers) (hL : B.phase = L.phase₁ + L.phase₂) {P₀ p p' P x : Space3} {κ c : ℝ} (hκ : 0 < κ) {βA βB : ℝ} (hβ : (βA + βB) ^ 2 ≤ c)
+    (bA : ∀ t φ, |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₀| ≤ βA ∧ |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₁| ≤ βA)
+    (bB : ∀ t φ, |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₀| ≤ βB ∧ |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₁| ≤ βB)
+    (point : ∀ (t₁ t₂ : ℝ) (u w : ℂ) (α : ℝ), 2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (conj (energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖) *
+        energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖ * ph (-(2 * L.phase₁)) *
+          (conj (energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖) *
+            energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖ * ph (-(2 * L.phase₂))) * (conj u * w))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        c * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₀ * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₀ * ‖u‖ ^ 2 +
+          (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₁ * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₁ * ‖w‖ ^ 2 +
+          2 * ((B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).turn * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).turn * (conj u * w)).re) α (α + Real.pi / 2)
+        (3 * Real.pi / 4) (5 * Real.pi / 4)) : B.PriceAt P₀ p p' P x κ c := by
+  intro σ hσ τ hτ t T₁ T₂ u v v' w α
+  have k1 := point (t + T₁) (t + T₂) u w α
+  rw [pair_phase_delay, ← hL] at k1
+  have k2 := chsh_branch_ge (UA := fun φ => B.first P₀ p p' (t + T₁) φ (M.μ₁ • P + x)) (UB := fun φ => B.second P₀ p p' (t + T₂) φ (M.μ₂ • P - x))
+    (fun φ => B.complete₁ _ _ _ _ _ _) (fun φ => B.complete₂ _ _ _ _ _ _) hτ (bA (t + T₁)) (bB (t + T₂)) u v v' w α (α + Real.pi / 2) (3 * Real.pi / 4)
+    (5 * Real.pi / 4)
+  have k4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hβ hτ.le) (by positivity : 0 ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2)
+  -- the turn of the phase
+  obtain ⟨z, hz⟩ : ∃ z, z = ph (-(2 * B.phase)) *
+    (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)) := ⟨_, rfl⟩
+  obtain ⟨θ, hθ⟩ : ∃ θ, θ = M.flightTurn T₁ T₂ P₀ (p' - p) P x := ⟨_, rfl⟩
+  obtain ⟨A, hA⟩ : ∃ A, A = M.flightPhase T₁ T₂ P₀ p p' := ⟨_, rfl⟩
+  have nz : 2 * ‖ph (α + A) * z‖ ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2 := by
+    rw [hz]
+    simp only [norm_mul, RCLike.norm_conj, norm_energyPhase, norm_ph, one_mul]
+    linarith only [sq_nonneg (‖u‖ - ‖w‖)]
+  have k5 := mul_le_mul_of_nonneg_left (turn_ge hσ θ nz) (by positivity : 0 ≤ 2 * Real.sqrt 2 * (1 + κ))
+  have e1 : ph α * (ph (A + θ) * z) = ph θ * (ph (α + A) * z) := by rw [ph_add, ph_add]; ring
+  rw [← hz, ← hA, ← hθ, e1] at k1
+  rw [← hz, ← hA, ← hθ, turnPrice]
+  clear hz hθ hA nz e1 bA bB point
+  linear_combination k1 + k2 + k4 + k5
+
+end PulseSequence
+
+/-- The detunings of the two atoms from their own momenta. -/
+lemma doppler_own (M : TwoMasses) (P₀ q P x : Space3) : M.doppler₁ P₀ q 0 (M.μ₁ • P + x) = M.doppler₁ P₀ q P x ∧
+    M.doppler₂ P₀ q 0 (-(M.μ₂ • P - x)) = M.doppler₂ P₀ q P x := by
+  constructor
+  · rw [TwoMasses.doppler₁, TwoMasses.doppler₁]; congr 3; module
+  · rw [TwoMasses.doppler₂, TwoMasses.doppler₂]; congr 2; module
+
+lemma continuous_doppler_own (M : TwoMasses) (P₀ q : Space3) : Continuous (fun κ => M.doppler₁ P₀ q 0 κ) ∧ Continuous fun κ => M.doppler₂ P₀ q 0 (-κ) :=
+  ⟨(continuous_doppler M continuous_const continuous_id P₀ q).1, (continuous_doppler M continuous_const continuous_neg P₀ q).2⟩
+
+namespace BraggLasers
+
+variable (B : BraggLasers) (M : TwoMasses)
+
+/-- **Lasers with the same strength everywhere.** All parts of an atom see the same pulses. So the sequence is one matrix for each momentum, and the missed parts may
+interfere with the rest. -/
+noncomputable def sequence : PulseSequence M where
+  first P₀ p p' t φ κ := .single (atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) 0 κ) (energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p‖)
+    (energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p'‖) φ)
+  second P₀ p p' t φ κ := .single (atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) 0 (-κ)) (energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p‖)
+    (energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p'‖) φ)
+  phase := B.phase₁ + B.phase₂
+  complete₁ _ _ _ _ _ _ := Branches.single_complete (atomPulses_mem _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
+  complete₂ _ _ _ _ _ _ := Branches.single_complete (atomPulses_mem _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
+  cont₁ P₀ p p' t φ k i j := by
+    have h := continuous_atomPulses (continuous_doppler_own M P₀ (p' - p)).1 (d₀ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p‖)
+      (d₁ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p'‖) ((continuous_energyPhase _ _).comp (by fun_prop))
+      ((continuous_energyPhase _ _).comp (by fun_prop)) B.split₁ B.mirror₁ B.phase₁ φ i j
+    fin_cases k <;> simp only [Branches.single, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Matrix.zero_apply] <;> first | exact h | exact continuous_const
+  cont₂ P₀ p p' t φ k i j := by
+    have h := continuous_atomPulses (continuous_doppler_own M P₀ (p' - p)).2 (d₀ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p‖)
+      (d₁ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p'‖) ((continuous_energyPhase _ _).comp (by fun_prop))
+      ((continuous_energyPhase _ _).comp (by fun_prop)) B.split₂ B.mirror₂ B.phase₂ φ i j
+    fin_cases k <;> simp only [Branches.single, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Matrix.zero_apply] <;> first | exact h | exact continuous_const
+
+/-- What they cost a pair. -/
+theorem sequence_priceAt (P₀ p p' P x : Space3) {κ : ℝ} (hκ : 0 < κ) : (B.sequence M).PriceAt P₀ p p' P x κ (pairPrice M B κ P₀ (p' - p) P x) := by
+  intro σ hσ τ hτ t T₁ T₂ u v v' w α
+  have h := four_point_ge M B P₀ p p' t T₁ T₂ hκ hσ hτ P x u v v' w α
+  have a : ∀ q : Space3, M.μ₁ • P + x + q = M.μ₁ • P + (q + x) := fun q => by abel
+  have b : ∀ q : Space3, M.μ₂ • P - x - q = M.μ₂ • P - (q + x) := fun q => by abel
+  simp only [sequence, branchProb_single, (doppler_own M P₀ (p' - p) P x).1, (doppler_own M P₀ (p' - p) P x).2, a, b]
+  exact h
+
+end BraggLasers
 
 /-! ## C. The errors of the pulses in numbers -/
 
@@ -188,6 +249,11 @@ structure Covers (B : BraggLasers) : Prop where
   tip₁ : B.split₁.tipArea ≤ E.tip₁
   tip₂ : B.split₂.tipArea ≤ E.tip₂
 
+/-- **What pulses with these errors cost a pair** at most, for the total momentum `P` and the offset `x`, as in `pairPrice`. -/
+noncomputable def pairPrice (M : TwoMasses) (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
+  pulsePrice κ (|M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch) (E.bias₁ + M.doppler₁ P₀ q P x ^ 2 * E.tip₁)
+    (E.bias₂ + M.doppler₂ P₀ q P x ^ 2 * E.tip₂) (E.miss₁ + |M.doppler₁ P₀ q P x| * E.time₁) (E.miss₂ + |M.doppler₂ P₀ q P x| * E.time₂)
+
 variable {E}
 
 /-- The amplitudes that the mirror pulses miss, and the biases of the splitting pulses. -/
@@ -206,6 +272,20 @@ lemma Covers.cost_le {B : BraggLasers} (h : E.Covers B) (D : ℝ) : B.cost D ≤
   have b' := pow_le_pow_left₀ (splitBias_nonneg _ _) b' 2
   rw [BraggLasers.cost, cost]
   linarith
+
+/-- The same for one pair. -/
+lemma Covers.pairPrice_le {B : BraggLasers} (hB : E.Covers B) (M : TwoMasses) {κ : ℝ} (hκ : 0 < κ) (P₀ q P x : Space3) :
+    Scattering.pairPrice M B κ P₀ q P x ≤ E.pairPrice M κ P₀ q P x := by
+  have a := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).1.1 2
+  have a' := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).1.2 2
+  have b := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).2.1 2
+  have b' := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).2.2 2
+  have f : |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * B.split₁.duration + B.mismatch ≤
+      |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch :=
+    add_le_add (mul_le_mul_of_nonneg_left hB.duration (abs_nonneg _)) hB.mismatch
+  have f' := pow_le_pow_left₀ (add_nonneg (mul_nonneg (abs_nonneg _) B.split₁.duration_nonneg) B.mismatch_nonneg) f 2
+  rw [Scattering.pairPrice, PulseErrors.pairPrice, pulsePrice, pulsePrice]
+  gcongr
 
 /-- **The errors from the areas and the mean square durations.** The areas of the mirror pulses are off by at most `a₁`, `a₂`, those of the splitting
 pulses by at most `a`, `a'`, and `V₁`, `V₂`, `V`, `V'` are the mean square durations. -/
@@ -241,6 +321,18 @@ lemma ofDurations_covers {T G a₁ a₂ a a' V₁ V₂ V V' : ℝ} (h : (0 ≤ T
   tip₁ := (BraggLasers.tipArea_le_duration (e.trans s)).trans (mul_le_mul_of_nonneg_left v (by norm_num))
   tip₂ := (BraggLasers.tipArea_le_duration (e'.trans s')).trans (mul_le_mul_of_nonneg_left v' (by norm_num))
 
+/-- **Small errors**: all errors of the areas, the mean square durations and the mismatch are at most `ε`, and the splitting pulses take at most the time `T`. -/
+noncomputable def small (T ε : ℝ) : PulseErrors := ofDurations (T := |T|) (G := |ε|) (a₁ := |ε|) (a₂ := |ε|) (a := |ε|) (a' := |ε|) (V₁ := |ε|) (V₂ := |ε|) (V := |ε|)
+  (V' := |ε|) ⟨⟨abs_nonneg _, abs_nonneg _⟩, ⟨abs_nonneg _, abs_nonneg _⟩, abs_nonneg _, abs_nonneg _⟩ ⟨abs_nonneg _, abs_nonneg _⟩
+
+lemma small_covers {T ε : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) {B : BraggLasers} (hB : B.split₁.duration ≤ T) (h : B.Within ε) : (small T ε).Covers B := by
+  have e := abs_of_pos hε.1
+  have h2 := hε.2
+  refine ofDurations_covers _ _ (by rw [e]; linarith) (by rw [e]; linarith) (by rw [e]; linarith) (by rw [e]; linarith) (hB.trans (le_abs_self T)) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    ?_ ?_ <;> rw [e]
+  exacts [h.match_split.le, h.mirror₁_area.le, h.mirror₂_area.le, h.split₁_area.le, h.split₂_area.le, h.mirror₁_short.le, h.mirror₂_short.le, h.split₁_short.le,
+    h.split₂_short.le]
+
 end PulseErrors
 
 namespace BraggLasers
@@ -264,9 +356,9 @@ lemma covers_errors (B : BraggLasers) : B.errors.Covers B := ⟨le_rfl, le_rfl, 
 
 lemma cost_errors (B : BraggLasers) (D : ℝ) : B.errors.cost D = B.cost D := rfl
 
-/-- **Good enough pulses are cheap**, whatever their shapes, with one list of errors for all of them. -/
-theorem exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0 ≤ D) : ∃ V₀ > (0 : ℝ), ∀ T : ℝ, 0 ≤ T → ∃ E : PulseErrors,
-    F * E.cost D ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧ ∀ B : BraggLasers, B.split₁.duration ≤ T → B.Within V₀ → E.Covers B := by
+/-- **Small errors are cheap**, whatever the shapes of the pulses, and however long the splitting pulses are. -/
+theorem exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0 ≤ D) : ∃ V₀ ∈ Ioo (0 : ℝ) (3 / 20), ∀ T : ℝ,
+    F * (PulseErrors.small T V₀).cost D ≤ ε ∧ (PulseErrors.small T V₀).mismatch ^ 2 ≤ ε := by
   obtain ⟨C, hC⟩ : ∃ C, C = 36 * (1 + 2 * D) ^ 2 + 44 * (1 + 2 * D ^ 2) ^ 2 := ⟨_, rfl⟩
   have C0 : 0 ≤ C := by rw [hC]; positivity
   obtain ⟨V, hV⟩ : ∃ V, V = min (1 / 10) (ε / (F * C + 1)) := ⟨_, rfl⟩
@@ -274,10 +366,7 @@ theorem exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0
   have V1 : V ≤ 1 / 10 := by rw [hV]; exact min_le_left _ _
   have V2 : V * (F * C + 1) ≤ ε := by rw [← le_div_iff₀ (by positivity), hV]; exact min_le_right _ _
   have FC : 0 ≤ V * (F * C) := by positivity
-  refine ⟨V, V0, fun T hT => ⟨PulseErrors.ofDurations (T := T) (G := V) (a₁ := V) (a₂ := V) (a := V) (a' := V) (V₁ := V) (V₂ := V) (V := V) (V' := V)
-    ⟨⟨hT, V0.le⟩, ⟨V0.le, V0.le⟩, V0.le, V0.le⟩ ⟨V0.le, V0.le⟩, ?_, ?_, fun B hB h => PulseErrors.ofDurations_covers _ _ (by linarith) (by linarith)
-      (by linarith) (by linarith) hB h.match_split.le h.mirror₁_area.le h.mirror₂_area.le h.split₁_area.le h.split₂_area.le h.mirror₁_short.le
-      h.mirror₂_short.le h.split₁_short.le h.split₂_short.le⟩⟩
+  refine ⟨V, ⟨V0, by linarith⟩, fun T => ⟨?_, ?_⟩⟩
   · obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt V := ⟨_, rfl⟩
     have r0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
     have r2 : r ^ 2 = V := by rw [hr, Real.sq_sqrt V0.le]
@@ -294,24 +383,39 @@ theorem exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0
       rw [mul_pow, r2]
     have h1 : (18 : ℝ) * ((V / 2 + D * (5 / 4 * r)) ^ 2 + (V / 2 + D * (5 / 4 * r)) ^ 2) +
         22 * ((V + D ^ 2 * (3 / 2 * V)) ^ 2 + (V + D ^ 2 * (3 / 2 * V)) ^ 2) ≤ V * C := by rw [hC]; linarith
-    simp only [PulseErrors.cost, PulseErrors.ofDurations, abs_of_nonneg D0, ← hr]
+    simp only [PulseErrors.cost, PulseErrors.small, PulseErrors.ofDurations, abs_of_nonneg D0, abs_of_pos V0, ← hr]
     have := mul_le_mul_of_nonneg_left h1 F0
     linarith
-  · simp only [PulseErrors.ofDurations]
+  · simp only [PulseErrors.small, PulseErrors.ofDurations, abs_of_pos V0]
     nlinarith
 
 /-- The same for one set of pulses. -/
 theorem exists_cheap {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0 ≤ D) :
     ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.Within V₀ → F * B.cost D ≤ ε ∧ B.mismatch ^ 2 ≤ ε := by
   obtain ⟨V₀, hV₀, h⟩ := exists_cheap_errors hε F0 D0
-  refine ⟨V₀, hV₀, fun B hB => ?_⟩
-  obtain ⟨E, h1, h2, h3⟩ := h B.split₁.duration B.split₁.duration_nonneg
-  have c := h3 B le_rfl hB
+  refine ⟨V₀, hV₀.1, fun B hB => ?_⟩
+  obtain ⟨h1, h2⟩ := h B.split₁.duration
+  have c := PulseErrors.small_covers hV₀ le_rfl hB
   exact ⟨(mul_le_mul_of_nonneg_left (c.cost_le D) F0).trans h1, (pow_le_pow_left₀ B.mismatch_nonneg c.mismatch 2).trans h2⟩
 
 end BraggLasers
 
-/-! ## D. Beams that are good enough -/
+/-! ## D. Sequences with small errors -/
+
+namespace PulseSequence
+
+/-- **The pulses cost at most what the list `E` of errors says**, for every pair with a total momentum in `W` and an offset below `r`. `χ` is their laser phase. -/
+structure Fits {M : TwoMasses} (B : PulseSequence M) (E : PulseErrors) (χ : ℝ) (P₀ p p' : Space3) (W : Set Space3) (r : ℝ) : Prop where
+  phase : B.phase = χ
+  price : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → ∀ κ > (0 : ℝ), B.PriceAt P₀ p p' P x κ (E.pairPrice M κ P₀ (p' - p) P x)
+
+end PulseSequence
+
+/-- **Lasers with the same strength everywhere** cost at most what their errors say. -/
+theorem BraggLasers.fits {B : BraggLasers} {E : PulseErrors} (h : E.Covers B) (M : TwoMasses) (P₀ p p' : Space3) (W : Set Space3) (r : ℝ) :
+    (B.sequence M).Fits E (B.phase₁ + B.phase₂) P₀ p p' W r :=
+  ⟨rfl, fun P _ x _ _κ hκ =>
+    PulseSequence.PriceAt.mono (B.sequence_priceAt M P₀ p p' P x hκ) (h.pairPrice_le M hκ P₀ (p' - p) P x)⟩
 
 /-- **Pulses with equal splitting pulses, errors of the areas of at most `a`, `a₁`, `a₂`, and mean square durations of at most `V`, `V₁`, `V₂`.** -/
 structure BraggLasers.Regular (B : BraggLasers) (a a₁ a₂ V V₁ V₂ : ℝ) : Prop where
@@ -323,20 +427,175 @@ structure BraggLasers.Regular (B : BraggLasers) (a a₁ a₂ V V₁ V₂ : ℝ) 
   mirror₁_short : B.mirror₁.meanSquare ≤ V₁
   mirror₂_short : B.mirror₂.meanSquare ≤ V₂
 
+/-- Their errors in the list of `PulseErrors.ofDurations`, for areas that are right within a tenth. -/
+lemma BraggLasers.Regular.covers {B : BraggLasers} {a a₁ a₂ V V₁ V₂ u : ℝ} (h : B.Regular a a₁ a₂ V V₁ V₂) (hu : B.split₁.duration ≤ u)
+    (hn : (0 ≤ u ∧ (0 : ℝ) ≤ 0) ∧ (0 ≤ a₁ ∧ 0 ≤ a₂) ∧ 0 ≤ a ∧ 0 ≤ a) (hV : 0 ≤ V ∧ 0 ≤ V) (ha : a ≤ 3 / 20) (ha₁ : a₁ ≤ 3 / 10) (ha₂ : a₂ ≤ 3 / 10) :
+    (PulseErrors.ofDurations (V₁ := V₁) (V₂ := V₂) hn hV).Covers B := by
+  refine PulseErrors.ofDurations_covers hn hV ha₁ ha₂ ha ha hu ?_ h.mirror₁ h.mirror₂ h.split (h.same ▸ h.split) h.mirror₁_short h.mirror₂_short h.split_short
+    (h.same ▸ h.split_short)
+  rw [BraggLasers.mismatch, h.same, PulseShape.mismatch_self]
+
+/-! ## E. Beams with a profile -/
+
+/-- **Four laser pulses with a profile each.** The place of an atom in a beam is its mean momentum since the collision, times the time and over the mass. So the
+profiles are functions of this mean momentum: the pulses of the first and of the second atom. -/
+structure BraggBeams where
+  lasers : BraggLasers
+  split₁ : BeamProfile
+  split₂ : BeamProfile
+  mirror₁ : BeamProfile
+  mirror₂ : BeamProfile
 
 namespace BraggBeams
 
-/-- **Beams with errors of at most `E`** for every pair with a total momentum in `W` and an offset below `r`. `χ` is their laser phase. -/
-structure Fits (B : BraggBeams) (M : TwoMasses) (E : PulseErrors) (χ : ℝ) (W : Set Space3) (r : ℝ) : Prop where
-  phase : B.phase = χ
-  covers : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → E.Covers (B.at M P x)
+/-- The pulses with the strengths at the places `a₁`, `a₂` of the splitting pulses and `c₁`, `c₂` of the mirror pulses. -/
+def seen (B : BraggBeams) (a₁ a₂ c₁ c₂ : Space3) : BraggLasers :=
+  B.lasers.scale (B.split₁.nonneg a₁) (B.split₂.nonneg a₂) (B.mirror₁.nonneg c₁) (B.mirror₂.nonneg c₂)
 
-/-- **Beams that are good enough within `ε`** for every pair with a total momentum in `W` and an offset below `r`. The splitting pulses take at most
-the time `u`, and `χ` is the laser phase. -/
-structure Good (B : BraggBeams) (M : TwoMasses) (ε u χ : ℝ) (W : Set Space3) (r : ℝ) : Prop where
-  phase : B.phase = χ
-  duration : B.lasers.split₁.duration ≤ u
-  within : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → (B.at M P x).Within ε
+/-- What a beam pair does to one atom with the momentum `κ + p` or `κ + p'`. When the mirror pulse comes, the atom is at the place of its momentum. When the splitting
+pulse comes, the moved parts have had one momentum for half of the time and the other one for the other half, and the missed parts are still at the place of their
+momentum. -/
+noncomputable def atom (S S' : PulseShape) (r r' : BeamProfile) (χ c : ℝ) (Δ : Space3 → ℝ) (p p' : Space3) (t φ : ℝ) (κ : Space3) : Branches :=
+  pathPulses (S.scale (r.nonneg (κ + (1 / 2 : ℝ) • (p + p')))) (S.scale (r.nonneg (κ + p))) (S.scale (r.nonneg (κ + p'))) (S'.scale (r'.nonneg (κ + p)))
+    (S'.scale (r'.nonneg (κ + p'))) χ (Δ κ) (energyPhase c t ‖κ + p‖) (energyPhase c t ‖κ + p'‖) φ
+
+lemma continuous_atom (S S' : PulseShape) (r r' : BeamProfile) (χ c : ℝ) {Δ : Space3 → ℝ} (hΔ : Continuous Δ) (p p' : Space3) (t φ : ℝ) (k : Fin 3) (i j : Fin 2) :
+    Continuous fun κ => atom S S' r r' χ c Δ p p' t φ κ k i j := by
+  have w : ∀ (S : PulseShape) (r : BeamProfile) (a : Space3) (φ : ℝ) (i j : Fin 2), Continuous fun κ => wholePulse (S.scale (r.nonneg (κ + a))) (Δ κ) φ i j :=
+    fun S r a φ i j => continuous_wholePulse_scale S (r.cont.comp (by fun_prop : Continuous fun κ : Space3 => κ + a)) (fun κ => r.nonneg _) hΔ φ i j
+  have e : ∀ a : Space3, Continuous fun κ : Space3 => energyPhase c t ‖κ + a‖ := fun a => (continuous_energyPhase _ _).comp (by fun_prop)
+  fin_cases k <;> simp only [atom, pathPulses, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.mul_apply,
+      Fin.sum_univ_two] <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val',
+        Matrix.cons_val_fin_one, mul_zero, zero_add, add_zero] <;>
+    first | exact continuous_const | exact (w _ _ _ _ _ _).mul ((e _).mul (w _ _ _ _ _ _))
+
+variable (B : BraggBeams) (M : TwoMasses)
+
+/-- **The sequence of pulses of beams with a profile.** Each path of an atom sees the strength at its own place, and the missed parts are far from the rest when the
+splitting pulse comes. -/
+noncomputable def sequence : PulseSequence M where
+  first P₀ p p' t φ κ := atom B.lasers.split₁ B.lasers.mirror₁ B.split₁ B.mirror₁ B.lasers.phase₁ (M.ħ / (2 * M.m₁)) (M.doppler₁ P₀ (p' - p) 0) p p' t φ κ
+  second P₀ p p' t φ κ := atom B.lasers.split₂ B.lasers.mirror₂ B.split₂ B.mirror₂ B.lasers.phase₂ (M.ħ / (2 * M.m₂)) (fun κ => M.doppler₂ P₀ (p' - p) 0 (-κ))
+    (-p) (-p') t φ κ
+  phase := B.lasers.phase₁ + B.lasers.phase₂
+  complete₁ _ _ _ _ _ _ := pathPulses_complete _ _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _
+  complete₂ _ _ _ _ _ _ := pathPulses_complete _ _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _
+  cont₁ P₀ p p' _ _ _ _ _ := continuous_atom _ _ _ _ _ _ (continuous_doppler_own M P₀ (p' - p)).1 _ _ _ _ _ _ _
+  cont₂ P₀ p p' _ _ _ _ _ := continuous_atom _ _ _ _ _ _ (continuous_doppler_own M P₀ (p' - p)).2 _ _ _ _ _ _ _
+
+lemma sequence_first (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : (B.sequence M).first P₀ p p' t φ κ =
+    atom B.lasers.split₁ B.lasers.mirror₁ B.split₁ B.mirror₁ B.lasers.phase₁ (M.ħ / (2 * M.m₁)) (M.doppler₁ P₀ (p' - p) 0) p p' t φ κ := rfl
+
+lemma sequence_second (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : (B.sequence M).second P₀ p p' t φ κ =
+    atom B.lasers.split₂ B.lasers.mirror₂ B.split₂ B.mirror₂ B.lasers.phase₂ (M.ħ / (2 * M.m₂)) (fun κ => M.doppler₂ P₀ (p' - p) 0 (-κ)) (-p) (-p') t φ κ := rfl
+
+end BraggBeams
+
+/-- The three places of an atom with the momentum `κ + p` or `κ + p'`: those of its two paths, and the one where they meet. -/
+noncomputable def places (κ p p' : Space3) : Set Space3 := {κ + p, κ + p', κ + (1 / 2 : ℝ) • (p + p')}
+
+/-- **The errors of the pulses are at most `E`** for a first atom with its places in `K₁` and a second one with its places in `K₂`. The amplitude that a mirror pulse misses
+and half the difference of the areas at two places are at most `miss₁` and `miss₂` together. -/
+structure BraggBeams.Covered (B : BraggBeams) (E : PulseErrors) (K₁ K₂ : Set Space3) : Prop where
+  seen : ∀ a₁ ∈ K₁, ∀ a₂ ∈ K₂, ∀ c₁ ∈ K₁, ∀ c₂ ∈ K₂, E.Covers (B.seen a₁ a₂ c₁ c₂)
+  gap₁ : ∀ c ∈ K₁, ∀ c' ∈ K₁, ∀ d ∈ K₁, |Real.cos (B.mirror₁.strength d * B.lasers.mirror₁.area / 2)| +
+    |B.mirror₁.strength c - B.mirror₁.strength c'| * B.lasers.mirror₁.area / 2 ≤ E.miss₁
+  gap₂ : ∀ c ∈ K₂, ∀ c' ∈ K₂, ∀ d ∈ K₂, |Real.cos (B.mirror₂.strength d * B.lasers.mirror₂.area / 2)| +
+    |B.mirror₂.strength c - B.mirror₂.strength c'| * B.lasers.mirror₂.area / 2 ≤ E.miss₂
+
+/-- The numbers of `BraggBeams.fits`. -/
+lemma path_price {κ θ Θ b b' β β' a a' : ℝ} (hκ : 0 < κ) (h0 : 0 ≤ θ) (hθ : θ ≤ Θ) (hb : |b| ≤ β) (hb' : |b'| ≤ β') :
+    2 * Real.sqrt 2 * (a ^ 2 + a' ^ 2) + (β ^ 2 + β' ^ 2) + 2 * Real.sqrt 2 * (((b ^ 2 + b' ^ 2) / 2 + θ ^ 2 / 2) + θ ^ 2 / (2 * κ)) ≤ pulsePrice κ Θ β β' a a' ∧
+      (β + β') ^ 2 ≤ pulsePrice κ Θ β β' a a' := by
+  have hr2 : Real.sqrt 2 ≤ 1.415 := Real.sqrt_le_iff.2 (by norm_num)
+  have h1 := pow_le_pow_left₀ h0 hθ 2
+  have h2 := pow_le_pow_left₀ (abs_nonneg _) hb 2
+  have h3 := pow_le_pow_left₀ (abs_nonneg _) hb' 2
+  rw [sq_abs] at h2 h3
+  rw [pulsePrice]
+  constructor
+  · have e : 2 * Real.sqrt 2 * (((b ^ 2 + b' ^ 2) / 2 + θ ^ 2 / 2) + θ ^ 2 / (2 * κ)) = Real.sqrt 2 * (b ^ 2 + b' ^ 2) + Real.sqrt 2 * (1 + 1 / κ) * θ ^ 2 := by
+      field_simp; ring
+    rw [e]
+    have k1 : Real.sqrt 2 * (1 + 1 / κ) * θ ^ 2 ≤ Real.sqrt 2 * (1 + 1 / κ) * Θ ^ 2 := by gcongr
+    clear e
+    generalize Real.sqrt 2 * (1 + 1 / κ) = c at *
+    have k2 : Real.sqrt 2 * (b ^ 2 + b' ^ 2) ≤ 1.415 * (β ^ 2 + β' ^ 2) := by gcongr
+    have k3 : 2 * Real.sqrt 2 * (a ^ 2 + a' ^ 2) ≤ 2 * 1.415 * (a ^ 2 + a' ^ 2) := by gcongr
+    linarith [sq_nonneg a, sq_nonneg a', sq_nonneg β, sq_nonneg β']
+  · have : 0 ≤ Real.sqrt 2 * (1 + 1 / κ) * Θ ^ 2 := by positivity
+    generalize Real.sqrt 2 * (1 + 1 / κ) = c at *
+    linarith [sq_nonneg a, sq_nonneg a', sq_nonneg β, sq_nonneg β', sq_nonneg (β - β')]
+
+/-- What the beams do to one atom. -/
+lemma atom_facts {S S' : PulseShape} {r r' : BeamProfile} (hS' : S'.IsSymmetric) {χ c Δ : ℝ} {p p' κ : Space3} {η τ b J : ℝ} (hη : ∀ x ∈ places κ p p', ∀ x' ∈ places κ p p',
+      ∀ y ∈ places κ p p', |Real.cos (r'.strength y * S'.area / 2)| + |r'.strength x - r'.strength x'| * S'.area / 2 ≤ η)
+    (hτ : ∀ x ∈ places κ p p', (S'.scale (r'.nonneg x)).missTime ≤ τ) (hb : ∀ x ∈ places κ p p', splitBias (S.scale (r.nonneg x)) Δ ≤ b + Δ ^ 2 * J) (t φ : ℝ)
+    {Δ' : Space3 → ℝ} (hΔ : Δ' κ = Δ) :
+    (|(BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).bias₀| ≤ b + Δ ^ 2 * J ∧ |(BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).bias₁| ≤ b + Δ ^ 2 * J) ∧
+      ‖(BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).turn - Complex.I * ph φ * conj ((S.scale (r.nonneg (κ + (1 / 2 : ℝ) • (p + p')))).turn Δ) *
+        (conj (energyPhase c t ‖κ + p'‖) * energyPhase c t ‖κ + p‖ * ph (-(2 * χ)))‖ ≤ (η + |Δ| * τ) ^ 2 := by
+  have m1 : κ + p ∈ places κ p p' := Set.mem_insert _ _
+  have m2 : κ + p' ∈ places κ p p' := Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+  have m3 : κ + (1 / 2 : ℝ) • (p + p') ∈ places κ p p' := Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+  have mis : ∀ y ∈ places κ p p', mirrorMiss (S'.scale (r'.nonneg y)) Δ + (S'.scale (r'.nonneg (κ + p))).mismatch (S'.scale (r'.nonneg (κ + p'))) / 2 ≤ η + |Δ| * τ :=
+    fun y hy => by
+      have h1 := hη _ m1 _ m2 y hy
+      have h2 := mul_le_mul_of_nonneg_left (hτ y hy) (abs_nonneg Δ)
+      rw [mirrorMiss, PulseShape.mismatch_scale, PulseShape.area_scale]
+      linarith
+  have key := pathPulses_facts (S.scale (r.nonneg (κ + (1 / 2 : ℝ) • (p + p')))) (S.scale (r.nonneg (κ + p))) (S.scale (r.nonneg (κ + p')))
+    (S₀' := S'.scale (r'.nonneg (κ + p))) (S₁' := S'.scale (r'.nonneg (κ + p'))) χ Δ (norm_energyPhase c t ‖κ + p‖) (norm_energyPhase c t ‖κ + p'‖) φ
+    (S'.isSymmetric_scale _ hS') (S'.isSymmetric_scale _ hS') rfl (mis _ m1) (mis _ m2) (hb _ m3) (hb _ m1) (hb _ m2)
+  have e : BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ = pathPulses (S.scale (r.nonneg (κ + (1 / 2 : ℝ) • (p + p')))) (S.scale (r.nonneg (κ + p)))
+      (S.scale (r.nonneg (κ + p'))) (S'.scale (r'.nonneg (κ + p))) (S'.scale (r'.nonneg (κ + p'))) χ Δ (energyPhase c t ‖κ + p‖) (energyPhase c t ‖κ + p'‖) φ := by
+    rw [BraggBeams.atom, hΔ]
+  rw [e]
+  exact key
+
+/-- **Beams with a profile cost at most what their errors at the places of the atoms say**, although the two paths of an atom see different strengths. -/
+theorem BraggBeams.fits {B : BraggBeams} {E : PulseErrors} (M : TwoMasses) {P₀ p p' : Space3} {W : Set Space3} {r : ℝ}
+    (h : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → B.Covered E (places (M.μ₁ • P + x) p p') (places (M.μ₂ • P - x) (-p) (-p'))) :
+    (B.sequence M).Fits E (B.lasers.phase₁ + B.lasers.phase₂) P₀ p p' W r := by
+  refine ⟨rfl, fun P hP x hx κ hκ => ?_⟩
+  obtain ⟨hs, g₁, g₂⟩ := h P hP x hx
+  obtain ⟨e₁, e₂⟩ := doppler_own M P₀ (p' - p) P x
+  obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = M.doppler₁ P₀ (p' - p) P x := ⟨_, rfl⟩
+  obtain ⟨Δ', hΔ'⟩ : ∃ Δ, Δ = M.doppler₂ P₀ (p' - p) P x := ⟨_, rfl⟩
+  obtain ⟨a₁, ha₁⟩ : ∃ a, a = M.μ₁ • P + x + (1 / 2 : ℝ) • (p + p') := ⟨_, rfl⟩
+  obtain ⟨a₂, ha₂⟩ : ∃ a, a = M.μ₂ • P - x + (1 / 2 : ℝ) • (-p + -p') := ⟨_, rfl⟩
+  have m₁ : a₁ ∈ places (M.μ₁ • P + x) p p' := by rw [ha₁]; exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+  have m₂ : a₂ ∈ places (M.μ₂ • P - x) (-p) (-p') := by rw [ha₂]; exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+  have fA := fun t φ => atom_facts (S := B.lasers.split₁) (S' := B.lasers.mirror₁) (r := B.split₁) (r' := B.mirror₁) B.lasers.mirror₁_symm (χ := B.lasers.phase₁)
+    (c := M.ħ / (2 * M.m₁)) (Δ := Δ) (Δ' := M.doppler₁ P₀ (p' - p) 0) (η := E.miss₁) (τ := E.time₁) (b := E.bias₁) (J := E.tip₁) g₁
+    (fun y hy => (hs _ m₁ _ m₂ y hy _ m₂).time₁) (fun y hy => ((hs y hy _ m₂ _ m₁ _ m₂).parts Δ).2.1) t φ (by rw [e₁, hΔ])
+  have fB := fun t φ => atom_facts (S := B.lasers.split₂) (S' := B.lasers.mirror₂) (r := B.split₂) (r' := B.mirror₂) B.lasers.mirror₂_symm (χ := B.lasers.phase₂)
+    (c := M.ħ / (2 * M.m₂)) (Δ := Δ') (Δ' := fun κ => M.doppler₂ P₀ (p' - p) 0 (-κ)) (η := E.miss₂) (τ := E.time₂) (b := E.bias₂) (J := E.tip₂) g₂
+    (fun y hy => (hs _ m₁ _ m₂ _ m₁ y hy).time₂) (fun y hy => ((hs _ m₁ y hy _ m₁ _ m₂).parts Δ').2.2) t φ (by rw [e₂, hΔ'])
+  have hc := hs _ m₁ _ m₂ _ m₁ _ m₂
+  obtain ⟨S, hS⟩ : ∃ S, S = B.lasers.split₁.scale (B.split₁.nonneg a₁) := ⟨_, rfl⟩
+  obtain ⟨S', hS'⟩ : ∃ S, S = B.lasers.split₂.scale (B.split₂.nonneg a₂) := ⟨_, rfl⟩
+  have hbS : splitBias S Δ ≤ E.bias₁ + Δ ^ 2 * E.tip₁ := by rw [hS]; exact (hc.parts Δ).2.1
+  have hbS' : splitBias S' Δ' ≤ E.bias₂ + Δ' ^ 2 * E.tip₂ := by rw [hS']; exact (hc.parts Δ').2.2
+  have num := path_price (a := E.miss₁ + |Δ| * E.time₁) (a' := E.miss₂ + |Δ'| * E.time₂) (b := S.bias Δ) (b' := S'.bias Δ')
+    (θ := |Δ + Δ'| * S.duration + S.mismatch S') (Θ := |Δ + Δ'| * E.duration + E.mismatch) hκ
+    (add_nonneg (mul_nonneg (abs_nonneg _) S.duration_nonneg) (S.mismatch_nonneg S'))
+    (by rw [hS, hS']; exact add_le_add (mul_le_mul_of_nonneg_left hc.duration (abs_nonneg _)) hc.mismatch)
+    ((S.abs_bias_le Δ).trans hbS) ((S'.abs_bias_le Δ').trans hbS')
+  have hd : S.duration = S'.duration := by rw [hS, hS']; exact (B.seen a₁ a₂ a₁ a₂).split_duration
+  have a : ∀ q : Space3, M.μ₁ • P + x + q = M.μ₁ • P + (q + x) := fun q => by abel
+  have b : ∀ q : Space3, M.μ₂ • P - x + -q = M.μ₂ • P - (q + x) := fun q => by abel
+  simp only [← ha₁, ← hS, ← BraggBeams.sequence_first B M P₀, a] at fA
+  simp only [← ha₂, ← hS', ← BraggBeams.sequence_second B M P₀, b] at fB
+  rw [PulseErrors.pairPrice, ← hΔ, ← hΔ']
+  refine PulseSequence.priceAt_of B.lasers rfl hκ num.2 (fun t φ => (fA t φ).1) (fun t φ => (fB t φ).1) fun t₁ t₂ u w α => ?_
+  have n : ∀ (c c' t k k' χ : ℝ), ‖conj (energyPhase c t k) * energyPhase c' t k' * ph (-(2 * χ))‖ = 1 := fun c c' t k k' χ => by
+    rw [norm_mul, norm_mul, RCLike.norm_conj, norm_energyPhase, norm_energyPhase, norm_ph]; norm_num
+  have key := branches_point_ge hd hκ (n _ _ _ _ _ _) (n _ _ _ _ _ _) (fun φ => (fA t₁ φ).2) (fun φ => (fB t₂ φ).2)
+    (fun φ => (B.sequence M).complete₂ P₀ p p' t₂ φ (M.μ₂ • P - x)) (fun φ => (fA t₁ φ).1) (fun φ => (fB t₂ φ).1) num.1 u w α
+  exact key
+
+namespace BraggBeams
 
 /-- Lasers with the exact areas `π/2` and `π`, equal splitting pulses, and mean square durations below `ε`. -/
 structure Exact (B : BraggLasers) (ε : ℝ) : Prop where
@@ -348,21 +607,61 @@ structure Exact (B : BraggLasers) (ε : ℝ) : Prop where
   mirror₁_short : B.mirror₁.meanSquare < ε
   mirror₂_short : B.mirror₂.meanSquare < ε
 
-/-- **Strengths that are right within a small part `e`** where the two atoms are make good enough pulses for this pair. -/
-theorem within_of_strength {B : BraggBeams} {ε e : ℝ} (h : Exact B.lasers ε) (he : 4 * e < ε) (he1 : e < 1) {κ₁ κ₂ : Space3}
-    (e₁ : |B.split₁.strength κ₁ - 1| ≤ e) (e₂ : |B.split₂.strength κ₂ - 1| ≤ e) (e₁' : |B.mirror₁.strength κ₁ - 1| ≤ e)
-    (e₂' : |B.mirror₂.strength κ₂ - 1| ≤ e) : (B.seen κ₁ κ₂).Within ε := by
+/-- **Strengths that are right within a small part `e`** at all places of the two atoms make small errors. -/
+theorem covered_of_strength {B : BraggBeams} {ε e T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B.lasers ε) (hT : B.lasers.split₁.duration ≤ T) (he : 12 * e < ε) {K₁ K₂ : Set Space3}
+    (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e) (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e) (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
+    (s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e) : B.Covered (.small T ε) K₁ K₂ := by
+  have h20 := hε.2
+  have p4 := Real.pi_lt_four
+  have p0 := Real.pi_pos
   have pos : ∀ {r : ℝ}, |r - 1| ≤ e → 0 < r := fun {r} hr => by linarith [(abs_le.1 hr).1]
-  exact B.lasers.within_scale h.same h.split h.mirror₁ h.mirror₂ h.split_short h.mirror₁_short h.mirror₂_short (pos e₁) (pos e₂) (pos e₁') (pos e₂')
-    e₁ e₂ e₁' e₂' he
+  have gap : ∀ (r r' s : ℝ), |r - 1| ≤ e → |r' - 1| ≤ e → |s - 1| ≤ e → |Real.cos (s * Real.pi / 2)| + |r - r'| * Real.pi / 2 ≤ |ε| / 2 := fun r r' s h1 h2 h3 => by
+    have e0 : 0 ≤ e := (abs_nonneg _).trans h1
+    have c : |Real.cos (s * Real.pi / 2)| ≤ e * Real.pi / 2 := by
+      have k : Real.cos (s * Real.pi / 2) = Real.sin ((1 - s) * Real.pi / 2) := by rw [← Real.cos_pi_div_two_sub]; congr 1; ring
+      rw [k]
+      refine Real.abs_sin_le_abs.trans ?_
+      rw [abs_div, abs_mul, abs_of_pos p0, abs_two, abs_sub_comm]
+      gcongr
+    have d : |r - r'| ≤ 2 * e := by
+      rw [show r - r' = (r - 1) - (r' - 1) by ring]; exact (abs_sub _ _).trans (by linarith)
+    have d' : |r - r'| * Real.pi ≤ 2 * e * 4 := mul_le_mul d p4.le p0.le (by positivity)
+    have c' : e * Real.pi ≤ e * 4 := mul_le_mul_of_nonneg_left p4.le e0
+    rw [abs_of_pos hε.1]
+    linarith
+  refine ⟨fun a₁ ha₁ a₂ ha₂ c₁ hc₁ c₂ hc₂ => PulseErrors.small_covers hε hT ?_, fun c hc c' hc' d hd => ?_, fun c hc c' hc' d hd => ?_⟩
+  · have e0 : 0 ≤ e := (abs_nonneg _).trans (s₁ a₁ ha₁)
+    exact B.lasers.within_scale h.same h.split h.mirror₁ h.mirror₂ h.split_short h.mirror₁_short h.mirror₂_short (pos (s₁ a₁ ha₁)) (pos (s₂ a₂ ha₂))
+      (pos (s₁' c₁ hc₁)) (pos (s₂' c₂ hc₂)) (s₁ a₁ ha₁) (s₂ a₂ ha₂) (s₁' c₁ hc₁) (s₂' c₂ hc₂) (by linarith)
+  · rw [h.mirror₁]; exact gap _ _ _ (s₁' c hc) (s₁' c' hc') (s₁' d hd)
+  · rw [h.mirror₂]; exact gap _ _ _ (s₂' c hc) (s₂' c' hc') (s₂' d hd)
 
-/-- Four Gaussian beams with the width `b`, with their middles at the mean momenta of the atoms for the mean total momentum `P₀`. -/
-noncomputable def gaussian (B : BraggLasers) (M : TwoMasses) (P₀ : Space3) (b : ℝ) : BraggBeams :=
-  ⟨B, .gaussian (M.μ₁ • P₀) b, .gaussian (M.μ₂ • P₀) b, .gaussian (M.μ₁ • P₀) b, .gaussian (M.μ₂ • P₀) b⟩
+/-- Four Gaussian beams with the width `b`. For a pair with the mean total momentum `P₀` the two paths of each atom pass at the same distance from the middle, and meet in it. -/
+noncomputable def gaussian (B : BraggLasers) (M : TwoMasses) (P₀ p p' : Space3) (b : ℝ) : BraggBeams :=
+  ⟨B, .gaussian (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')) b, .gaussian (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')) b, .gaussian (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')) b,
+    .gaussian (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')) b⟩
 
-/-- **Gaussian beams that are much wider than the spread of the atoms are good enough** for every pair in the window. -/
-theorem within_gaussian {B : BraggLasers} {ε w r b : ℝ} (h : Exact B ε) (hb : 0 < b) (h1 : (w + r) ^ 2 < b ^ 2) (h4 : 4 * (w + r) ^ 2 < ε * b ^ 2)
-    (M : TwoMasses) {P₀ P x : Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) : ((gaussian B M P₀ b).at M P x).Within ε := by
+/-- How far the places of an atom are from the middle of the beam. -/
+lemma norm_places_le {y κ₀ p p' κ : Space3} {R : ℝ} (hy : ‖y - κ₀‖ ≤ R) (hκ : κ ∈ places y p p') :
+    ‖κ - (κ₀ + (1 / 2 : ℝ) • (p + p'))‖ ≤ R + ‖p' - p‖ / 2 := by
+  have half : ∀ s : ℝ, |s| ≤ 1 / 2 → ‖(y - κ₀) + s • (p' - p)‖ ≤ R + ‖p' - p‖ / 2 := fun s hs => by
+    refine (norm_add_le _ _).trans (add_le_add hy ?_)
+    rw [norm_smul, Real.norm_eq_abs]
+    calc _ ≤ 1 / 2 * ‖p' - p‖ := mul_le_mul_of_nonneg_right hs (norm_nonneg _)
+      _ = _ := by ring
+  rcases hκ with rfl | rfl | rfl
+  · have := half (-(1 / 2)) (by norm_num [abs_of_pos])
+    rwa [show (y - κ₀) + (-(1 / 2) : ℝ) • (p' - p) = y + p - (κ₀ + (1 / 2 : ℝ) • (p + p')) by module] at this
+  · have := half (1 / 2) (by norm_num [abs_of_pos])
+    rwa [show (y - κ₀) + (1 / 2 : ℝ) • (p' - p) = y + p' - (κ₀ + (1 / 2 : ℝ) • (p + p')) by module] at this
+  · have := half 0 (by norm_num)
+    rwa [show (y - κ₀) + (0 : ℝ) • (p' - p) = y + (1 / 2 : ℝ) • (p + p') - (κ₀ + (1 / 2 : ℝ) • (p + p')) by module] at this
+
+/-- **Gaussian beams that are much wider than the distance between the two paths and the spread of the atoms** make small errors for every pair in the window. The radius
+`w + r + |p' - p|/2` holds all places. -/
+theorem covered_gaussian {B : BraggLasers} {ε w r b T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B ε) (hT : B.split₁.duration ≤ T) (M : TwoMasses) {P₀ p p' : Space3} (hb : 0 < b)
+    (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2) {P x : Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
+    (gaussian B M P₀ p p' b).Covered (.small T ε) (places (M.μ₁ • P + x) p p') (places (M.μ₂ • P - x) (-p) (-p')) := by
   have m₁ : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
   have m₂ : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
   have hm := M.μ_add
@@ -378,32 +677,31 @@ theorem within_gaussian {B : BraggLasers} {ε w r b : ℝ} (h : Exact B ε) (hb 
     refine (norm_sub_le _ _).trans (add_le_add ?_ hx.le)
     rw [norm_smul, Real.norm_of_nonneg m₂.le]
     exact (mul_le_of_le_one_left (norm_nonneg _) (by linarith)).trans hw.le
-  have g : ∀ {κ κ₀ : Space3}, ‖κ - κ₀‖ ≤ w + r → |(BeamProfile.gaussian κ₀ b).strength κ - 1| ≤ (w + r) ^ 2 / b ^ 2 := fun {κ κ₀} hκ =>
+  have g : ∀ {κ κ₀ : Space3}, ‖κ - κ₀‖ ≤ w + r + ‖p' - p‖ / 2 → |(BeamProfile.gaussian κ₀ b).strength κ - 1| ≤ (w + r + ‖p' - p‖ / 2) ^ 2 / b ^ 2 := fun {κ κ₀} hκ =>
     (BeamProfile.abs_gaussian_sub_one_le κ₀ b κ).trans (div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hκ 2) b2.le)
-  exact within_of_strength (B := gaussian B M P₀ b) h (by rw [← mul_div_assoc, div_lt_iff₀ b2]; exact h4) ((div_lt_one b2).2 h1) (g k₁) (g k₂) (g k₁) (g k₂)
+  have g₁ : ∀ κ ∈ places (M.μ₁ • P + x) p p', |(BeamProfile.gaussian (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')) b).strength κ - 1| ≤ (w + r + ‖p' - p‖ / 2) ^ 2 / b ^ 2 :=
+    fun κ hκ => g (norm_places_le k₁ hκ)
+  have g₂ : ∀ κ ∈ places (M.μ₂ • P - x) (-p) (-p'), |(BeamProfile.gaussian (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')) b).strength κ - 1| ≤
+      (w + r + ‖p' - p‖ / 2) ^ 2 / b ^ 2 := fun κ hκ => g (by
+    have := norm_places_le k₂ hκ
+    rwa [show M.μ₂ • P₀ + (1 / 2 : ℝ) • (-p + -p') = M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p') by module, neg_sub_neg, norm_sub_rev p] at this)
+  exact covered_of_strength (B := gaussian B M P₀ p p' b) hε h hT (by rw [← mul_div_assoc, div_lt_iff₀ b2]; exact h1) g₁ g₂ g₁ g₂
 
 /-- **Wide enough Gaussian beams are good enough**, for a window of any radius `w`. -/
-theorem exists_wide_enough {B : BraggLasers} {ε : ℝ} (h : Exact B ε) (hε : 0 < ε) (M : TwoMasses) (P₀ : Space3) {w r : ℝ} (hw : 0 < w) (hr : 0 < r) :
-    ∃ b₀ > (0 : ℝ), ∀ b > b₀, (gaussian B M P₀ b).Good M ε B.split₁.duration (B.phase₁ + B.phase₂) (Metric.ball P₀ w) r := by
-  obtain ⟨c, hc⟩ : ∃ c, c = 1 + 2 / Real.sqrt ε := ⟨_, rfl⟩
-  have s0 := Real.sqrt_pos.2 hε
-  have c0 : 0 < c := by rw [hc]; positivity
-  have c1 : 1 ≤ c := by rw [hc]; linarith [div_pos two_pos s0]
-  have c2 : 4 ≤ ε * c ^ 2 := by
-    have h1 : 2 ≤ Real.sqrt ε * c := by rw [hc, mul_add, mul_div_cancel₀ _ s0.ne']; linarith
-    have h2 := pow_le_pow_left₀ zero_le_two h1 2
-    rw [mul_pow, Real.sq_sqrt hε.le] at h2
-    linarith
-  refine ⟨(w + r) * c, by positivity, fun b hb => ⟨rfl, le_rfl, fun P hP x hx => ?_⟩⟩
+theorem exists_wide_enough {B : BraggLasers} {ε T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B ε) (hT : B.split₁.duration ≤ T) (M : TwoMasses) (P₀ p p' : Space3) {w r : ℝ} (hw : 0 < w)
+    (hr : 0 < r) : ∃ b₀ > (0 : ℝ), ∀ b > b₀, ((gaussian B M P₀ p p' b).sequence M).Fits (.small T ε) (B.phase₁ + B.phase₂) P₀ p p'
+      (Metric.ball P₀ w) r := by
+  obtain ⟨R, hR⟩ : ∃ R, R = w + r + ‖p' - p‖ / 2 := ⟨_, rfl⟩
+  have R0 : 0 < R := by rw [hR]; positivity
+  have s0 := Real.sqrt_pos.2 hε.1
+  refine ⟨4 * R / Real.sqrt ε, by positivity, fun b hb => ?_⟩
   have b0 : 0 < b := lt_trans (by positivity) hb
+  rw [gt_iff_lt, div_lt_iff₀ s0] at hb
   have h2 := pow_lt_pow_left₀ hb (by positivity) two_ne_zero
-  rw [mul_pow] at h2
-  have wr : 0 < (w + r) ^ 2 := by positivity
-  refine within_gaussian h b0 ?_ ?_ M hP hx
-  · exact lt_of_le_of_lt (le_mul_of_one_le_right wr.le (one_le_pow₀ c1)) h2
-  · have h3 := mul_lt_mul_of_pos_left h2 hε
-    have h4 := mul_le_mul_of_nonneg_left c2 wr.le
-    linarith
+  rw [mul_pow b, Real.sq_sqrt hε.1.le, mul_pow] at h2
+  refine BraggBeams.fits (B := gaussian B M P₀ p p' b) M fun P hP x hx => covered_gaussian hε h hT M b0 ?_ hP hx
+  rw [← hR]
+  linarith [sq_nonneg R]
 
 end BraggBeams
 

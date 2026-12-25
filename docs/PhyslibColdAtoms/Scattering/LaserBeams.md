@@ -4,26 +4,30 @@ Module `PhyslibColdAtoms.Scattering.LaserBeams`, source [`PhyslibColdAtoms/Scatt
 
 ## Overview
 
-A laser beam is strongest in its middle. Long after the collision the place of an atom follows from its momentum, so each atom sees a
-strength that depends on its own momentum. Both atoms of a pair, and every pair, may then see pulses of different areas. This file
-describes such beams, and bounds the errors of the pulses that the atoms see by a list of numbers.
+A laser beam is strongest in its middle. Long after the collision the place of an atom follows from its momentum. So a laser beam has another
+strength for every atom, and also for the two paths of one atom, which are far apart when the mirror pulse comes. This file has a general sequence of
+pulses for the two atoms of a pair, bounds what it costs by a list of errors, and shows that beams with a profile are an example.
 
 ## Key results
 
-* `BeamProfile` : the strength as a function of the momentum of an atom. `BeamProfile.gaussian` is an example.
-* `BraggBeams` : four pulses, each with a profile. `BraggBeams.at` has the pulses that one pair sees.
-* `continuous_beamPulses` : what the pulses do changes continuously from pair to pair.
+* `PulseSequence` : what the lasers do to each atom, as a function of its momentum. `PulseSequence.PriceAt` says that they cost one pair at most `c`.
+* `BraggLasers.sequence` : lasers with the same strength everywhere.
 * `PulseErrors` : the numbers that decide what pulses cost in `S`. `PulseErrors.Covers` says that they hold for given pulses.
-* `BraggLasers.exists_cheap_errors` : good enough pulses cost as little as one likes, with the same numbers for all of them.
-* `BraggBeams.within_of_strength` : **strengths that are right within a small part `e` for each atom** are good enough.
-* `BraggBeams.within_gaussian` : so are Gaussian beams that are much wider than the spread of the atoms.
-* `BraggBeams.exists_wide_enough` : for any window there is a width that is good enough.
+* `PulseErrors.small`, `BraggLasers.exists_cheap_errors` : small errors cost as little as one likes.
+* `PulseSequence.Fits` : the pulses cost at most what a list of errors says, for all pairs in a window. `BraggLasers.fits` has it for equal strengths.
+* `BeamProfile`, `BraggBeams` : four pulses, each with a profile. `BeamProfile.gaussian` is an example.
+* `BraggBeams.sequence` : **each path of an atom sees the strength at its own place**, for the mirror pulse and for the splitting pulse.
+* `BraggBeams.fits` : **such beams cost at most what their errors at the places of the atoms say**. The difference between the two paths enters by half
+  the difference of the two mirror areas, and only its square counts.
+* `BraggBeams.covered_of_strength` : strengths that are right within a small part `e` at all places make small errors.
+* `BraggBeams.exists_wide_enough` : so do Gaussian beams that are much wider than the distance between the two paths and the spread of the atoms.
 
 ## Hypotheses
 
-The momentum of an atom counts up to the momentum that the laser gives: both paths of an atom see the same strength. The shape of
-a pulse in time is the same everywhere in the beam. A width in momentum is a width in space over the time of flight, so a beam of a given
-width `b` here is the wider in space the longer the atoms fly.
+When the mirror pulse comes, an atom is at the place of its momentum since the collision. When the splitting pulse comes, about as long after the mirror pulse, it is
+at the place of its mean momentum. So the time of flight is long, and the difference of the two flights short against it. What a mirror pulse misses is then far from
+the rest, and doesn't interfere with it. The shape of a pulse in time and its laser phase are the same everywhere in the beam. A width in momentum is a width in space
+over the time of flight, so a beam of a given width `b` here is the wider in space the longer the atoms fly.
 
 ## A. The profile of a beam
 
@@ -84,110 +88,6 @@ theorem PhyslibColdAtoms.Scattering.BeamProfile.abs_gaussian_sub_one_le
   |(PhyslibColdAtoms.Scattering.BeamProfile.gaussian κ₀ b).strength κ - 1| ≤ ‖κ - κ₀‖ ^ 2 / b ^ 2
 ```
 
-### `PhyslibColdAtoms.Scattering.BraggBeams`
-
-**Four laser pulses with a profile each**: the pulses of the first and of the second atom, as a function of the atom's own momentum.
-
-```lean
-structure PhyslibColdAtoms.Scattering.BraggBeams : Type
-```
-
-Definition:
-
-```lean
-structure BraggBeams where
-  lasers : BraggLasers
-  split₁ : BeamProfile
-  split₂ : BeamProfile
-  mirror₁ : BeamProfile
-  mirror₂ : BeamProfile
-```
-
-### `PhyslibColdAtoms.Scattering.BraggBeams.uniform`
-
-The same pulses for all atoms.
-
-```lean
-def PhyslibColdAtoms.Scattering.BraggBeams.uniform (B : PhyslibColdAtoms.Scattering.BraggLasers) :
-  PhyslibColdAtoms.Scattering.BraggBeams
-```
-
-Definition:
-
-```lean
-def uniform (B : BraggLasers) : BraggBeams := ⟨B, .flat, .flat, .flat, .flat⟩
-```
-
-### `PhyslibColdAtoms.Scattering.BraggBeams.seen`
-
-The pulses that two atoms with the momenta `κ₁` and `κ₂` see.
-
-```lean
-def PhyslibColdAtoms.Scattering.BraggBeams.seen (B : PhyslibColdAtoms.Scattering.BraggBeams)
-  (κ₁ κ₂ : PhyslibColdAtoms.Scattering.Space3) : PhyslibColdAtoms.Scattering.BraggLasers
-```
-
-Definition:
-
-```lean
-def seen (κ₁ κ₂ : Space3) : BraggLasers :=
-  B.lasers.scale (B.split₁.nonneg κ₁) (B.split₂.nonneg κ₂) (B.mirror₁.nonneg κ₁) (B.mirror₂.nonneg κ₂)
-```
-
-### `PhyslibColdAtoms.Scattering.BraggBeams.at`
-
-**The pulses that one pair sees**, with the total momentum `P` and the offset `x`.
-
-```lean
-def PhyslibColdAtoms.Scattering.BraggBeams.at (B : PhyslibColdAtoms.Scattering.BraggBeams)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  PhyslibColdAtoms.Scattering.BraggLasers
-```
-
-Definition:
-
-```lean
-noncomputable def «at» (M : TwoMasses) (P x : Space3) : BraggLasers := B.seen (M.μ₁ • P + x) (M.μ₂ • P - x)
-```
-
-### `PhyslibColdAtoms.Scattering.BraggBeams.phase`
-
-The sum of the laser phases of the two mirror pulses. It is the same for all atoms.
-
-```lean
-def PhyslibColdAtoms.Scattering.BraggBeams.phase (B : PhyslibColdAtoms.Scattering.BraggBeams) : ℝ
-```
-
-Definition:
-
-```lean
-noncomputable def phase : ℝ := B.lasers.phase₁ + B.lasers.phase₂
-```
-
-### `PhyslibColdAtoms.Scattering.scale_one`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.scale_one (S : PhyslibQuantumMechanics.Bragg.PulseShape) {r : ℝ}
-  (hr : 0 ≤ r) (h : r = 1) : S.scale hr = S
-```
-
-Hypotheses:
-
-- `hr : 0 ≤ r`
-- `h : r = 1`
-
-### `PhyslibColdAtoms.Scattering.BraggBeams.at_uniform`
-
-Beams without a profile are the lasers themselves.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.BraggBeams.at_uniform (B : PhyslibColdAtoms.Scattering.BraggLasers)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  (PhyslibColdAtoms.Scattering.BraggBeams.uniform B).at M P x = B
-```
-
-## B. What the pulses do from pair to pair
-
 ### `PhyslibColdAtoms.Scattering.continuous_wholePulse_scale`
 
 The matrix of a pulse changes continuously with its strength and its detuning.
@@ -205,49 +105,200 @@ Hypotheses:
 - `r0 : ∀ (a : α), 0 ≤ r a`
 - `hΔ : Continuous Δ`
 
-### `PhyslibColdAtoms.Scattering.continuous_atomPulses_scale`
+## B. What a sequence of pulses does to a pair
 
-The same for a mirror pulse, a flight and a splitting pulse.
+### `PhyslibColdAtoms.Scattering.PulseSequence`
+
+**A sequence of laser pulses for the two atoms**: what it does to each atom, as a function of the atom's own momentum `κ` up to `p` or `p'`, and `-p` or
+`-p'` for the second one. The lasers are on resonance for the total momentum `P₀`, the flight after the mirror pulse takes the time `t`, and the splitting
+pulse has the laser phase `φ`. `phase` is the sum of the laser phases of the two mirror pulses.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.continuous_atomPulses_scale.{u_1} {α : Type u_1} [TopologicalSpace α]
-  (S S' : PhyslibQuantumMechanics.Bragg.PulseShape) {r r' Δ : α → ℝ} (cr : Continuous r)
-  (r0 : ∀ (a : α), 0 ≤ r a) (cr' : Continuous r') (r0' : ∀ (a : α), 0 ≤ r' a) (hΔ : Continuous Δ)
-  {d₀ d₁ : α → ℂ} (h₀ : Continuous d₀) (h₁ : Continuous d₁) (χ φ : ℝ) (i j : Fin 2) :
-  Continuous fun a =>
-    PhyslibColdAtoms.Scattering.atomPulses (S.scale ⋯) (S'.scale ⋯) χ (Δ a) (d₀ a) (d₁ a) φ i j
+structure PhyslibColdAtoms.Scattering.PulseSequence (M : PhyslibColdAtoms.Scattering.TwoMasses) : Type
+```
+
+Definition:
+
+```lean
+structure PulseSequence (M : TwoMasses) where
+  first : Space3 → Space3 → Space3 → ℝ → ℝ → Space3 → Branches
+  second : Space3 → Space3 → Space3 → ℝ → ℝ → Space3 → Branches
+  phase : ℝ
+  complete₁ : ∀ P₀ p p' t φ κ, (first P₀ p p' t φ κ).Complete
+  complete₂ : ∀ P₀ p p' t φ κ, (second P₀ p p' t φ κ).Complete
+  cont₁ : ∀ P₀ p p' t φ k i j, Continuous fun κ => first P₀ p p' t φ κ k i j
+  cont₂ : ∀ P₀ p p' t φ k i j, Continuous fun κ => second P₀ p p' t φ κ k i j
+```
+
+### `PhyslibColdAtoms.Scattering.PulseSequence.PriceAt`
+
+**The pulses cost a pair at most `c`**, for the total momentum `P` and the offset `x`: the CHSH sum of this pair with crossed pairs and two delays of the
+splitting pulses, as in `four_point_ge`. `κ` shares the mismatch of the two splitting pulses between the contrast and the price.
+
+```lean
+def PhyslibColdAtoms.Scattering.PulseSequence.PriceAt {M : PhyslibColdAtoms.Scattering.TwoMasses}
+  (B : PhyslibColdAtoms.Scattering.PulseSequence M)
+  (P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3) (κ c : ℝ) : Prop
+```
+
+Definition:
+
+```lean
+def PriceAt (P₀ p p' P x : Space3) (κ c : ℝ) : Prop :=
+  ∀ σ > (0 : ℝ), ∀ τ > (0 : ℝ), ∀ (t T₁ T₂ : ℝ) (u v v' w : ℂ) (α : ℝ),
+    2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * (2 * (ph (α + M.flightPhase T₁ T₂ P₀ p p') * (ph (-(2 * B.phase)) *
+        (conj (conj (energyPhase M.c t ‖p + x‖) * u) * (conj (energyPhase M.c t ‖p' + x‖) * w)))).re) -
+          (κ + σ + κ * σ) * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        ((1 + τ) * c + turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x)) * (‖u‖ ^ 2 + ‖w‖ ^ 2) - (4 + 16 / τ) * (‖v‖ ^ 2 + ‖v'‖ ^ 2) ≤
+      bellS (fun φ₁ φ₂ => corr (branchProb (B.first P₀ p p' (t + T₁) φ₁ (M.μ₁ • P + x)) (B.second P₀ p p' (t + T₂) φ₂ (M.μ₂ • P - x)) (fourPair u v v' w))) α
+        (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+### `PhyslibColdAtoms.Scattering.PulseSequence.PriceAt.mono`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.PulseSequence.PriceAt.mono {M : PhyslibColdAtoms.Scattering.TwoMasses}
+  {B : PhyslibColdAtoms.Scattering.PulseSequence M}
+  {P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3} {κ c c' : ℝ} (h : B.PriceAt P₀ p p' P x κ c)
+  (hc : c ≤ c') : B.PriceAt P₀ p p' P x κ c'
 ```
 
 Hypotheses:
 
-- `cr : Continuous r`
-- `r0 : ∀ (a : α), 0 ≤ r a`
-- `cr' : Continuous r'`
-- `r0' : ∀ (a : α), 0 ≤ r' a`
-- `hΔ : Continuous Δ`
-- `h₀ : Continuous d₀`
-- `h₁ : Continuous d₁`
+- `h : B.PriceAt P₀ p p' P x κ c`
+- `hc : c ≤ c'`
 
-### `PhyslibColdAtoms.Scattering.continuous_beamPulses`
+### `PhyslibColdAtoms.Scattering.PulseSequence.priceAt_of`
 
-**What the beams do to an atom changes continuously from pair to pair.**
+From the Bell pairs and the biases of the two measurements to the price.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.continuous_beamPulses.{u_1} {α : Type u_1} [TopologicalSpace α]
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggBeams)
-  (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) (t φ : ℝ)
-  {f g : α → PhyslibColdAtoms.Scattering.Space3} (hf : Continuous f) (hg : Continuous g)
-  (i j : Fin 2) :
-  (Continuous fun a =>
-      PhyslibColdAtoms.Scattering.pulses₁ M (B.at M (f a) (g a)) P₀ p p' t φ (f a) (g a) i j) ∧
-    Continuous fun a =>
-      PhyslibColdAtoms.Scattering.pulses₂ M (B.at M (f a) (g a)) P₀ p p' t φ (f a) (g a) i j
+theorem PhyslibColdAtoms.Scattering.PulseSequence.priceAt_of {M : PhyslibColdAtoms.Scattering.TwoMasses}
+  {B : PhyslibColdAtoms.Scattering.PulseSequence M} (L : PhyslibColdAtoms.Scattering.BraggLasers)
+  (hL : B.phase = L.phase₁ + L.phase₂) {P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3} {κ c : ℝ}
+  (hκ : 0 < κ) {βA βB : ℝ} (hβ : (βA + βB) ^ 2 ≤ c)
+  (bA :
+    ∀ (t φ : ℝ),
+      |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₀| ≤ βA ∧
+        |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₁| ≤ βA)
+  (bB :
+    ∀ (t φ : ℝ),
+      |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₀| ≤ βB ∧
+        |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₁| ≤ βB)
+  (point :
+    ∀ (t₁ t₂ : ℝ) (u w : ℂ) (α : ℝ),
+      2 * √2 *
+            ((1 + κ) *
+                (2 *
+                  (PhyslibQuantumMechanics.Bragg.ph α *
+                      ((starRingEnd ℂ)
+                                (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁
+                                  ‖M.μ₁ • P + (p' + x)‖) *
+                              PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁
+                                ‖M.μ₁ • P + (p + x)‖ *
+                            PhyslibQuantumMechanics.Bragg.ph (-(2 * L.phase₁)) *
+                          ((starRingEnd ℂ)
+                                (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂
+                                  ‖M.μ₂ • P - (p' + x)‖) *
+                              PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂
+                                ‖M.μ₂ • P - (p + x)‖ *
+                            PhyslibQuantumMechanics.Bragg.ph (-(2 * L.phase₂))) *
+                        ((starRingEnd ℂ) u * w))).re) -
+              κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+          c * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+        PhyslibQuantumMechanics.Bell.bellS
+          (fun φ₁ φ₂ =>
+            (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₀ *
+                    (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₀ *
+                  ‖u‖ ^ 2 +
+                (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₁ *
+                    (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₁ *
+                  ‖w‖ ^ 2 +
+              2 *
+                ((B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).turn *
+                      (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).turn *
+                    ((starRingEnd ℂ) u * w)).re)
+          α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)) :
+  B.PriceAt P₀ p p' P x κ c
 ```
 
 Hypotheses:
 
-- `hf : Continuous f`
-- `hg : Continuous g`
+- `hL : B.phase = L.phase₁ + L.phase₂`
+- `hκ : 0 < κ`
+- `hβ : (βA + βB) ^ 2 ≤ c`
+- `bA : ∀ (t φ : ℝ), |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₀| ≤ βA ∧ |(B.first P₀ p p' t φ (M.μ₁ • P + x)).bias₁| ≤ βA`
+- `bB : ∀ (t φ : ℝ), |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₀| ≤ βB ∧ |(B.second P₀ p p' t φ (M.μ₂ • P - x)).bias₁| ≤ βB`
+- `point : ∀ (t₁ t₂ : ℝ) (u w : ℂ) (α : ℝ), 2 * √2 * ((1 + κ) * (2 * (PhyslibQuantumMechanics.Bragg.ph α * ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖) * PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖ * PhyslibQuantumMechanics.Bragg.ph (-(2 * L.phase₁)) * ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖) * PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖ * PhyslibQuantumMechanics.Bragg.ph (-(2 * L.phase₂))) * ((starRingEnd ℂ) u * w))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) - c * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤ PhyslibQuantumMechanics.Bell.bellS (fun φ₁ φ₂ => (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₀ * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₀ * ‖u‖ ^ 2 + (B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).bias₁ * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).bias₁ * ‖w‖ ^ 2 + 2 * ((B.first P₀ p p' t₁ φ₁ (M.μ₁ • P + x)).turn * (B.second P₀ p p' t₂ φ₂ (M.μ₂ • P - x)).turn * ((starRingEnd ℂ) u * w)).re) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)`
+
+### `PhyslibColdAtoms.Scattering.doppler_own`
+
+The detunings of the two atoms from their own momenta.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.doppler_own (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) :
+  M.doppler₁ P₀ q 0 (M.μ₁ • P + x) = M.doppler₁ P₀ q P x ∧
+    M.doppler₂ P₀ q 0 (-(M.μ₂ • P - x)) = M.doppler₂ P₀ q P x
+```
+
+### `PhyslibColdAtoms.Scattering.continuous_doppler_own`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_doppler_own (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ q : PhyslibColdAtoms.Scattering.Space3) :
+  (Continuous fun κ => M.doppler₁ P₀ q 0 κ) ∧ Continuous fun κ => M.doppler₂ P₀ q 0 (-κ)
+```
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.sequence`
+
+**Lasers with the same strength everywhere.** All parts of an atom see the same pulses. So the sequence is one matrix for each momentum, and the missed parts may
+interfere with the rest.
+
+```lean
+def PhyslibColdAtoms.Scattering.BraggLasers.sequence (B : PhyslibColdAtoms.Scattering.BraggLasers)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) : PhyslibColdAtoms.Scattering.PulseSequence M
+```
+
+Definition:
+
+```lean
+noncomputable def sequence : PulseSequence M where
+  first P₀ p p' t φ κ := .single (atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) 0 κ) (energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p‖)
+    (energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p'‖) φ)
+  second P₀ p p' t φ κ := .single (atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) 0 (-κ)) (energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p‖)
+    (energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p'‖) φ)
+  phase := B.phase₁ + B.phase₂
+  complete₁ _ _ _ _ _ _ := Branches.single_complete (atomPulses_mem _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
+  complete₂ _ _ _ _ _ _ := Branches.single_complete (atomPulses_mem _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
+  cont₁ P₀ p p' t φ k i j := by
+    have h := continuous_atomPulses (continuous_doppler_own M P₀ (p' - p)).1 (d₀ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p‖)
+      (d₁ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₁)) t ‖κ + p'‖) ((continuous_energyPhase _ _).comp (by fun_prop))
+      ((continuous_energyPhase _ _).comp (by fun_prop)) B.split₁ B.mirror₁ B.phase₁ φ i j
+    fin_cases k <;> simp only [Branches.single, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Matrix.zero_apply] <;> first | exact h | exact continuous_const
+  cont₂ P₀ p p' t φ k i j := by
+    have h := continuous_atomPulses (continuous_doppler_own M P₀ (p' - p)).2 (d₀ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p‖)
+      (d₁ := fun κ : Space3 => energyPhase (M.ħ / (2 * M.m₂)) t ‖κ - p'‖) ((continuous_energyPhase _ _).comp (by fun_prop))
+      ((continuous_energyPhase _ _).comp (by fun_prop)) B.split₂ B.mirror₂ B.phase₂ φ i j
+    fin_cases k <;> simp only [Branches.single, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Matrix.zero_apply] <;> first | exact h | exact continuous_const
+```
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.sequence_priceAt`
+
+What they cost a pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.sequence_priceAt
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ p p' P x : PhyslibColdAtoms.Scattering.Space3) {κ : ℝ} (hκ : 0 < κ) :
+  (B.sequence M).PriceAt P₀ p p' P x κ (PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x)
+```
+
+Hypotheses:
+
+- `hκ : 0 < κ`
 
 ## C. The errors of the pulses in numbers
 
@@ -319,6 +370,24 @@ structure Covers (B : BraggLasers) : Prop where
   tip₂ : B.split₂.tipArea ≤ E.tip₂
 ```
 
+### `PhyslibColdAtoms.Scattering.PulseErrors.pairPrice`
+
+**What pulses with these errors cost a pair** at most, for the total momentum `P` and the offset `x`, as in `pairPrice`.
+
+```lean
+def PhyslibColdAtoms.Scattering.PulseErrors.pairPrice (E : PhyslibColdAtoms.Scattering.PulseErrors)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (κ : ℝ)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def pairPrice (M : TwoMasses) (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
+  pulsePrice κ (|M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch) (E.bias₁ + M.doppler₁ P₀ q P x ^ 2 * E.tip₁)
+    (E.bias₂ + M.doppler₂ P₀ q P x ^ 2 * E.tip₂) (E.miss₁ + |M.doppler₁ P₀ q P x| * E.time₁) (E.miss₂ + |M.doppler₂ P₀ q P x| * E.time₂)
+```
+
 ### `PhyslibColdAtoms.Scattering.PulseErrors.Covers.parts`
 
 The amplitudes that the mirror pulses miss, and the biases of the splitting pulses.
@@ -348,6 +417,23 @@ theorem PhyslibColdAtoms.Scattering.PulseErrors.Covers.cost_le {E : PhyslibColdA
 Hypotheses:
 
 - `h : E.Covers B`
+
+### `PhyslibColdAtoms.Scattering.PulseErrors.Covers.pairPrice_le`
+
+The same for one pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.PulseErrors.Covers.pairPrice_le
+  {E : PhyslibColdAtoms.Scattering.PulseErrors} {B : PhyslibColdAtoms.Scattering.BraggLasers}
+  (hB : E.Covers B) (M : PhyslibColdAtoms.Scattering.TwoMasses) {κ : ℝ} (hκ : 0 < κ)
+  (P₀ q P x : PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ q P x ≤ E.pairPrice M κ P₀ q P x
+```
+
+Hypotheses:
+
+- `hB : E.Covers B`
+- `hκ : 0 < κ`
 
 ### `PhyslibColdAtoms.Scattering.PulseErrors.ofDurations`
 
@@ -413,6 +499,35 @@ Hypotheses:
 - `v : B.split₁.meanSquare ≤ V`
 - `v' : B.split₂.meanSquare ≤ V'`
 
+### `PhyslibColdAtoms.Scattering.PulseErrors.small`
+
+**Small errors**: all errors of the areas, the mean square durations and the mismatch are at most `ε`, and the splitting pulses take at most the time `T`.
+
+```lean
+def PhyslibColdAtoms.Scattering.PulseErrors.small (T ε : ℝ) : PhyslibColdAtoms.Scattering.PulseErrors
+```
+
+Definition:
+
+```lean
+noncomputable def small (T ε : ℝ) : PulseErrors := ofDurations (T := |T|) (G := |ε|) (a₁ := |ε|) (a₂ := |ε|) (a := |ε|) (a' := |ε|) (V₁ := |ε|) (V₂ := |ε|) (V := |ε|)
+  (V' := |ε|) ⟨⟨abs_nonneg _, abs_nonneg _⟩, ⟨abs_nonneg _, abs_nonneg _⟩, abs_nonneg _, abs_nonneg _⟩ ⟨abs_nonneg _, abs_nonneg _⟩
+```
+
+### `PhyslibColdAtoms.Scattering.PulseErrors.small_covers`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.PulseErrors.small_covers {T ε : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
+  {B : PhyslibColdAtoms.Scattering.BraggLasers} (hB : B.split₁.duration ≤ T) (h : B.Within ε) :
+  (PhyslibColdAtoms.Scattering.PulseErrors.small T ε).Covers B
+```
+
+Hypotheses:
+
+- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
+- `hB : B.split₁.duration ≤ T`
+- `h : B.Within ε`
+
 ### `PhyslibColdAtoms.Scattering.BraggLasers.errors`
 
 The errors of four given pulses.
@@ -456,19 +571,15 @@ theorem PhyslibColdAtoms.Scattering.BraggLasers.cost_errors (B : PhyslibColdAtom
 
 ### `PhyslibColdAtoms.Scattering.BraggLasers.exists_cheap_errors`
 
-**Good enough pulses are cheap**, whatever their shapes, with one list of errors for all of them.
+**Small errors are cheap**, whatever the shapes of the pulses, and however long the splitting pulses are.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggLasers.exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F)
   (D0 : 0 ≤ D) :
-  ∃ V₀ > 0,
+  ∃ V₀ ∈ Set.Ioo 0 (3 / 20),
     ∀ (T : ℝ),
-      0 ≤ T →
-        ∃ E,
-          F * E.cost D ≤ ε ∧
-            E.mismatch ^ 2 ≤ ε ∧
-              ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-                B.split₁.duration ≤ T → B.Within V₀ → E.Covers B
+      F * (PhyslibColdAtoms.Scattering.PulseErrors.small T V₀).cost D ≤ ε ∧
+        (PhyslibColdAtoms.Scattering.PulseErrors.small T V₀).mismatch ^ 2 ≤ ε
 ```
 
 Hypotheses:
@@ -495,7 +606,42 @@ Hypotheses:
 - `F0 : 0 ≤ F`
 - `D0 : 0 ≤ D`
 
-## D. Beams that are good enough
+## D. Sequences with small errors
+
+### `PhyslibColdAtoms.Scattering.PulseSequence.Fits`
+
+**The pulses cost at most what the list `E` of errors says**, for every pair with a total momentum in `W` and an offset below `r`. `χ` is their laser phase.
+
+```lean
+structure PhyslibColdAtoms.Scattering.PulseSequence.Fits {M : PhyslibColdAtoms.Scattering.TwoMasses}
+  (B : PhyslibColdAtoms.Scattering.PulseSequence M) (E : PhyslibColdAtoms.Scattering.PulseErrors)
+  (χ : ℝ) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (W : Set PhyslibColdAtoms.Scattering.Space3) (r : ℝ) : Prop
+```
+
+Definition:
+
+```lean
+structure Fits {M : TwoMasses} (B : PulseSequence M) (E : PulseErrors) (χ : ℝ) (P₀ p p' : Space3) (W : Set Space3) (r : ℝ) : Prop where
+  phase : B.phase = χ
+  price : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → ∀ κ > (0 : ℝ), B.PriceAt P₀ p p' P x κ (E.pairPrice M κ P₀ (p' - p) P x)
+```
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.fits`
+
+**Lasers with the same strength everywhere** cost at most what their errors say.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.fits {B : PhyslibColdAtoms.Scattering.BraggLasers}
+  {E : PhyslibColdAtoms.Scattering.PulseErrors} (h : E.Covers B)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (W : Set PhyslibColdAtoms.Scattering.Space3) (r : ℝ) :
+  (B.sequence M).Fits E (B.phase₁ + B.phase₂) P₀ p p' W r
+```
+
+Hypotheses:
+
+- `h : E.Covers B`
 
 ### `PhyslibColdAtoms.Scattering.BraggLasers.Regular`
 
@@ -519,43 +665,266 @@ structure BraggLasers.Regular (B : BraggLasers) (a a₁ a₂ V V₁ V₂ : ℝ) 
   mirror₂_short : B.mirror₂.meanSquare ≤ V₂
 ```
 
-### `PhyslibColdAtoms.Scattering.BraggBeams.Fits`
+### `PhyslibColdAtoms.Scattering.BraggLasers.Regular.covers`
 
-**Beams with errors of at most `E`** for every pair with a total momentum in `W` and an offset below `r`. `χ` is their laser phase.
+Their errors in the list of `PulseErrors.ofDurations`, for areas that are right within a tenth.
 
 ```lean
-structure PhyslibColdAtoms.Scattering.BraggBeams.Fits (B : PhyslibColdAtoms.Scattering.BraggBeams)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (E : PhyslibColdAtoms.Scattering.PulseErrors) (χ : ℝ)
-  (W : Set PhyslibColdAtoms.Scattering.Space3) (r : ℝ) : Prop
+theorem PhyslibColdAtoms.Scattering.BraggLasers.Regular.covers {B : PhyslibColdAtoms.Scattering.BraggLasers}
+  {a a₁ a₂ V V₁ V₂ u : ℝ} (h : B.Regular a a₁ a₂ V V₁ V₂) (hu : B.split₁.duration ≤ u)
+  (hn : (0 ≤ u ∧ 0 ≤ 0) ∧ (0 ≤ a₁ ∧ 0 ≤ a₂) ∧ 0 ≤ a ∧ 0 ≤ a) (hV : 0 ≤ V ∧ 0 ≤ V) (ha : a ≤ 3 / 20)
+  (ha₁ : a₁ ≤ 3 / 10) (ha₂ : a₂ ≤ 3 / 10) :
+  (PhyslibColdAtoms.Scattering.PulseErrors.ofDurations hn hV).Covers B
+```
+
+Hypotheses:
+
+- `h : B.Regular a a₁ a₂ V V₁ V₂`
+- `hu : B.split₁.duration ≤ u`
+- `hn : (0 ≤ u ∧ 0 ≤ 0) ∧ (0 ≤ a₁ ∧ 0 ≤ a₂) ∧ 0 ≤ a ∧ 0 ≤ a`
+- `hV : 0 ≤ V ∧ 0 ≤ V`
+- `ha : a ≤ 3 / 20`
+- `ha₁ : a₁ ≤ 3 / 10`
+- `ha₂ : a₂ ≤ 3 / 10`
+
+## E. Beams with a profile
+
+### `PhyslibColdAtoms.Scattering.BraggBeams`
+
+**Four laser pulses with a profile each.** The place of an atom in a beam is its mean momentum since the collision, times the time and over the mass. So the
+profiles are functions of this mean momentum: the pulses of the first and of the second atom.
+
+```lean
+structure PhyslibColdAtoms.Scattering.BraggBeams : Type
 ```
 
 Definition:
 
 ```lean
-structure Fits (B : BraggBeams) (M : TwoMasses) (E : PulseErrors) (χ : ℝ) (W : Set Space3) (r : ℝ) : Prop where
-  phase : B.phase = χ
-  covers : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → E.Covers (B.at M P x)
+structure BraggBeams where
+  lasers : BraggLasers
+  split₁ : BeamProfile
+  split₂ : BeamProfile
+  mirror₁ : BeamProfile
+  mirror₂ : BeamProfile
 ```
 
-### `PhyslibColdAtoms.Scattering.BraggBeams.Good`
+### `PhyslibColdAtoms.Scattering.BraggBeams.seen`
 
-**Beams that are good enough within `ε`** for every pair with a total momentum in `W` and an offset below `r`. The splitting pulses take at most
-the time `u`, and `χ` is the laser phase.
+The pulses with the strengths at the places `a₁`, `a₂` of the splitting pulses and `c₁`, `c₂` of the mirror pulses.
 
 ```lean
-structure PhyslibColdAtoms.Scattering.BraggBeams.Good (B : PhyslibColdAtoms.Scattering.BraggBeams)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (ε u χ : ℝ)
-  (W : Set PhyslibColdAtoms.Scattering.Space3) (r : ℝ) : Prop
+def PhyslibColdAtoms.Scattering.BraggBeams.seen (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (a₁ a₂ c₁ c₂ : PhyslibColdAtoms.Scattering.Space3) : PhyslibColdAtoms.Scattering.BraggLasers
 ```
 
 Definition:
 
 ```lean
-structure Good (B : BraggBeams) (M : TwoMasses) (ε u χ : ℝ) (W : Set Space3) (r : ℝ) : Prop where
-  phase : B.phase = χ
-  duration : B.lasers.split₁.duration ≤ u
-  within : ∀ P ∈ W, ∀ x : Space3, ‖x‖ < r → (B.at M P x).Within ε
+def seen (B : BraggBeams) (a₁ a₂ c₁ c₂ : Space3) : BraggLasers :=
+  B.lasers.scale (B.split₁.nonneg a₁) (B.split₂.nonneg a₂) (B.mirror₁.nonneg c₁) (B.mirror₂.nonneg c₂)
 ```
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.atom`
+
+What a beam pair does to one atom with the momentum `κ + p` or `κ + p'`. When the mirror pulse comes, the atom is at the place of its momentum. When the splitting
+pulse comes, the moved parts have had one momentum for half of the time and the other one for the other half, and the missed parts are still at the place of their
+momentum.
+
+```lean
+def PhyslibColdAtoms.Scattering.BraggBeams.atom (S S' : PhyslibQuantumMechanics.Bragg.PulseShape)
+  (r r' : PhyslibColdAtoms.Scattering.BeamProfile) (χ c : ℝ)
+  (Δ : PhyslibColdAtoms.Scattering.Space3 → ℝ) (p p' : PhyslibColdAtoms.Scattering.Space3) (t φ : ℝ)
+  (κ : PhyslibColdAtoms.Scattering.Space3) : PhyslibColdAtoms.Scattering.Branches
+```
+
+Definition:
+
+```lean
+noncomputable def atom (S S' : PulseShape) (r r' : BeamProfile) (χ c : ℝ) (Δ : Space3 → ℝ) (p p' : Space3) (t φ : ℝ) (κ : Space3) : Branches :=
+  pathPulses (S.scale (r.nonneg (κ + (1 / 2 : ℝ) • (p + p')))) (S.scale (r.nonneg (κ + p))) (S.scale (r.nonneg (κ + p'))) (S'.scale (r'.nonneg (κ + p)))
+    (S'.scale (r'.nonneg (κ + p'))) χ (Δ κ) (energyPhase c t ‖κ + p‖) (energyPhase c t ‖κ + p'‖) φ
+```
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.continuous_atom`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.continuous_atom
+  (S S' : PhyslibQuantumMechanics.Bragg.PulseShape) (r r' : PhyslibColdAtoms.Scattering.BeamProfile)
+  (χ c : ℝ) {Δ : PhyslibColdAtoms.Scattering.Space3 → ℝ} (hΔ : Continuous Δ)
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (t φ : ℝ) (k : Fin 3) (i j : Fin 2) :
+  Continuous fun κ => PhyslibColdAtoms.Scattering.BraggBeams.atom S S' r r' χ c Δ p p' t φ κ k i j
+```
+
+Hypotheses:
+
+- `hΔ : Continuous Δ`
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.sequence`
+
+**The sequence of pulses of beams with a profile.** Each path of an atom sees the strength at its own place, and the missed parts are far from the rest when the
+splitting pulse comes.
+
+```lean
+def PhyslibColdAtoms.Scattering.BraggBeams.sequence (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) : PhyslibColdAtoms.Scattering.PulseSequence M
+```
+
+Definition:
+
+```lean
+noncomputable def sequence : PulseSequence M where
+  first P₀ p p' t φ κ := atom B.lasers.split₁ B.lasers.mirror₁ B.split₁ B.mirror₁ B.lasers.phase₁ (M.ħ / (2 * M.m₁)) (M.doppler₁ P₀ (p' - p) 0) p p' t φ κ
+  second P₀ p p' t φ κ := atom B.lasers.split₂ B.lasers.mirror₂ B.split₂ B.mirror₂ B.lasers.phase₂ (M.ħ / (2 * M.m₂)) (fun κ => M.doppler₂ P₀ (p' - p) 0 (-κ))
+    (-p) (-p') t φ κ
+  phase := B.lasers.phase₁ + B.lasers.phase₂
+  complete₁ _ _ _ _ _ _ := pathPulses_complete _ _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _
+  complete₂ _ _ _ _ _ _ := pathPulses_complete _ _ _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _
+  cont₁ P₀ p p' _ _ _ _ _ := continuous_atom _ _ _ _ _ _ (continuous_doppler_own M P₀ (p' - p)).1 _ _ _ _ _ _ _
+  cont₂ P₀ p p' _ _ _ _ _ := continuous_atom _ _ _ _ _ _ (continuous_doppler_own M P₀ (p' - p)).2 _ _ _ _ _ _ _
+```
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.sequence_first`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.sequence_first (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) :
+  (B.sequence M).first P₀ p p' t φ κ =
+    PhyslibColdAtoms.Scattering.BraggBeams.atom B.lasers.split₁ B.lasers.mirror₁ B.split₁ B.mirror₁
+      B.lasers.phase₁ (M.ħ / (2 * M.m₁)) (M.doppler₁ P₀ (p' - p) 0) p p' t φ κ
+```
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.sequence_second`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.sequence_second (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) :
+  (B.sequence M).second P₀ p p' t φ κ =
+    PhyslibColdAtoms.Scattering.BraggBeams.atom B.lasers.split₂ B.lasers.mirror₂ B.split₂ B.mirror₂
+      B.lasers.phase₂ (M.ħ / (2 * M.m₂)) (fun κ => M.doppler₂ P₀ (p' - p) 0 (-κ)) (-p) (-p') t φ κ
+```
+
+### `PhyslibColdAtoms.Scattering.places`
+
+The three places of an atom with the momentum `κ + p` or `κ + p'`: those of its two paths, and the one where they meet.
+
+```lean
+def PhyslibColdAtoms.Scattering.places (κ p p' : PhyslibColdAtoms.Scattering.Space3) :
+  Set PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def places (κ p p' : Space3) : Set Space3 := {κ + p, κ + p', κ + (1 / 2 : ℝ) • (p + p')}
+```
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.Covered`
+
+**The errors of the pulses are at most `E`** for a first atom with its places in `K₁` and a second one with its places in `K₂`. The amplitude that a mirror pulse misses
+and half the difference of the areas at two places are at most `miss₁` and `miss₂` together.
+
+```lean
+structure PhyslibColdAtoms.Scattering.BraggBeams.Covered (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (E : PhyslibColdAtoms.Scattering.PulseErrors) (K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3) :
+  Prop
+```
+
+Definition:
+
+```lean
+structure BraggBeams.Covered (B : BraggBeams) (E : PulseErrors) (K₁ K₂ : Set Space3) : Prop where
+  seen : ∀ a₁ ∈ K₁, ∀ a₂ ∈ K₂, ∀ c₁ ∈ K₁, ∀ c₂ ∈ K₂, E.Covers (B.seen a₁ a₂ c₁ c₂)
+  gap₁ : ∀ c ∈ K₁, ∀ c' ∈ K₁, ∀ d ∈ K₁, |Real.cos (B.mirror₁.strength d * B.lasers.mirror₁.area / 2)| +
+    |B.mirror₁.strength c - B.mirror₁.strength c'| * B.lasers.mirror₁.area / 2 ≤ E.miss₁
+  gap₂ : ∀ c ∈ K₂, ∀ c' ∈ K₂, ∀ d ∈ K₂, |Real.cos (B.mirror₂.strength d * B.lasers.mirror₂.area / 2)| +
+    |B.mirror₂.strength c - B.mirror₂.strength c'| * B.lasers.mirror₂.area / 2 ≤ E.miss₂
+```
+
+### `PhyslibColdAtoms.Scattering.path_price`
+
+The numbers of `BraggBeams.fits`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.path_price {κ θ Θ b b' β β' a a' : ℝ} (hκ : 0 < κ) (h0 : 0 ≤ θ)
+  (hθ : θ ≤ Θ) (hb : |b| ≤ β) (hb' : |b'| ≤ β') :
+  2 * √2 * (a ^ 2 + a' ^ 2) + (β ^ 2 + β' ^ 2) +
+        2 * √2 * ((b ^ 2 + b' ^ 2) / 2 + θ ^ 2 / 2 + θ ^ 2 / (2 * κ)) ≤
+      PhyslibColdAtoms.Scattering.pulsePrice κ Θ β β' a a' ∧
+    (β + β') ^ 2 ≤ PhyslibColdAtoms.Scattering.pulsePrice κ Θ β β' a a'
+```
+
+Hypotheses:
+
+- `hκ : 0 < κ`
+- `h0 : 0 ≤ θ`
+- `hθ : θ ≤ Θ`
+- `hb : |b| ≤ β`
+- `hb' : |b'| ≤ β'`
+
+### `PhyslibColdAtoms.Scattering.atom_facts`
+
+What the beams do to one atom.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.atom_facts {S S' : PhyslibQuantumMechanics.Bragg.PulseShape}
+  {r r' : PhyslibColdAtoms.Scattering.BeamProfile} (hS' : S'.IsSymmetric) {χ c Δ : ℝ}
+  {p p' κ : PhyslibColdAtoms.Scattering.Space3} {η τ b J : ℝ}
+  (hη :
+    ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p',
+      ∀ x' ∈ PhyslibColdAtoms.Scattering.places κ p p',
+        ∀ y ∈ PhyslibColdAtoms.Scattering.places κ p p',
+          |Real.cos (r'.strength y * S'.area / 2)| +
+              |r'.strength x - r'.strength x'| * S'.area / 2 ≤
+            η)
+  (hτ : ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p', (S'.scale ⋯).missTime ≤ τ)
+  (hb :
+    ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p',
+      PhyslibColdAtoms.Scattering.splitBias (S.scale ⋯) Δ ≤ b + Δ ^ 2 * J)
+  (t φ : ℝ) {Δ' : PhyslibColdAtoms.Scattering.Space3 → ℝ} (hΔ : Δ' κ = Δ) :
+  (|(PhyslibColdAtoms.Scattering.BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).bias₀| ≤
+        b + Δ ^ 2 * J ∧
+      |(PhyslibColdAtoms.Scattering.BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).bias₁| ≤
+        b + Δ ^ 2 * J) ∧
+    ‖(PhyslibColdAtoms.Scattering.BraggBeams.atom S S' r r' χ c Δ' p p' t φ κ).turn -
+          Complex.I * PhyslibQuantumMechanics.Bragg.ph φ * (starRingEnd ℂ) ((S.scale ⋯).turn Δ) *
+            ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase c t ‖κ + p'‖) *
+                PhyslibColdAtoms.Scattering.energyPhase c t ‖κ + p‖ *
+              PhyslibQuantumMechanics.Bragg.ph (-(2 * χ)))‖ ≤
+      (η + |Δ| * τ) ^ 2
+```
+
+Hypotheses:
+
+- `hS' : S'.IsSymmetric`
+- `hη : ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p', ∀ x' ∈ PhyslibColdAtoms.Scattering.places κ p p', ∀ y ∈ PhyslibColdAtoms.Scattering.places κ p p', |Real.cos (r'.strength y * S'.area / 2)| + |r'.strength x - r'.strength x'| * S'.area / 2 ≤ η`
+- `hτ : ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p', (S'.scale ⋯).missTime ≤ τ`
+- `hb : ∀ x ∈ PhyslibColdAtoms.Scattering.places κ p p', PhyslibColdAtoms.Scattering.splitBias (S.scale ⋯) Δ ≤ b + Δ ^ 2 * J`
+- `hΔ : Δ' κ = Δ`
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.fits`
+
+**Beams with a profile cost at most what their errors at the places of the atoms say**, although the two paths of an atom see different strengths.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.fits {B : PhyslibColdAtoms.Scattering.BraggBeams}
+  {E : PhyslibColdAtoms.Scattering.PulseErrors} (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {P₀ p p' : PhyslibColdAtoms.Scattering.Space3} {W : Set PhyslibColdAtoms.Scattering.Space3}
+  {r : ℝ}
+  (h :
+    ∀ P ∈ W,
+      ∀ (x : PhyslibColdAtoms.Scattering.Space3),
+        ‖x‖ < r →
+          B.Covered E (PhyslibColdAtoms.Scattering.places (M.μ₁ • P + x) p p')
+            (PhyslibColdAtoms.Scattering.places (M.μ₂ • P - x) (-p) (-p'))) :
+  (B.sequence M).Fits E (B.lasers.phase₁ + B.lasers.phase₂) P₀ p p' W r
+```
+
+Hypotheses:
+
+- `h : ∀ P ∈ W, ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → B.Covered E (PhyslibColdAtoms.Scattering.places (M.μ₁ • P + x) p p') (PhyslibColdAtoms.Scattering.places (M.μ₂ • P - x) (-p) (-p'))`
 
 ### `PhyslibColdAtoms.Scattering.BraggBeams.Exact`
 
@@ -579,65 +948,91 @@ structure Exact (B : BraggLasers) (ε : ℝ) : Prop where
   mirror₂_short : B.mirror₂.meanSquare < ε
 ```
 
-### `PhyslibColdAtoms.Scattering.BraggBeams.within_of_strength`
+### `PhyslibColdAtoms.Scattering.BraggBeams.covered_of_strength`
 
-**Strengths that are right within a small part `e`** where the two atoms are make good enough pulses for this pair.
+**Strengths that are right within a small part `e`** at all places of the two atoms make small errors.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.BraggBeams.within_of_strength
-  {B : PhyslibColdAtoms.Scattering.BraggBeams} {ε e : ℝ}
-  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers ε) (he : 4 * e < ε) (he1 : e < 1)
-  {κ₁ κ₂ : PhyslibColdAtoms.Scattering.Space3} (e₁ : |B.split₁.strength κ₁ - 1| ≤ e)
-  (e₂ : |B.split₂.strength κ₂ - 1| ≤ e) (e₁' : |B.mirror₁.strength κ₁ - 1| ≤ e)
-  (e₂' : |B.mirror₂.strength κ₂ - 1| ≤ e) : (B.seen κ₁ κ₂).Within ε
+theorem PhyslibColdAtoms.Scattering.BraggBeams.covered_of_strength
+  {B : PhyslibColdAtoms.Scattering.BraggBeams} {ε e T : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
+  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers ε) (hT : B.lasers.split₁.duration ≤ T)
+  (he : 12 * e < ε) {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3}
+  (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e) (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e)
+  (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
+  (s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e) :
+  B.Covered (PhyslibColdAtoms.Scattering.PulseErrors.small T ε) K₁ K₂
 ```
 
 Hypotheses:
 
+- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
 - `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers ε`
-- `he : 4 * e < ε`
-- `he1 : e < 1`
-- `e₁ : |B.split₁.strength κ₁ - 1| ≤ e`
-- `e₂ : |B.split₂.strength κ₂ - 1| ≤ e`
-- `e₁' : |B.mirror₁.strength κ₁ - 1| ≤ e`
-- `e₂' : |B.mirror₂.strength κ₂ - 1| ≤ e`
+- `hT : B.lasers.split₁.duration ≤ T`
+- `he : 12 * e < ε`
+- `s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e`
+- `s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e`
+- `s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e`
+- `s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e`
 
 ### `PhyslibColdAtoms.Scattering.BraggBeams.gaussian`
 
-Four Gaussian beams with the width `b`, with their middles at the mean momenta of the atoms for the mean total momentum `P₀`.
+Four Gaussian beams with the width `b`. For a pair with the mean total momentum `P₀` the two paths of each atom pass at the same distance from the middle, and meet in it.
 
 ```lean
 def PhyslibColdAtoms.Scattering.BraggBeams.gaussian (B : PhyslibColdAtoms.Scattering.BraggLasers)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ : PhyslibColdAtoms.Scattering.Space3) (b : ℝ) :
-  PhyslibColdAtoms.Scattering.BraggBeams
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (b : ℝ) : PhyslibColdAtoms.Scattering.BraggBeams
 ```
 
 Definition:
 
 ```lean
-noncomputable def gaussian (B : BraggLasers) (M : TwoMasses) (P₀ : Space3) (b : ℝ) : BraggBeams :=
-  ⟨B, .gaussian (M.μ₁ • P₀) b, .gaussian (M.μ₂ • P₀) b, .gaussian (M.μ₁ • P₀) b, .gaussian (M.μ₂ • P₀) b⟩
+noncomputable def gaussian (B : BraggLasers) (M : TwoMasses) (P₀ p p' : Space3) (b : ℝ) : BraggBeams :=
+  ⟨B, .gaussian (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')) b, .gaussian (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')) b, .gaussian (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')) b,
+    .gaussian (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')) b⟩
 ```
 
-### `PhyslibColdAtoms.Scattering.BraggBeams.within_gaussian`
+### `PhyslibColdAtoms.Scattering.BraggBeams.norm_places_le`
 
-**Gaussian beams that are much wider than the spread of the atoms are good enough** for every pair in the window.
+How far the places of an atom are from the middle of the beam.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.BraggBeams.within_gaussian {B : PhyslibColdAtoms.Scattering.BraggLasers}
-  {ε w r b : ℝ} (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε) (hb : 0 < b)
-  (h1 : (w + r) ^ 2 < b ^ 2) (h4 : 4 * (w + r) ^ 2 < ε * b ^ 2)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) {P₀ P x : PhyslibColdAtoms.Scattering.Space3}
-  (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
-  ((PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ b).at M P x).Within ε
+theorem PhyslibColdAtoms.Scattering.BraggBeams.norm_places_le
+  {y κ₀ p p' κ : PhyslibColdAtoms.Scattering.Space3} {R : ℝ} (hy : ‖y - κ₀‖ ≤ R)
+  (hκ : κ ∈ PhyslibColdAtoms.Scattering.places y p p') :
+  ‖κ - (κ₀ + (1 / 2) • (p + p'))‖ ≤ R + ‖p' - p‖ / 2
 ```
 
 Hypotheses:
 
+- `hy : ‖y - κ₀‖ ≤ R`
+- `hκ : κ ∈ PhyslibColdAtoms.Scattering.places y p p'`
+
+### `PhyslibColdAtoms.Scattering.BraggBeams.covered_gaussian`
+
+**Gaussian beams that are much wider than the distance between the two paths and the spread of the atoms** make small errors for every pair in the window. The radius
+`w + r + |p' - p|/2` holds all places.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.covered_gaussian
+  {B : PhyslibColdAtoms.Scattering.BraggLasers} {ε w r b T : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
+  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε) (hT : B.split₁.duration ≤ T)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) {P₀ p p' : PhyslibColdAtoms.Scattering.Space3}
+  (hb : 0 < b) (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2)
+  {P x : PhyslibColdAtoms.Scattering.Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
+  (PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ p p' b).Covered
+    (PhyslibColdAtoms.Scattering.PulseErrors.small T ε)
+    (PhyslibColdAtoms.Scattering.places (M.μ₁ • P + x) p p')
+    (PhyslibColdAtoms.Scattering.places (M.μ₂ • P - x) (-p) (-p'))
+```
+
+Hypotheses:
+
+- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
 - `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε`
+- `hT : B.split₁.duration ≤ T`
 - `hb : 0 < b`
-- `h1 : (w + r) ^ 2 < b ^ 2`
-- `h4 : 4 * (w + r) ^ 2 < ε * b ^ 2`
+- `h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2`
 - `hP : P ∈ Metric.ball P₀ w`
 - `hx : ‖x‖ < r`
 
@@ -647,19 +1042,21 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggBeams.exists_wide_enough
-  {B : PhyslibColdAtoms.Scattering.BraggLasers} {ε : ℝ}
-  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε) (hε : 0 < ε)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ : PhyslibColdAtoms.Scattering.Space3) {w r : ℝ}
-  (hw : 0 < w) (hr : 0 < r) :
+  {B : PhyslibColdAtoms.Scattering.BraggLasers} {ε T : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
+  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε) (hT : B.split₁.duration ≤ T)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  {w r : ℝ} (hw : 0 < w) (hr : 0 < r) :
   ∃ b₀ > 0,
     ∀ b > b₀,
-      (PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ b).Good M ε B.split₁.duration
-        (B.phase₁ + B.phase₂) (Metric.ball P₀ w) r
+      ((PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ p p' b).sequence M).Fits
+        (PhyslibColdAtoms.Scattering.PulseErrors.small T ε) (B.phase₁ + B.phase₂) P₀ p p'
+        (Metric.ball P₀ w) r
 ```
 
 Hypotheses:
 
+- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
 - `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε`
-- `hε : 0 < ε`
+- `hT : B.split₁.duration ≤ T`
 - `hw : 0 < w`
 - `hr : 0 < r`

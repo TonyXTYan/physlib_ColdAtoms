@@ -52,17 +52,15 @@ theorem PhyslibColdAtoms.Scattering.exists_pairPrice_le (M : PhyslibColdAtoms.Sc
   ∃ r > 0,
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
       ‖x‖ < r →
-        ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-          E.Covers B →
-            PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ q P x ≤
-              3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
-                    17 *
-                      ((E.miss₁ + |M.centreShift P₀ q P| * E.time₁) ^ 2 +
-                        (E.miss₂ + |M.centreShift P₀ q P| * E.time₂) ^ 2) +
-                  7 *
-                    ((E.bias₁ + M.centreShift P₀ q P ^ 2 * E.tip₁) ^ 2 +
-                      (E.bias₂ + M.centreShift P₀ q P ^ 2 * E.tip₂) ^ 2) +
-                ε
+        E.pairPrice M κ P₀ q P x ≤
+          3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
+                17 *
+                  ((E.miss₁ + |M.centreShift P₀ q P| * E.time₁) ^ 2 +
+                    (E.miss₂ + |M.centreShift P₀ q P| * E.time₂) ^ 2) +
+              7 *
+                ((E.bias₁ + M.centreShift P₀ q P ^ 2 * E.tip₁) ^ 2 +
+                  (E.bias₂ + M.centreShift P₀ q P ^ 2 * E.tip₂) ^ 2) +
+            ε
 ```
 
 Hypotheses:
