@@ -2,7 +2,8 @@
 
 Machine-checked proofs of textbook cold atom physics, in Lean 4: harmonic traps, the ideal Bose gas and
 its condensation, interacting condensates, collisions of two atoms of the same or of different species,
-time of flight, and the methods by which such gases are simulated.
+time of flight, the correlations of released gases and collision halos, and the methods by which such gases
+are simulated.
 
 Every declaration is checked by Lean, with no `sorry` and no added axioms: `scripts/CheckAxioms.lean`
 goes through the whole library and fails unless it uses only `propext`, `Classical.choice` and
@@ -42,6 +43,8 @@ plain text.
   limits of feedback cooling with a noisy detector, and of feedback with a delay.
 - **[Time of flight](#time-of-flight).** Free expansion, the far field, the expansion of a condensate and
   the inversion of its aspect ratio.
+- **[Correlations](#correlations).** Hanbury Brown and Twiss: `g⁽²⁾ = 1 ± |g⁽¹⁾|²` of a gas released from a
+  trap, exact at any temperature and time; the back-to-back and collinear peaks of a collision halo at any gain.
 - **[Simulation methods](#simulation-methods).** What the standard numerical methods keep exactly, and how
   large their errors are.
 - **[Atoms exchanged with a classical field](#atoms-exchanged-with-a-classical-field)** and
@@ -71,6 +74,8 @@ and are **not** proved here:
   for each potential.
 - **Bell tests.** One pair per trial and ideal pulses, except in the rows that treat extra pairs, loss,
   whole trials and detuned or real pulses.
+- **Correlations.** No interactions once the atoms are released, equilibrium with no condensate for the
+  trapped gas, a Gaussian pair wave function for the halo, and a detector with perfect resolution.
 - **The classical field.** That it describes a Bose gas is a hypothesis, and the finite-temperature section
   starts from the Fokker-Planck equation, not from the noisy equation.
 - **Numerical methods.** They are mathematical objects with exact arithmetic. Nothing here says that a given
@@ -108,7 +113,7 @@ import PhyslibColdAtoms.BoseGas.CriticalTemperature
 
 It builds on [TonyXTYan/physlib](https://github.com/TonyXTYan/physlib), a fork of
 leanprover-community/physlib, pinned to commit `9e41c32`, and on
-[physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), pinned to `260a124`. Lake
+[physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), pinned to `399f56f`. Lake
 fetches both.
 
 ## All results
@@ -363,6 +368,24 @@ How a cloud expands and falls once its trap is switched off (`TimeOfFlight/`).
 | **Quantum pressure, size**: for a condensate released from its ground state, the mean square along each axis is that of the scaling solution up to the fraction `(2 + √5 L)²(𝓔/𝓔_TF - 1)`, with `L ≤ √6·√(b - 1)` in any trap and `L ≤ √6(π/2)ω_max/ω_min` **at all times** | `meanSquare_released`, `meanSquare_released_early`, `meanSquare_released_uniform` (`QuantumPressure`) | proved; hypotheses: the ground state and the solution `ψ` exist, smooth and falling off as above. The numbers are not optimal |
 | **Quantum pressure, aspect ratio**: the ratio of the mean squares follows the scaling solution at all times up to a factor that tends to one as `Na/a_ho → ∞` in a fixed trap, uniformly in time, so for large `Na/a_ho` the true aspect ratio inverts as well | `aspectRatio_released`, `tendsto_meanSquare`, `aspectRatio_inverts` (`QuantumPressure`) | proved; same hypotheses; that it crosses one only once is proved for the scaling solution, not for `ψ` |
 | Without a trap `Ẇᵢ = 2Sᵢ` and `mṠᵢ = 2Tᵢ + I` for the mean square `Wᵢ`, the outward current `Sᵢ`, the kinetic energy `Tᵢ` along an axis and the interaction energy `I`; in the trap the ground state has `2Tᵢ + I = mωᵢ²Wᵢ` and `Sᵢ = 0` | `hasDerivAt_meanSquare`, `hasDerivAt_outflow` (`Virial`), `axis_virial`, `axis_rest` (`Condensate/AxisVirial`) | proved; same hypotheses |
+
+</details>
+
+### Correlations
+
+How the counts of two atoms are correlated (`Correlations/`). Wick's theorem and the states come from
+[physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics).
+
+<details>
+<summary><b>Show the results</b></summary>
+
+| Result | Lean | Status |
+|---|---|---|
+| **Hanbury Brown and Twiss for a released gas**: at time `t` after a harmonic trap in `d` dimensions is switched off, `g⁽²⁾(x, y) = 1 + \|g⁽¹⁾\|²` for bosons and `1 - \|g⁽¹⁾\|²` for fermions, with `\|g⁽¹⁾\|²` that of the trapped gas at the places stretched to `x` and `y`; the sum over all levels is a sum of Gaussians, one for each number of atoms that swap places | `tendsto_g2_released_bose`, `tendsto_g2_released_fermi`, `norm_sq_g1_released`, `hasSum_occ_wave`, `conj_released_mul`, `coherence_self` (`TrappedGas`) | proved at any temperature, fugacity `0 < z < 1` and time; no interactions, both atoms at the same time; all levels as a limit |
+| **The correlation length**: for a dilute gas, and for Boltzmann weights exactly, `\|g⁽¹⁾\|² = exp(-∑ (xᵢ-yᵢ)²/Lᵢ²)` with `L² = (1 + ω²t²)(ħ/mω) sinh(ħω/k_BT) = (ħt/ms)²(1 + 1/ω²t²)cosh²(ħω/2k_BT)` and `s` the size of the cloud in the trap, so `L ≥ ħt/ms` always | `tendsto_released_coherence`, `norm_sq_g1_classical`, `sourceDensity`, `hbtLength_sq`, `le_hbtLength` (`TrappedGas`) | proved |
+| **The two peaks of a collision halo at any gain**: pairs with a Gaussian wave function `ψ(q, q')`, whose Schmidt modes are Hermite functions, are in a paired state with infinitely many modes; between the sides `g⁽²⁾ = 1 + M²/(ρρ')` (back to back), on one side `g⁽²⁾ = 1 + \|g⁽¹⁾\|²` (collinear), `2` at one point | `pairWave_eq`, `hasSum_schmidt`, `exists_halo`, `tendsto_g2_backToBack`, `tendsto_g2_collinear`, `collinear_self` (`HaloPeaks`) | proved for a gain `0 < g < 1`; condensates not used up, no collisions afterwards |
+| **Their widths for a weak source**: back to back `M² ∝ exp(-(q+q')²/2σ_b² - (q-q')²/2σ_r²)`, collinear `\|g⁽¹⁾\|² = exp(-(q-q')²/2w²)` with `w² = 2σ_b²(1 + σ_b²/σ_r²)/(1 - σ_b²/σ_r²)²`: the collinear peak is wider by at least `√2`, and by exactly that for `σ_r ≫ σ_b` | `tendsto_backToBack_weak`, `tendsto_collinear_weak`, `two_mul_sq_le_collinearWidth_sq`, `tendsto_collinearWidth_sq` (`HaloPeaks`) | proved |
+| **The halo breaks the bound for classical intensities**: `⟨I_AI_B⟩² ≤ ⟨I_A²⟩⟨I_B²⟩` for all random intensities, but at the partner's place `q' = -q` the halo has `G_AB² > G_AA G_BB` at every gain | `classical_bound`, `dens_mul_dens_lt_partner`, `halo_breaks_classical_bound` (`HaloPeaks`) | proved |
 
 </details>
 

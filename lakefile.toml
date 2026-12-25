@@ -12,7 +12,7 @@ rev = "9e41c325e7102c87ca15c8f293f622672c34a3e3"
 [[require]]
 name = "PhyslibQuantumMechanics"
 git = "https://github.com/TonyXTYan/physlib_QuantumMechanics"
-rev = "9bca3fe08201d698e6c2fe2003cd9fd3906d22c9"
+rev = "399f56f877a29a1b41603e723c847e198e454a44"
 
 [[lean_lib]]
 name = "PhyslibColdAtoms"
