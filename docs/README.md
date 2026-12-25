@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2795 theorems and 595 definitions (with structures and instances) in
-159 files.
+2856 theorems and 608 definitions (with structures and instances) in
+163 files.
 
 **How to find something**
 
@@ -112,6 +112,7 @@ they are out of date.
 
 `Scattering/`
 
+- [Collisions of every square-integrable packet](PhyslibColdAtoms/Scattering/AllPackets.md): `PhyslibColdAtoms.Scattering.AllPackets`, 20 theorems, 4 definitions
 - [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
 - [No atoms are lost in the collision](PhyslibColdAtoms/Scattering/AtomsConserved.md): `PhyslibColdAtoms.Scattering.AtomsConserved`, 9 theorems, 0 definitions
 - [A solution of the equation solves it on average](PhyslibColdAtoms/Scattering/AverageByParts.md): `PhyslibColdAtoms.Scattering.AverageByParts`, 2 theorems, 0 definitions
@@ -122,13 +123,14 @@ they are out of date.
 - [The number of atoms is the same at every time of a collision](PhyslibColdAtoms/Scattering/CountAtAllTimes.md): `PhyslibColdAtoms.Scattering.CountAtAllTimes`, 17 theorems, 2 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
-- [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 4 theorems, 0 definitions
+- [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 6 theorems, 0 definitions
 - [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
 - [Many energies at late times](PhyslibColdAtoms/Scattering/EnergyAverage.md): `PhyslibColdAtoms.Scattering.EnergyAverage`, 3 theorems, 1 definition
 - [The partial waves as functions of the energy](PhyslibColdAtoms/Scattering/EnergyRange.md): `PhyslibColdAtoms.Scattering.EnergyRange`, 9 theorems, 0 definitions
 - [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions
 - [How large a free wave can be](PhyslibColdAtoms/Scattering/FreeEnvelope.md): `PhyslibColdAtoms.Scattering.FreeEnvelope`, 17 theorems, 3 definitions
 - [The free waves of every angular momentum](PhyslibColdAtoms/Scattering/FreeWaves.md): `PhyslibColdAtoms.Scattering.FreeWaves`, 35 theorems, 6 definitions
+- [A Gaussian packet in a collision](PhyslibColdAtoms/Scattering/GaussianPacket.md): `PhyslibColdAtoms.Scattering.GaussianPacket`, 4 theorems, 2 definitions
 - [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
 - [The entangled pair that a collision makes](PhyslibColdAtoms/Scattering/HaloPairs.md): `PhyslibColdAtoms.Scattering.HaloPairs`, 25 theorems, 8 definitions
@@ -145,6 +147,7 @@ they are out of date.
 - [Amplitudes that are nearly the same in every direction](PhyslibColdAtoms/Scattering/NearlyIsotropic.md): `PhyslibColdAtoms.Scattering.NearlyIsotropic`, 13 theorems, 1 definition
 - [Nothing flows through the core or away to infinity](PhyslibColdAtoms/Scattering/NoFlow.md): `PhyslibColdAtoms.Scattering.NoFlow`, 8 theorems, 0 definitions
 - [Waves with nodes: two energies decide about all in between](PhyslibColdAtoms/Scattering/NodeCount.md): `PhyslibColdAtoms.Scattering.NodeCount`, 12 theorems, 2 definitions
+- [The start fixes the whole flight, for every square-integrable packet](PhyslibColdAtoms/Scattering/OnlyFlight.md): `PhyslibColdAtoms.Scattering.OnlyFlight`, 17 theorems, 1 definition
 - [The start of a collision fixes the whole flight](PhyslibColdAtoms/Scattering/OnlySolution.md): `PhyslibColdAtoms.Scattering.OnlySolution`, 21 theorems, 2 definitions
 - [The sum of all partial waves is the only scattering wave](PhyslibColdAtoms/Scattering/OnlyWave.md): `PhyslibColdAtoms.Scattering.OnlyWave`, 9 theorems, 1 definition
 - [The optical theorem and the balance on a sphere of momenta](PhyslibColdAtoms/Scattering/OpticalTheorem.md): `PhyslibColdAtoms.Scattering.OpticalTheorem`, 19 theorems, 3 definitions
@@ -163,7 +166,7 @@ they are out of date.
 - [Polar coordinates, first over the distance](PhyslibColdAtoms/Scattering/PolarFirst.md): `PhyslibColdAtoms.Scattering.PolarFirst`, 1 theorem, 0 definitions
 - [One partial wave of a packet keeps its atoms at all times](PhyslibColdAtoms/Scattering/RadialCount.md): `PhyslibColdAtoms.Scattering.RadialCount`, 11 theorems, 1 definition
 - [A packet of outgoing waves after a long flight](PhyslibColdAtoms/Scattering/RadialFar.md): `PhyslibColdAtoms.Scattering.RadialFar`, 4 theorems, 2 definitions
-- [One partial wave in time is fixed by its start](PhyslibColdAtoms/Scattering/RadialFlight.md): `PhyslibColdAtoms.Scattering.RadialFlight`, 6 theorems, 1 definition
+- [One partial wave in time is fixed by its start](PhyslibColdAtoms/Scattering/RadialFlight.md): `PhyslibColdAtoms.Scattering.RadialFlight`, 8 theorems, 1 definition
 - [A packet of outgoing waves](PhyslibColdAtoms/Scattering/RadialPacket.md): `PhyslibColdAtoms.Scattering.RadialPacket`, 5 theorems, 1 definition
 - [One radial wave that vanishes at the core](PhyslibColdAtoms/Scattering/RadialUnique.md): `PhyslibColdAtoms.Scattering.RadialUnique`, 6 theorems, 1 definition
 - [The radial equation `u'' = W u`](PhyslibColdAtoms/Scattering/RadialWave.md): `PhyslibColdAtoms.Scattering.RadialWave`, 45 theorems, 6 definitions
@@ -174,6 +177,7 @@ they are out of date.
 - [What a collision adds to a wave, to all orders in the interaction](PhyslibColdAtoms/Scattering/ScatteredWave.md): `PhyslibColdAtoms.Scattering.ScatteredWave`, 15 theorems, 2 definitions
 - [The scattering length](PhyslibColdAtoms/Scattering/ScatteringLength.md): `PhyslibColdAtoms.Scattering.ScatteringLength`, 31 theorems, 6 definitions
 - [A series of partial waves in space](PhyslibColdAtoms/Scattering/SeriesInSpace.md): `PhyslibColdAtoms.Scattering.SeriesInSpace`, 19 theorems, 5 definitions
+- [Packets come close to every square-integrable amplitude](PhyslibColdAtoms/Scattering/SquareIntegrable.md): `PhyslibColdAtoms.Scattering.SquareIntegrable`, 16 theorems, 6 definitions
 - [Identical and different atoms](PhyslibColdAtoms/Scattering/Statistics.md): `PhyslibColdAtoms.Scattering.Statistics`, 10 theorems, 2 definitions
 - [All partial waves of a potential with a `1/r⁶` tail](PhyslibColdAtoms/Scattering/TailAllWaves.md): `PhyslibColdAtoms.Scattering.TailAllWaves`, 35 theorems, 4 definitions
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions

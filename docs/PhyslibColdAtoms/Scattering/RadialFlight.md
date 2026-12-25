@@ -15,6 +15,7 @@ integrals over short stretches hold none either.
 * `integral_sq_eq_of_solves` : the number of atoms of a solution with a slope in time stays the same.
 * `IsRadialFlight` : a partial wave in time.
 * `IsRadialFlight.eq_zero_of_start` : **a partial wave that starts at zero stays zero**.
+* `IsRadialFlight.lintegral_sq_le` : a partial wave never holds more atoms than over some stretch of time.
 * `IsRadialFlight.eq_zero_of_small` : one that holds as few atoms as you like at some times is zero.
 
 ## Hypotheses
@@ -113,6 +114,25 @@ structure IsRadialFlight (q : ℝ → ℝ) (κ c : ℝ) (u : ℝ → ℝ → ℂ
     (-(Complex.I * c) * ∫ r, (q r * τ r - deriv (deriv τ) r) • u t r) t
 ```
 
+### `PhyslibColdAtoms.Scattering.lintegral_sq_le_of_tendsto`
+
+A limit has at most the mean square of the functions that approach it.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.lintegral_sq_le_of_tendsto.{u_1} {α : Type u_1} [MeasurableSpace α]
+  {μ : MeasureTheory.Measure α} {g : ℕ → α → ℂ} {f : α → ℂ} {C : ENNReal}
+  (hg : ∀ (n : ℕ), MeasureTheory.AEStronglyMeasurable (g n) μ)
+  (hb : ∀ (n : ℕ), ∫⁻ (r : α), ‖g n r‖ₑ ^ 2 ∂μ ≤ C)
+  (hl : ∀ᵐ (r : α) ∂μ, Filter.Tendsto (fun n => g n r) Filter.atTop (nhds (f r))) :
+  ∫⁻ (r : α), ‖f r‖ₑ ^ 2 ∂μ ≤ C
+```
+
+Hypotheses:
+
+- `hg : ∀ (n : ℕ), MeasureTheory.AEStronglyMeasurable (g n) μ`
+- `hb : ∀ (n : ℕ), ∫⁻ (r : α), ‖g n r‖ₑ ^ 2 ∂μ ≤ C`
+- `hl : ∀ᵐ (r : α) ∂μ, Filter.Tendsto (fun n => g n r) Filter.atTop (nhds (f r))`
+
 ### `PhyslibColdAtoms.Scattering.IsRadialFlight.continuous_time`
 
 ```lean
@@ -158,6 +178,27 @@ Hypotheses:
 - `hB : ∀ (r : ℝ), κ < r → -B ≤ q r`
 - `h0 : ∀ (r : ℝ), κ < r → u a r = 0`
 - `hr : κ < r`
+
+### `PhyslibColdAtoms.Scattering.IsRadialFlight.lintegral_sq_le`
+
+**A partial wave never holds more atoms than it does over some stretch of time.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.IsRadialFlight.lintegral_sq_le {κ : ℝ} {q : ℝ → ℝ} {c B : ℝ}
+  {u : ℝ → ℝ → ℂ} (h : PhyslibColdAtoms.Scattering.IsRadialFlight q κ c u) (hc : c ≠ 0)
+  (hq : MeasureTheory.LocallyIntegrableOn q (Set.Ioi κ) MeasureTheory.volume)
+  (hB : ∀ (r : ℝ), κ < r → -B ≤ q r) {η : ℝ}
+  (hs : ∃ s, ∀ t ∈ Set.Icc s (s + 1), ∫ (r : ℝ) in Set.Ioi κ, ‖u t r‖ ^ 2 ≤ η) (t : ℝ) :
+  ∫⁻ (r : ℝ) in Set.Ioi κ, ‖u t r‖ₑ ^ 2 ≤ ENNReal.ofReal η
+```
+
+Hypotheses:
+
+- `h : PhyslibColdAtoms.Scattering.IsRadialFlight q κ c u`
+- `hc : c ≠ 0`
+- `hq : MeasureTheory.LocallyIntegrableOn q (Set.Ioi κ) MeasureTheory.volume`
+- `hB : ∀ (r : ℝ), κ < r → -B ≤ q r`
+- `hs : ∃ s, ∀ t ∈ Set.Icc s (s + 1), ∫ (r : ℝ) in Set.Ioi κ, ‖u t r‖ ^ 2 ≤ η`
 
 ### `PhyslibColdAtoms.Scattering.IsRadialFlight.eq_zero_of_small`
 
