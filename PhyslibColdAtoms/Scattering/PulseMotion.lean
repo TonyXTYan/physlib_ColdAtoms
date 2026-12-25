@@ -69,7 +69,7 @@ structure Moves (T s₀ s₁ : ℝ) (a : ℝ → ι → Packet S) : Prop where
 /-- **The same for an atom at a known place**: a matrix for each momentum `κ`, for the atom at the place `u κ`. -/
 structure Turns [DecidableEq ι] (u : S → S) (s₀ s₁ : ℝ) (W : ℝ → S → Matrix ι ι ℂ) : Prop where
   meas : ∀ s i j, Measurable fun κ => W s κ i j
-  bdd : ∀ s ∈ Icc s₀ s₁, ∀ κ i j, ‖W s κ i j‖ ≤ 1
+  bdd : ∃ C, ∀ s ∈ Icc s₀ s₁, ∀ κ i j, ‖W s κ i j‖ ≤ C
   cont : ∀ κ i j, ContinuousOn (fun s => W s κ i j) (Icc s₀ s₁)
   deriv : ∀ s ∈ Ico s₀ s₁, ∀ κ i j, HasDerivWithinAt (fun s => W s κ i j)
     (-Complex.I * ∑ k, L.strength i k s * (L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ))) * W s κ k j) (Ici s) s
@@ -152,16 +152,18 @@ variable (h : L.Turns u s₀ s₁ W)
 include h
 
 omit [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [BorelSpace S] in
-lemma tame {s : ℝ} (hs : s ∈ Icc s₀ s₁) (i j : ι) : Tame fun κ => W s κ i j := ⟨h.meas s i j, 1, fun κ => h.bdd s hs κ i j⟩
+lemma tame {s : ℝ} (hs : s ∈ Icc s₀ s₁) (i j : ι) : Tame fun κ => W s κ i j := ⟨h.meas s i j, h.bdd.imp fun _ hC κ => hC s hs κ i j⟩
 
 lemma continuousOn_turned (F : ι → Packet S) : ContinuousOn (fun s => turned (W s) F) (Icc s₀ s₁) := by
+  obtain ⟨C, hC⟩ := h.bdd
   refine continuousOn_pi.2 fun i => continuousOn_finsetSum _ fun j _ => fun s hs => ?_
-  exact tendsto_mult (Eventually.of_forall fun s => h.meas s i j) (C := 1) (eventually_mem_nhdsWithin.mono fun s hs κ => h.bdd s hs κ i j) (h.tame hs i j)
+  exact tendsto_mult (Eventually.of_forall fun s => h.meas s i j) (C := C) (eventually_mem_nhdsWithin.mono fun s hs κ => hC s hs κ i j) (h.tame hs i j)
     (fun κ => h.cont κ i j s hs) (F j)
 
 /-- The same with the free phases. -/
 lemma continuousOn_phase_turned (cE : ∀ i, Continuous (L.energy i)) (F : ι → Packet S) (k : ι) :
     ContinuousOn (fun s => mult (fun κ => ph (-(s * L.energy k κ))) (turned (W s) F k)) (Icc s₀ s₁) := by
+  obtain ⟨C, hC⟩ := h.bdd
   have mE : ∀ s : ℝ, Tame fun κ => ph (-(s * L.energy k κ)) := fun s => tame_ph (θ := fun κ => -(s * L.energy k κ)) ((cE k).measurable.const_mul s).neg
   have e : EqOn (fun s => mult (fun κ => ph (-(s * L.energy k κ))) (turned (W s) F k)) (fun s => ∑ j, mult (fun κ => ph (-(s * L.energy k κ)) * W s κ k j) (F j)) (Icc s₀ s₁) :=
     fun s hs => by
@@ -170,25 +172,25 @@ lemma continuousOn_phase_turned (cE : ∀ i, Continuous (L.energy i)) (F : ι �
   refine ContinuousOn.congr ?_ e
   have cp : Continuous ph := by unfold ph; fun_prop
   refine continuousOn_finsetSum _ fun j _ => fun s hs => ?_
-  exact tendsto_mult (m := fun s κ => ph (-(s * L.energy k κ)) * W s κ k j) (Eventually.of_forall fun s => (mE s).meas.mul (h.meas s k j)) (C := 1) (eventually_mem_nhdsWithin.mono fun s hs κ => by
-      rw [norm_mul, norm_ph, one_mul]; exact h.bdd s hs κ k j) ((mE s).mul (h.tame hs k j))
+  exact tendsto_mult (m := fun s κ => ph (-(s * L.energy k κ)) * W s κ k j) (Eventually.of_forall fun s => (mE s).meas.mul (h.meas s k j)) (C := C) (eventually_mem_nhdsWithin.mono fun s hs κ => by
+      rw [norm_mul, norm_ph, one_mul]; exact hC s hs κ k j) ((mE s).mul (h.tame hs k j))
     (fun κ => ((cp.comp (by fun_prop : Continuous fun s => -(s * L.energy k κ))).continuousWithinAt).mul (h.cont κ k j s hs)) (F j)
 
-omit [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [BorelSpace S] in
+omit [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [BorelSpace S] [MeasurableSpace S] [DecidableEq ι] h in
 /-- The rate at which the matrix changes. -/
-lemma norm_rate_le (hL : L.Regular A B) (hA : 0 ≤ A) {s : ℝ} (hs : s ∈ Icc s₀ s₁) (κ : S) (i j : ι) :
-    ‖-Complex.I * ∑ k, L.strength i k s * (L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ))) * W s κ k j‖ ≤ Fintype.card ι * (A * B) := by
+lemma norm_rate_le (hL : L.Regular A B) (hA : 0 ≤ A) {C : ℝ} (hC : ∀ s ∈ Icc s₀ s₁, ∀ κ i j, ‖W s κ i j‖ ≤ C) {s : ℝ} (hs : s ∈ Icc s₀ s₁) (κ : S) (i j : ι) :
+    ‖-Complex.I * ∑ k, L.strength i k s * (L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ))) * W s κ k j‖ ≤ Fintype.card ι * (A * B * C) := by
   rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (A * B) fun k _ => ?_).trans_eq (by rw [nsmul_eq_mul, Finset.card_univ]))
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (A * B * C) fun k _ => ?_).trans_eq (by rw [nsmul_eq_mul, Finset.card_univ]))
   have hB : 0 ≤ B := (norm_nonneg _).trans (hL.profile_le i i 0)
   rw [norm_mul, norm_mul, norm_mul, norm_ph, mul_one]
-  have := mul_le_mul (mul_le_mul (hL.strength_le i k s) (hL.profile_le i k (u κ)) (norm_nonneg _) hA) (h.bdd s hs κ k j) (norm_nonneg _) (mul_nonneg hA hB)
-  rwa [mul_one] at this
+  exact mul_le_mul (mul_le_mul (hL.strength_le i k s) (hL.profile_le i k (u κ)) (norm_nonneg _) hA) (hC s hs κ k j) (norm_nonneg _) (mul_nonneg hA hB)
 
 /-- **The amplitudes follow the matrix in time.** -/
 theorem hasDerivWithinAt_turned (hL : L.Regular A B) (hA : 0 ≤ A) (cu : Measurable u) (F : ι → Packet S) {s : ℝ} (hs : s ∈ Ico s₀ s₁) (i : ι) :
     HasDerivWithinAt (fun s => turned (W s) F i)
       (-Complex.I • ∑ k, L.strength i k s • mult (fun κ => L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ))) (turned (W s) F k)) (Ici s) s := by
+  obtain ⟨C, hC⟩ := h.bdd
   have hs' : s ∈ Icc s₀ s₁ := Ico_subset_Icc_self hs
   have tQ : ∀ k, Tame fun κ => L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ)) := fun k =>
     Tame.mul (Tame.comp ⟨(hL.profile i k).measurable, B, hL.profile_le i k⟩ cu) (tame_ph (((hL.energy i).sub (hL.energy k)).measurable.const_mul s))
@@ -196,13 +198,13 @@ theorem hasDerivWithinAt_turned (hL : L.Regular A B) (hA : 0 ≤ A) (cu : Measur
     ⟨_, rfl⟩
   have mR : ∀ j, Tame (R j) := fun j => ⟨by
     rw [hR]
-    exact (Finset.measurable_sum _ fun k _ => ((tQ k).meas.const_mul _).mul (h.meas s k j)).const_mul _, _, fun κ => by rw [hR]; exact h.norm_rate_le hL hA hs' κ i j⟩
+    exact (Finset.measurable_sum _ fun k _ => ((tQ k).meas.const_mul _).mul (h.meas s k j)).const_mul _, _, fun κ => by rw [hR]; exact norm_rate_le hL hA hC hs' κ i j⟩
   -- each entry
   have key : ∀ j, HasDerivWithinAt (fun s => mult (fun κ => W s κ i j) (F j)) (mult (R j) (F j)) (Ici s) s := fun j => by
     rw [hasDerivWithinAt_iff_tendsto_slope, Ici_sdiff_left]
     have ev : ∀ᶠ r in 𝓝[>] s, r ∈ Ioc s s₁ := Ioc_mem_nhdsGT hs.2
     have hr : ∀ r ∈ Ioc s s₁, r ∈ Icc s₀ s₁ := fun r hr => ⟨hs.1.trans hr.1.le, hr.2⟩
-    have k1 := tendsto_mult (l := 𝓝[>] s) (m := fun r κ => ((r - s)⁻¹ : ℝ) * (W r κ i j - W s κ i j)) (m₀ := R j) (C := Fintype.card ι * (A * B))
+    have k1 := tendsto_mult (l := 𝓝[>] s) (m := fun r κ => ((r - s)⁻¹ : ℝ) * (W r κ i j - W s κ i j)) (m₀ := R j) (C := Fintype.card ι * (A * B * C))
       (Eventually.of_forall fun r => ((h.meas r i j).sub (h.meas s i j)).const_mul _) (ev.mono fun r hrr κ => ?_) (mR j) (fun κ => ?_) (F j)
     · refine k1.congr' (ev.mono fun r hrr => ?_)
       have t1 := h.tame (hr r hrr) i j
@@ -213,8 +215,8 @@ theorem hasDerivWithinAt_turned (hL : L.Regular A B) (hA : 0 ≤ A) (cu : Measur
         Lp.coeFn_smul ((r - s)⁻¹ : ℝ) (mult (fun κ => W r κ i j - W s κ i j) (F j))] with x h1 h2 h3
       rw [h1, h3, Pi.smul_apply, h2, Complex.real_smul]; ring
     · have m := norm_image_sub_le_of_norm_deriv_right_le_segment (a := s) (b := s₁) ((h.cont κ i j).mono (Icc_subset_Icc_left hs.1))
-        (fun x hx => h.deriv x ⟨hs.1.trans hx.1, hx.2⟩ κ i j) (C := Fintype.card ι * (A * B))
-        (fun x hx => h.norm_rate_le hL hA ⟨hs.1.trans hx.1, hx.2.le⟩ κ i j) r ⟨hrr.1.le, hrr.2⟩
+        (fun x hx => h.deriv x ⟨hs.1.trans hx.1, hx.2⟩ κ i j) (C := Fintype.card ι * (A * B * C))
+        (fun x hx => norm_rate_le hL hA hC ⟨hs.1.trans hx.1, hx.2.le⟩ κ i j) r ⟨hrr.1.le, hrr.2⟩
       have p : 0 < r - s := sub_pos.2 hrr.1
       rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ p, mul_comm (r - s)]
       exact m
@@ -287,16 +289,16 @@ lemma push_term {g : S → ℂ} (cg : Continuous g) {B : ℝ} (hB : ∀ x, ‖g 
     rw [show s * (e κ - e' κ) = s * e κ + -(s * e' κ) by ring, ph_add]; ring
   rw [a1, a2]
 
-/-- **What a pulse does to an atom after a long flight.** The atom may be at several places `b`, with a packet `e^{-iΘ_b}F_b` at each. At the place `b` the pulse
+/-- **What a pulse does to an atom after a long flight**, at all times of the pulse at once. The atom may be at several places `b`, with a packet `e^{-iΘ_b}F_b` at each. At the place `b` the pulse
 acts as the matrix `W b` for an atom that rests there. The packets of all places add up. -/
-theorem Lasers.Moves.tendsto_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) {T : ℕ → ℝ} (hT : Tendsto T atTop atTop) {Θ : β → ℕ → S → ℝ}
+theorem Lasers.Moves.eventually_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) {T : ℕ → ℝ} (hT : Tendsto T atTop atTop) {Θ : β → ℕ → S → ℝ}
     (cΘ : ∀ b n, Measurable (Θ b n)) {u : β → S → S} (cu : ∀ b, Measurable (u b))
     (h : ∀ b η κ, Tendsto (fun n => Θ b n κ - Θ b n (κ - (T n)⁻¹ • η)) atTop (𝓝 ⟪η, u b κ⟫_ℝ)) {s₀ s₁ : ℝ} {W : β → ℝ → S → Matrix ι ι ℂ}
     (hW : ∀ b, L.Turns (u b) s₀ s₁ (W b)) (F : β → ι → Packet S) {a : ℕ → ℝ → ι → Packet S} (ha : ∀ n, L.Moves (T n) s₀ s₁ (a n))
-    (start : Tendsto (fun n => ‖a n s₀ - branchSum (fun b => Θ b n) fun b => turned (W b s₀) (F b)‖) atTop (𝓝 0)) {s : ℝ} (hs : s ∈ Icc s₀ s₁) :
-    Tendsto (fun n => ‖a n s - branchSum (fun b => Θ b n) fun b => turned (W b s) (F b)‖) atTop (𝓝 0) := by
+    (start : Tendsto (fun n => ‖a n s₀ - branchSum (fun b => Θ b n) fun b => turned (W b s₀) (F b)‖) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ s ∈ Icc s₀ s₁, ‖a n s - branchSum (fun b => Θ b n) fun b => turned (W b s) (F b)‖ < ε := by
   rcases isEmpty_or_nonempty ι with hι | ⟨⟨i₀⟩⟩
-  · exact tendsto_const_nhds.congr fun n => by simp [Subsingleton.elim (a n s - branchSum _ _) 0]
+  · exact Eventually.of_forall fun n s _ => by simpa [Subsingleton.elim (a n s - branchSum _ _) 0] using hε
   have hB : 0 ≤ B := (norm_nonneg _).trans (hL.profile_le i₀ i₀ 0)
   have t3 : ∀ b n, Tame fun κ => ph (-Θ b n κ) := fun b n => tame_ph_neg (cΘ b n)
   have mE := fun i => (hL.energy i).measurable
@@ -331,8 +333,6 @@ theorem Lasers.Moves.tendsto_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regu
     rw [norm_smul, norm_mult_ph (θ := fun κ => r * L.energy i κ) ((mE i).const_mul r)]
     exact mul_le_mul_of_nonneg_right (hL.strength_le i k r) (norm_nonneg _)
   -- the distance stays small
-  rw [NormedAddGroup.tendsto_nhds_zero]
-  intro ε hε
   obtain ⟨K, hK⟩ : ∃ K : NNReal, (K : ℝ) = Fintype.card ι * (A * B) + 1 := ⟨⟨_, by positivity⟩, rfl⟩
   have K0 : 0 < (K : ℝ) := by rw [hK]; positivity
   obtain ⟨δ, δ0, hδ⟩ := gronwall_small (x := s₁ - s₀) K0 (half_pos hε)
@@ -344,7 +344,7 @@ theorem Lasers.Moves.tendsto_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regu
       (fun n v => norm_placeGap_le (hL.profile i k) (hL.profile_le i k) (cu b) (T n) (cΘ b n) v)
       (fun v => tendsto_atPlace (cΘ b) (cu b) hT (h b) (hL.profile i k) (hL.profile_le i k) v) (γ := γ b k) ?_ (by positivity)
     rw [hγ]; exact (hW b).continuousOn_phase_turned hL.energy (F b) k
-  filter_upwards [small, start.eventually_lt_const δ0] with n hn hn'
+  filter_upwards [small, start.eventually_lt_const δ0] with n hn hn' s hs
   have g := dist_le_of_approx_trajectories_ODE (v := fun r => L.push (T n) r) (K := K) (f := a n) (f' := fun r => L.push (T n) r (a n r)) (g := c n) (g' := c' n)
     (a := s₀) (b := s₁) (εf := 0) (εg := δ) (δ := δ) (fun r => LipschitzWith.of_dist_le_mul fun x y => by
       rw [dist_eq_norm, dist_eq_norm, Lasers.push_sub, hK]
@@ -362,9 +362,20 @@ theorem Lasers.Moves.tendsto_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regu
     (by rw [dist_eq_norm, hc]; exact hn'.le) s hs
   rw [zero_add, dist_eq_norm] at g
   have g2 := g.trans (hδ (s - s₀) ⟨by linarith [hs.1], by linarith [hs.2]⟩)
-  rw [norm_norm]
   rw [hc] at g2
   exact g2.trans_lt (by linarith)
+
+/-- The same at one time of the pulse. -/
+theorem Lasers.Moves.tendsto_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) {T : ℕ → ℝ} (hT : Tendsto T atTop atTop) {Θ : β → ℕ → S → ℝ}
+    (cΘ : ∀ b n, Measurable (Θ b n)) {u : β → S → S} (cu : ∀ b, Measurable (u b))
+    (h : ∀ b η κ, Tendsto (fun n => Θ b n κ - Θ b n (κ - (T n)⁻¹ • η)) atTop (𝓝 ⟪η, u b κ⟫_ℝ)) {s₀ s₁ : ℝ} {W : β → ℝ → S → Matrix ι ι ℂ}
+    (hW : ∀ b, L.Turns (u b) s₀ s₁ (W b)) (F : β → ι → Packet S) {a : ℕ → ℝ → ι → Packet S} (ha : ∀ n, L.Moves (T n) s₀ s₁ (a n))
+    (start : Tendsto (fun n => ‖a n s₀ - branchSum (fun b => Θ b n) fun b => turned (W b s₀) (F b)‖) atTop (𝓝 0)) {s : ℝ} (hs : s ∈ Icc s₀ s₁) :
+    Tendsto (fun n => ‖a n s - branchSum (fun b => Θ b n) fun b => turned (W b s) (F b)‖) atTop (𝓝 0) := by
+  rw [NormedAddGroup.tendsto_nhds_zero]
+  intro ε hε
+  filter_upwards [Lasers.Moves.eventually_branches hL hA hT cΘ cu h hW F ha start hε] with n hn
+  rw [norm_norm]; exact hn s hs
 
 end Branches
 

@@ -499,6 +499,22 @@ Hypotheses:
 - `v : B.split₁.meanSquare ≤ V`
 - `v' : B.split₂.meanSquare ≤ V'`
 
+### `PhyslibColdAtoms.Scattering.PulseErrors.tight`
+
+**Errors of the areas and the mismatch of at most `a`, and mean square durations of at most `V`.** The splitting pulses take at most the time `T`.
+
+```lean
+def PhyslibColdAtoms.Scattering.PulseErrors.tight {T a V : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V) :
+  PhyslibColdAtoms.Scattering.PulseErrors
+```
+
+Definition:
+
+```lean
+noncomputable def tight {T a V : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V) : PulseErrors := ofDurations (T := T) (G := a) (a₁ := a) (a₂ := a) (a := a) (a' := a) (V₁ := V) (V₂ := V)
+  (V := V) (V' := V) ⟨⟨hT, ha⟩, ⟨ha, ha⟩, ha, ha⟩ ⟨hV, hV⟩
+```
+
 ### `PhyslibColdAtoms.Scattering.PulseErrors.small`
 
 **Small errors**: all errors of the areas, the mean square durations and the mismatch are at most `ε`, and the splitting pulses take at most the time `T`.
@@ -510,8 +526,7 @@ def PhyslibColdAtoms.Scattering.PulseErrors.small (T ε : ℝ) : PhyslibColdAtom
 Definition:
 
 ```lean
-noncomputable def small (T ε : ℝ) : PulseErrors := ofDurations (T := |T|) (G := |ε|) (a₁ := |ε|) (a₂ := |ε|) (a := |ε|) (a' := |ε|) (V₁ := |ε|) (V₂ := |ε|) (V := |ε|)
-  (V' := |ε|) ⟨⟨abs_nonneg _, abs_nonneg _⟩, ⟨abs_nonneg _, abs_nonneg _⟩, abs_nonneg _, abs_nonneg _⟩ ⟨abs_nonneg _, abs_nonneg _⟩
+noncomputable def small (T ε : ℝ) : PulseErrors := tight (abs_nonneg T) (abs_nonneg ε) (abs_nonneg ε)
 ```
 
 ### `PhyslibColdAtoms.Scattering.PulseErrors.small_covers`
@@ -928,47 +943,50 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.BraggBeams.Exact`
 
-Lasers with the exact areas `π/2` and `π`, equal splitting pulses, and mean square durations below `ε`.
+Lasers with the exact areas `π/2` and `π`, equal splitting pulses, and mean square durations of at most `V`.
 
 ```lean
-structure PhyslibColdAtoms.Scattering.BraggBeams.Exact (B : PhyslibColdAtoms.Scattering.BraggLasers) (ε : ℝ) :
+structure PhyslibColdAtoms.Scattering.BraggBeams.Exact (B : PhyslibColdAtoms.Scattering.BraggLasers) (V : ℝ) :
   Prop
 ```
 
 Definition:
 
 ```lean
-structure Exact (B : BraggLasers) (ε : ℝ) : Prop where
+structure Exact (B : BraggLasers) (V : ℝ) : Prop where
   same : B.split₁ = B.split₂
   split : B.split₁.area = Real.pi / 2
   mirror₁ : B.mirror₁.area = Real.pi
   mirror₂ : B.mirror₂.area = Real.pi
-  split_short : B.split₁.meanSquare < ε
-  mirror₁_short : B.mirror₁.meanSquare < ε
-  mirror₂_short : B.mirror₂.meanSquare < ε
+  split_short : B.split₁.meanSquare ≤ V
+  mirror₁_short : B.mirror₁.meanSquare ≤ V
+  mirror₂_short : B.mirror₂.meanSquare ≤ V
 ```
 
 ### `PhyslibColdAtoms.Scattering.BraggBeams.covered_of_strength`
 
-**Strengths that are right within a small part `e`** at all places of the two atoms make small errors.
+**Strengths that are right within a small part `e`** at all places of the two atoms make small errors. `V` bounds the mean square durations.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggBeams.covered_of_strength
-  {B : PhyslibColdAtoms.Scattering.BraggBeams} {ε e T : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
-  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers ε) (hT : B.lasers.split₁.duration ≤ T)
-  (he : 12 * e < ε) {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3}
-  (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e) (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e)
-  (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
+  {B : PhyslibColdAtoms.Scattering.BraggBeams} {a V e T : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V)
+  (h20 : a ≤ 3 / 20) (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers V)
+  (hd : B.lasers.split₁.duration ≤ T) (he : 12 * e ≤ a)
+  {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3} (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e)
+  (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e) (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
   (s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e) :
-  B.Covered (PhyslibColdAtoms.Scattering.PulseErrors.small T ε) K₁ K₂
+  B.Covered (PhyslibColdAtoms.Scattering.PulseErrors.tight hT ha hV) K₁ K₂
 ```
 
 Hypotheses:
 
-- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
-- `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers ε`
-- `hT : B.lasers.split₁.duration ≤ T`
-- `he : 12 * e < ε`
+- `hT : 0 ≤ T`
+- `ha : 0 ≤ a`
+- `hV : 0 ≤ V`
+- `h20 : a ≤ 3 / 20`
+- `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B.lasers V`
+- `hd : B.lasers.split₁.duration ≤ T`
+- `he : 12 * e ≤ a`
 - `s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e`
 - `s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e`
 - `s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e`
@@ -1015,30 +1033,62 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggBeams.covered_gaussian
-  {B : PhyslibColdAtoms.Scattering.BraggLasers} {ε w r b T : ℝ} (hε : ε ∈ Set.Ioo 0 (3 / 20))
-  (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε) (hT : B.split₁.duration ≤ T)
-  (M : PhyslibColdAtoms.Scattering.TwoMasses) {P₀ p p' : PhyslibColdAtoms.Scattering.Space3}
-  (hb : 0 < b) (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2)
-  {P x : PhyslibColdAtoms.Scattering.Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
+  {B : PhyslibColdAtoms.Scattering.BraggLasers} {a V w r b T : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a)
+  (hV : 0 ≤ V) (h20 : a ≤ 3 / 20) (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B V)
+  (hd : B.split₁.duration ≤ T) (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {P₀ p p' : PhyslibColdAtoms.Scattering.Space3} (hb : 0 < b)
+  (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 ≤ a * b ^ 2) {P x : PhyslibColdAtoms.Scattering.Space3}
+  (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
   (PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ p p' b).Covered
-    (PhyslibColdAtoms.Scattering.PulseErrors.small T ε)
+    (PhyslibColdAtoms.Scattering.PulseErrors.tight hT ha hV)
     (PhyslibColdAtoms.Scattering.places (M.μ₁ • P + x) p p')
     (PhyslibColdAtoms.Scattering.places (M.μ₂ • P - x) (-p) (-p'))
 ```
 
 Hypotheses:
 
-- `hε : ε ∈ Set.Ioo 0 (3 / 20)`
-- `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B ε`
-- `hT : B.split₁.duration ≤ T`
+- `hT : 0 ≤ T`
+- `ha : 0 ≤ a`
+- `hV : 0 ≤ V`
+- `h20 : a ≤ 3 / 20`
+- `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B V`
+- `hd : B.split₁.duration ≤ T`
 - `hb : 0 < b`
-- `h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2`
+- `h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 ≤ a * b ^ 2`
 - `hP : P ∈ Metric.ball P₀ w`
 - `hx : ‖x‖ < r`
 
+### `PhyslibColdAtoms.Scattering.BraggBeams.exists_wide_enough_tight`
+
+**Wide enough Gaussian beams are good enough**, for a window of any radius `w`. `V` bounds the mean square durations of the pulses, and `a` is any error of the areas that is allowed.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggBeams.exists_wide_enough_tight
+  {B : PhyslibColdAtoms.Scattering.BraggLasers} {a V T : ℝ} (hT : 0 ≤ T) (ha : 0 < a) (hV : 0 ≤ V)
+  (h20 : a ≤ 3 / 20) (h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B V)
+  (hd : B.split₁.duration ≤ T) (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) {w r : ℝ} (hw : 0 < w) (hr : 0 < r) :
+  ∃ b₀ > 0,
+    ∀ b > b₀,
+      ((PhyslibColdAtoms.Scattering.BraggBeams.gaussian B M P₀ p p' b).sequence M).Fits
+        (PhyslibColdAtoms.Scattering.PulseErrors.tight hT ⋯ hV) (B.phase₁ + B.phase₂) P₀ p p'
+        (Metric.ball P₀ w) r
+```
+
+Hypotheses:
+
+- `hT : 0 ≤ T`
+- `ha : 0 < a`
+- `hV : 0 ≤ V`
+- `h20 : a ≤ 3 / 20`
+- `h : PhyslibColdAtoms.Scattering.BraggBeams.Exact B V`
+- `hd : B.split₁.duration ≤ T`
+- `hw : 0 < w`
+- `hr : 0 < r`
+
 ### `PhyslibColdAtoms.Scattering.BraggBeams.exists_wide_enough`
 
-**Wide enough Gaussian beams are good enough**, for a window of any radius `w`.
+The same with one number `ε` for all errors.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggBeams.exists_wide_enough

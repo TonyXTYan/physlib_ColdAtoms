@@ -321,13 +321,17 @@ lemma ofDurations_covers {T G a₁ a₂ a a' V₁ V₂ V V' : ℝ} (h : (0 ≤ T
   tip₁ := (BraggLasers.tipArea_le_duration (e.trans s)).trans (mul_le_mul_of_nonneg_left v (by norm_num))
   tip₂ := (BraggLasers.tipArea_le_duration (e'.trans s')).trans (mul_le_mul_of_nonneg_left v' (by norm_num))
 
+/-- **Errors of the areas and the mismatch of at most `a`, and mean square durations of at most `V`.** The splitting pulses take at most the time `T`. -/
+noncomputable def tight {T a V : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V) : PulseErrors := ofDurations (T := T) (G := a) (a₁ := a) (a₂ := a) (a := a) (a' := a) (V₁ := V) (V₂ := V)
+  (V := V) (V' := V) ⟨⟨hT, ha⟩, ⟨ha, ha⟩, ha, ha⟩ ⟨hV, hV⟩
+
 /-- **Small errors**: all errors of the areas, the mean square durations and the mismatch are at most `ε`, and the splitting pulses take at most the time `T`. -/
-noncomputable def small (T ε : ℝ) : PulseErrors := ofDurations (T := |T|) (G := |ε|) (a₁ := |ε|) (a₂ := |ε|) (a := |ε|) (a' := |ε|) (V₁ := |ε|) (V₂ := |ε|) (V := |ε|)
-  (V' := |ε|) ⟨⟨abs_nonneg _, abs_nonneg _⟩, ⟨abs_nonneg _, abs_nonneg _⟩, abs_nonneg _, abs_nonneg _⟩ ⟨abs_nonneg _, abs_nonneg _⟩
+noncomputable def small (T ε : ℝ) : PulseErrors := tight (abs_nonneg T) (abs_nonneg ε) (abs_nonneg ε)
 
 lemma small_covers {T ε : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) {B : BraggLasers} (hB : B.split₁.duration ≤ T) (h : B.Within ε) : (small T ε).Covers B := by
   have e := abs_of_pos hε.1
   have h2 := hε.2
+  unfold small tight
   refine ofDurations_covers _ _ (by rw [e]; linarith) (by rw [e]; linarith) (by rw [e]; linarith) (by rw [e]; linarith) (hB.trans (le_abs_self T)) ?_ ?_ ?_ ?_ ?_ ?_ ?_
     ?_ ?_ <;> rw [e]
   exacts [h.match_split.le, h.mirror₁_area.le, h.mirror₂_area.le, h.split₁_area.le, h.split₂_area.le, h.mirror₁_short.le, h.mirror₂_short.le, h.split₁_short.le,
@@ -383,10 +387,10 @@ theorem exists_cheap_errors {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0
       rw [mul_pow, r2]
     have h1 : (18 : ℝ) * ((V / 2 + D * (5 / 4 * r)) ^ 2 + (V / 2 + D * (5 / 4 * r)) ^ 2) +
         22 * ((V + D ^ 2 * (3 / 2 * V)) ^ 2 + (V + D ^ 2 * (3 / 2 * V)) ^ 2) ≤ V * C := by rw [hC]; linarith
-    simp only [PulseErrors.cost, PulseErrors.small, PulseErrors.ofDurations, abs_of_nonneg D0, abs_of_pos V0, ← hr]
+    simp only [PulseErrors.cost, PulseErrors.small, PulseErrors.tight, PulseErrors.ofDurations, abs_of_nonneg D0, abs_of_pos V0, ← hr]
     have := mul_le_mul_of_nonneg_left h1 F0
     linarith
-  · simp only [PulseErrors.small, PulseErrors.ofDurations, abs_of_pos V0]
+  · simp only [PulseErrors.small, PulseErrors.tight, PulseErrors.ofDurations, abs_of_pos V0]
     nlinarith
 
 /-- The same for one set of pulses. -/
@@ -597,25 +601,29 @@ theorem BraggBeams.fits {B : BraggBeams} {E : PulseErrors} (M : TwoMasses) {P₀
 
 namespace BraggBeams
 
-/-- Lasers with the exact areas `π/2` and `π`, equal splitting pulses, and mean square durations below `ε`. -/
-structure Exact (B : BraggLasers) (ε : ℝ) : Prop where
+/-- Lasers with the exact areas `π/2` and `π`, equal splitting pulses, and mean square durations of at most `V`. -/
+structure Exact (B : BraggLasers) (V : ℝ) : Prop where
   same : B.split₁ = B.split₂
   split : B.split₁.area = Real.pi / 2
   mirror₁ : B.mirror₁.area = Real.pi
   mirror₂ : B.mirror₂.area = Real.pi
-  split_short : B.split₁.meanSquare < ε
-  mirror₁_short : B.mirror₁.meanSquare < ε
-  mirror₂_short : B.mirror₂.meanSquare < ε
+  split_short : B.split₁.meanSquare ≤ V
+  mirror₁_short : B.mirror₁.meanSquare ≤ V
+  mirror₂_short : B.mirror₂.meanSquare ≤ V
 
-/-- **Strengths that are right within a small part `e`** at all places of the two atoms make small errors. -/
-theorem covered_of_strength {B : BraggBeams} {ε e T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B.lasers ε) (hT : B.lasers.split₁.duration ≤ T) (he : 12 * e < ε) {K₁ K₂ : Set Space3}
-    (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e) (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e) (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
-    (s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e) : B.Covered (.small T ε) K₁ K₂ := by
-  have h20 := hε.2
+/-- **Strengths that are right within a small part `e`** at all places of the two atoms make small errors. `V` bounds the mean square durations. -/
+theorem covered_of_strength {B : BraggBeams} {a V e T : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V) (h20 : a ≤ 3 / 20) (h : Exact B.lasers V) (hd : B.lasers.split₁.duration ≤ T) (he : 12 * e ≤ a)
+    {K₁ K₂ : Set Space3} (s₁ : ∀ κ ∈ K₁, |B.split₁.strength κ - 1| ≤ e) (s₂ : ∀ κ ∈ K₂, |B.split₂.strength κ - 1| ≤ e) (s₁' : ∀ κ ∈ K₁, |B.mirror₁.strength κ - 1| ≤ e)
+    (s₂' : ∀ κ ∈ K₂, |B.mirror₂.strength κ - 1| ≤ e) : B.Covered (.tight hT ha hV) K₁ K₂ := by
   have p4 := Real.pi_lt_four
   have p0 := Real.pi_pos
   have pos : ∀ {r : ℝ}, |r - 1| ≤ e → 0 < r := fun {r} hr => by linarith [(abs_le.1 hr).1]
-  have gap : ∀ (r r' s : ℝ), |r - 1| ≤ e → |r' - 1| ≤ e → |s - 1| ≤ e → |Real.cos (s * Real.pi / 2)| + |r - r'| * Real.pi / 2 ≤ |ε| / 2 := fun r r' s h1 h2 h3 => by
+  have err : ∀ {r y : ℝ}, 0 ≤ y → y ≤ 4 → |r - 1| ≤ e → |r * y - y| ≤ a := fun {r y} hy hy' hr => by
+    have e0 : 0 ≤ e := (abs_nonneg _).trans hr
+    rw [show r * y - y = (r - 1) * y by ring, abs_mul, abs_of_nonneg hy]
+    have := mul_le_mul hr hy' hy e0
+    linarith
+  have gap : ∀ (r r' s : ℝ), |r - 1| ≤ e → |r' - 1| ≤ e → |s - 1| ≤ e → |Real.cos (s * Real.pi / 2)| + |r - r'| * Real.pi / 2 ≤ a / 2 := fun r r' s h1 h2 h3 => by
     have e0 : 0 ≤ e := (abs_nonneg _).trans h1
     have c : |Real.cos (s * Real.pi / 2)| ≤ e * Real.pi / 2 := by
       have k : Real.cos (s * Real.pi / 2) = Real.sin ((1 - s) * Real.pi / 2) := by rw [← Real.cos_pi_div_two_sub]; congr 1; ring
@@ -627,12 +635,26 @@ theorem covered_of_strength {B : BraggBeams} {ε e T : ℝ} (hε : ε ∈ Ioo (0
       rw [show r - r' = (r - 1) - (r' - 1) by ring]; exact (abs_sub _ _).trans (by linarith)
     have d' : |r - r'| * Real.pi ≤ 2 * e * 4 := mul_le_mul d p4.le p0.le (by positivity)
     have c' : e * Real.pi ≤ e * 4 := mul_le_mul_of_nonneg_left p4.le e0
-    rw [abs_of_pos hε.1]
     linarith
-  refine ⟨fun a₁ ha₁ a₂ ha₂ c₁ hc₁ c₂ hc₂ => PulseErrors.small_covers hε hT ?_, fun c hc c' hc' d hd => ?_, fun c hc c' hc' d hd => ?_⟩
-  · have e0 : 0 ≤ e := (abs_nonneg _).trans (s₁ a₁ ha₁)
-    exact B.lasers.within_scale h.same h.split h.mirror₁ h.mirror₂ h.split_short h.mirror₁_short h.mirror₂_short (pos (s₁ a₁ ha₁)) (pos (s₂ a₂ ha₂))
-      (pos (s₁' c₁ hc₁)) (pos (s₂' c₂ hc₂)) (s₁ a₁ ha₁) (s₂ a₂ ha₂) (s₁' c₁ hc₁) (s₂' c₂ hc₂) (by linarith)
+  refine ⟨fun a₁ ha₁ a₂ ha₂ c₁ hc₁ c₂ hc₂ => ?_, fun c hc c' hc' d hd => ?_, fun c hc c' hc' d hd => ?_⟩
+  · have q₁ := s₁ a₁ ha₁
+    have q₂ := s₂ a₂ ha₂
+    have e0 : 0 ≤ e := (abs_nonneg _).trans q₁
+    have half : 0 ≤ Real.pi / 2 := by positivity
+    refine PulseErrors.ofDurations_covers _ _ (h20.trans (by norm_num)) (h20.trans (by norm_num)) h20 h20 hd ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    · simp only [BraggBeams.seen, BraggLasers.mismatch, BraggLasers.scale, ← h.same, PulseShape.mismatch_scale, h.split]
+      have h3 : |B.split₁.strength a₁ - B.split₂.strength a₂| ≤ 2 * e := by
+        rw [show B.split₁.strength a₁ - B.split₂.strength a₂ = (B.split₁.strength a₁ - 1) - (B.split₂.strength a₂ - 1) by ring]; exact (abs_sub _ _).trans (by linarith)
+      have h4 : |B.split₁.strength a₁ - B.split₂.strength a₂| * (Real.pi / 2) ≤ 2 * e * 2 := mul_le_mul h3 (by linarith) half (by positivity)
+      linarith
+    · simp only [BraggBeams.seen, BraggLasers.scale, PulseShape.area_scale, h.mirror₁]; exact err p0.le p4.le (s₁' c₁ hc₁)
+    · simp only [BraggBeams.seen, BraggLasers.scale, PulseShape.area_scale, h.mirror₂]; exact err p0.le p4.le (s₂' c₂ hc₂)
+    · simp only [BraggBeams.seen, BraggLasers.scale, PulseShape.area_scale, h.split]; exact err half (by linarith) q₁
+    · simp only [BraggBeams.seen, BraggLasers.scale, PulseShape.area_scale, ← h.same, h.split]; exact err half (by linarith) q₂
+    · exact (B.lasers.mirror₁.meanSquare_scale (pos (s₁' c₁ hc₁))).le.trans h.mirror₁_short
+    · exact (B.lasers.mirror₂.meanSquare_scale (pos (s₂' c₂ hc₂))).le.trans h.mirror₂_short
+    · exact (B.lasers.split₁.meanSquare_scale (pos q₁)).le.trans h.split_short
+    · exact (B.lasers.split₂.meanSquare_scale (pos q₂)).le.trans (h.same ▸ h.split_short)
   · rw [h.mirror₁]; exact gap _ _ _ (s₁' c hc) (s₁' c' hc') (s₁' d hd)
   · rw [h.mirror₂]; exact gap _ _ _ (s₂' c hc) (s₂' c' hc') (s₂' d hd)
 
@@ -659,9 +681,9 @@ lemma norm_places_le {y κ₀ p p' κ : Space3} {R : ℝ} (hy : ‖y - κ₀‖ 
 
 /-- **Gaussian beams that are much wider than the distance between the two paths and the spread of the atoms** make small errors for every pair in the window. The radius
 `w + r + |p' - p|/2` holds all places. -/
-theorem covered_gaussian {B : BraggLasers} {ε w r b T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B ε) (hT : B.split₁.duration ≤ T) (M : TwoMasses) {P₀ p p' : Space3} (hb : 0 < b)
-    (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 < ε * b ^ 2) {P x : Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
-    (gaussian B M P₀ p p' b).Covered (.small T ε) (places (M.μ₁ • P + x) p p') (places (M.μ₂ • P - x) (-p) (-p')) := by
+theorem covered_gaussian {B : BraggLasers} {a V w r b T : ℝ} (hT : 0 ≤ T) (ha : 0 ≤ a) (hV : 0 ≤ V) (h20 : a ≤ 3 / 20) (h : Exact B V) (hd : B.split₁.duration ≤ T) (M : TwoMasses) {P₀ p p' : Space3} (hb : 0 < b)
+    (h1 : 12 * (w + r + ‖p' - p‖ / 2) ^ 2 ≤ a * b ^ 2) {P x : Space3} (hP : P ∈ Metric.ball P₀ w) (hx : ‖x‖ < r) :
+    (gaussian B M P₀ p p' b).Covered (.tight hT ha hV) (places (M.μ₁ • P + x) p p') (places (M.μ₂ • P - x) (-p) (-p')) := by
   have m₁ : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
   have m₂ : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
   have hm := M.μ_add
@@ -685,23 +707,30 @@ theorem covered_gaussian {B : BraggLasers} {ε w r b T : ℝ} (hε : ε ∈ Ioo 
       (w + r + ‖p' - p‖ / 2) ^ 2 / b ^ 2 := fun κ hκ => g (by
     have := norm_places_le k₂ hκ
     rwa [show M.μ₂ • P₀ + (1 / 2 : ℝ) • (-p + -p') = M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p') by module, neg_sub_neg, norm_sub_rev p] at this)
-  exact covered_of_strength (B := gaussian B M P₀ p p' b) hε h hT (by rw [← mul_div_assoc, div_lt_iff₀ b2]; exact h1) g₁ g₂ g₁ g₂
+  exact covered_of_strength (B := gaussian B M P₀ p p' b) hT ha hV h20 h hd (by rw [← mul_div_assoc, div_le_iff₀ b2]; exact h1) g₁ g₂ g₁ g₂
 
-/-- **Wide enough Gaussian beams are good enough**, for a window of any radius `w`. -/
-theorem exists_wide_enough {B : BraggLasers} {ε T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B ε) (hT : B.split₁.duration ≤ T) (M : TwoMasses) (P₀ p p' : Space3) {w r : ℝ} (hw : 0 < w)
-    (hr : 0 < r) : ∃ b₀ > (0 : ℝ), ∀ b > b₀, ((gaussian B M P₀ p p' b).sequence M).Fits (.small T ε) (B.phase₁ + B.phase₂) P₀ p p'
+/-- **Wide enough Gaussian beams are good enough**, for a window of any radius `w`. `V` bounds the mean square durations of the pulses, and `a` is any error of the areas that is allowed. -/
+theorem exists_wide_enough_tight {B : BraggLasers} {a V T : ℝ} (hT : 0 ≤ T) (ha : 0 < a) (hV : 0 ≤ V) (h20 : a ≤ 3 / 20) (h : Exact B V) (hd : B.split₁.duration ≤ T) (M : TwoMasses)
+    (P₀ p p' : Space3) {w r : ℝ} (hw : 0 < w) (hr : 0 < r) : ∃ b₀ > (0 : ℝ), ∀ b > b₀, ((gaussian B M P₀ p p' b).sequence M).Fits (.tight hT ha.le hV) (B.phase₁ + B.phase₂) P₀ p p'
       (Metric.ball P₀ w) r := by
   obtain ⟨R, hR⟩ : ∃ R, R = w + r + ‖p' - p‖ / 2 := ⟨_, rfl⟩
   have R0 : 0 < R := by rw [hR]; positivity
-  have s0 := Real.sqrt_pos.2 hε.1
-  refine ⟨4 * R / Real.sqrt ε, by positivity, fun b hb => ?_⟩
+  have s0 := Real.sqrt_pos.2 ha
+  refine ⟨4 * R / Real.sqrt a, by positivity, fun b hb => ?_⟩
   have b0 : 0 < b := lt_trans (by positivity) hb
   rw [gt_iff_lt, div_lt_iff₀ s0] at hb
   have h2 := pow_lt_pow_left₀ hb (by positivity) two_ne_zero
-  rw [mul_pow b, Real.sq_sqrt hε.1.le, mul_pow] at h2
-  refine BraggBeams.fits (B := gaussian B M P₀ p p' b) M fun P hP x hx => covered_gaussian hε h hT M b0 ?_ hP hx
+  rw [mul_pow b, Real.sq_sqrt ha.le, mul_pow] at h2
+  refine BraggBeams.fits (B := gaussian B M P₀ p p' b) M fun P hP x hx => covered_gaussian hT ha.le hV h20 h hd M b0 ?_ hP hx
   rw [← hR]
   linarith [sq_nonneg R]
+
+/-- The same with one number `ε` for all errors. -/
+theorem exists_wide_enough {B : BraggLasers} {ε T : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (3 / 20)) (h : Exact B ε) (hT : B.split₁.duration ≤ T) (M : TwoMasses) (P₀ p p' : Space3) {w r : ℝ} (hw : 0 < w)
+    (hr : 0 < r) : ∃ b₀ > (0 : ℝ), ∀ b > b₀, ((gaussian B M P₀ p p' b).sequence M).Fits (.small T ε) (B.phase₁ + B.phase₂) P₀ p p'
+      (Metric.ball P₀ w) r := by
+  have e := abs_of_pos hε.1
+  exact exists_wide_enough_tight (abs_nonneg T) (abs_pos.2 hε.1.ne') (abs_nonneg ε) (by rw [e]; exact hε.2.le) (by rw [e]; exact h) (hT.trans (le_abs_self T)) M P₀ p p' hw hr
 
 end BraggBeams
 

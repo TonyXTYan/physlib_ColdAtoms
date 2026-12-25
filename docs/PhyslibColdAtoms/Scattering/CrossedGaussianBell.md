@@ -897,6 +897,82 @@ Hypotheses:
 - `hk : 0 < k`
 - `hw : x₁ ≠ x₂ → w < k`
 
+### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_cheap`
+
+**Two Gaussian atoms with pulses that cost little reach `2√2`**: the same as `window_two_gaussian_chsh_near_max` for any list `E` of errors. The bound `ε₀` for the cost depends only on `δ`, not on
+the atoms, their momenta or the window.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_cheap
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
+  (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
+  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  ∃ ε₀ > 0,
+    ∃ k₀ > 0,
+      ∀ k ∈ Set.Ioo 0 k₀,
+        ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+          (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
+          (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
+          0 < w →
+            M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+              n ≠ n₀ →
+                n' ≠ n₀ →
+                  n ≠ n' →
+                    (x₁ ≠ x₂ → w < k) →
+                      ∃ D₀ > 0,
+                        ∃ l₀ > 0,
+                          ∀ {l : ℝ} (hl : 0 < l),
+                            l₀ < l →
+                              ∀ (E : PhyslibColdAtoms.Scattering.PulseErrors),
+                                E.cost (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ≤ ε₀ →
+                                  E.mismatch ^ 2 ≤ ε₀ →
+                                    ∀ (χ : ℝ) {r₀ : ℝ},
+                                      0 < r₀ →
+                                        ∀ (T₁ T₂ : ℝ),
+                                          |T₁ - T₂| < D₀ →
+                                            ∃ η₀ > 0,
+                                              ∀ η ∈ Set.Ioo 0 η₀,
+                                                0 <
+                                                    ∫ (P : PhyslibColdAtoms.Scattering.Space3) in
+                                                      Metric.ball (q₁ + q₂) w,
+                                                      PhyslibColdAtoms.Scattering.selWeight (k • ↑n)
+                                                        (k • ↑n') (Metric.ball 0 η)
+                                                        (L.outMomenta
+                                                          (PhyslibColdAtoms.Scattering.twoAtomsAt
+                                                            (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂
+                                                            P)) ∧
+                                                  ∃ α,
+                                                    ∀ᶠ (t : ℝ) in Filter.atTop,
+                                                      ∀
+                                                        (B :
+                                                          PhyslibColdAtoms.Scattering.PulseSequence
+                                                            M),
+                                                        B.Fits E χ (q₁ + q₂) (k • ↑n) (k • ↑n')
+                                                            (Metric.ball (q₁ + q₂) w) r₀ →
+                                                          2 * √2 - δ <
+                                                            PhyslibColdAtoms.Scattering.windowCHSH M
+                                                              B (Metric.ball (q₁ + q₂) w) (q₁ + q₂)
+                                                              t T₁ T₂
+                                                              (fun P =>
+                                                                ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
+                                                                        ⋯ ⋯ ⋯ t)
+                                                                      (MeasureTheory.MemLp.toLp
+                                                                        (PhyslibColdAtoms.Scattering.twoAtomsAt
+                                                                          (l * s₁) (l * s₂) M.μ₁
+                                                                          M.μ₂ q₁ q₂ x₁ x₂ P)
+                                                                        ⋯)))
+                                                              (k • ↑n) (k • ↑n') (Metric.ball 0 η) α
+                                                              (α + Real.pi / 2) (3 * Real.pi / 4)
+                                                              (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
+- `h0 : L.outerSin 0 ≠ 0`
+- `ha : L.scatteringLength ≠ 0`
+- `hδ : 0 < δ`
+
 ### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max`
 
 **Two Gaussian atoms with real Bragg pulses reach `2√2` with every pair that the detectors see.** For any `δ > 0`, any masses, any

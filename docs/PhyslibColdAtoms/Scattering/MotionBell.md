@@ -11,13 +11,147 @@ the rest. This file derives both from the equation of motion of the two atoms in
 
 * `LongTail.tendsto_derived_chsh` : **`S` from the equation of motion settles to the one of the model**, for any laser phases, beams, pulse shapes and masses.
 * `LongTail.exists_motion` : every colliding pair has a flight through the beams. It has only one, by `PairFlight.unique`.
-* `SixTail.motion_two_gaussian_chsh_near_max` : **two Gaussian atoms that collide and then obey the equation of motion in the beams reach `S > 2√2 - δ`.**
+* `SixTail.motion_two_gaussian_chsh_near_max` : **two Gaussian atoms that collide and then obey the equation of motion in the beams reach `S > 2√2 - δ`.** `motion_two_gaussian_chsh_cheap` has it
+  for any pulses that cost little.
 
 ## Hypotheses
 
-The beams are bounded and as wide as a fixed part of the flight distance. Two momentum states per atom and pulse, a constant laser frequency during a pulse, mirror pulses that are symmetric in time, the
+The beams are bounded and as wide as a fixed part of the flight distance. Two momentum states per atom and pulse, which `LadderBell` drops, a constant laser frequency during a pulse, mirror pulses that are symmetric in time, the
 same pulse shape and laser phase everywhere in a beam, and no force between the atoms during the pulses. Between the collision and the pulses the wave is the exact one of the two atoms. This is a limit for long flights, with no rate
 for `S`. The pairs that are counted start the pulses with momenta in the selected range, one pair per trial.
+
+### `PhyslibColdAtoms.Scattering.LongTail.tendsto_frame`
+
+From the frame at rest to the one that turns with the lasers.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_frame (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom)
+  {t : ℕ → ℝ}
+  {a₀ ψ :
+    ℕ →
+      Fin 2 × Fin 2 →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {f :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (h :
+    ∀ (n : ℕ) (i : Fin 2 × Fin 2),
+      a₀ n i =
+        PhyslibQuantumMechanics.Bragg.ph (t n * (![0, A₁.freq] i.1 + ![0, A₂.freq] i.2)) • ψ n i)
+  (near :
+    Filter.Tendsto
+      (fun n =>
+        ‖ψ n - fun i =>
+            (PhyslibColdAtoms.Scattering.mult (PhyslibColdAtoms.Scattering.pairPhase A₁ A₂ (t n) i))
+              (f i)‖)
+      Filter.atTop (nhds 0)) :
+  Filter.Tendsto
+    (fun n =>
+      ‖a₀ n - fun i =>
+          (PhyslibColdAtoms.Scattering.mult fun κ =>
+              PhyslibQuantumMechanics.Bragg.ph
+                (-(t n * (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy i κ)))
+            (f i)‖)
+    Filter.atTop (nhds 0)
+```
+
+Hypotheses:
+
+- `h : ∀ (n : ℕ) (i : Fin 2 × Fin 2), a₀ n i = PhyslibQuantumMechanics.Bragg.ph (t n * (![0, A₁.freq] i.1 + ![0, A₂.freq] i.2)) • ψ n i`
+- `near : Filter.Tendsto (fun n => ‖ψ n - fun i => (PhyslibColdAtoms.Scattering.mult (PhyslibColdAtoms.Scattering.pairPhase A₁ A₂ (t n) i)) (f i)‖) Filter.atTop (nhds 0)`
+
+### `PhyslibColdAtoms.Scattering.LongTail.unphase`
+
+A wave with a phase that depends only on the state.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.unphase {c : ℂ} (hc : ‖c‖ = 1)
+  {x :
+    ↥(PhyslibColdAtoms.Scattering.Packet
+        (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+          PhyslibColdAtoms.Scattering.Space3))}
+  {g :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3 →
+      ℂ}
+  (h : ↑↑x =ᵐ[MeasureTheory.volume] fun κ => c * g κ) :
+  x = c • (starRingEnd ℂ) c • x ∧ ↑↑((starRingEnd ℂ) c • x) =ᵐ[MeasureTheory.volume] g
+```
+
+Hypotheses:
+
+- `hc : ‖c‖ = 1`
+- `h : ↑↑x =ᵐ[MeasureTheory.volume] fun κ => c * g κ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.tendsto_start`
+
+**The start of a pair settles** to fixed momenta, in the frame that turns with the lasers.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_start {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF : Continuous F) (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume)
+  {G : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (T₁ T₂ : ℝ) {E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (mE : MeasurableSet E) {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+  {Φ : ℕ → PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hΦ :
+    ∀ (n : ℕ),
+      PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n)
+        (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n))
+  {a₀ :
+    ℕ →
+      Fin 2 × Fin 2 →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  (start :
+    ∀ (n : ℕ) (i : Fin 2 × Fin 2),
+      ↑↑(a₀ n i) =ᵐ[MeasureTheory.volume] fun κ =>
+        PhyslibQuantumMechanics.Bragg.ph
+            (t n *
+              (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
+          PhyslibColdAtoms.Scattering.nearSelected p p' E (Φ n) i κ)
+  {f :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (hf :
+    f = fun i => MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' E G i) ⋯) :
+  Filter.Tendsto
+    (fun n =>
+      ‖a₀ n - fun i =>
+          (PhyslibColdAtoms.Scattering.mult fun κ =>
+              PhyslibQuantumMechanics.Bragg.ph
+                (-(t n *
+                    (PhyslibColdAtoms.Scattering.pairMirror (B.flying₁ M P₀ p p' T₁)
+                          (B.flying₂ M P₀ p p' T₂)).energy
+                      i κ)))
+            (f i)‖)
+    Filter.atTop (nhds 0)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF : Continuous F`
+- `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
+- `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
+- `mE : MeasurableSet E`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `hΦ : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n) (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n)`
+- `start : ∀ (n : ℕ) (i : Fin 2 × Fin 2), ↑↑(a₀ n i) =ᵐ[MeasureTheory.volume] fun κ => PhyslibQuantumMechanics.Bragg.ph (t n * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * PhyslibColdAtoms.Scattering.nearSelected p p' E (Φ n) i κ`
+- `hf : f = fun i => MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' E G i) ⋯`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.tendsto_derived_chsh`
 
@@ -159,6 +293,91 @@ Hypotheses:
 - `hρ : ρ₀ ≤ ρ₁`
 - `mE : MeasurableSet E`
 - `hΦ : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n) (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n)`
+
+### `PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_cheap`
+
+**The same as `motion_two_gaussian_chsh_near_max` for any pulses that cost little.** The bound `ε₀` for the cost depends only on `δ`. It also says that some pairs have the selected momenta.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_cheap
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
+  (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
+  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  ∃ ε₀ > 0,
+    ∃ k₀ > 0,
+      ∀ k ∈ Set.Ioo 0 k₀,
+        ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+          (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
+          (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
+          0 < w →
+            M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+              n ≠ n₀ →
+                n' ≠ n₀ →
+                  n ≠ n' →
+                    (x₁ ≠ x₂ → w < k) →
+                      ∃ D₀ > 0,
+                        ∃ l₀ > 0,
+                          ∀ {l : ℝ} (hl : 0 < l),
+                            l₀ < l →
+                              ∀ (E : PhyslibColdAtoms.Scattering.PulseErrors),
+                                E.cost (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ≤ ε₀ →
+                                  E.mismatch ^ 2 ≤ ε₀ →
+                                    ∀ (χ : ℝ) {r₀ : ℝ},
+                                      0 < r₀ →
+                                        ∀ (T₁ T₂ : ℝ),
+                                          |T₁ - T₂| < D₀ →
+                                            ∃ η₀ > 0,
+                                              ∀ η ∈ Set.Ioo 0 η₀,
+                                                0 <
+                                                    ∫ (P : PhyslibColdAtoms.Scattering.Space3) in
+                                                      Metric.ball (q₁ + q₂) w,
+                                                      PhyslibColdAtoms.Scattering.selWeight (k • ↑n)
+                                                        (k • ↑n') (Metric.ball 0 η)
+                                                        ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator
+                                                                ⋯ ⋯)
+                                                              (MeasureTheory.MemLp.toLp
+                                                                (PhyslibColdAtoms.Scattering.twoAtomsAt
+                                                                  (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂
+                                                                  x₁ x₂ P)
+                                                                ⋯)) ∧
+                                                  ∃ α,
+                                                    ∀ (B : PhyslibColdAtoms.Scattering.BraggBeams),
+                                                      (B.sequence M).Fits E χ (q₁ + q₂) (k • ↑n)
+                                                          (k • ↑n') (Metric.ball (q₁ + q₂) w) r₀ →
+                                                        ∀ {C : ℝ},
+                                                          (∀
+                                                              (κ :
+                                                                PhyslibColdAtoms.Scattering.Space3),
+                                                              B.mirror₁.strength κ ≤ C ∧
+                                                                B.split₁.strength κ ≤ C ∧
+                                                                  B.mirror₂.strength κ ≤ C ∧
+                                                                    B.split₂.strength κ ≤ C) →
+                                                            ∀ {σ ρ₀ ρ₁ : ℝ},
+                                                              B.lasers.mirror₁.duration ≤ σ →
+                                                                B.lasers.mirror₂.duration ≤ σ →
+                                                                  ρ₀ ≤
+                                                                      B.lasers.mirror₁.duration +
+                                                                        T₁ →
+                                                                    ρ₀ ≤
+                                                                        B.lasers.mirror₂.duration +
+                                                                          T₂ →
+                                                                      B.lasers.mirror₁.duration +
+                                                                              T₁ +
+                                                                            B.lasers.split₁.duration ≤
+                                                                          ρ₁ →
+                                                                        B.lasers.mirror₂.duration +
+                                                                                T₂ +
+                                                                              B.lasers.split₂.duration ≤
+                                                                            ρ₁ →
+                                                                          ⋯
+```
+
+Hypotheses:
+
+- `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
+- `h0 : L.outerSin 0 ≠ 0`
+- `ha : L.scatteringLength ≠ 0`
+- `hδ : 0 < δ`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_near_max`
 
