@@ -1,25 +1,26 @@
-# The Bell test on two Gaussian atoms with real Bragg pulses
+# The Bell test on two Gaussian atoms with Bragg pulses of any shape
 
 Module `PhyslibColdAtoms.Scattering.PulsedGaussianBell`, source [`PhyslibColdAtoms/Scattering/PulsedGaussianBell.lean`](../../../PhyslibColdAtoms/Scattering/PulsedGaussianBell.lean).
 
 ## Overview
 
-The Doppler shift of a pair comes from its total momentum, once the selections are small. It has the opposite sign for the two atoms. If the
-two splitting pulses have the same Rabi frequency `Ω`, its first order drops out of `S` and the fourth order is left. A mirror pulse with
-the Rabi frequency `Ω'` misses some atoms, in the second order. The bound of `TwoGaussianBell` goes down by these two terms.
+The Doppler shift of a pair comes from its total momentum, once the selections are small. It has the opposite sign for the two atoms. The
+two splitting pulses have the same shape, so its first order drops out of `S` and the fourth order is left, with the area in time `J`
+(`tipArea`) of the shape. A mirror pulse with the time `τ` (`missTime`) misses some atoms, in the second order. The bound of `TwoGaussianBell` goes down by these two terms.
 
 ## Key results
 
 * `exists_pairPrice_le` : the price of the pulses for small selections, from the motion of the centre of mass.
+* `short_pulses` : short pulses of any shape are cheap.
 * `dopplerSpread` : the bound `X` on the mean square of the Doppler shift.
 * `SixTail.pulsed_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
 * `SixTail.pulsed_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths,
-  `S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - δ`.
-* `SixTail.pulsed_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta and strong enough pulses.
+  `S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(τ₁² + τ₂²) + 44X²J²) - δ`.
+* `SixTail.pulsed_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta and short enough pulses.
 
 ## Hypotheses
 
-Those of `PulsedCollision` and `TwoGaussians`. The two splitting pulses have the same Rabi frequency, the lasers are on resonance for the
+Those of `PulsedCollision` and `TwoGaussians`. The lasers are on resonance for the
 mean total momentum, and the selections are small. The numbers `18` and `44` are not the best ones.
 
 ## A. The price for small selections
@@ -36,25 +37,23 @@ theorem PhyslibColdAtoms.Scattering.shift_bounds (v e : ℝ) :
 
 ### `PhyslibColdAtoms.Scattering.exists_pairPrice_le`
 
-**The price of the pulses for small selections**, for two splitting pulses with the same Rabi frequency: only the motion of
-the centre of mass is left.
+**The price of the pulses for small selections**: only the motion of the centre of mass is left.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.exists_pairPrice_le (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (hB : B.split₁ = B.split₂)
-  (P₀ q : PhyslibColdAtoms.Scattering.Space3) {κ ε : ℝ} (hε : 0 < ε) :
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ q : PhyslibColdAtoms.Scattering.Space3)
+  {κ ε : ℝ} (hε : 0 < ε) :
   ∃ r > 0,
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
       ‖x‖ < r →
         PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ q P x ≤
-          17 * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) * M.centreShift P₀ q P ^ 2 +
-              14 / B.split₁ ^ 4 * M.centreShift P₀ q P ^ 4 +
+          17 * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) * M.centreShift P₀ q P ^ 2 +
+              14 * B.split.tipArea ^ 2 * M.centreShift P₀ q P ^ 4 +
             ε
 ```
 
 Hypotheses:
 
-- `hB : B.split₁ = B.split₂`
 - `hε : 0 < ε`
 
 ### `PhyslibColdAtoms.Scattering.mean_price_le`
@@ -108,6 +107,31 @@ Hypotheses:
 - `hF : F' ≤ 22 / 21 * F`
 - `hy : 0 ≤ y`
 - `hz : 0 ≤ z`
+
+### `PhyslibColdAtoms.Scattering.short_pulses`
+
+**Short pulses are cheap**: a mean square duration below this number is enough, whatever the shape.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.short_pulses (B : PhyslibColdAtoms.Scattering.BraggLasers) {ε F X : ℝ}
+  (_hε : 0 < ε) (F0 : 0 ≤ F) (X0 : 0 ≤ X) {V₀ : ℝ}
+  (hV₀ : V₀ = min 1 (ε / (F * (46 * X + 68 * X ^ 2) + 1))) (g₀ : B.split.meanSquare < V₀)
+  (g₁ : B.mirror₁.meanSquare < V₀) (g₂ : B.mirror₂.meanSquare < V₀) :
+  F *
+      (18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) +
+        44 * X ^ 2 * B.split.tipArea ^ 2) ≤
+    ε
+```
+
+Hypotheses:
+
+- `_hε : 0 < ε`
+- `F0 : 0 ≤ F`
+- `X0 : 0 ≤ X`
+- `hV₀ : V₀ = min 1 (ε / (F * (46 * X + 68 * X ^ 2) + 1))`
+- `g₀ : B.split.meanSquare < V₀`
+- `g₁ : B.mirror₁.meanSquare < V₀`
+- `g₂ : B.mirror₂.meanSquare < V₀`
 
 ## B. Slow pairs
 
@@ -207,35 +231,33 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_chsh_near_max {L : PhyslibCol
                               φ P (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
                           2 ∂ρ →
                   ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses)
-                    (B : PhyslibColdAtoms.Scattering.BraggLasers),
-                    B.split₁ = B.split₂ →
-                      ∀ (P₀ : PhyslibColdAtoms.Scattering.Space3)
-                        {b : PhyslibColdAtoms.Scattering.Space3 → ℝ} {X : ℝ},
-                        0 ≤ X →
-                          (∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P) →
-                            MeasureTheory.Integrable (fun P => b P ^ 2) ρ →
-                              PhyslibColdAtoms.Scattering.MeanSquareBound ρ φ b k n n'
-                                  (M.centreShift P₀ (k • ↑n' - k • ↑n)) X →
-                                PhyslibColdAtoms.Scattering.MeanSquareBound ρ φ b k n n'
-                                    (fun P => M.centreShift P₀ (k • ↑n' - k • ↑n) P ^ 2)
-                                    (3 * X ^ 2) →
-                                  ∃ η₀ > 0,
-                                    ∀ η ∈ Set.Ioo 0 η₀,
-                                      ∃ α,
-                                        ∀ᶠ (t : ℝ) in Filter.atTop,
-                                          2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
-                                                ((1 + β) / (1 - β)) ^ 2 *
-                                                  (18 * X *
-                                                      (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
-                                                    44 * X ^ 2 * (1 / B.split₁ ^ 4)) -
-                                              δ <
-                                            PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
-                                              (fun P =>
-                                                ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯
-                                                        ⋯ t)
-                                                      (MeasureTheory.MemLp.toLp (φ P) ⋯)))
-                                              (k • ↑n) (k • ↑n') (Metric.ball 0 η) α
-                                              (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+                    (B : PhyslibColdAtoms.Scattering.BraggLasers)
+                    (P₀ : PhyslibColdAtoms.Scattering.Space3)
+                    {b : PhyslibColdAtoms.Scattering.Space3 → ℝ} {X : ℝ},
+                    0 ≤ X →
+                      (∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P) →
+                        MeasureTheory.Integrable (fun P => b P ^ 2) ρ →
+                          PhyslibColdAtoms.Scattering.MeanSquareBound ρ φ b k n n'
+                              (M.centreShift P₀ (k • ↑n' - k • ↑n)) X →
+                            PhyslibColdAtoms.Scattering.MeanSquareBound ρ φ b k n n'
+                                (fun P => M.centreShift P₀ (k • ↑n' - k • ↑n) P ^ 2) (3 * X ^ 2) →
+                              ∃ η₀ > 0,
+                                ∀ η ∈ Set.Ioo 0 η₀,
+                                  ∃ α,
+                                    ∀ᶠ (t : ℝ) in Filter.atTop,
+                                      2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
+                                            ((1 + β) / (1 - β)) ^ 2 *
+                                              (18 * X *
+                                                  (B.mirror₁.missTime ^ 2 +
+                                                    B.mirror₂.missTime ^ 2) +
+                                                44 * X ^ 2 * B.split.tipArea ^ 2) -
+                                          δ <
+                                        PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
+                                          (fun P =>
+                                            ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
+                                                  (MeasureTheory.MemLp.toLp (φ P) ⋯)))
+                                          (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
+                                          (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
 
 Hypotheses:
@@ -267,9 +289,9 @@ noncomputable def _root_.PhyslibColdAtoms.Scattering.dopplerSpread (M : TwoMasse
 
 **The Bell test on two Gaussian atoms with real Bragg pulses**, for any masses and widths. The atoms have the mean momenta `q₁`, `q₂`
 and the widths `1/s₁`, `1/s₂`. The beam's share in both directions is at most `β < 1`, as in `two_gaussian_chsh`. The two
-splitting pulses have the Rabi frequency `Ω`, the two mirror pulses `Ω₁'` and `Ω₂'`. With the mean square `X` of the Doppler shift,
+splitting pulses have the area in time `J`, the two mirror pulses the times `τ₁` and `τ₂`. With the mean square `X` of the Doppler shift,
 `X = (ħ|q|/(m₁ + m₂))² (1/(4a) + 4k²(s₁²μ₁ - s₂²μ₂)²/a²)`, `a = s₁²μ₁² + s₂²μ₂²`, `q = k(n' - n)`, a slow enough pair gives
-`S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - δ`.
+`S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(τ₁² + τ₂²) + 44X²J²) - δ`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh
@@ -281,46 +303,42 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
         {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3)
         (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction),
-        B.split₁ = B.split₂ →
-          M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+        M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+          2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
+                Real.exp
+                  (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
+                      ‖↑n - ↑n₀‖ ^ 2)) ≤
+              β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
             2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
                   Real.exp
                     (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
-                        ‖↑n - ↑n₀‖ ^ 2)) ≤
+                        ‖↑n' - ↑n₀‖ ^ 2)) ≤
                 β *
                   (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
-              2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) *
-                    Real.exp
-                      (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 *
-                          ‖↑n' - ↑n₀‖ ^ 2)) ≤
-                  β *
-                    (k * |L.scatteringLength| *
-                      (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
-                ∃ η₀ > 0,
-                  ∀ η ∈ Set.Ioo 0 η₀,
-                    ∃ α,
-                      ∀ᶠ (t : ℝ) in Filter.atTop,
-                        2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
-                              ((1 + β) / (1 - β)) ^ 2 *
-                                (18 *
-                                      PhyslibColdAtoms.Scattering.dopplerSpread M s₁ s₂ k
-                                        (k • ↑n' - k • ↑n) *
-                                    (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
-                                  44 *
-                                      PhyslibColdAtoms.Scattering.dopplerSpread M s₁ s₂ k
-                                          (k • ↑n' - k • ↑n) ^
-                                        2 *
-                                    (1 / B.split₁ ^ 4)) -
-                            δ <
-                          PhyslibColdAtoms.Scattering.pulsedCHSH M B MeasureTheory.volume (q₁ + q₂)
-                            t
-                            (fun P =>
-                              ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
-                                    (MeasureTheory.MemLp.toLp
-                                      (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P)
-                                      ⋯)))
-                            (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
-                            (3 * Real.pi / 4) (5 * Real.pi / 4)
+              ∃ η₀ > 0,
+                ∀ η ∈ Set.Ioo 0 η₀,
+                  ∃ α,
+                    ∀ᶠ (t : ℝ) in Filter.atTop,
+                      2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
+                            ((1 + β) / (1 - β)) ^ 2 *
+                              (18 *
+                                    PhyslibColdAtoms.Scattering.dopplerSpread M s₁ s₂ k
+                                      (k • ↑n' - k • ↑n) *
+                                  (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) +
+                                44 *
+                                    PhyslibColdAtoms.Scattering.dopplerSpread M s₁ s₂ k
+                                        (k • ↑n' - k • ↑n) ^
+                                      2 *
+                                  B.split.tipArea ^ 2) -
+                          δ <
+                        PhyslibColdAtoms.Scattering.pulsedCHSH M B MeasureTheory.volume (q₁ + q₂) t
+                          (fun P =>
+                            ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
+                                  (MeasureTheory.MemLp.toLp
+                                    (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P)
+                                    ⋯)))
+                          (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4)
+                          (5 * Real.pi / 4)
 ```
 
 Hypotheses:
@@ -335,7 +353,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh_near_max`
 
 **`S > 2√2 - δ` for two Gaussian atoms with real Bragg pulses**: for every `δ > 0`, any slow enough pair with a narrow enough
-spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) and strong enough pulses breaks the Bell inequality this
+spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) and short enough pulses breaks the Bell inequality this
 strongly, in any two directions other than the beam's.
 
 ```lean
@@ -354,28 +372,26 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh_near_max
               ∃ l₀ > 0,
                 ∀ {l : ℝ} (hl : 0 < l),
                   l₀ < l →
-                    ∃ Ω₀ > 0,
+                    ∃ V₀ > 0,
                       ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-                        B.split₁ = B.split₂ →
-                          Ω₀ < B.split₁ →
-                            Ω₀ < B.mirror₁ →
-                              Ω₀ < B.mirror₂ →
-                                ∃ η₀ > 0,
-                                  ∀ η ∈ Set.Ioo 0 η₀,
-                                    ∃ α,
-                                      ∀ᶠ (t : ℝ) in Filter.atTop,
-                                        2 * √2 - δ <
-                                          PhyslibColdAtoms.Scattering.pulsedCHSH M B
-                                            MeasureTheory.volume (q₁ + q₂) t
-                                            (fun P =>
-                                              ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯
-                                                      t)
-                                                    (MeasureTheory.MemLp.toLp
-                                                      (PhyslibColdAtoms.Scattering.twoAtoms (l * s₁)
-                                                        (l * s₂) M.μ₁ M.μ₂ q₁ q₂ P)
-                                                      ⋯)))
-                                            (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
-                                            (3 * Real.pi / 4) (5 * Real.pi / 4)
+                        B.split.meanSquare < V₀ →
+                          B.mirror₁.meanSquare < V₀ →
+                            B.mirror₂.meanSquare < V₀ →
+                              ∃ η₀ > 0,
+                                ∀ η ∈ Set.Ioo 0 η₀,
+                                  ∃ α,
+                                    ∀ᶠ (t : ℝ) in Filter.atTop,
+                                      2 * √2 - δ <
+                                        PhyslibColdAtoms.Scattering.pulsedCHSH M B
+                                          MeasureTheory.volume (q₁ + q₂) t
+                                          (fun P =>
+                                            ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
+                                                  (MeasureTheory.MemLp.toLp
+                                                    (PhyslibColdAtoms.Scattering.twoAtoms (l * s₁)
+                                                      (l * s₂) M.μ₁ M.μ₂ q₁ q₂ P)
+                                                    ⋯)))
+                                          (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
+                                          (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
 
 Hypotheses:

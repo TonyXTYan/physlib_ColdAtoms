@@ -1,4 +1,4 @@
-# Two colliding atoms and real Bragg pulses
+# Two colliding atoms and Bragg pulses of any shape
 
 Module `PhyslibColdAtoms.Scattering.PulsedCollision`, source [`PhyslibColdAtoms/Scattering/PulsedCollision.lean`](../../../PhyslibColdAtoms/Scattering/PulsedCollision.lean).
 
@@ -14,13 +14,16 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
 * `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
 * `flightTurn_eq` : **two late splitting pulses turn the phase by the difference of their delays times the shift of the centre of mass.**
 * `turn_ge`, `pulses_point_delay` : what this costs one pair.
+* `BraggLasers` : the shapes of the four pulses, with `BraggLasers.square` and `BraggLasers.gaussian` as examples.
+* `BraggLasers.price_le_durations` : **only the mean square durations of the pulses count**, for every shape.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
 
 ## Hypotheses
 
-Square pulses, one pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
+Pulses of any shape with exact areas, the two splitting pulses with the same shape, and mirror pulses that are the same forwards and backwards
+in time. One pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
 an atom to one other momentum. The pair is found only in the two selected pairs of momenta.
 
 ## A. The Doppler shifts
@@ -331,7 +334,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.BraggLasers`
 
-The Rabi frequencies of the four pulses, and the laser phases of the two mirror pulses.
+**The four pulses**, with their shapes, and the laser phases of the two mirror pulses. Both splitting pulses have the same shape.
 
 ```lean
 structure PhyslibColdAtoms.Scattering.BraggLasers : Type
@@ -341,31 +344,140 @@ Definition:
 
 ```lean
 structure BraggLasers where
-  split₁ : ℝ
-  split₂ : ℝ
-  mirror₁ : ℝ
-  mirror₂ : ℝ
+  split : PulseShape
+  mirror₁ : PulseShape
+  mirror₂ : PulseShape
   phase₁ : ℝ
   phase₂ : ℝ
-  split₁_pos : 0 < split₁
-  split₂_pos : 0 < split₂
-  mirror₁_pos : 0 < mirror₁
-  mirror₂_pos : 0 < mirror₂
+  split_area : split.area = Real.pi / 2
+  mirror₁_area : mirror₁.area = Real.pi
+  mirror₂_area : mirror₂.area = Real.pi
+  mirror₁_symm : mirror₁.IsSymmetric
+  mirror₂_symm : mirror₂.IsSymmetric
 ```
 
-### `PhyslibColdAtoms.Scattering.atomPulses`
+### `PhyslibColdAtoms.Scattering.BraggLasers.square`
 
-What one atom goes through: a mirror pulse, the flight with the phases `d₀`, `d₁`, and a splitting pulse with the phase `φ`.
+Four square pulses with the Rabi frequencies `Ω` (both splitting pulses), `Ω₁` and `Ω₂`.
 
 ```lean
-def PhyslibColdAtoms.Scattering.atomPulses (Ω Ω' χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ
+def PhyslibColdAtoms.Scattering.BraggLasers.square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂)
+  (χ₁ χ₂ : ℝ) : PhyslibColdAtoms.Scattering.BraggLasers
 ```
 
 Definition:
 
 ```lean
-noncomputable def atomPulses (Ω Ω' χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulse Ω Δ φ (Real.pi / (2 * Ω)) * (!![d₀, 0; 0, d₁] * pulse Ω' Δ χ (Real.pi / Ω'))
+noncomputable def square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) : BraggLasers where
+  split := PulseShape.square h.le (T := Real.pi / (2 * Ω)) (by positivity)
+  mirror₁ := PulseShape.square h₁.le (T := Real.pi / Ω₁) (by positivity)
+  mirror₂ := PulseShape.square h₂.le (T := Real.pi / Ω₂) (by positivity)
+  phase₁ := χ₁
+  phase₂ := χ₂
+  split_area := by rw [PulseShape.area_square h]; field_simp
+  mirror₁_area := by rw [PulseShape.area_square h₁]; field_simp
+  mirror₂_area := by rw [PulseShape.area_square h₂]; field_simp
+  mirror₁_symm := fun _ _ => rfl
+  mirror₂_symm := fun _ _ => rfl
+```
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.square_numbers`
+
+The numbers of four square pulses.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.square_numbers {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁)
+  (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) :
+  (PhyslibColdAtoms.Scattering.BraggLasers.square h h₁ h₂ χ₁ χ₂).split.tipArea =
+      (1 - Real.pi / 4) / Ω ^ 2 ∧
+    (PhyslibColdAtoms.Scattering.BraggLasers.square h h₁ h₂ χ₁ χ₂).mirror₁.missTime = 1 / Ω₁ ∧
+      (PhyslibColdAtoms.Scattering.BraggLasers.square h h₁ h₂ χ₁ χ₂).mirror₂.missTime = 1 / Ω₂
+```
+
+Hypotheses:
+
+- `h : 0 < Ω`
+- `h₁ : 0 < Ω₁`
+- `h₂ : 0 < Ω₂`
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.gaussian`
+
+**Four Gaussian pulses** of the widths `w` (both splitting pulses), `w₁` and `w₂`, each cut off after the time `T`, `T₁` or `T₂`.
+
+```lean
+def PhyslibColdAtoms.Scattering.BraggLasers.gaussian (w w₁ w₂ : ℝ) {T T₁ T₂ : ℝ} (h : 0 < T)
+  (h₁ : 0 < T₁) (h₂ : 0 < T₂) (χ₁ χ₂ : ℝ) : PhyslibColdAtoms.Scattering.BraggLasers
+```
+
+Definition:
+
+```lean
+noncomputable def gaussian (w w₁ w₂ : ℝ) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂) (χ₁ χ₂ : ℝ) : BraggLasers where
+  split := PulseShape.gaussian w (A := Real.pi / 2) (by positivity) h
+  mirror₁ := PulseShape.gaussian w₁ Real.pi_pos.le h₁
+  mirror₂ := PulseShape.gaussian w₂ Real.pi_pos.le h₂
+  phase₁ := χ₁
+  phase₂ := χ₂
+  split_area := PulseShape.area_gaussian _ _ _
+  mirror₁_area := PulseShape.area_gaussian _ _ _
+  mirror₂_area := PulseShape.area_gaussian _ _ _
+  mirror₁_symm := PulseShape.isSymmetric_gaussian _ _ _
+  mirror₂_symm := PulseShape.isSymmetric_gaussian _ _ _
+```
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.gaussian_durations`
+
+The mean square durations of Gaussian pulses are at most the squares of their widths.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.gaussian_durations {w w₁ w₂ : ℝ} (hw : 0 < w) (hw₁ : 0 < w₁)
+  (hw₂ : 0 < w₂) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂) (χ₁ χ₂ : ℝ) :
+  (PhyslibColdAtoms.Scattering.BraggLasers.gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).split.meanSquare ≤
+      w ^ 2 ∧
+    (PhyslibColdAtoms.Scattering.BraggLasers.gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₁.meanSquare ≤
+        w₁ ^ 2 ∧
+      (PhyslibColdAtoms.Scattering.BraggLasers.gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₂.meanSquare ≤
+        w₂ ^ 2
+```
+
+Hypotheses:
+
+- `hw : 0 < w`
+- `hw₁ : 0 < w₁`
+- `hw₂ : 0 < w₂`
+- `h : 0 < T`
+- `h₁ : 0 < T₁`
+- `h₂ : 0 < T₂`
+
+### `PhyslibColdAtoms.Scattering.BraggLasers.price_le_durations`
+
+**The price of the pulses in `S` from their mean square durations alone**, for every shape.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.price_le_durations
+  (B : PhyslibColdAtoms.Scattering.BraggLasers) {X : ℝ} (hX : 0 ≤ X) :
+  18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) + 44 * X ^ 2 * B.split.tipArea ^ 2 ≤
+    23 * X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) + 68 * X ^ 2 * B.split.meanSquare ^ 2
+```
+
+Hypotheses:
+
+- `hX : 0 ≤ X`
+
+### `PhyslibColdAtoms.Scattering.atomPulses`
+
+What one atom goes through: a mirror pulse `S'`, the flight with the phases `d₀`, `d₁`, and a splitting pulse `S` with the phase `φ`.
+
+```lean
+def PhyslibColdAtoms.Scattering.atomPulses (S S' : PhyslibQuantumMechanics.Bragg.PulseShape) (χ Δ : ℝ)
+  (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def atomPulses (S S' : PulseShape) (χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  wholePulse S Δ φ * (!![d₀, 0; 0, d₁] * wholePulse S' Δ χ)
 ```
 
 ### `PhyslibColdAtoms.Scattering.pulses₁`
@@ -382,7 +494,7 @@ Definition:
 
 ```lean
 noncomputable def pulses₁ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
+  atomPulses B.split B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) φ
 ```
 
@@ -400,7 +512,7 @@ Definition:
 
 ```lean
 noncomputable def pulses₂ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
+  atomPulses B.split B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) φ
 ```
 
@@ -442,8 +554,8 @@ Definition:
 
 ```lean
 noncomputable def pairPrice (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
-  pulsePrice κ (M.doppler₁ P₀ q P x / B.split₁) (M.doppler₂ P₀ q P x / B.split₂) (M.doppler₁ P₀ q P x / B.mirror₁)
-    (M.doppler₂ P₀ q P x / B.mirror₂)
+  pulsePrice κ ((M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x) * B.split.duration) (M.doppler₁ P₀ q P x ^ 2 * B.split.tipArea)
+    (M.doppler₂ P₀ q P x ^ 2 * B.split.tipArea) (M.doppler₁ P₀ q P x * B.mirror₁.missTime) (M.doppler₂ P₀ q P x * B.mirror₂.missTime)
 ```
 
 ### `PhyslibColdAtoms.Scattering.continuous_doppler`
@@ -461,41 +573,39 @@ Hypotheses:
 - `hf : Continuous f`
 - `hg : Continuous g`
 
-### `PhyslibColdAtoms.Scattering.atomPulses_mem`
+### `PhyslibColdAtoms.Scattering.flight_mirror_mem`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.atomPulses_mem {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ Δ : ℝ)
-  {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
-  PhyslibColdAtoms.Scattering.atomPulses Ω Ω' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+theorem PhyslibColdAtoms.Scattering.flight_mirror_mem (S' : PhyslibQuantumMechanics.Bragg.PulseShape)
+  (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
+  !![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S' Δ χ ∈ Matrix.unitaryGroup (Fin 2) ℂ
 ```
 
 Hypotheses:
 
-- `hΩ : 0 < Ω`
-- `hΩ' : 0 < Ω'`
 - `h₀ : ‖d₀‖ = 1`
 - `h₁ : ‖d₁‖ = 1`
 
-### `PhyslibColdAtoms.Scattering.continuous_pulse_entry`
+### `PhyslibColdAtoms.Scattering.atomPulses_mem`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.continuous_pulse_entry.{u_1} {α : Type u_1} [TopologicalSpace α]
-  {Δ : α → ℝ} (hΔ : Continuous Δ) {Ω : ℝ} (hΩ : 0 < Ω) (φ t : ℝ) (i j : Fin 2) :
-  Continuous fun a => PhyslibQuantumMechanics.Bragg.pulse Ω (Δ a) φ t i j
+theorem PhyslibColdAtoms.Scattering.atomPulses_mem (S S' : PhyslibQuantumMechanics.Bragg.PulseShape)
+  (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
+  PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
 ```
 
 Hypotheses:
 
-- `hΔ : Continuous Δ`
-- `hΩ : 0 < Ω`
+- `h₀ : ‖d₀‖ = 1`
+- `h₁ : ‖d₁‖ = 1`
 
 ### `PhyslibColdAtoms.Scattering.continuous_atomPulses`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.continuous_atomPulses.{u_1} {α : Type u_1} [TopologicalSpace α]
   {Δ : α → ℝ} (hΔ : Continuous Δ) {d₀ d₁ : α → ℂ} (h₀ : Continuous d₀) (h₁ : Continuous d₁)
-  {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ φ : ℝ) (i j : Fin 2) :
-  Continuous fun a => PhyslibColdAtoms.Scattering.atomPulses Ω Ω' χ (Δ a) (d₀ a) (d₁ a) φ i j
+  (S S' : PhyslibQuantumMechanics.Bragg.PulseShape) (χ φ : ℝ) (i j : Fin 2) :
+  Continuous fun a => PhyslibColdAtoms.Scattering.atomPulses S S' χ (Δ a) (d₀ a) (d₁ a) φ i j
 ```
 
 Hypotheses:
@@ -503,8 +613,6 @@ Hypotheses:
 - `hΔ : Continuous Δ`
 - `h₀ : Continuous d₀`
 - `h₁ : Continuous d₁`
-- `hΩ : 0 < Ω`
-- `hΩ' : 0 < Ω'`
 
 ### `PhyslibColdAtoms.Scattering.pulses_mem`
 
@@ -582,21 +690,6 @@ theorem PhyslibColdAtoms.Scattering.pair_phase_delay (M : PhyslibColdAtoms.Scatt
         ((starRingEnd ℂ)
             ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) * u) *
           ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) * w)))
-```
-
-### `PhyslibColdAtoms.Scattering.mirror_flight_mem`
-
-The mirror pulse and the flight of the second atom keep the atom.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.mirror_flight_mem (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t₂ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  !![PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖, 0;
-        0, PhyslibColdAtoms.Scattering.energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖] *
-      PhyslibQuantumMechanics.Bragg.pulse B.mirror₂ (M.doppler₂ P₀ (p' - p) P x) B.phase₂
-        (Real.pi / B.mirror₂) ∈
-    Matrix.unitaryGroup (Fin 2) ℂ
 ```
 
 ### `PhyslibColdAtoms.Scattering.pulses_point_times`

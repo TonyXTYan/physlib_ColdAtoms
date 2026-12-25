@@ -92,7 +92,6 @@ import PhyslibColdAtoms.Scattering.CrossedCollision
 import PhyslibColdAtoms.Scattering.CrossedGaussianBell
 import PhyslibColdAtoms.Scattering.CrossedPairs
 import PhyslibColdAtoms.Scattering.CrossedShare
-import PhyslibColdAtoms.Scattering.DetunedPulses
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
@@ -165,6 +164,7 @@ import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.SeriesInSpace
 import PhyslibColdAtoms.Scattering.SeveralPairs
 import PhyslibColdAtoms.Scattering.SeveralPairsBell
+import PhyslibColdAtoms.Scattering.ShapedPulses
 import PhyslibColdAtoms.Scattering.SpaceEnergy
 import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics

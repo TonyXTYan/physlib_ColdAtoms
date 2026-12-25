@@ -215,14 +215,14 @@ end Four
 /-! ## B. Real pulses -/
 
 /-- The bias after a mirror pulse, a flight and a splitting pulse. -/
-lemma bias_atomPulses_le {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
-    |pulseBias (atomPulses Ω Ω' χ Δ d₀ d₁ φ)| ≤ (Δ / Ω) ^ 2 + 2 * |Δ / Ω'| := by
-  obtain ⟨ζ, hζ, hm⟩ := mirror_facts hΩ' Δ χ h₀ h₁
-  have h := bias_mul_le (pulse_mem_unitaryGroup (Ω := Ω) (Δ := Δ) φ (Real.pi / (2 * Ω)) (by positivity)) hm
-  have e : Ω * (Real.pi / (2 * Ω)) = Real.pi / 2 := by have := hΩ.ne'; field_simp
-  rw [bias_pulse_eq hΩ, e, abs_of_nonneg (rotB_nonneg _)] at h
+lemma bias_atomPulses_le {S S' : PulseShape} (hS : S.area = Real.pi / 2) (hS' : S'.area = Real.pi) (hS'' : S'.IsSymmetric) (χ Δ : ℝ) {d₀ d₁ : ℂ}
+    (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
+    |pulseBias (atomPulses S S' χ Δ d₀ d₁ φ)| ≤ Δ ^ 2 * S.tipArea + 2 * |Δ * S'.missTime| := by
+  obtain ⟨ζ, hζ, hm⟩ := mirror_facts hS' hS'' Δ χ h₀ h₁
+  have h := bias_mul_le (wholePulse_mem S Δ φ) hm
+  rw [bias_wholePulse] at h
   rw [atomPulses]
-  linarith [rotB_le (Δ / Ω)]
+  linarith [S.abs_bias_le Δ hS]
 
 /-- What a turn of the phase by `θ` costs a pair, for the share `σ` of it that goes to the contrast. -/
 noncomputable def turnPrice (κ σ θ : ℝ) : ℝ := Real.sqrt 2 * (1 + κ) * (1 + 1 / σ) * θ ^ 2
@@ -240,28 +240,26 @@ theorem four_point_ge (M : TwoMasses) (B : BraggLasers) (P₀ p p' : Space3) (t 
         (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = M.doppler₁ P₀ (p' - p) P x := ⟨_, rfl⟩
   obtain ⟨Δ', hΔ'⟩ : ∃ Δ, Δ = M.doppler₂ P₀ (p' - p) P x := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, b = ((Δ / B.split₁) ^ 2 + 2 * |Δ / B.mirror₁|) + ((Δ' / B.split₂) ^ 2 + 2 * |Δ' / B.mirror₂|) := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = (Δ ^ 2 * B.split.tipArea + 2 * |Δ * B.mirror₁.missTime|) + (Δ' ^ 2 * B.split.tipArea + 2 * |Δ' * B.mirror₂.missTime|) := ⟨_, rfl⟩
   have k1 := pulses_point_delay M B P₀ p p' t T₁ T₂ hκ P x u w α
   have k2 := chsh_four_ge (UA := fun φ => pulses₁ M B P₀ p p' (t + T₁) φ P x) (UB := fun φ => pulses₂ M B P₀ p p' (t + T₂) φ P x) (b := b)
     (fun φ => (pulses_mem M B P₀ p p' (t + T₁) φ P x).1) (fun φ => (pulses_mem M B P₀ p p' (t + T₂) φ P x).2) (fun φ φ' => by
       rw [hb, hΔ, hΔ']
-      exact add_le_add (bias_atomPulses_le B.split₁_pos B.mirror₁_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
-        (bias_atomPulses_le B.split₂_pos B.mirror₂_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)) hτ u v v' w α
+      exact add_le_add (bias_atomPulses_le B.split_area B.mirror₁_area B.mirror₁_symm _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)
+        (bias_atomPulses_le B.split_area B.mirror₂_area B.mirror₂_symm _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _)) hτ u v v' w α
     (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
   have k3 : b ^ 2 ≤ pairPrice M B κ P₀ (p' - p) P x := by
-    have s : ∀ a a' : ℝ, (a ^ 2 + 2 * |a'|) ^ 2 ≤ 2 * a ^ 4 + 8 * a' ^ 2 := fun a a' => by
-      nlinarith [sq_nonneg (a ^ 2 - 2 * |a'|), sq_abs a']
-    have s1 := s (Δ / B.split₁) (Δ / B.mirror₁)
-    have s2 := s (Δ' / B.split₂) (Δ' / B.mirror₂)
-    have s3 : b ^ 2 ≤ 2 * ((Δ / B.split₁) ^ 2 + 2 * |Δ / B.mirror₁|) ^ 2 + 2 * ((Δ' / B.split₂) ^ 2 + 2 * |Δ' / B.mirror₂|) ^ 2 := by
-      rw [hb]; nlinarith [sq_nonneg (((Δ / B.split₁) ^ 2 + 2 * |Δ / B.mirror₁|) - ((Δ' / B.split₂) ^ 2 + 2 * |Δ' / B.mirror₂|))]
-    have s4 : 0 ≤ Real.sqrt 2 * (1 + 1 / κ) * (Δ / B.split₁ + Δ' / B.split₂) ^ 2 := by positivity
-    rw [pairPrice, pulsePrice, ← hΔ, ← hΔ']
-    have : 0 ≤ (Δ / B.split₁) ^ 4 := by positivity
-    have : 0 ≤ (Δ' / B.split₂) ^ 4 := by positivity
-    have := sq_nonneg (Δ / B.mirror₁)
-    have := sq_nonneg (Δ' / B.mirror₂)
-    linarith
+    have s : ∀ a a' : ℝ, (a + 2 * |a'|) ^ 2 ≤ 2 * a ^ 2 + 8 * a' ^ 2 := fun a a' => by
+      nlinarith [sq_nonneg (a - 2 * |a'|), sq_abs a']
+    rw [pairPrice, pulsePrice, ← hΔ, ← hΔ', hb]
+    generalize Δ ^ 2 * B.split.tipArea = b₁
+    generalize Δ' ^ 2 * B.split.tipArea = b₂
+    generalize Δ * B.mirror₁.missTime = a₁
+    generalize Δ' * B.mirror₂.missTime = a₂
+    have s1 := s b₁ a₁
+    have s2 := s b₂ a₂
+    have s4 : 0 ≤ Real.sqrt 2 * (1 + 1 / κ) * ((Δ + Δ') * B.split.duration) ^ 2 := by positivity
+    linarith [sq_nonneg ((b₁ + 2 * |a₁|) - (b₂ + 2 * |a₂|)), sq_nonneg b₁, sq_nonneg b₂, sq_nonneg a₁, sq_nonneg a₂]
   have k4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left k3 hτ.le) (by positivity : 0 ≤ ‖u‖ ^ 2 + ‖w‖ ^ 2)
   -- the turn of the phase
   obtain ⟨z, hz⟩ : ∃ z, z = ph (-(2 * (B.phase₁ + B.phase₂))) *

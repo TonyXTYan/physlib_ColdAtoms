@@ -219,49 +219,46 @@ theorem PhyslibColdAtoms.Scattering.SixTail.trial_two_gaussian_near_max
                         ∃ l₀ > 0,
                           ∀ {l : ℝ} (hl : 0 < l),
                             l₀ < l →
-                              ∃ Ω₀ > 0,
+                              ∃ V₀ > 0,
                                 ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-                                  B.split₁ = B.split₂ →
-                                    Ω₀ < B.split₁ →
-                                      Ω₀ < B.mirror₁ →
-                                        Ω₀ < B.mirror₂ →
-                                          ∀ (T₁ T₂ : ℝ),
-                                            |T₁ - T₂| < D₀ →
-                                              ∃ η₀ > 0,
-                                                ∀ η ∈ Set.Ioo 0 η₀,
-                                                  ∃ g₀ > 0,
-                                                    ∃ α,
-                                                      ∀ᶠ (t : ℝ) in Filter.atTop,
-                                                        ∀
-                                                          (Φ :
-                                                            PhyslibColdAtoms.Scattering.Space3 →
-                                                              PhyslibColdAtoms.Scattering.Space3 →
-                                                                ℂ),
-                                                          PhyslibColdAtoms.Scattering.IsWaveOfPair M
-                                                              t
-                                                              (fun P =>
-                                                                ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
-                                                                        ⋯ ⋯ ⋯ t)
-                                                                      (MeasureTheory.MemLp.toLp
-                                                                        (PhyslibColdAtoms.Scattering.twoAtomsAt
-                                                                          (l * s₁) (l * s₂) M.μ₁
-                                                                          M.μ₂ q₁ q₂ x₁ x₂ P)
-                                                                        ⋯)))
-                                                              Φ →
-                                                            ∀ (ρ : MeasureTheory.Measure ℕ),
+                                  B.split.meanSquare < V₀ →
+                                    B.mirror₁.meanSquare < V₀ →
+                                      B.mirror₂.meanSquare < V₀ →
+                                        ∀ (T₁ T₂ : ℝ),
+                                          |T₁ - T₂| < D₀ →
+                                            ∃ η₀ > 0,
+                                              ∀ η ∈ Set.Ioo 0 η₀,
+                                                ∃ g₀ > 0,
+                                                  ∃ α,
+                                                    ∀ᶠ (t : ℝ) in Filter.atTop,
+                                                      ∀
+                                                        (Φ :
+                                                          PhyslibColdAtoms.Scattering.Space3 →
+                                                            PhyslibColdAtoms.Scattering.Space3 → ℂ),
+                                                        PhyslibColdAtoms.Scattering.IsWaveOfPair M t
+                                                            (fun P =>
+                                                              ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
+                                                                      ⋯ ⋯ ⋯ t)
+                                                                    (MeasureTheory.MemLp.toLp
+                                                                      (PhyslibColdAtoms.Scattering.twoAtomsAt
+                                                                        (l * s₁) (l * s₂) M.μ₁ M.μ₂
+                                                                        q₁ q₂ x₁ x₂ P)
+                                                                      ⋯)))
+                                                            Φ →
+                                                          ∀ (ρ : MeasureTheory.Measure ℕ),
+                                                            PhyslibColdAtoms.Scattering.meanPairs
+                                                                  ρ ≠
+                                                                0 →
                                                               PhyslibColdAtoms.Scattering.meanPairs
                                                                     ρ ≠
-                                                                  0 →
-                                                                PhyslibColdAtoms.Scattering.meanPairs
-                                                                      ρ ≠
-                                                                    ⊤ →
-                                                                  PhyslibColdAtoms.Scattering.meanOthers
-                                                                        ρ ≤
-                                                                      ENNReal.ofReal g₀ *
-                                                                        PhyslibColdAtoms.Scattering.meanPairs
-                                                                          ρ →
-                                                                    ∀ (e₁ e₂ : ENNReal),
-                                                                      e₁ ≠ 0 → e₁ ≠ ⊤ → ⋯
+                                                                  ⊤ →
+                                                                PhyslibColdAtoms.Scattering.meanOthers
+                                                                      ρ ≤
+                                                                    ENNReal.ofReal g₀ *
+                                                                      PhyslibColdAtoms.Scattering.meanPairs
+                                                                        ρ →
+                                                                  ∀ (e₁ e₂ : ENNReal),
+                                                                    e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → ⋯
 ```
 
 Hypotheses:
