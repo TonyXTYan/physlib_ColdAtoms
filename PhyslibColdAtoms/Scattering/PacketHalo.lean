@@ -60,7 +60,7 @@ lemma unit_ray {r : ℝ} (hr : 0 < r) (n : Direction) :
 include hR hD h
 
 /-- One bound for the amplitude, and its continuity in the wave number and in each direction. -/
-private lemma amplitude_facts : ∃ H, 0 ≤ H ∧ (∀ k ∈ Icc k₁ k₂, ∀ e n : Direction, ‖L.fullAmplitude k e n‖ ≤ H) ∧
+lemma amplitude_facts : ∃ H, 0 ≤ H ∧ (∀ k ∈ Icc k₁ k₂, ∀ e n : Direction, ‖L.fullAmplitude k e n‖ ≤ H) ∧
     (∀ e n : Direction, ContinuousOn (fun k => L.fullAmplitude k e n) (Icc k₁ k₂)) ∧
       ∀ k ∈ Icc k₁ k₂, ∀ n : Direction, Continuous fun e : Direction => L.fullAmplitude k e n := by
   obtain ⟨H, hH0, hH⟩ := exists_range_bound hR hD h.pos h.le

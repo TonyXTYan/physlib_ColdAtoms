@@ -120,7 +120,9 @@ import PhyslibColdAtoms.Scattering.PacketEquation
 import PhyslibColdAtoms.Scattering.PacketHalo
 import PhyslibColdAtoms.Scattering.PacketParts
 import PhyslibColdAtoms.Scattering.PacketScattering
+import PhyslibColdAtoms.Scattering.PairBell
 import PhyslibColdAtoms.Scattering.PairLevels
+import PhyslibColdAtoms.Scattering.PairMomentum
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PlaneWave
 import PhyslibColdAtoms.Scattering.PolarFirst
@@ -140,6 +142,8 @@ import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TwoAtoms
+import PhyslibColdAtoms.Scattering.TwoGaussianBell
+import PhyslibColdAtoms.Scattering.TwoGaussians
 import PhyslibColdAtoms.Scattering.WaveFarAway
 import PhyslibColdAtoms.Scattering.WaveInSpace
 import PhyslibColdAtoms.Scattering.WaveUnique
