@@ -323,12 +323,13 @@ lemma integrable_sel {G : Λ → SquareIntegrable} (hG : Continuous G) (hG2 : In
     rw [Real.norm_of_nonneg (selWeight_nonneg _ _ _ _)]
     exact selWeight_le p p' B (G P)
 
-/-- **`S` settles after the collision**, whatever the correlation of total and relative momentum. -/
-theorem tendsto_pairCHSH (hc : 0 < c) (hF : Continuous F) (hF2 : Integrable (fun P => ‖F P‖ ^ 2) ρ) (p p' : Space3)
-    (B : Set Space3) (h0 : ∫ P, selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ ≠ 0) (a₀ a₁ b₀ b₁ : ℝ) :
-    Tendsto (fun t => pairCHSH ρ c t (fun P => flight hR hD hc t (F P)) p p' B a₀ a₁ b₀ b₁) atTop
-      (𝓝 (bellS (fringe (∫ P, selOverlap p p' B (scatteringOperator hR hD (F P)) ∂ρ)
-        (∫ P, selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ)) a₀ a₁ b₀ b₁)) := by
+/-- Overlap and weight of all total momenta settle, also if each total momentum counts with a factor `q P`. -/
+lemma tendsto_integral_sel (hc : 0 < c) (hF : Continuous F) {q : Λ → ℝ} (cq : Continuous q) (hq : ∀ P, 0 ≤ q P)
+    (hF2 : Integrable (fun P => q P * ‖F P‖ ^ 2) ρ) (p p' : Space3) (B : Set Space3) :
+    Tendsto (fun t => ∫ P, q P * selOverlap p p' B (settled hR hD hc t (F P)) ∂ρ) atTop
+        (𝓝 (∫ P, q P * selOverlap p p' B (scatteringOperator hR hD (F P)) ∂ρ)) ∧
+      Tendsto (fun t => ∫ P, q P * selWeight p p' B (settled hR hD hc t (F P)) ∂ρ) atTop
+        (𝓝 (∫ P, q P * selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ)) := by
   obtain ⟨c1, c2⟩ := continuous_sel p p' B
   have cG : ∀ t, Continuous fun P => settled hR hD hc t (F P) := fun t => (continuous_settled hR hD hc t).comp hF
   have b1 : ∀ t P, ‖selOverlap p p' B (settled hR hD hc t (F P))‖ ≤ ‖F P‖ ^ 2 := fun t P => by
@@ -339,16 +340,30 @@ theorem tendsto_pairCHSH (hc : 0 < c) (hF : Continuous F) (hF2 : Integrable (fun
     have h1 := selWeight_le p p' B (settled hR hD hc t (F P))
     rw [norm_settled] at h1
     rwa [Real.norm_of_nonneg (selWeight_nonneg _ _ _ _)]
-  have t1 : Tendsto (fun t => ∫ P, selOverlap p p' B (settled hR hD hc t (F P)) ∂ρ) atTop
-      (𝓝 (∫ P, selOverlap p p' B (scatteringOperator hR hD (F P)) ∂ρ)) :=
-    tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall fun t => (c1.comp (cG t)).aestronglyMeasurable)
-      (Eventually.of_forall fun t => ae_of_all _ (b1 t)) hF2
-      (ae_of_all _ fun P => (c1.tendsto _).comp (tendsto_settled hR hD hc (F P)))
-  have t2 : Tendsto (fun t => ∫ P, selWeight p p' B (settled hR hD hc t (F P)) ∂ρ) atTop
-      (𝓝 (∫ P, selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ)) :=
-    tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall fun t => (c2.comp (cG t)).aestronglyMeasurable)
-      (Eventually.of_forall fun t => ae_of_all _ (b2 t)) (hF2.const_mul 2)
-      (ae_of_all _ fun P => (c2.tendsto _).comp (tendsto_settled hR hD hc (F P)))
+  constructor
+  · refine tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall fun t =>
+      ((Complex.continuous_ofReal.comp cq).mul (c1.comp (cG t))).aestronglyMeasurable)
+      (Eventually.of_forall fun t => ae_of_all _ fun P => ?_) hF2
+      (ae_of_all _ fun P => ((c1.tendsto _).comp (tendsto_settled hR hD hc (F P))).const_mul _)
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hq P)]
+    exact mul_le_mul_of_nonneg_left (b1 t P) (hq P)
+  · refine tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall fun t =>
+      (cq.mul (c2.comp (cG t))).aestronglyMeasurable)
+      (Eventually.of_forall fun t => ae_of_all _ fun P => ?_) (hF2.const_mul 2)
+      (ae_of_all _ fun P => ((c2.tendsto _).comp (tendsto_settled hR hD hc (F P))).const_mul _)
+    rw [norm_mul, Real.norm_of_nonneg (hq P)]
+    linarith [mul_le_mul_of_nonneg_left (b2 t P) (hq P)]
+
+/-- **`S` settles after the collision**, whatever the correlation of total and relative momentum. -/
+theorem tendsto_pairCHSH (hc : 0 < c) (hF : Continuous F) (hF2 : Integrable (fun P => ‖F P‖ ^ 2) ρ) (p p' : Space3)
+    (B : Set Space3) (h0 : ∫ P, selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ ≠ 0) (a₀ a₁ b₀ b₁ : ℝ) :
+    Tendsto (fun t => pairCHSH ρ c t (fun P => flight hR hD hc t (F P)) p p' B a₀ a₁ b₀ b₁) atTop
+      (𝓝 (bellS (fringe (∫ P, selOverlap p p' B (scatteringOperator hR hD (F P)) ∂ρ)
+        (∫ P, selWeight p p' B (scatteringOperator hR hD (F P)) ∂ρ)) a₀ a₁ b₀ b₁)) := by
+  have cG : ∀ t, Continuous fun P => settled hR hD hc t (F P) := fun t => (continuous_settled hR hD hc t).comp hF
+  obtain ⟨t1, t2⟩ := tendsto_integral_sel hR hD hc hF (q := fun _ => 1) continuous_const (fun _ => zero_le_one)
+    (by simpa only [one_mul] using hF2) p p' B
+  simp only [Complex.ofReal_one, one_mul] at t1 t2
   refine (tendsto_fringe_chsh t1 t2 h0 a₀ a₁ b₀ b₁).congr fun t => ?_
   have hO : Integrable (fun P => selOverlap p p' B (settled hR hD hc t (F P))) ρ :=
     (integrable_sel (cG t) (by simpa only [norm_settled] using hF2) p p' B).1
