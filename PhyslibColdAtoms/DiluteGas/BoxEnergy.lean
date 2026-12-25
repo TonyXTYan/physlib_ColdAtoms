@@ -99,11 +99,36 @@ lemma atomDensity_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {Ψ : (ι → Po
     (X : ι → Pos 3) : gradAt i Ψ X ≤ atomDensity S Ψ i X :=
   le_add_of_nonneg_right (sum_nonneg fun _ hj => hΨ.repulsion_nonneg hU X (ne_of_mem_erase hj).symm)
 
+lemma integrableOn_partDensity {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
+    (R : ℝ) (i : ι) : IntegrableOn (partDensity S d R Ψ i) (boxes ι ℓ) := by
+  refine Integrable.add ?_ (integrable_finsetSum _ fun j _ => integrableOn_repulsion hΨ i j)
+  refine (integrableOn_boxes (continuous_gradAt hΨ.contDiff i)).bdd_mul (c := 1)
+    (measurable_share_at d R _ i).aestronglyMeasurable (ae_of_all _ fun X => ?_)
+  change ‖share d R _ X (X i)‖ ≤ 1
+  rw [Real.norm_of_nonneg (share_nonneg hd1 _ _ _ _)]
+  exact share_le hd0 _ _ _ _
+
+lemma partDensity_nonneg (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ)
+    {d : ℝ} (hd1 : d ≤ 1) (R : ℝ) (i : ι) (X : ι → Pos 3) : 0 ≤ partDensity S d R Ψ i X :=
+  add_nonneg (mul_nonneg (share_nonneg hd1 _ _ _ _) (gradAt_nonneg Ψ i X))
+    (sum_nonneg fun _ hj => hΨ.repulsion_nonneg hU X (ne_of_mem_erase hj).symm)
+
+/-- A share `ε` of all kinetic energy and the rest near other atoms. -/
+lemma partDensity_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ)
+    {d ε : ℝ} (hε : 0 ≤ ε) (hd : d ≤ 1 - ε) (R : ℝ) (i : ι) (X : ι → Pos 3) :
+    ε * gradAt i Ψ X + (1 - ε) * partDensity S 1 R Ψ i X ≤ partDensity S d R Ψ i X := by
+  have h1 := mul_le_mul_of_nonneg_right (share_split hd R (univ.erase i) X (X i)) (gradAt_nonneg Ψ i X)
+  have h2 : 0 ≤ ∑ j ∈ univ.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2 :=
+    sum_nonneg fun _ hj => hΨ.repulsion_nonneg hU X (ne_of_mem_erase hj).symm
+  have h3 := mul_nonneg hε h2
+  unfold partDensity
+  linarith
+
 /-- Dyson's lemma for all atoms, with integrals of real functions. -/
 theorem dyson_many (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} {b : ℝ} (hw : IsSoft S w b)
-    {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) :
+    {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) {R : ℝ} (hR : ∀ r, R ≤ r → w r = 0) :
     S.scatteringLength * ∫ X in boxes ι ℓ, (∑ i, softAt w i X) * ‖Ψ X‖ ^ 2 ≤
-      ∫ X in boxes ι ℓ, ∑ i, atomDensity S Ψ i X := by
+      ∫ X in boxes ι ℓ, ∑ i, partDensity S 1 R Ψ i X := by
   have ha : 0 ≤ S.scatteringLength := S.core_nonneg.trans (S.core_le_scatteringLength hU)
   have hb : 0 ≤ b := (hw.nonneg 0).trans (hw.le 0)
   have hn : ∀ i X, 0 ≤ softAt (ι := ι) w i X := fun i X => nearest_nonneg hw.nonneg _ _ _
@@ -115,16 +140,16 @@ theorem dyson_many (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} 
     exact nearest_le hb hw.le _ _ _
   simp only [sum_mul]
   rw [integral_finsetSum _ fun i _ => i1 i,
-    integral_finsetSum _ fun i _ => integrableOn_atomDensity hΨ i, mul_sum]
+    integral_finsetSum _ fun i _ => integrableOn_partDensity hΨ zero_le_one le_rfl R i, mul_sum]
   refine sum_le_sum fun i _ => ?_
-  have h1 := dyson_atom hU hw hΨ (convex_cube (ℓ := ℓ)) measurableSet_cube i
-  have h2 : ∀ X, 0 ≤ atomDensity S Ψ i X := fun X =>
-    (gradAt_nonneg Ψ i X).trans (atomDensity_ge hU hΨ i X)
+  have h1 := dyson_atom hU hw hΨ (convex_cube (ℓ := ℓ)) measurableSet_cube hR i
+  have h2 : ∀ X, 0 ≤ partDensity S 1 R Ψ i X := fun X =>
+    partDensity_nonneg hU hΨ le_rfl R i X
   rw [← integral_const_mul]
   refine (ENNReal.ofReal_le_ofReal_iff (integral_nonneg h2)).1 ?_
   rw [ofReal_integral_eq_lintegral_ofReal ((i1 i).const_mul _)
       (ae_of_all _ fun X => mul_nonneg ha (mul_nonneg (hn i X) (sq_nonneg _))),
-    ofReal_integral_eq_lintegral_ofReal (integrableOn_atomDensity hΨ i) (ae_of_all _ h2)]
+    ofReal_integral_eq_lintegral_ofReal (integrableOn_partDensity hΨ zero_le_one le_rfl R i) (ae_of_all _ h2)]
   exact h1
 
 /-! ## B. A weak potential and a gap -/
@@ -147,14 +172,16 @@ lemma norm_sq_ge (z c : ℂ) {δ : ℝ} (h0 : 0 < δ) (h1 : δ ≤ 1) :
   linarith
 
 /-- **The energy per volume of configuration space**, in units of `ħ²/2m`. A share `ε` of the kinetic
-energy holds the wave together against the soft potential; `δ` is the price. -/
+energy holds the wave together against the soft potential; `δ` is the price. The share
+`d ≤ 1 - ε` of the kinetic energy farther than `R` from all other atoms is not needed. -/
 theorem mean_energy_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (hℓ : 0 < ℓ) {w : ℝ → ℝ} {b : ℝ}
     (hw : IsSoft S w b) {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    {R : ℝ} (hR : ∀ r, R ≤ r → w r = 0) {d : ℝ} (hd0 : 0 ≤ d) (hd : d ≤ 1 - ε)
     (hδ : S.scatteringLength * (Fintype.card ι * b) * ℓ ^ 2 / ε ≤ 1) {M : ℝ}
     (hM : M ≤ ∫ X, ∑ i, softAt w i X ∂(Measure.pi fun _ : ι => cubeUnif ℓ)) :
     (1 - ε) * (1 - S.scatteringLength * (Fintype.card ι * b) * ℓ ^ 2 / ε) *
         (S.scatteringLength * M) * ∫ X, ‖Ψ X‖ ^ 2 ∂(Measure.pi fun _ : ι => cubeUnif ℓ) ≤
-      ∫ X, ∑ i, atomDensity S Ψ i X ∂(Measure.pi fun _ : ι => cubeUnif ℓ) := by
+      ∫ X, ∑ i, partDensity S d R Ψ i X ∂(Measure.pi fun _ : ι => cubeUnif ℓ) := by
   have := cubeUnif_isProbability hℓ
   set μ := Measure.pi fun _ : ι => cubeUnif ℓ with hμ
   have ha : 0 ≤ S.scatteringLength := S.core_nonneg.trans (S.core_le_scatteringLength hU)
@@ -180,7 +207,8 @@ theorem mean_energy_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (hℓ : 0 < �
     filter_upwards [ae_pi_mem (ι := ι) ae_cubeUnif] with X hX using hC X hX
   set c := ∫ X, Ψ X ∂μ with hc
   set n := ∫ X, ‖Ψ X‖ ^ 2 ∂μ with hn
-  set D := ∫ X, ∑ i, atomDensity S Ψ i X ∂μ with hD
+  set D := ∫ X, ∑ i, partDensity S 1 R Ψ i X ∂μ with hD
+  set D₀ := ∑ i, ∫ X, gradAt i Ψ X ∂μ with hD₀
   set wbar := ∫ X, W X ∂μ with hwbar
   have hwbar0 : 0 ≤ wbar := integral_nonneg hW0
   have hwbarB : wbar ≤ B := by
@@ -209,26 +237,37 @@ theorem mean_energy_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (hℓ : 0 < �
   have hDE : ∀ g : (ι → Pos 3) → ℝ, ∫ X, g X ∂μ = ((ℓ ^ 3) ^ Fintype.card ι)⁻¹ * ∫ X in boxes ι ℓ, g X :=
     integral_mean hℓ
   have hK0 : 0 ≤ ((ℓ ^ 3) ^ Fintype.card ι)⁻¹ := by positivity
-  have hkin : ∑ i, ∫ X, gradAt i Ψ X ∂μ ≤ D := by
-    rw [hD, hDE, ← integral_finsetSum _ fun i _ => iC (continuous_gradAt hΨ.contDiff i), hDE]
-    refine mul_le_mul_of_nonneg_left (integral_mono ?_ ?_ fun X => sum_le_sum fun i _ =>
-      atomDensity_ge hU hΨ i X) hK0
-    · exact integrable_finsetSum _ fun i _ => integrableOn_boxes (continuous_gradAt hΨ.contDiff i)
-    · exact integrable_finsetSum _ fun i _ => integrableOn_atomDensity hΨ i
+  have hsum : ε * D₀ + (1 - ε) * D ≤ ∫ X, ∑ i, partDensity S d R Ψ i X ∂μ := by
+    have hd1 : d ≤ 1 := by linarith
+    have j1 : IntegrableOn (fun X => ∑ i, gradAt i Ψ X) (boxes ι ℓ) :=
+      integrable_finsetSum _ fun i _ => integrableOn_boxes (continuous_gradAt hΨ.contDiff i)
+    have j2 : ∀ {d : ℝ}, 0 ≤ d → d ≤ 1 → IntegrableOn (fun X => ∑ i, partDensity S d R Ψ i X) (boxes ι ℓ) :=
+      fun h0 h1 => integrable_finsetSum _ fun i _ => integrableOn_partDensity hΨ h0 h1 R i
+    rw [hD₀, ← integral_finsetSum _ fun i _ => iC (continuous_gradAt hΨ.contDiff i), hD, hDE, hDE, hDE,
+      mul_left_comm, mul_left_comm (1 - ε), ← mul_add]
+    refine mul_le_mul_of_nonneg_left ?_ hK0
+    rw [← integral_const_mul, ← integral_const_mul,
+      ← integral_add (j1.const_mul ε) ((j2 zero_le_one le_rfl).const_mul (1 - ε))]
+    refine integral_mono ((j1.const_mul ε).add ((j2 zero_le_one le_rfl).const_mul (1 - ε))) (j2 hd0 hd1)
+      fun X => ?_
+    simp only [mul_sum]
+    rw [← sum_add_distrib]
+    exact sum_le_sum fun i _ => partDensity_ge hU hΨ hε.le hd R i X
   have hdys : a * ∫ X, W X * ‖Ψ X‖ ^ 2 ∂μ ≤ D := by
     rw [hD, hDE, hDE, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left (dyson_many hU hw hΨ) hK0
-  have hD0 : 0 ≤ D := (sum_nonneg fun i _ => integral_nonneg fun X => gradAt_nonneg Ψ i X).trans hkin
+    exact mul_le_mul_of_nonneg_left (dyson_many hU hw hΨ hR) hK0
+  have hD0 : 0 ≤ D := integral_nonneg fun X => sum_nonneg fun i _ => partDensity_nonneg hU hΨ le_rfl R i X
+  have hD₀0 : 0 ≤ D₀ := sum_nonneg fun i _ => integral_nonneg fun X => gradAt_nonneg Ψ i X
   have h1ε : 0 ≤ 1 - ε := sub_nonneg.2 hε1
   have hMle : (1 - ε) * (1 - a * B * ℓ ^ 2 / ε) * (a * M) * n ≤
       (1 - ε) * (1 - a * B * ℓ ^ 2 / ε) * (a * wbar) * n :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM ha)
       (mul_nonneg h1ε (sub_nonneg.2 hδ))) hn0
-  refine hMle.trans ?_
+  refine hMle.trans (le_trans ?_ hsum)
   rcases (mul_nonneg ha hB0).eq_or_lt with h0 | h0
   · have : a * wbar = 0 := le_antisymm (h0 ▸ mul_le_mul_of_nonneg_left hwbarB ha) (mul_nonneg ha hwbar0)
     rw [this]
-    simpa using hD0
+    simpa using add_nonneg (mul_nonneg hε.le hD₀0) (mul_nonneg h1ε hD0)
   set δ := a * B * ℓ ^ 2 / ε with hδdef
   have hδ0 : 0 < δ := by positivity
   -- the soft potential in a nearly constant wave
@@ -250,12 +289,11 @@ theorem mean_energy_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (hℓ : 0 < �
     have ha0 : a ≠ 0 := fun h => by simp [h] at h0
     have hB1 : B ≠ 0 := fun h => by simp [h] at h0
     field_simp
-  have h5 : (n - ‖c‖ ^ 2) * (2 / ℓ ^ 2) ≤ D := by
-    have h6 : n - ‖c‖ ^ 2 ≤ ℓ ^ 2 / 2 * D :=
-      (sub_le_iff_le_add'.2 hgap).trans (mul_le_mul_of_nonneg_left hkin (by positivity))
-    calc (n - ‖c‖ ^ 2) * (2 / ℓ ^ 2) ≤ ℓ ^ 2 / 2 * D * (2 / ℓ ^ 2) :=
+  have h5 : (n - ‖c‖ ^ 2) * (2 / ℓ ^ 2) ≤ D₀ := by
+    have h6 : n - ‖c‖ ^ 2 ≤ ℓ ^ 2 / 2 * D₀ := sub_le_iff_le_add'.2 hgap
+    calc (n - ‖c‖ ^ 2) * (2 / ℓ ^ 2) ≤ ℓ ^ 2 / 2 * D₀ * (2 / ℓ ^ 2) :=
           mul_le_mul_of_nonneg_right h6 (by positivity)
-      _ = D := by field_simp
+      _ = D₀ := by field_simp
   have h6 : (1 - δ) * ‖c‖ ^ 2 * (a * wbar) - ε / ℓ ^ 2 * (n - ‖c‖ ^ 2) ≤ D := by
     refine le_trans ?_ hdys
     calc _ = a * ((1 - δ) * ‖c‖ ^ 2 * wbar - δ⁻¹ * B * (n - ‖c‖ ^ 2)) := by rw [← e1]; ring
@@ -310,13 +348,15 @@ noncomputable def lossFactor (S : ShortRange) (ℓ R ε n : ℝ) : ℝ :=
   (1 - ε) * (1 - 3 * S.scatteringLength * n * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3))) *
     ((1 - 2 * R / ℓ) ^ 3 - (n - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3))
 
-/-- The bound in units of `ħ²/2m`. -/
+/-- The bound in units of `ħ²/2m`. A share `d` of the kinetic energy is left over where an atom is farther
+than `R` from all others. -/
 theorem boxDensity_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {R : ℝ}
     (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) {ε : ℝ} (hε : 0 < ε)
-    (hε1 : ε ≤ 1) (hδ : 3 * S.scatteringLength * Fintype.card ι * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1) :
+    (hε1 : ε ≤ 1) (hδ : 3 * S.scatteringLength * Fintype.card ι * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
+    {d : ℝ} (hd0 : 0 ≤ d) (hd : d ≤ 1 - ε) :
     4 * Real.pi * S.scatteringLength / ℓ ^ 3 * lossFactor S ℓ R ε (Fintype.card ι) *
         (Fintype.card ι * (Fintype.card ι - 1)) * ∫ X in boxes ι ℓ, ‖Ψ X‖ ^ 2 ≤
-      ∫ X in boxes ι ℓ, ∑ i, atomDensity S Ψ i X := by
+      ∫ X in boxes ι ℓ, ∑ i, partDensity S d R Ψ i X := by
   have h0 : 0 ≤ S.range := S.core_nonneg.trans S.core_le
   have hR0 : 0 < R := h0.trans_lt hR
   have hℓ0 : 0 < ℓ := by linarith
@@ -324,7 +364,8 @@ theorem boxDensity_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {R : ℝ}
   have e1 : S.scatteringLength * (Fintype.card ι * (3 / (R ^ 3 - S.range ^ 3))) * ℓ ^ 2 / ε =
       3 * S.scatteringLength * Fintype.card ι * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) := by
     field_simp
-  have h1 := mean_energy_ge hU hℓ0 (isSoft_shell S hR) hΨ hε hε1 (by rw [e1]; exact hδ)
+  have h1 := mean_energy_ge hU hℓ0 (isSoft_shell S hR) hΨ hε hε1
+    (fun r hr => Set.indicator_of_notMem (fun h : r ∈ Set.Ioo S.range R => absurd h.2 (not_lt.2 hr)) _) hd0 hd (by rw [e1]; exact hδ)
     (integral_soft_ge (ι := ι) h0 hR hℓ)
   rw [e1, integral_mean hℓ0, integral_mean hℓ0] at h1
   have hV : 0 < ((ℓ ^ 3) ^ Fintype.card ι)⁻¹ := by positivity
@@ -345,7 +386,8 @@ theorem boxEnergy_ge {m : ℝ} (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ 
     (hε1 : ε ≤ 1) (hδ : 3 * S.scatteringLength * Fintype.card ι * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1) :
     pairCoupling m S / 2 * (Fintype.card ι * (Fintype.card ι - 1) / ℓ ^ 3) *
         lossFactor S ℓ R ε (Fintype.card ι) * ∫ X in boxes ι ℓ, ‖Ψ X‖ ^ 2 ≤ boxEnergy m S ℓ Ψ := by
-  have h2 := boxDensity_ge hU hR hℓ hΨ hε hε1 hδ
+  have h2 := boxDensity_ge hU hR hℓ hΨ hε hε1 hδ le_rfl (sub_nonneg.2 hε1)
+  simp only [partDensity_zero] at h2
   rw [boxEnergy_eq m hΨ]
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ ℏ ^ 2 / (2 * m)))
   rw [pairCoupling]

@@ -1141,6 +1141,9 @@ PhyslibColdAtoms.DiluteGas.integrableOn_boxes	theorem	docs/PhyslibColdAtoms/Dilu
 PhyslibColdAtoms.DiluteGas.integrableOn_repulsion	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	
 PhyslibColdAtoms.DiluteGas.integrableOn_atomDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	
 PhyslibColdAtoms.DiluteGas.atomDensity_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	
+PhyslibColdAtoms.DiluteGas.integrableOn_partDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	
+PhyslibColdAtoms.DiluteGas.partDensity_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	
+PhyslibColdAtoms.DiluteGas.partDensity_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	A share `ε` of all kinetic energy and the rest near other atoms.
 PhyslibColdAtoms.DiluteGas.dyson_many	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	Dyson's lemma for all atoms, with integrals of real functions.
 PhyslibColdAtoms.DiluteGas.norm_sq_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	For a wave that is nearly the constant `c`: `|z|² ≥ (1-δ)|c|² - |z-c|²/δ`.
 PhyslibColdAtoms.DiluteGas.mean_energy_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxEnergy.md	PhyslibColdAtoms/DiluteGas/BoxEnergy.lean	**The energy per volume of configuration space**, in units of `ħ²/2m`.
@@ -1214,6 +1217,20 @@ PhyslibColdAtoms.DiluteGas.measurable_pairTrial'	theorem	docs/PhyslibColdAtoms/D
 PhyslibColdAtoms.DiluteGas.slopeMass_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxUpper.md	PhyslibColdAtoms/DiluteGas/BoxUpper.lean	
 PhyslibColdAtoms.DiluteGas.mean_jastrow_energy_le	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxUpper.md	PhyslibColdAtoms/DiluteGas/BoxUpper.lean	**The energy of the product wave**: `(g/2)N(N-1)/ℓ³` in units of `ħ²/2m`, up to the factor `1/(1-4η)²` and a term of order `1/ℓ⁶`.
 PhyslibColdAtoms.DiluteGas.mean_jastrow_norm_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/BoxUpper.md	PhyslibColdAtoms/DiluteGas/BoxUpper.lean	**The norm of the product wave** is close to one in a large cube.
+PhyslibColdAtoms.DiluteGas.integrable_norm_wave	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	
+PhyslibColdAtoms.DiluteGas.integrable_atomDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	
+PhyslibColdAtoms.DiluteGas.kinetic_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	The kinetic energy relative to the condensate is bounded.
+PhyslibColdAtoms.DiluteGas.tail_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	Few atoms are where the trap is high.
+PhyslibColdAtoms.DiluteGas.exists_small	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	
+PhyslibColdAtoms.DiluteGas.exists_division	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	
+PhyslibColdAtoms.DiluteGas.parts_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	The three parts of the atoms outside of the condensate.
+PhyslibColdAtoms.DiluteGas.condensation_scaled	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	**Condensation, in units of `ħ²/2m`.** For every `ε > 0` there is a `δ > 0` such that a wave of enough atoms, whose energy per atom is within `δ` of the lowest one, has at least the share `1 - ε` of all atoms in the state `φ`.
+PhyslibColdAtoms.DiluteGas.occupation_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	The state `φ` holds at most all atoms.
+PhyslibColdAtoms.DiluteGas.IsCondensate.sub_const	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	The potential may be counted from any value.
+PhyslibColdAtoms.DiluteGas.trapEnergy_shift	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	The energy of the gas in units of `ħ²/2mL²`, with the trap counted from `w₀`.
+PhyslibColdAtoms.DiluteGas.condensation	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	**The atoms of a dilute gas in a trap condense.**
+PhyslibColdAtoms.DiluteGas.tendsto_condensate_fraction	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	**Bose-Einstein condensation of a dilute gas in a trap** (Lieb and Seiringer).
+PhyslibColdAtoms.DiluteGas.exists_condensed_wave	theorem	docs/PhyslibColdAtoms/DiluteGas/Condensation.md	PhyslibColdAtoms/DiluteGas/Condensation.lean	There are such waves: for enough atoms, a wave that is symmetric under exchange, with an energy as close to the Gross-Pitaevskii energy as one likes, and with nearly all atoms in the state `φ`.
 PhyslibColdAtoms.DiluteGas.eucl	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The distance from the origin, `√(x² + y² + z²)`.
 PhyslibColdAtoms.DiluteGas.eucl_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.eucl_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
@@ -1236,15 +1253,29 @@ PhyslibColdAtoms.DiluteGas.nearest	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemm
 PhyslibColdAtoms.DiluteGas.measurableSet_cell	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.cell_disjoint	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.cell_star	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	A cell is star-shaped about its atom.
-PhyslibColdAtoms.DiluteGas.dyson_among	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	**One atom among fixed ones** in a convex region `Λ`: its kinetic energy and its repulsion from all of them are at least `a` times the soft potential from the nearest one.
+PhyslibColdAtoms.DiluteGas.share	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The share of the kinetic energy of an atom at `x` that is counted: all of it when one of the atoms at `y j`, `j ∈ J`, is nearer than `R`, and `1 - d` of it otherwise.
+PhyslibColdAtoms.DiluteGas.share_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.share_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.share_le	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.share_mono	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	More atoms around, more kinetic energy counted.
+PhyslibColdAtoms.DiluteGas.share_split	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	A share `ε` everywhere and the rest near other atoms is at most the share for `d ≤ 1 - ε`.
+PhyslibColdAtoms.DiluteGas.dyson_among	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	**One atom among fixed ones** in a convex region `Λ`: its kinetic energy nearer than `R` to one of them, and its repulsion from all of them, are at least `a` times the soft potential from the nearest one, if that vanishes beyond `R`.
 PhyslibColdAtoms.DiluteGas.gradAt	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	`|∇ᵢΨ|²` for atoms labelled by any finite set.
 PhyslibColdAtoms.DiluteGas.atomDensity	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	What the energy density of atom `i` is made of: `|∇ᵢΨ|² + ∑_{j≠i} U(xᵢ - xⱼ)|Ψ|²`.
+PhyslibColdAtoms.DiluteGas.partDensity	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The energy density of atom `i`, with a share `d` of its kinetic energy left out where all other atoms are farther away than `R`.
+PhyslibColdAtoms.DiluteGas.partDensity_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.farDensity	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The kinetic energy density `∑ᵢ |∇ᵢΨ|²` of the atoms that are farther than `R` from all others.
+PhyslibColdAtoms.DiluteGas.sum_atomDensity_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.IsWave	structure	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	Waves of atoms with the interaction `S`: continuously differentiable, and zero when two atoms are within the hard core of each other.
 PhyslibColdAtoms.DiluteGas.gradAt_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The gradient of one atom from the derivative of the whole wave.
 PhyslibColdAtoms.DiluteGas.continuous_gradAt	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.gradAt_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.IsWave.repulsion_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.measurable_atomDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.measurable_share_at	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.measurable_partDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.measurable_farDensity	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
+PhyslibColdAtoms.DiluteGas.farDensity_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.softAt	def	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	The soft potential of atom `i` and its nearest neighbour.
 PhyslibColdAtoms.DiluteGas.measurable_softAt	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	
 PhyslibColdAtoms.DiluteGas.dyson_atom	theorem	docs/PhyslibColdAtoms/DiluteGas/DysonLemma.md	PhyslibColdAtoms/DiluteGas/DysonLemma.lean	**Dyson's lemma for one of many moving atoms**, integrated over all positions in `Λ`.
@@ -1443,6 +1474,42 @@ PhyslibColdAtoms.DiluteGas.integral_four_add	theorem	docs/PhyslibColdAtoms/Dilut
 PhyslibColdAtoms.DiluteGas.exists_minimising	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	A sequence of waves whose energy goes to the lowest value, with a limit.
 PhyslibColdAtoms.DiluteGas.equation_of_ineq	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	The energy near its lowest value has no linear term.
 PhyslibColdAtoms.DiluteGas.exists_weak_state	theorem	docs/PhyslibColdAtoms/DiluteGas/GroundWeak.md	PhyslibColdAtoms/DiluteGas/GroundWeak.lean	**The limit of the waves of lowest energy solves the Gross-Pitaevskii equation** `-Δφ + wφ + 2cφ³ = νφ`, with the derivatives on a test function `η`.
+PhyslibColdAtoms.DiluteGas.occupation	def	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	**The mean number of atoms in the state `φ`** when `n + 1` atoms have the wave `Ψ`: `⟨φ|γ|φ⟩ = ∑ᵢ ∫ |∫ φ̄(x) Ψ(…, x, …) dx|²`, with `x` in place `i` and the integral over all other atoms outside.
+PhyslibColdAtoms.DiluteGas.largeState	def	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	The state `φ` in a trap that is larger by the factor `L`: `L^(-3/2) φ(x/L)`.
+PhyslibColdAtoms.DiluteGas.largeState_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.integral_largeState	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.integral_insert	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	An integral over all atoms, with atom `i` first.
+PhyslibColdAtoms.DiluteGas.contDiff_insert	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.allIn_insert	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.gradSq_real_smul	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.allIn_mul_gradAt_insert	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	The kinetic energy of atom `i` relative to the condensate does not see the weight of the others.
+PhyslibColdAtoms.DiluteGas.integral_ball_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.integral_share_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	The balls about the other atoms have a volume of at most `n (2R)³`.
+PhyslibColdAtoms.DiluteGas.share_congr	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.measurable_share	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.compactSupport_insert	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.integrable_part	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	The number of atoms in a state, for one place `i`, as an integrable function of the other atoms.
+PhyslibColdAtoms.DiluteGas.integral_comb	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	
+PhyslibColdAtoms.DiluteGas.place_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	**The atoms outside of the condensate**, for the atom in place `i`.
+PhyslibColdAtoms.DiluteGas.outside_le	theorem	docs/PhyslibColdAtoms/DiluteGas/Occupation.md	PhyslibColdAtoms/DiluteGas/Occupation.lean	**The atoms outside of the condensate**: all atoms.
+PhyslibColdAtoms.DiluteGas.norm_sub_le_line	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	On a line, two values of a function differ by at most `ℓ` times the mean slope.
+PhyslibColdAtoms.DiluteGas.integral_norm_sub_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	**The gap without the square**: two points of a cube, drawn at random.
+PhyslibColdAtoms.DiluteGas.integral_norm_sub_mean_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	A wave in a cube differs from its mean, on average, by at most the side times the mean slope.
+PhyslibColdAtoms.DiluteGas.integral_norm_sq_cells_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	A wave in a large cube, from its mean size and its slope in small cells.
+PhyslibColdAtoms.DiluteGas.sq_integral_weight_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	Cauchy-Schwarz with a weight.
+PhyslibColdAtoms.DiluteGas.volume_real_cube	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	
+PhyslibColdAtoms.DiluteGas.sq_integral_hole_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	The square of a mean over a cube, from a part `1 - s` of it and a small rest `s`.
+PhyslibColdAtoms.DiluteGas.cube_hole_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtom.md	PhyslibColdAtoms/DiluteGas/OneAtom.lean	**A wave in a cube with a hole.** The wave differs little from its mean if its slope is small outside of a hole `s` of small volume `v`; the slope in the hole only has to be bounded.
+PhyslibColdAtoms.DiluteGas.integrable_norm_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	
+PhyslibColdAtoms.DiluteGas.distance_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	The distance of a wave from a multiple of the state `φ`.
+PhyslibColdAtoms.DiluteGas.missing_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	What is missing of a wave from the state `φ` is at most its distance from any multiple of `φ`.
+PhyslibColdAtoms.DiluteGas.part_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	The part of a wave in the state `φ` is at most the whole wave.
+PhyslibColdAtoms.DiluteGas.distance_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	The distance of a wave `g` from `cφ`, from its size outside of a set `K` and its distance inside.
+PhyslibColdAtoms.DiluteGas.hole_in_trap	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	A wave `f` in the cube, with the weight `φ²`.
+PhyslibColdAtoms.DiluteGas.one_atom_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	**One atom in a trap.** What is missing of its wave `g` from the state `φ` is small if the wave and `φ` are small outside of a cube, and if in the cube the slope of `g/φ` is small outside of a hole `s` of small volume.
+PhyslibColdAtoms.DiluteGas.gradSq_comp_scale	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	
+PhyslibColdAtoms.DiluteGas.setIntegral_stretch	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	
+PhyslibColdAtoms.DiluteGas.one_atom_stretched_le	theorem	docs/PhyslibColdAtoms/DiluteGas/OneAtomTrap.md	PhyslibColdAtoms/DiluteGas/OneAtomTrap.lean	**One atom in a trap of the size `L`**, with the state `φ(x/L)`.
 PhyslibColdAtoms.DiluteGas.dotL	def	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	`∑ₐ xₐ dxₐ`.
 PhyslibColdAtoms.DiluteGas.dotL_single	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	
 PhyslibColdAtoms.DiluteGas.continuous_dotL	theorem	docs/PhyslibColdAtoms/DiluteGas/PairTrial.md	PhyslibColdAtoms/DiluteGas/PairTrial.lean	
@@ -1687,6 +1754,8 @@ PhyslibColdAtoms.DiluteGas.ratio_pow_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/
 PhyslibColdAtoms.DiluteGas.cell_potential_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The potential that is left and the pairs, in a cell with a density `f` near `g`.
 PhyslibColdAtoms.DiluteGas.cell_potential_ge'	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The same in a cell with a low density.
 PhyslibColdAtoms.DiluteGas.trap_lower_step	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The bound for cells of side `ℓ` with `t ℓ³ = L³/N`, before the limit.
+PhyslibColdAtoms.DiluteGas.balls_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The balls about all atoms with a radius that is a small share of the side of a cell fill a small part of the trap.
+PhyslibColdAtoms.DiluteGas.trap_lower_far	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	**The energy of a trapped gas from below, and what is left over.** Half of the kinetic energy that the atoms have, relative to the condensate, when they are farther than `R` from all others comes on top of the bound.
 PhyslibColdAtoms.DiluteGas.trap_lower	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	**The energy of a trapped gas from below.** The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
 PhyslibColdAtoms.DiluteGas.groupWave_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	
 PhyslibColdAtoms.DiluteGas.quot_gasWave	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	With the condensate taken out, the wave in the trap is a wave without a trap.

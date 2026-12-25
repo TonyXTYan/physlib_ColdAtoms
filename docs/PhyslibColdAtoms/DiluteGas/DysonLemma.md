@@ -24,6 +24,7 @@ star-shaped about its atom, so the inequality for one ray applies along every ra
 * `lintegral_polar` : an integral over space as one over directions and distances.
 * `dyson_star` : one atom near another one, in a star-shaped region.
 * `dyson_among` : one atom among many fixed ones.
+* `share` : what is counted of the kinetic energy, less where all other atoms are far away.
 * `dyson_atom` : one of `N` atoms, averaged over the positions of the others.
 
 The sum over all atoms is `dyson_many` in `BoxEnergy`.
@@ -302,10 +303,91 @@ Hypotheses:
 - `h0 : 0 < t`
 - `h1 : t ≤ 1`
 
+### `PhyslibColdAtoms.DiluteGas.share`
+
+The share of the kinetic energy of an atom at `x` that is counted: all of it when one of the atoms at
+`y j`, `j ∈ J`, is nearer than `R`, and `1 - d` of it otherwise.
+
+```lean
+def PhyslibColdAtoms.DiluteGas.share.{u_1} {ι : Type u_1} (d R : ℝ) (J : Finset ι)
+  (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def share (d R : ℝ) (J : Finset ι) (y : ι → Pos 3) (x : Pos 3) : ℝ :=
+  if ∃ j ∈ J, eucl (x - y j) < R then 1 else 1 - d
+```
+
+### `PhyslibColdAtoms.DiluteGas.share_zero`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.share_zero.{u_1} {ι : Type u_1} (R : ℝ) (J : Finset ι)
+  (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.share 0 R J y x = 1
+```
+
+### `PhyslibColdAtoms.DiluteGas.share_nonneg`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.share_nonneg.{u_1} {ι : Type u_1} {d : ℝ} (hd : d ≤ 1) (R : ℝ)
+  (J : Finset ι) (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  0 ≤ PhyslibColdAtoms.DiluteGas.share d R J y x
+```
+
+Hypotheses:
+
+- `hd : d ≤ 1`
+
+### `PhyslibColdAtoms.DiluteGas.share_le`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.share_le.{u_1} {ι : Type u_1} {d : ℝ} (hd : 0 ≤ d) (R : ℝ) (J : Finset ι)
+  (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.share d R J y x ≤ 1
+```
+
+Hypotheses:
+
+- `hd : 0 ≤ d`
+
+### `PhyslibColdAtoms.DiluteGas.share_mono`
+
+More atoms around, more kinetic energy counted.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.share_mono.{u_1} {ι : Type u_1} {d : ℝ} (hd : 0 ≤ d) (R : ℝ)
+  {J K : Finset ι} (h : J ⊆ K) (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3)
+  (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.share d R J y x ≤ PhyslibColdAtoms.DiluteGas.share d R K y x
+```
+
+Hypotheses:
+
+- `hd : 0 ≤ d`
+- `h : J ⊆ K`
+
+### `PhyslibColdAtoms.DiluteGas.share_split`
+
+A share `ε` everywhere and the rest near other atoms is at most the share for `d ≤ 1 - ε`.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.share_split.{u_1} {ι : Type u_1} {d ε : ℝ} (hd : d ≤ 1 - ε) (R : ℝ)
+  (J : Finset ι) (y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  ε + (1 - ε) * PhyslibColdAtoms.DiluteGas.share 1 R J y x ≤
+    PhyslibColdAtoms.DiluteGas.share d R J y x
+```
+
+Hypotheses:
+
+- `hd : d ≤ 1 - ε`
+
 ### `PhyslibColdAtoms.DiluteGas.dyson_among`
 
-**One atom among fixed ones** in a convex region `Λ`: its kinetic energy and its repulsion from all
-of them are at least `a` times the soft potential from the nearest one.
+**One atom among fixed ones** in a convex region `Λ`: its kinetic energy nearer than `R` to one of
+them, and its repulsion from all of them, are at least `a` times the soft potential from the nearest one,
+if that vanishes beyond `R`.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.dyson_among.{u_1} {ι : Type u_1} [DecidableEq ι]
@@ -317,13 +399,13 @@ theorem PhyslibColdAtoms.DiluteGas.dyson_among.{u_1} {ι : Type u_1} [DecidableE
       ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3),
         PhyslibColdAtoms.DiluteGas.eucl (x - y j) < S.core → φ x = 0)
   {Λ : Set (PhyslibColdAtoms.ManyAtoms.Pos 3)} (hΛ : Convex ℝ Λ) (hΛm : MeasurableSet Λ)
-  (hy : ∀ j ∈ J, y j ∈ Λ) :
+  (hy : ∀ j ∈ J, y j ∈ Λ) {R : ℝ} (hR : ∀ (r : ℝ), R ≤ r → w r = 0) :
   ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ,
       ENNReal.ofReal
         (S.scatteringLength * (PhyslibColdAtoms.DiluteGas.nearest w J y x * ‖φ x‖ ^ 2)) ≤
     ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ,
       ENNReal.ofReal
-        (PhyslibColdAtoms.ManyAtoms.gradSq φ x +
+        (PhyslibColdAtoms.DiluteGas.share 1 R J y x * PhyslibColdAtoms.ManyAtoms.gradSq φ x +
           ∑ j ∈ J, S.U (PhyslibColdAtoms.DiluteGas.eucl (x - y j)) * ‖φ x‖ ^ 2)
 ```
 
@@ -336,6 +418,7 @@ Hypotheses:
 - `hΛ : Convex ℝ Λ`
 - `hΛm : MeasurableSet Λ`
 - `hy : ∀ j ∈ J, y j ∈ Λ`
+- `hR : ∀ (r : ℝ), R ≤ r → w r = 0`
 
 ## D. All atoms
 
@@ -370,6 +453,64 @@ Definition:
 ```lean
 noncomputable def atomDensity (S : ShortRange) (Ψ : (ι → Pos 3) → ℂ) (i : ι) (X : ι → Pos 3) : ℝ :=
   gradAt i Ψ X + ∑ j ∈ univ.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2
+```
+
+### `PhyslibColdAtoms.DiluteGas.partDensity`
+
+The energy density of atom `i`, with a share `d` of its kinetic energy left out where all other atoms
+are farther away than `R`.
+
+```lean
+def PhyslibColdAtoms.DiluteGas.partDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  (S : PhyslibColdAtoms.Scattering.ShortRange) (d R : ℝ)
+  (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (i : ι)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def partDensity (S : ShortRange) (d R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (i : ι) (X : ι → Pos 3) : ℝ :=
+  share d R (univ.erase i) X (X i) * gradAt i Ψ X +
+    ∑ j ∈ univ.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2
+```
+
+### `PhyslibColdAtoms.DiluteGas.partDensity_zero`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.partDensity_zero.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} (R : ℝ)
+  (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (i : ι)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.partDensity S 0 R Ψ i X =
+    PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X
+```
+
+### `PhyslibColdAtoms.DiluteGas.farDensity`
+
+The kinetic energy density `∑ᵢ |∇ᵢΨ|²` of the atoms that are farther than `R` from all others.
+
+```lean
+def PhyslibColdAtoms.DiluteGas.farDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (R : ℝ)
+  (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def farDensity (R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (X : ι → Pos 3) : ℝ :=
+  ∑ i, (1 - share 1 R (univ.erase i) X (X i)) * gradAt i Ψ X
+```
+
+### `PhyslibColdAtoms.DiluteGas.sum_atomDensity_eq`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.sum_atomDensity_eq.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} (d R : ℝ)
+  (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X =
+    ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X +
+      d * PhyslibColdAtoms.DiluteGas.farDensity R Ψ X
 ```
 
 ### `PhyslibColdAtoms.DiluteGas.IsWave`
@@ -454,6 +595,46 @@ Hypotheses:
 
 - `hΨ : ContDiff ℝ 1 Ψ`
 
+### `PhyslibColdAtoms.DiluteGas.measurable_share_at`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.measurable_share_at.{u_1} {ι : Type u_1} [Fintype ι] (d R : ℝ)
+  (A : Finset ι) (i : ι) : Measurable fun X => PhyslibColdAtoms.DiluteGas.share d R A X (X i)
+```
+
+### `PhyslibColdAtoms.DiluteGas.measurable_partDensity`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.measurable_partDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
+  (hΨ : ContDiff ℝ 1 Ψ) (d R : ℝ) (i : ι) :
+  Measurable (PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i)
+```
+
+Hypotheses:
+
+- `hΨ : ContDiff ℝ 1 Ψ`
+
+### `PhyslibColdAtoms.DiluteGas.measurable_farDensity`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.measurable_farDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : ContDiff ℝ 1 Ψ) (R : ℝ) :
+  Measurable (PhyslibColdAtoms.DiluteGas.farDensity R Ψ)
+```
+
+Hypotheses:
+
+- `hΨ : ContDiff ℝ 1 Ψ`
+
+### `PhyslibColdAtoms.DiluteGas.farDensity_nonneg`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.farDensity_nonneg.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  (R : ℝ) (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) : 0 ≤ PhyslibColdAtoms.DiluteGas.farDensity R Ψ X
+```
+
 ### `PhyslibColdAtoms.DiluteGas.softAt`
 
 The soft potential of atom `i` and its nearest neighbour.
@@ -483,18 +664,20 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.DiluteGas.dyson_atom`
 
-**Dyson's lemma for one of many moving atoms**, integrated over all positions in `Λ`.
+**Dyson's lemma for one of many moving atoms**, integrated over all positions in `Λ`. Only the kinetic
+energy nearer than `R` to another atom is needed.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.dyson_atom.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ}
   {b : ℝ} (hw : PhyslibColdAtoms.DiluteGas.IsSoft S w b)
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {Λ : Set (PhyslibColdAtoms.ManyAtoms.Pos 3)} (hΛ : Convex ℝ Λ) (hΛm : MeasurableSet Λ) (i : ι) :
+  {Λ : Set (PhyslibColdAtoms.ManyAtoms.Pos 3)} (hΛ : Convex ℝ Λ) (hΛm : MeasurableSet Λ) {R : ℝ}
+  (hR : ∀ (r : ℝ), R ≤ r → w r = 0) (i : ι) :
   ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in Set.univ.pi fun x => Λ,
       ENNReal.ofReal (S.scatteringLength * (PhyslibColdAtoms.DiluteGas.softAt w i X * ‖Ψ X‖ ^ 2)) ≤
     ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in Set.univ.pi fun x => Λ,
-      ENNReal.ofReal (PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X)
+      ENNReal.ofReal (PhyslibColdAtoms.DiluteGas.partDensity S 1 R Ψ i X)
 ```
 
 Hypotheses:
@@ -504,3 +687,4 @@ Hypotheses:
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hΛ : Convex ℝ Λ`
 - `hΛm : MeasurableSet Λ`
+- `hR : ∀ (r : ℝ), R ≤ r → w r = 0`

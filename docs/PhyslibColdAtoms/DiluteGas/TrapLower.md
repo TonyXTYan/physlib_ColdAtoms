@@ -21,8 +21,10 @@ number, while `ℓ/L → 0`, so that `φ` hardly changes in it. With `k = K φ²
 ## Key results
 
 * `exists_group_bound` : small groups in a large cell.
-* `IsCondensate` : the wave of the condensate. That there is one is assumed.
+* `IsCondensate` : the wave of the condensate. `GroundState` proves that there is one.
 * `trap_lower` : **the bound above.**
+* `trap_lower_far` : the same with half of the kinetic energy, relative to the condensate, of the atoms that are far
+  from all others on top.
 
 ## References
 
@@ -32,29 +34,33 @@ number, while `ℓ/L → 0`, so that `φ` hardly changes in it. With `k = K φ²
 
 ### `PhyslibColdAtoms.DiluteGas.exists_group_bound`
 
-In a large enough cell, every group of at most `p` atoms has nearly the energy of its pairs.
+In a large enough cell, every group of at most `p` atoms has nearly the energy of its pairs. Half of the
+kinetic energy is not needed where an atom is farther from all others than a small share `r` of the side.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.exists_group_bound {S : PhyslibColdAtoms.Scattering.ShortRange}
-  (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {θ : ℝ} (hθ : 0 < θ) :
-  ∃ ℓ₀ > 0,
-    ∀ ℓ ≥ ℓ₀,
-      ∀ (N : ℕ) (A : Finset (Fin N)),
-        A.card ≤ p →
-          ∀ (Y : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
-            PhyslibColdAtoms.DiluteGas.IsWave S Y →
-              4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - θ) * (↑A.card * (↑A.card - 1)) *
-                  ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
-                    PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Y Z‖ ^ 2 ≤
-                ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
-                  PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-                  ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Y i Z
+  (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {θ σ : ℝ} (hθ : 0 < θ) (hσ : 0 < σ) :
+  ∃ r > 0,
+    r < σ ∧
+      ∃ ℓ₀ > 0,
+        ∀ ℓ ≥ ℓ₀,
+          ∀ (N : ℕ) (A : Finset (Fin N)),
+            A.card ≤ p →
+              ∀ (Y : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
+                PhyslibColdAtoms.DiluteGas.IsWave S Y →
+                  4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - θ) * (↑A.card * (↑A.card - 1)) *
+                      ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
+                        PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Y Z‖ ^ 2 ≤
+                    ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
+                      PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
+                      ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S (1 / 2) (r * ℓ) Y i Z
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hθ : 0 < θ`
+- `hσ : 0 < σ`
 
 ## B. A sum over cells is an integral
 
@@ -305,7 +311,7 @@ The bound for cells of side `ℓ` with `t ℓ³ = L³/N`, before the limit.
 theorem PhyslibColdAtoms.DiluteGas.trap_lower_step {S : PhyslibColdAtoms.Scattering.ShortRange}
   (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 : 0 ≤ c)
   {w φ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} {ν : ℝ}
-  (h : PhyslibColdAtoms.DiluteGas.IsCondensate w c ν φ) {t ω B ℓ L : ℝ} (ht0 : 0 < t)
+  (h : PhyslibColdAtoms.DiluteGas.IsCondensate w c ν φ) {t ω B ℓ L R : ℝ} (ht0 : 0 < t)
   (ht2 : t ≤ 1 / 2) (hω0 : 0 < ω) (hφB2 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 ≤ B ^ 2)
   {p N : ℕ} (hp : 0 < p) (hωp : 2 * ω * ↑p = t ^ 2) (hpB : 2 * (1 / t * B ^ 2) ≤ ↑p) (hL0 : 0 < L)
   (hℓ0 : 0 < ℓ) (hℓN : t * ℓ ^ 3 * ↑N = L ^ 3)
@@ -321,13 +327,19 @@ theorem PhyslibColdAtoms.DiluteGas.trap_lower_step {S : PhyslibColdAtoms.Scatter
                   PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Y Z‖ ^ 2 ≤
               ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
                 PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-                ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Y i Z)
+                ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S (1 / 2) R Y i Z)
   {Ψ : (Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
   (hcs : HasCompactSupport Ψ) :
-  ↑N *
-        ((ν - c * ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 4) -
-          (4 * c * (t * B ^ 2 + ω) + 2 * c * (t + 2 * ω) + c * t)) *
-      ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3), ‖Ψ X‖ ^ 2 ≤
+  (↑N *
+          ((ν - c * ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 4) -
+            (4 * c * (t * B ^ 2 + ω) + 2 * c * (t + 2 * ω) + c * t)) *
+        ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3), ‖Ψ X‖ ^ 2) +
+      L ^ 2 *
+        (1 / 2 *
+          ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3),
+            PhyslibColdAtoms.DiluteGas.allIn (fun x => φ (L⁻¹ • x)) X ^ 2 *
+              PhyslibColdAtoms.DiluteGas.farDensity R
+                (PhyslibColdAtoms.DiluteGas.quot (fun x => φ (L⁻¹ • x)) Ψ) X) ≤
     L ^ 2 *
       ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3),
         ∑ i, (PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X + L⁻¹ ^ 2 * w (L⁻¹ • X i) * ‖Ψ X‖ ^ 2)
@@ -350,9 +362,79 @@ Hypotheses:
 - `hℓN : t * ℓ ^ 3 * ↑N = L ^ 3`
 - `hβ1 : 4 * Real.pi * S.scatteringLength / ℓ ^ 3 = t * c * L⁻¹ ^ 2`
 - `hmod : ∀ (x y : PhyslibColdAtoms.ManyAtoms.Pos 3), ‖x - y‖ ≤ L⁻¹ * ℓ → |φ x ^ 2 - φ y ^ 2| ≤ ω`
-- `hgroup : ∀ (A : Finset (Fin N)), A.card ≤ p → ∀ (Y : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Y → 4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - t) * (↑A.card * (↑A.card - 1)) * ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Y Z‖ ^ 2 ≤ ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Y i Z`
+- `hgroup : ∀ (A : Finset (Fin N)), A.card ≤ p → ∀ (Y : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Y → 4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - t) * (↑A.card * (↑A.card - 1)) * ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Y Z‖ ^ 2 ≤ ∫ (Z : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S (1 / 2) R Y i Z`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hcs : HasCompactSupport Ψ`
+
+### `PhyslibColdAtoms.DiluteGas.balls_le`
+
+The balls about all atoms with a radius that is a small share of the side of a cell fill a small part
+of the trap.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.balls_le {r η t N lam ℓ : ℝ} (h0 : 0 < r) (h1 : r < 1) (h2 : r < η * t)
+  (ht : 0 < t) (hN : 0 ≤ N) (hlam : 0 ≤ lam) (hℓ : ℓ ^ 3 = 1 / t * lam ^ 3 * N ^ 2) :
+  N * (r * ℓ) ^ 3 ≤ η * (lam * N) ^ 3
+```
+
+Hypotheses:
+
+- `h0 : 0 < r`
+- `h1 : r < 1`
+- `h2 : r < η * t`
+- `ht : 0 < t`
+- `hN : 0 ≤ N`
+- `hlam : 0 ≤ lam`
+- `hℓ : ℓ ^ 3 = 1 / t * lam ^ 3 * N ^ 2`
+
+### `PhyslibColdAtoms.DiluteGas.trap_lower_far`
+
+**The energy of a trapped gas from below, and what is left over.** Half of the kinetic energy that the
+atoms have, relative to the condensate, when they are farther than `R` from all others comes on top of the
+bound. The balls of radius `R` about all atoms fill as small a part `η` of the trap as one likes. The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
+Then every wave of the gas has at least the energy `N (ν - c∫φ⁴ - ε)`, in units of `ħ²/2mL²`, once there are
+enough atoms.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.trap_lower_far {S : PhyslibColdAtoms.Scattering.ShortRange}
+  (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam)
+  {w φ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} {ν : ℝ}
+  (h : PhyslibColdAtoms.DiluteGas.IsCondensate w (4 * Real.pi * S.scatteringLength / lam) ν φ)
+  {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
+  ∃ N₀,
+    ∀ N ≥ N₀,
+      ∃ R > 0,
+        ↑N * R ^ 3 ≤ η * (lam * ↑N) ^ 3 ∧
+          ∀ (Ψ : (Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
+            PhyslibColdAtoms.DiluteGas.IsWave S Ψ →
+              HasCompactSupport Ψ →
+                (↑N *
+                        ((ν -
+                            4 * Real.pi * S.scatteringLength / lam *
+                              ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 4) -
+                          ε) *
+                      ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3), ‖Ψ X‖ ^ 2) +
+                    (lam * ↑N) ^ 2 *
+                      (1 / 2 *
+                        ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3),
+                          PhyslibColdAtoms.DiluteGas.allIn (fun x => φ ((lam * ↑N)⁻¹ • x)) X ^ 2 *
+                            PhyslibColdAtoms.DiluteGas.farDensity R
+                              (PhyslibColdAtoms.DiluteGas.quot (fun x => φ ((lam * ↑N)⁻¹ • x)) Ψ)
+                              X) ≤
+                  (lam * ↑N) ^ 2 *
+                    ∫ (X : Fin N → PhyslibColdAtoms.ManyAtoms.Pos 3),
+                      ∑ i,
+                        (PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X +
+                          (lam * ↑N)⁻¹ ^ 2 * w ((lam * ↑N)⁻¹ • X i) * ‖Ψ X‖ ^ 2)
+```
+
+Hypotheses:
+
+- `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hlam : 0 < lam`
+- `h : PhyslibColdAtoms.DiluteGas.IsCondensate w (4 * Real.pi * S.scatteringLength / lam) ν φ`
+- `hε : 0 < ε`
+- `hη : 0 < η`
 
 ### `PhyslibColdAtoms.DiluteGas.trap_lower`
 

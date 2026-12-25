@@ -35,6 +35,7 @@ star-shaped about its atom, so the inequality for one ray applies along every ra
 * `lintegral_polar` : an integral over space as one over directions and distances.
 * `dyson_star` : one atom near another one, in a star-shaped region.
 * `dyson_among` : one atom among many fixed ones.
+* `share` : what is counted of the kinetic energy, less where all other atoms are far away.
 * `dyson_atom` : one of `N` atoms, averaged over the positions of the others.
 
 The sum over all atoms is `dyson_many` in `BoxEnergy`.
@@ -306,14 +307,54 @@ lemma cell_star (J : Finset ι) (y : ι → Pos 3) (j : ι) {x : Pos 3} (hx : x 
   have h5 : 0 ≤ ∑ a, (y j - y k) a ^ 2 := sum_nonneg fun a _ => sq_nonneg _
   nlinarith
 
-/-- **One atom among fixed ones** in a convex region `Λ`: its kinetic energy and its repulsion from all
-of them are at least `a` times the soft potential from the nearest one. -/
+open Classical in
+/-- The share of the kinetic energy of an atom at `x` that is counted: all of it when one of the atoms at
+`y j`, `j ∈ J`, is nearer than `R`, and `1 - d` of it otherwise. -/
+noncomputable def share (d R : ℝ) (J : Finset ι) (y : ι → Pos 3) (x : Pos 3) : ℝ :=
+  if ∃ j ∈ J, eucl (x - y j) < R then 1 else 1 - d
+
+omit [DecidableEq ι] in
+@[simp] lemma share_zero (R : ℝ) (J : Finset ι) (y : ι → Pos 3) (x : Pos 3) : share 0 R J y x = 1 := by
+  simp [share]
+
+omit [DecidableEq ι] in
+lemma share_nonneg {d : ℝ} (hd : d ≤ 1) (R : ℝ) (J : Finset ι) (y : ι → Pos 3) (x : Pos 3) :
+    0 ≤ share d R J y x := by
+  unfold share; split_ifs <;> linarith
+
+omit [DecidableEq ι] in
+lemma share_le {d : ℝ} (hd : 0 ≤ d) (R : ℝ) (J : Finset ι) (y : ι → Pos 3) (x : Pos 3) :
+    share d R J y x ≤ 1 := by
+  unfold share; split_ifs <;> linarith
+
+omit [DecidableEq ι] in
+/-- More atoms around, more kinetic energy counted. -/
+lemma share_mono {d : ℝ} (hd : 0 ≤ d) (R : ℝ) {J K : Finset ι} (h : J ⊆ K) (y : ι → Pos 3) (x : Pos 3) :
+    share d R J y x ≤ share d R K y x := by
+  unfold share
+  split_ifs with h1 h2 h2
+  · exact le_rfl
+  · obtain ⟨j, hj, hj2⟩ := h1
+    exact absurd ⟨j, h hj, hj2⟩ h2
+  · linarith
+  · exact le_rfl
+
+omit [DecidableEq ι] in
+/-- A share `ε` everywhere and the rest near other atoms is at most the share for `d ≤ 1 - ε`. -/
+lemma share_split {d ε : ℝ} (hd : d ≤ 1 - ε) (R : ℝ) (J : Finset ι) (y : ι → Pos 3)
+    (x : Pos 3) : ε + (1 - ε) * share 1 R J y x ≤ share d R J y x := by
+  unfold share; split_ifs <;> linarith
+
+/-- **One atom among fixed ones** in a convex region `Λ`: its kinetic energy nearer than `R` to one of
+them, and its repulsion from all of them, are at least `a` times the soft potential from the nearest one,
+if that vanishes beyond `R`. -/
 theorem dyson_among (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} {b : ℝ} (hw : IsSoft S w b)
     {φ : Pos 3 → ℂ} (hφ : ContDiff ℝ 1 φ) {J : Finset ι} {y : ι → Pos 3}
     (hc : ∀ j ∈ J, ∀ x, eucl (x - y j) < S.core → φ x = 0) {Λ : Set (Pos 3)} (hΛ : Convex ℝ Λ)
-    (hΛm : MeasurableSet Λ) (hy : ∀ j ∈ J, y j ∈ Λ) :
+    (hΛm : MeasurableSet Λ) (hy : ∀ j ∈ J, y j ∈ Λ) {R : ℝ}
+    (hR : ∀ r, R ≤ r → w r = 0) :
     ∫⁻ x in Λ, ENNReal.ofReal (S.scatteringLength * (nearest w J y x * ‖φ x‖ ^ 2)) ≤
-      ∫⁻ x in Λ, ENNReal.ofReal (gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) := by
+      ∫⁻ x in Λ, ENNReal.ofReal (share 1 R J y x * gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) := by
   classical
   have ha : 0 ≤ S.scatteringLength := S.core_nonneg.trans (S.core_le_scatteringLength hU)
   have hUφ : ∀ j ∈ J, ∀ x, 0 ≤ S.U (eucl (x - y j)) * ‖φ x‖ ^ 2 := fun j hj x => by
@@ -324,6 +365,7 @@ theorem dyson_among (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ}
     (continuous_eucl.comp (by fun_prop)).measurable
   have hdis : (J : Set ι).PairwiseDisjoint fun j => Λ ∩ cell J y j := fun i hi j hj hij =>
     (cell_disjoint y hi hj hij).mono Set.inter_subset_right Set.inter_subset_right
+  have hbm : ∀ j, MeasurableSet {x | eucl (x - y j) < R} := fun j => measurableSet_lt (hdm j) measurable_const
   calc ∫⁻ x in Λ, ENNReal.ofReal (S.scatteringLength * (nearest w J y x * ‖φ x‖ ^ 2))
       = ∫⁻ x in Λ, ∑ j ∈ J, (cell J y j).indicator (fun x => ENNReal.ofReal
           (S.scatteringLength * (w (eucl (x - y j)) * ‖φ x‖ ^ 2))) x := by
@@ -345,19 +387,41 @@ theorem dyson_among (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ}
           exact ((((hw.meas.comp (hdm j)).mul (hφ.continuous.norm.pow 2).measurable).const_mul
             _).ennreal_ofReal).indicator (measurableSet_cell J y j)
     _ ≤ ∑ j ∈ J, ∫⁻ x in Λ ∩ cell J y j, ENNReal.ofReal
-          (gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) := by
+          (share 1 R J y x * gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) := by
         refine sum_le_sum fun j hj => ?_
-        refine (dyson_star hU hw hφ (hc j hj) (hΛm.inter (measurableSet_cell J y j))
-          fun x hx t h0 h1 => ⟨?_, cell_star J y j hx.2 h0 h1⟩).trans ?_
-        · have := hΛ (hy j hj) hx.1 (sub_nonneg.2 h1) h0.le (by ring)
+        have hin : (∫⁻ x in Λ ∩ cell J y j, ENNReal.ofReal
+              (S.scatteringLength * (w (eucl (x - y j)) * ‖φ x‖ ^ 2))) =
+            ∫⁻ x in Λ ∩ cell J y j ∩ {x | eucl (x - y j) < R}, ENNReal.ofReal
+              (S.scatteringLength * (w (eucl (x - y j)) * ‖φ x‖ ^ 2)) := by
+          rw [Set.inter_comm _ {x | eucl (x - y j) < R}, ← Measure.restrict_restrict (hbm j),
+            ← lintegral_indicator (hbm j)]
+          refine lintegral_congr fun x => ?_
+          by_cases h : eucl (x - y j) < R
+          · rw [Set.indicator_of_mem (s := {x | eucl (x - y j) < R}) h]
+          · rw [Set.indicator_of_notMem (s := {x | eucl (x - y j) < R}) h, hR _ (not_lt.1 h)]
+            simp
+        rw [hin]
+        refine le_trans ?_ (lintegral_mono_set (Set.inter_subset_left (t := {x | eucl (x - y j) < R})))
+        refine (dyson_star hU hw hφ (hc j hj) ((hΛm.inter (measurableSet_cell J y j)).inter (hbm j))
+          fun x hx t h0 h1 => ⟨⟨?_, cell_star J y j hx.1.2 h0 h1⟩, ?_⟩).trans ?_
+        · have := hΛ (hy j hj) hx.1.1 (sub_nonneg.2 h1) h0.le (by ring)
           convert this using 1
           rw [smul_sub, sub_smul, one_smul]
           abel
-        · refine lintegral_mono fun x => ENNReal.ofReal_le_ofReal (add_le_add_right ?_ _)
+        · have h2 : eucl (x - y j) < R := hx.2
+          rw [Set.mem_ofPred_eq, add_sub_cancel_left, eucl_smul, abs_of_pos h0]
+          exact (mul_le_of_le_one_left (eucl_nonneg _) h1).trans_lt h2
+        · refine setLIntegral_mono' ((hΛm.inter (measurableSet_cell J y j)).inter (hbm j)) fun x hx =>
+            ENNReal.ofReal_le_ofReal ?_
+          have h2 : share 1 R J y x = 1 := by
+            unfold share
+            exact ite_eq_left ⟨j, hj, hx.2⟩
+          rw [h2, one_mul]
+          refine add_le_add_right ?_ _
           exact single_le_sum (f := fun j => S.U (eucl (x - y j)) * ‖φ x‖ ^ 2)
             (fun i hi => hUφ i hi x) hj
     _ = ∫⁻ x in ⋃ j ∈ J, Λ ∩ cell J y j, ENNReal.ofReal
-          (gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) :=
+          (share 1 R J y x * gradSq φ x + ∑ j ∈ J, S.U (eucl (x - y j)) * ‖φ x‖ ^ 2) :=
         (lintegral_biUnion_finset hdis (fun j _ => hΛm.inter (measurableSet_cell J y j)) _).symm
     _ ≤ _ := lintegral_mono_set (Set.iUnion₂_subset fun j _ => Set.inter_subset_left)
 
@@ -376,6 +440,29 @@ noncomputable def gradAt (i : ι) (Ψ : (ι → Pos 3) → ℂ) (X : ι → Pos 
 /-- What the energy density of atom `i` is made of: `|∇ᵢΨ|² + ∑_{j≠i} U(xᵢ - xⱼ)|Ψ|²`. -/
 noncomputable def atomDensity (S : ShortRange) (Ψ : (ι → Pos 3) → ℂ) (i : ι) (X : ι → Pos 3) : ℝ :=
   gradAt i Ψ X + ∑ j ∈ univ.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2
+
+/-- The energy density of atom `i`, with a share `d` of its kinetic energy left out where all other atoms
+are farther away than `R`. -/
+noncomputable def partDensity (S : ShortRange) (d R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (i : ι) (X : ι → Pos 3) : ℝ :=
+  share d R (univ.erase i) X (X i) * gradAt i Ψ X +
+    ∑ j ∈ univ.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2
+
+lemma partDensity_zero (R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (i : ι) (X : ι → Pos 3) :
+    partDensity S 0 R Ψ i X = atomDensity S Ψ i X := by
+  rw [partDensity, atomDensity, share_zero, one_mul]
+
+/-- The kinetic energy density `∑ᵢ |∇ᵢΨ|²` of the atoms that are farther than `R` from all others. -/
+noncomputable def farDensity (R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (X : ι → Pos 3) : ℝ :=
+  ∑ i, (1 - share 1 R (univ.erase i) X (X i)) * gradAt i Ψ X
+
+lemma sum_atomDensity_eq (d R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (X : ι → Pos 3) :
+    ∑ i, atomDensity S Ψ i X = ∑ i, partDensity S d R Ψ i X + d * farDensity R Ψ X := by
+  rw [farDensity, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  have h : share d R (univ.erase i) X (X i) + d * (1 - share 1 R (univ.erase i) X (X i)) = 1 := by
+    unfold share; split_ifs <;> ring
+  rw [atomDensity, partDensity]
+  linear_combination -(gradAt i Ψ X) * h
 
 /-- Waves of atoms with the interaction `S`: continuously differentiable, and zero when two atoms are
 within the hard core of each other. Nothing is assumed about exchange. -/
@@ -426,6 +513,34 @@ lemma measurable_atomDensity {Ψ : (ι → Pos 3) → ℂ} (hΨ : ContDiff ℝ 1
     (hΨ.continuous.norm.pow 2).measurable
   fun_prop
 
+omit [DecidableEq ι] in
+lemma measurable_share_at (d R : ℝ) (A : Finset ι) (i : ι) :
+    Measurable fun X : ι → Pos 3 => share d R A X (X i) := by
+  classical
+  unfold share
+  refine Measurable.ite ?_ measurable_const measurable_const
+  have : {X : ι → Pos 3 | ∃ j ∈ A, eucl (X i - X j) < R} = ⋃ j ∈ A, {X | eucl (X i - X j) < R} := by
+    ext X; simp
+  rw [this]
+  exact Finset.measurableSet_biUnion _ fun j _ =>
+    measurableSet_lt (continuous_eucl.comp (by fun_prop)).measurable measurable_const
+
+lemma measurable_partDensity {Ψ : (ι → Pos 3) → ℂ} (hΨ : ContDiff ℝ 1 Ψ) (d R : ℝ) (i : ι) :
+    Measurable (partDensity S d R Ψ i) := by
+  refine ((measurable_share_at d R _ i).mul (continuous_gradAt hΨ i).measurable).add
+    (Finset.measurable_sum _ fun j _ => ?_)
+  refine (S.boundedBy.meas.comp (continuous_eucl.comp ?_).measurable).mul
+    (hΨ.continuous.norm.pow 2).measurable
+  fun_prop
+
+lemma measurable_farDensity {Ψ : (ι → Pos 3) → ℂ} (hΨ : ContDiff ℝ 1 Ψ) (R : ℝ) :
+    Measurable (farDensity R Ψ) :=
+  Finset.measurable_sum _ fun i _ =>
+    ((measurable_share_at 1 R _ i).const_sub 1).mul (continuous_gradAt hΨ i).measurable
+
+lemma farDensity_nonneg (R : ℝ) (Ψ : (ι → Pos 3) → ℂ) (X : ι → Pos 3) : 0 ≤ farDensity R Ψ X :=
+  sum_nonneg fun i _ => mul_nonneg (sub_nonneg.2 (share_le zero_le_one _ _ _ _)) (gradAt_nonneg Ψ i X)
+
 /-- The soft potential of atom `i` and its nearest neighbour. -/
 noncomputable def softAt (w : ℝ → ℝ) (i : ι) (X : ι → Pos 3) : ℝ :=
   nearest w (univ.erase i) X (X i)
@@ -443,19 +558,20 @@ lemma measurable_softAt {w : ℝ → ℝ} (hw : Measurable w) (i : ι) : Measura
       (continuous_eucl.comp (by fun_prop))).measurableSet
   · exact hw.comp (continuous_eucl.comp (by fun_prop)).measurable
 
-/-- **Dyson's lemma for one of many moving atoms**, integrated over all positions in `Λ`. -/
+/-- **Dyson's lemma for one of many moving atoms**, integrated over all positions in `Λ`. Only the kinetic
+energy nearer than `R` to another atom is needed. -/
 theorem dyson_atom (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} {b : ℝ} (hw : IsSoft S w b)
     {Ψ : (ι → Pos 3) → ℂ} (hΨ : IsWave S Ψ) {Λ : Set (Pos 3)} (hΛ : Convex ℝ Λ)
-    (hΛm : MeasurableSet Λ) (i : ι) :
+    (hΛm : MeasurableSet Λ) {R : ℝ} (hR : ∀ r, R ≤ r → w r = 0) (i : ι) :
     ∫⁻ X in Set.univ.pi fun _ : ι => Λ,
         ENNReal.ofReal (S.scatteringLength * (softAt w i X * ‖Ψ X‖ ^ 2)) ≤
-      ∫⁻ X in Set.univ.pi fun _ : ι => Λ, ENNReal.ofReal (atomDensity S Ψ i X) := by
+      ∫⁻ X in Set.univ.pi fun _ : ι => Λ, ENNReal.ofReal (partDensity S 1 R Ψ i X) := by
   have hP : MeasurableSet (Set.univ.pi fun _ : ι => Λ) := MeasurableSet.univ_pi fun _ => hΛm
   have m1 : Measurable fun X => ENNReal.ofReal (S.scatteringLength * (softAt w i X * ‖Ψ X‖ ^ 2)) :=
     (((measurable_softAt hw.meas i).mul (hΨ.contDiff.continuous.norm.pow 2).measurable).const_mul
       _).ennreal_ofReal
-  have m2 : Measurable fun X => ENNReal.ofReal (atomDensity S Ψ i X) :=
-    (measurable_atomDensity hΨ.contDiff i).ennreal_ofReal
+  have m2 : Measurable fun X => ENNReal.ofReal (partDensity S 1 R Ψ i X) :=
+    (measurable_partDensity hΨ.contDiff 1 R i).ennreal_ofReal
   rw [← lintegral_indicator hP, ← lintegral_indicator hP, volume_pi]
   refine lintegral_le_of_lmarginal_le {i} (m1.indicator hP) (m2.indicator hP) fun X => ?_
   rw [lmarginal_singleton, lmarginal_singleton]
@@ -477,7 +593,7 @@ theorem dyson_atom (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} 
     have h1 := dyson_among (J := univ.erase i) (y := X) hU hw
       (φ := fun x => Ψ (update X i x)) (hΨ.contDiff.comp (contDiff_update 1 X i))
       (fun j hj x hx => hΨ.core _ i j (ne_of_mem_erase hj).symm (by
-        simpa [ne_of_mem_erase hj] using hx)) hΛ hΛm hX
+        simpa [ne_of_mem_erase hj] using hx)) hΛ hΛm hX hR
     convert h1 using 1
     · refine lintegral_congr fun x => ?_
       have h2 : softAt w i (update X i x) = nearest w (univ.erase i) X x := by
@@ -493,9 +609,18 @@ theorem dyson_atom (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {w : ℝ → ℝ} 
         simp only [update_self, update_of_ne (ne_of_mem_erase hj)]
       rw [h2]
     · refine lintegral_congr fun x => ?_
-      have h2 : atomDensity S Ψ i (update X i x) = gradSq (fun x => Ψ (update X i x)) x +
+      have h2 : partDensity S 1 R Ψ i (update X i x) = share 1 R (univ.erase i) X x *
+          gradSq (fun x => Ψ (update X i x)) x +
           ∑ j ∈ univ.erase i, S.U (eucl (x - X j)) * ‖Ψ (update X i x)‖ ^ 2 := by
-        unfold atomDensity gradAt
+        unfold partDensity gradAt
+        have h3 : share 1 R (univ.erase i) (update X i x) (update X i x i) =
+            share 1 R (univ.erase i) X x := by
+          classical
+          unfold share
+          refine ite_congr (propext (exists_congr fun j => and_congr_right fun hj => ?_)) (fun _ => rfl)
+            fun _ => rfl
+          rw [update_self, update_of_ne (ne_of_mem_erase hj)]
+        rw [h3]
         simp only [update_idem, update_self]
         congr 1
         exact sum_congr rfl fun j hj => by rw [update_of_ne (ne_of_mem_erase hj)]

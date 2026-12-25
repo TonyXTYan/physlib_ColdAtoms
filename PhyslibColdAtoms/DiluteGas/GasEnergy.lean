@@ -46,18 +46,18 @@ omit [Fintype ι] in
 lemma small_group_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {R : ℝ} (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {ε : ℝ}
     (hε : 0 < ε) (hε1 : ε ≤ 1) {p : ℕ}
     (hδ : 3 * S.scatteringLength * p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
-    (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - ((p : ℝ) - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) (A : Finset ι)
-    (hA : A.card ≤ p) (Φ : (A → Pos 3) → ℂ) (hΦ : IsWave S Φ) :
+    (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - ((p : ℝ) - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) {d : ℝ} (hd0 : 0 ≤ d) (hdε : d ≤ 1 - ε)
+    (A : Finset ι) (hA : A.card ≤ p) (Φ : (A → Pos 3) → ℂ) (hΦ : IsWave S Φ) :
     4 * Real.pi * S.scatteringLength / ℓ ^ 3 * lossFactor S ℓ R ε p * (A.card * (A.card - 1)) *
-      ∫ Y in boxes A ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ Y in boxes A ℓ, ∑ i, atomDensity S Φ i Y := by
+      ∫ Y in boxes A ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ Y in boxes A ℓ, ∑ i, partDensity S d R Φ i Y := by
   have h0 : 0 ≤ S.range := S.core_nonneg.trans S.core_le
   have hR0 : 0 < R := h0.trans_lt hR
   have hℓ0 : 0 < ℓ := by linarith
   have hd := cube_sub_pos h0 hR
   have ha : 0 ≤ S.scatteringLength := S.core_nonneg.trans (S.core_le_scatteringLength hU)
-  have hdens : 0 ≤ ∫ Y in boxes A ℓ, ∑ i, atomDensity S Φ i Y :=
+  have hdens : 0 ≤ ∫ Y in boxes A ℓ, ∑ i, partDensity S d R Φ i Y :=
     integral_nonneg fun Y => sum_nonneg fun i _ =>
-      (gradAt_nonneg Φ i Y).trans (atomDensity_ge hU hΦ i Y)
+      partDensity_nonneg hU hΦ (by linarith) R i Y
   rcases Nat.eq_zero_or_pos A.card with hA0 | hA0
   · simpa [hA0] using hdens
   have hAp : (A.card : ℝ) ≤ p := by exact_mod_cast hA
@@ -65,7 +65,7 @@ lemma small_group_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {R : ℝ} (hR : 
   have hδA : 3 * S.scatteringLength * A.card * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤
       3 * S.scatteringLength * p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) := by gcongr
   have h2 := boxDensity_ge (ι := A) hU hR hℓ hΦ hε hε1 (by
-    rw [Fintype.card_coe]; exact hδA.trans hδ)
+    rw [Fintype.card_coe]; exact hδA.trans hδ) hd0 hdε
   rw [Fintype.card_coe] at h2
   refine le_trans ?_ h2
   refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_
@@ -92,7 +92,9 @@ theorem gasEnergy_ge {m : ℝ} (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ 
   have hF : 0 ≤ lossFactor S ℓ R ε p :=
     mul_nonneg (mul_nonneg (sub_nonneg.2 hε1) (sub_nonneg.2 hδ)) hq
   have hκ : 0 ≤ 4 * Real.pi * S.scatteringLength / ℓ ^ 3 * lossFactor S ℓ R ε p := by positivity
-  have h1 := gas_ge (ι := ι) hU hΨ hℓ0 hM hκ hp hkp (small_group_ge hU hR hℓ hε hε1 hδ hq)
+  have h1 := gas_ge (ι := ι) hU (R := R) le_rfl zero_le_one hΨ hℓ0 hM hκ hp hkp
+    (small_group_ge hU hR hℓ hε hε1 hδ hq le_rfl (sub_nonneg.2 hε1))
+  simp only [partDensity_zero] at h1
   rw [boxEnergy_eq m hΨ]
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ ℏ ^ 2 / (2 * m)))
   rw [pairCoupling]
