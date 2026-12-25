@@ -124,7 +124,7 @@ lemma oneBody_eq {ψ : Pos 3 → ℂ} (hψ : ContDiff ℝ 1 ψ) (hc : HasCompact
     simp only [mem_support] at hx ⊢
     exact fun h => hx (by simp [h])
   have i1 := hi h.potential
-  have i2 : Integrable fun x => lapR φ x / φ x * ‖ψ x‖ ^ 2 := 
+  have i2 : Integrable fun x => lapR φ x / φ x * ‖ψ x‖ ^ 2 :=
     hi ((continuous_lapR h.smooth).div h.smooth.continuous fun x => (h.pos x).ne')
   have i3 : Integrable fun x => φ x ^ 2 * ‖ψ x‖ ^ 2 := hi (h.smooth.continuous.pow 2)
   have i4 : Integrable fun x => ‖ψ x‖ ^ 2 := by simpa using hi (continuous_const (y := (1 : ℝ)))

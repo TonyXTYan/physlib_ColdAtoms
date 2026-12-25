@@ -26,6 +26,38 @@ joined in `GasLimit`.
 
 * E. H. Lieb, J. Yngvason, Phys. Rev. Lett. 80, 2504 (1998).
 
+### `PhyslibColdAtoms.DiluteGas.small_group_ge`
+
+**A group of at most `p` atoms in a cube**, with one factor for all sizes of the group.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.small_group_ge.{u_1} {ι : Type u_1} [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
+  {R : ℝ} (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {p : ℕ}
+  (hδ : 3 * S.scatteringLength * ↑p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
+  (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - (↑p - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) (A : Finset ι)
+  (hA : A.card ≤ p) (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ)
+  (hΦ : PhyslibColdAtoms.DiluteGas.IsWave S Φ) :
+  4 * Real.pi * S.scatteringLength / ℓ ^ 3 * PhyslibColdAtoms.DiluteGas.lossFactor S ℓ R ε ↑p *
+        (↑A.card * (↑A.card - 1)) *
+      ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
+        ‖Φ Y‖ ^ 2 ≤
+    ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
+      ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y
+```
+
+Hypotheses:
+
+- `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hR : S.range < R`
+- `hℓ : 2 * R ≤ ℓ`
+- `hε : 0 < ε`
+- `hε1 : ε ≤ 1`
+- `hδ : 3 * S.scatteringLength * ↑p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1`
+- `hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - (↑p - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)`
+- `hA : A.card ≤ p`
+- `hΦ : PhyslibColdAtoms.DiluteGas.IsWave S Φ`
+
 ### `PhyslibColdAtoms.DiluteGas.gasEnergy_ge`
 
 **The energy of a gas in `M³` cells of side `ℓ`.** With `k = N/M³` atoms per cell and `p ≥ 2k`, every

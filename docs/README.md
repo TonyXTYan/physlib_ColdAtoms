@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2704 theorems and 578 definitions (with structures and instances) in
-152 files.
+2795 theorems and 595 definitions (with structures and instances) in
+159 files.
 
 **How to find something**
 
@@ -93,11 +93,18 @@ they are out of date.
 - [Dyson's lemma for many atoms](PhyslibColdAtoms/DiluteGas/DysonLemma.md): `PhyslibColdAtoms.DiluteGas.DysonLemma`, 24 theorems, 10 definitions
 - [Dyson's lemma along one ray](PhyslibColdAtoms/DiluteGas/DysonRay.md): `PhyslibColdAtoms.DiluteGas.DysonRay`, 6 theorems, 0 definitions
 - [A gas divided into cells](PhyslibColdAtoms/DiluteGas/GasCells.md): `PhyslibColdAtoms.DiluteGas.GasCells`, 14 theorems, 3 definitions
-- [A dilute gas has at least the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasEnergy.md): `PhyslibColdAtoms.DiluteGas.GasEnergy`, 3 theorems, 0 definitions
+- [A dilute gas has at least the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasEnergy.md): `PhyslibColdAtoms.DiluteGas.GasEnergy`, 4 theorems, 0 definitions
 - [The energy of a dilute gas is that of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasLimit.md): `PhyslibColdAtoms.DiluteGas.GasLimit`, 14 theorems, 4 definitions
 - [A wave of a whole gas with the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasTrial.md): `PhyslibColdAtoms.DiluteGas.GasTrial`, 23 theorems, 6 definitions
 - [A wave of two atoms that is exactly one far away](PhyslibColdAtoms/DiluteGas/PairTrial.md): `PhyslibColdAtoms.DiluteGas.PairTrial`, 56 theorems, 7 definitions
 - [The average of the soft potential over a cube](PhyslibColdAtoms/DiluteGas/SoftAverage.md): `PhyslibColdAtoms.DiluteGas.SoftAverage`, 18 theorems, 1 definition
+- [A trapped gas in small cells](PhyslibColdAtoms/DiluteGas/TrapCells.md): `PhyslibColdAtoms.DiluteGas.TrapCells`, 6 theorems, 0 definitions
+- [A trap for which the condensate is known](PhyslibColdAtoms/DiluteGas/TrapExample.md): `PhyslibColdAtoms.DiluteGas.TrapExample`, 17 theorems, 3 definitions
+- [The energy of a gas in a trap is the Gross-Pitaevskii energy](PhyslibColdAtoms/DiluteGas/TrapLimit.md): `PhyslibColdAtoms.DiluteGas.TrapLimit`, 12 theorems, 4 definitions
+- [The energy of a trapped gas from below](PhyslibColdAtoms/DiluteGas/TrapLower.md): `PhyslibColdAtoms.DiluteGas.TrapLower`, 16 theorems, 1 definition
+- [A wave of a trapped gas](PhyslibColdAtoms/DiluteGas/TrapTrial.md): `PhyslibColdAtoms.DiluteGas.TrapTrial`, 9 theorems, 2 definitions
+- [The energy of a trapped gas from above](PhyslibColdAtoms/DiluteGas/TrapUpper.md): `PhyslibColdAtoms.DiluteGas.TrapUpper`, 10 theorems, 3 definitions
+- [Atoms in a trap: taking the condensate out of the wave](PhyslibColdAtoms/DiluteGas/TrapWave.md): `PhyslibColdAtoms.DiluteGas.TrapWave`, 20 theorems, 4 definitions
 
 `Measurement/`
 
