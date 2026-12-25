@@ -204,12 +204,14 @@ Whatever the atoms of `A` do, they take at most the volume `pairVolume` each fro
 theorem PhyslibColdAtoms.DiluteGas.room_le.{u_1} {ι : Type u_1} (S : PhyslibColdAtoms.Scattering.ShortRange)
   {η : ℝ} {χ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   (hη : 0 < η) (hη4 : 4 * η < 1) (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x)
-  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ : ℝ} (hχ : Continuous χ)
-  (A : Finset ι) (Y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1)
+  {Λ : Set (PhyslibColdAtoms.ManyAtoms.Pos 3)}
+  (hχ : MeasureTheory.IntegrableOn (fun x => χ x ^ 2) Λ MeasureTheory.volume) (A : Finset ι)
+  (Y : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
   ENNReal.ofReal
-      ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) -
+      ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ, χ x ^ 2) -
         ↑A.card * PhyslibColdAtoms.DiluteGas.pairVolume S η) ≤
-    ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ,
+    ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ,
       ENNReal.ofReal
         ((χ x *
             ∏ j ∈ A,
@@ -225,7 +227,7 @@ Hypotheses:
 - `hη4 : 4 * η < 1`
 - `h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x`
 - `h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1`
-- `hχ : Continuous χ`
+- `hχ : MeasureTheory.IntegrableOn (fun x => χ x ^ 2) Λ MeasureTheory.volume`
 
 ### `PhyslibColdAtoms.DiluteGas.volume_cube`
 
@@ -266,18 +268,20 @@ theorem PhyslibColdAtoms.DiluteGas.boxVolume_eq.{u_2} (ι : Type u_2) [Fintype �
 
 **One atom is taken out of the wave.** A function `H` of the position of atom `i`, weighted with the
 wave of the others, costs at most `K'/J` of the norm, where `K'` is its integral and `J` the room that the
-others leave for the atom.
+others leave for the atom. All atoms are in `Λ`, which may be the whole space.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.remove_atom.{u_1} {ι : Type u_1} [DecidableEq ι]
   (S : PhyslibColdAtoms.Scattering.ShortRange) {η : ℝ} {χ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
   (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (hη : 0 < η) (hη4 : 4 * η < 1)
   (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x)
-  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ : ℝ} [Fintype ι] (hχ : Continuous χ)
-  {A : Finset ι} {i : ι} (hi : i ∉ A) {J K' : ℝ} (hJ : 0 < J)
+  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) [Fintype ι]
+  {Λ : Set (PhyslibColdAtoms.ManyAtoms.Pos 3)} (hχ : Continuous χ)
+  (hχi : MeasureTheory.IntegrableOn (fun x => χ x ^ 2) Λ MeasureTheory.volume) {A : Finset ι}
+  {i : ι} (hi : i ∉ A) {J K' : ℝ} (hJ : 0 < J)
   (hJA :
     J ≤
-      (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) -
+      (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ, χ x ^ 2) -
         ↑A.card * PhyslibColdAtoms.DiluteGas.pairVolume S η)
   (hK' : 0 ≤ K') {F H : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ENNReal} (hF : Measurable F)
   (hH : Measurable H)
@@ -286,21 +290,20 @@ theorem PhyslibColdAtoms.DiluteGas.remove_atom.{u_1} {ι : Type u_1} [DecidableE
       F (Function.update X i y) = F X)
   (hHi :
     ∀ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
-      ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ,
-          H (Function.update X i x) ≤
+      ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ, H (Function.update X i x) ≤
         ENNReal.ofReal K') :
-  ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
+  (∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
       H X *
         (F X *
           ENNReal.ofReal
             (PhyslibColdAtoms.DiluteGas.groupWave S η χ A X ^
-              2)) ∂PhyslibColdAtoms.DiluteGas.boxVolume ι ℓ ≤
+              2)) ∂MeasureTheory.Measure.pi fun x => MeasureTheory.volume.restrict Λ) ≤
     ENNReal.ofReal (K' / J) *
       ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
         F X *
           ENNReal.ofReal
             (PhyslibColdAtoms.DiluteGas.groupWave S η χ (insert i A) X ^
-              2) ∂PhyslibColdAtoms.DiluteGas.boxVolume ι ℓ
+              2) ∂MeasureTheory.Measure.pi fun x => MeasureTheory.volume.restrict Λ
 ```
 
 Hypotheses:
@@ -311,14 +314,15 @@ Hypotheses:
 - `h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x`
 - `h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1`
 - `hχ : Continuous χ`
+- `hχi : MeasureTheory.IntegrableOn (fun x => χ x ^ 2) Λ MeasureTheory.volume`
 - `hi : i ∉ A`
 - `hJ : 0 < J`
-- `hJA : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) - ↑A.card * PhyslibColdAtoms.DiluteGas.pairVolume S η`
+- `hJA : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ, χ x ^ 2) - ↑A.card * PhyslibColdAtoms.DiluteGas.pairVolume S η`
 - `hK' : 0 ≤ K'`
 - `hF : Measurable F`
 - `hH : Measurable H`
 - `hFi : ∀ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) (y : PhyslibColdAtoms.ManyAtoms.Pos 3), F (Function.update X i y) = F X`
-- `hHi : ∀ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3), ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, H (Function.update X i x) ≤ ENNReal.ofReal K'`
+- `hHi : ∀ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3), ∫⁻ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in Λ, H (Function.update X i x) ≤ ENNReal.ofReal K'`
 
 ## C. The gradient of a product
 
