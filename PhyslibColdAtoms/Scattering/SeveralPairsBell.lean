@@ -204,8 +204,8 @@ theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scattering
     ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
       0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' → (x₁ ≠ x₂ → w < k) →
       2 * w ≤ ‖k • (n' : Space3) - k • (n : Space3)‖ →
-      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ Ω₀ > (0 : ℝ), ∀ B : BraggLasers, B.split₁ = B.split₂ → Ω₀ < B.split₁ →
-        Ω₀ < B.mirror₁ → Ω₀ < B.mirror₂ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
+      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.split.meanSquare < V₀ →
+        B.mirror₁.meanSquare < V₀ → B.mirror₂.meanSquare < V₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
           ∀ Φ, IsWaveOfPair M t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
             (((isPairWave_twoAtomsAt (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂ x₁ x₂).memLp P).toLp
               (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) Φ →
@@ -217,9 +217,9 @@ theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scattering
   refine ⟨k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hq hn hn' hnn hwk hwq => ?_⟩
   obtain ⟨D₀, hD₀, l₀, hl₀, h3⟩ := hmain k hk M h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' hw hq hn hn' hnn hwk
   refine ⟨D₀, hD₀, l₀, hl₀, fun {l} hl hlt => ?_⟩
-  obtain ⟨Ω₀, hΩ₀, h4⟩ := h3 hl hlt
-  refine ⟨Ω₀, hΩ₀, fun B hB g1 g2 g3 T₁ T₂ hT => ?_⟩
-  obtain ⟨η₀, hη₀, h5⟩ := h4 B hB g1 g2 g3 T₁ T₂ hT
+  obtain ⟨V₀, hV₀, h4⟩ := h3 hl hlt
+  refine ⟨V₀, hV₀, fun B g1 g2 g3 T₁ T₂ hT => ?_⟩
+  obtain ⟨η₀, hη₀, h5⟩ := h4 B g1 g2 g3 T₁ T₂ hT
   have hμ₁ : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
   have hμ₂ : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
   refine ⟨min η₀ (min (M.μ₁ * w) (M.μ₂ * w)), by positivity, fun η hη => ?_⟩

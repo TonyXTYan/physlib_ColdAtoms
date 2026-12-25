@@ -6,7 +6,7 @@ import PhyslibColdAtoms.Scattering.PulsedPair
 import PhyslibColdAtoms.Scattering.PairBell
 
 /-!
-# Two colliding atoms and real Bragg pulses
+# Two colliding atoms and Bragg pulses of any shape
 
 ## Overview
 
@@ -20,13 +20,16 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
 * `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
 * `flightTurn_eq` : **two late splitting pulses turn the phase by the difference of their delays times the shift of the centre of mass.**
 * `turn_ge`, `pulses_point_delay` : what this costs one pair.
+* `BraggLasers` : the shapes of the four pulses, with `BraggLasers.square` and `BraggLasers.gaussian` as examples.
+* `BraggLasers.price_le_durations` : **only the mean square durations of the pulses count**, for every shape.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
 
 ## Hypotheses
 
-Square pulses, one pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
+Pulses of any shape with exact areas, the two splitting pulses with the same shape, and mirror pulses that are the same forwards and backwards
+in time. One pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
 an atom to one other momentum. The pair is found only in the two selected pairs of momenta.
 -/
 
@@ -226,33 +229,100 @@ theorem turn_ge {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) {z : ℂ} {N : ℝ} (hz : 2
 
 /-! ## B. The sequence of pulses -/
 
-/-- The Rabi frequencies of the four pulses, and the laser phases of the two mirror pulses. -/
+/-- **The four pulses**, with their shapes, and the laser phases of the two mirror pulses. Both splitting pulses have the same shape. -/
 structure BraggLasers where
-  split₁ : ℝ
-  split₂ : ℝ
-  mirror₁ : ℝ
-  mirror₂ : ℝ
+  split : PulseShape
+  mirror₁ : PulseShape
+  mirror₂ : PulseShape
   phase₁ : ℝ
   phase₂ : ℝ
-  split₁_pos : 0 < split₁
-  split₂_pos : 0 < split₂
-  mirror₁_pos : 0 < mirror₁
-  mirror₂_pos : 0 < mirror₂
+  split_area : split.area = Real.pi / 2
+  mirror₁_area : mirror₁.area = Real.pi
+  mirror₂_area : mirror₂.area = Real.pi
+  mirror₁_symm : mirror₁.IsSymmetric
+  mirror₂_symm : mirror₂.IsSymmetric
 
-/-- What one atom goes through: a mirror pulse, the flight with the phases `d₀`, `d₁`, and a splitting pulse with the phase `φ`. -/
-noncomputable def atomPulses (Ω Ω' χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulse Ω Δ φ (Real.pi / (2 * Ω)) * (!![d₀, 0; 0, d₁] * pulse Ω' Δ χ (Real.pi / Ω'))
+namespace BraggLasers
+
+/-- Four square pulses with the Rabi frequencies `Ω` (both splitting pulses), `Ω₁` and `Ω₂`. -/
+noncomputable def square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) : BraggLasers where
+  split := PulseShape.square h.le (T := Real.pi / (2 * Ω)) (by positivity)
+  mirror₁ := PulseShape.square h₁.le (T := Real.pi / Ω₁) (by positivity)
+  mirror₂ := PulseShape.square h₂.le (T := Real.pi / Ω₂) (by positivity)
+  phase₁ := χ₁
+  phase₂ := χ₂
+  split_area := by rw [PulseShape.area_square h]; field_simp
+  mirror₁_area := by rw [PulseShape.area_square h₁]; field_simp
+  mirror₂_area := by rw [PulseShape.area_square h₂]; field_simp
+  mirror₁_symm := fun _ _ => rfl
+  mirror₂_symm := fun _ _ => rfl
+
+/-- The numbers of four square pulses. -/
+lemma square_numbers {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) :
+    (square h h₁ h₂ χ₁ χ₂).split.tipArea = (1 - Real.pi / 4) / Ω ^ 2 ∧ (square h h₁ h₂ χ₁ χ₂).mirror₁.missTime = 1 / Ω₁ ∧
+      (square h h₁ h₂ χ₁ χ₂).mirror₂.missTime = 1 / Ω₂ :=
+  ⟨PulseShape.tipArea_square h _ (by field_simp), PulseShape.missTime_square h₁ _ (by field_simp), PulseShape.missTime_square h₂ _ (by field_simp)⟩
+
+/-- **Four Gaussian pulses** of the widths `w` (both splitting pulses), `w₁` and `w₂`, each cut off after the time `T`, `T₁` or `T₂`. -/
+noncomputable def gaussian (w w₁ w₂ : ℝ) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂) (χ₁ χ₂ : ℝ) : BraggLasers where
+  split := PulseShape.gaussian w (A := Real.pi / 2) (by positivity) h
+  mirror₁ := PulseShape.gaussian w₁ Real.pi_pos.le h₁
+  mirror₂ := PulseShape.gaussian w₂ Real.pi_pos.le h₂
+  phase₁ := χ₁
+  phase₂ := χ₂
+  split_area := PulseShape.area_gaussian _ _ _
+  mirror₁_area := PulseShape.area_gaussian _ _ _
+  mirror₂_area := PulseShape.area_gaussian _ _ _
+  mirror₁_symm := PulseShape.isSymmetric_gaussian _ _ _
+  mirror₂_symm := PulseShape.isSymmetric_gaussian _ _ _
+
+/-- The mean square durations of Gaussian pulses are at most the squares of their widths. -/
+lemma gaussian_durations {w w₁ w₂ : ℝ} (hw : 0 < w) (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂)
+    (χ₁ χ₂ : ℝ) : (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).split.meanSquare ≤ w ^ 2 ∧ (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₁.meanSquare ≤ w₁ ^ 2 ∧
+      (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₂.meanSquare ≤ w₂ ^ 2 :=
+  ⟨PulseShape.meanSquare_gaussian_le w (by positivity) h hw (by positivity), PulseShape.meanSquare_gaussian_le w₁ Real.pi_pos.le h₁ hw₁ Real.pi_pos,
+    PulseShape.meanSquare_gaussian_le w₂ Real.pi_pos.le h₂ hw₂ Real.pi_pos⟩
+
+/-- **The price of the pulses in `S` from their mean square durations alone**, for every shape. -/
+theorem price_le_durations (B : BraggLasers) {X : ℝ} (hX : 0 ≤ X) :
+    18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) + 44 * X ^ 2 * B.split.tipArea ^ 2 ≤
+      23 * X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) + 68 * X ^ 2 * B.split.meanSquare ^ 2 := by
+  have h1 := B.mirror₁.missTime_sq_le B.mirror₁_area
+  have h2 := B.mirror₂.missTime_sq_le B.mirror₂_area
+  have h3 := pow_le_pow_left₀ (B.split.tipArea_nonneg B.split_area.le) (B.split.tipArea_le B.split_area) 2
+  have v1 := B.mirror₁.meanSquare_nonneg
+  have v2 := B.mirror₂.meanSquare_nonneg
+  have hπ : Real.pi ^ 2 / 8 ≤ 1.2345 := by
+    have := pow_le_pow_left₀ Real.pi_pos.le Real.pi_lt_d4.le 2
+    norm_num at this ⊢; linarith
+  have hπ0 : 0 ≤ Real.pi ^ 2 / 8 := by positivity
+  rw [mul_pow] at h3
+  have hπ2 := pow_le_pow_left₀ hπ0 hπ 2
+  calc _ ≤ 18 * X * (Real.pi ^ 2 / 8 * B.mirror₁.meanSquare + Real.pi ^ 2 / 8 * B.mirror₂.meanSquare) +
+        44 * X ^ 2 * ((Real.pi ^ 2 / 8) ^ 2 * B.split.meanSquare ^ 2) := by gcongr
+    _ ≤ 18 * X * (1.2345 * B.mirror₁.meanSquare + 1.2345 * B.mirror₂.meanSquare) +
+        44 * X ^ 2 * (1.2345 ^ 2 * B.split.meanSquare ^ 2) := by gcongr
+    _ ≤ _ := by
+      have : 0 ≤ X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) := by positivity
+      have : 0 ≤ X ^ 2 * B.split.meanSquare ^ 2 := by positivity
+      linarith
+
+end BraggLasers
+
+/-- What one atom goes through: a mirror pulse `S'`, the flight with the phases `d₀`, `d₁`, and a splitting pulse `S` with the phase `φ`. -/
+noncomputable def atomPulses (S S' : PulseShape) (χ Δ : ℝ) (d₀ d₁ : ℂ) (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  wholePulse S Δ φ * (!![d₀, 0; 0, d₁] * wholePulse S' Δ χ)
 
 variable (M : TwoMasses) (B : BraggLasers)
 
 /-- The pulses of the first atom, for the total momentum `P` and the offset `x`. -/
 noncomputable def pulses₁ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
+  atomPulses B.split B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) φ
 
 /-- The pulses of the second atom. -/
 noncomputable def pulses₂ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
+  atomPulses B.split B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) φ
 
 /-- **The CHSH value with real pulses.** The pairs have the relative wave `Ψ P` when the mirror pulse comes, a time `t` after the
@@ -264,8 +334,8 @@ noncomputable def pulsedCHSH (ρ : Measure Space3) (P₀ : Space3) (t : ℝ) (Ψ
 
 /-- What the pulses cost for one total momentum `P` and one offset `x`. -/
 noncomputable def pairPrice (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
-  pulsePrice κ (M.doppler₁ P₀ q P x / B.split₁) (M.doppler₂ P₀ q P x / B.split₂) (M.doppler₁ P₀ q P x / B.mirror₁)
-    (M.doppler₂ P₀ q P x / B.mirror₂)
+  pulsePrice κ ((M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x) * B.split.duration) (M.doppler₁ P₀ q P x ^ 2 * B.split.tipArea)
+    (M.doppler₂ P₀ q P x ^ 2 * B.split.tipArea) (M.doppler₁ P₀ q P x * B.mirror₁.missTime) (M.doppler₂ P₀ q P x * B.mirror₂.missTime)
 
 section Pulses
 
@@ -275,32 +345,25 @@ lemma continuous_doppler {α : Type*} [TopologicalSpace α] {f g : α → Space3
   · unfold TwoMasses.doppler₁; fun_prop
   · unfold TwoMasses.doppler₂; fun_prop
 
-lemma atomPulses_mem {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
-    atomPulses Ω Ω' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
-  refine mul_mem (pulse_mem_unitaryGroup φ _ (by positivity)) (mul_mem ?_ (pulse_mem_unitaryGroup χ _ (by positivity)))
+lemma flight_mirror_mem (S' : PulseShape) (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
+    !![d₀, 0; 0, d₁] * wholePulse S' Δ χ ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+  refine mul_mem ?_ (wholePulse_mem S' Δ χ)
   have e : ∀ d : ℂ, ‖d‖ = 1 → d * conj d = 1 := fun d h => by rw [Complex.mul_conj']; rw [h]; simp
   rw [Matrix.mem_unitaryGroup_iff]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply, e _ h₀, e _ h₁]
 
-lemma continuous_pulse_entry {α : Type*} [TopologicalSpace α] {Δ : α → ℝ} (hΔ : Continuous Δ) {Ω : ℝ} (hΩ : 0 < Ω) (φ t : ℝ)
-    (i j : Fin 2) : Continuous fun a => pulse Ω (Δ a) φ t i j := by
-  have hW : Continuous fun a => PhyslibQuantumMechanics.Rabi.rabiFreq Ω (Δ a) := by
-    unfold PhyslibQuantumMechanics.Rabi.rabiFreq; fun_prop
-  have h0 : ∀ a, PhyslibQuantumMechanics.Rabi.rabiFreq Ω (Δ a) ≠ 0 := fun a => (hΩ.trans_le (rabiFreq_bounds hΩ (Δ a)).1).ne'
-  have c1 : Continuous fun a => Ω / PhyslibQuantumMechanics.Rabi.rabiFreq Ω (Δ a) := continuous_const.div hW h0
-  have c2 : Continuous fun a => Δ a / PhyslibQuantumMechanics.Rabi.rabiFreq Ω (Δ a) := hΔ.div hW h0
-  fin_cases i <;> fin_cases j <;> simp only [pulse, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val',
-    Matrix.cons_val_fin_one, pc, ps, Fin.zero_eta, Fin.mk_one] <;> fun_prop
+lemma atomPulses_mem (S S' : PulseShape) (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
+    atomPulses S S' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ := mul_mem (wholePulse_mem S Δ φ) (flight_mirror_mem S' χ Δ h₀ h₁)
 
 lemma continuous_atomPulses {α : Type*} [TopologicalSpace α] {Δ : α → ℝ} (hΔ : Continuous Δ) {d₀ d₁ : α → ℂ} (h₀ : Continuous d₀)
-    (h₁ : Continuous d₁) {Ω Ω' : ℝ} (hΩ : 0 < Ω) (hΩ' : 0 < Ω') (χ φ : ℝ) (i j : Fin 2) :
-    Continuous fun a => atomPulses Ω Ω' χ (Δ a) (d₀ a) (d₁ a) φ i j := by
-  have c1 := fun i j => continuous_pulse_entry hΔ hΩ φ (Real.pi / (2 * Ω)) i j
-  have c2 := fun i j => continuous_pulse_entry hΔ hΩ' χ (Real.pi / Ω') i j
-  have e : ∀ a k, (!![d₀ a, 0; 0, d₁ a] * pulse Ω' (Δ a) χ (Real.pi / Ω')) k j = ![d₀ a, d₁ a] k * pulse Ω' (Δ a) χ (Real.pi / Ω') k j :=
+    (h₁ : Continuous d₁) (S S' : PulseShape) (χ φ : ℝ) (i j : Fin 2) :
+    Continuous fun a => atomPulses S S' χ (Δ a) (d₀ a) (d₁ a) φ i j := by
+  have c1 := fun i j => continuous_wholePulse S hΔ φ i j
+  have c2 := fun i j => continuous_wholePulse S' hΔ χ i j
+  have e : ∀ a k, (!![d₀ a, 0; 0, d₁ a] * wholePulse S' (Δ a) χ) k j = ![d₀ a, d₁ a] k * wholePulse S' (Δ a) χ k j :=
     fun a k => by fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [atomPulses, Matrix.mul_apply (M := pulse _ _ _ _), Fin.sum_univ_two, e, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [atomPulses, Matrix.mul_apply (M := wholePulse _ _ _), Fin.sum_univ_two, e, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   exact ((c1 i 0).mul (h₀.mul (c2 0 j))).add ((c1 i 1).mul (h₁.mul (c2 1 j)))
 
@@ -308,16 +371,16 @@ variable (P₀ p p' : Space3) (t φ : ℝ)
 
 lemma pulses_mem (P x : Space3) : pulses₁ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
     pulses₂ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-  ⟨atomPulses_mem B.split₁_pos B.mirror₁_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _,
-    atomPulses_mem B.split₂_pos B.mirror₂_pos _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _⟩
+  ⟨atomPulses_mem B.split B.mirror₁ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _,
+    atomPulses_mem B.split B.mirror₂ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _⟩
 
 lemma continuous_pulses {α : Type*} [TopologicalSpace α] {f g : α → Space3} (hf : Continuous f) (hg : Continuous g) (i j : Fin 2) :
     Continuous (fun a => pulses₁ M B P₀ p p' t φ (f a) (g a) i j) ∧ Continuous fun a => pulses₂ M B P₀ p p' t φ (f a) (g a) i j := by
   obtain ⟨c1, c2⟩ := continuous_doppler M hf hg P₀ (p' - p)
   constructor
-  · refine continuous_atomPulses c1 ?_ ?_ B.split₁_pos B.mirror₁_pos _ _ i j <;>
+  · refine continuous_atomPulses c1 ?_ ?_ B.split B.mirror₁ _ _ i j <;>
       exact (continuous_energyPhase _ _).comp (by fun_prop)
-  · refine continuous_atomPulses c2 ?_ ?_ B.split₂_pos B.mirror₂_pos _ _ i j <;>
+  · refine continuous_atomPulses c2 ?_ ?_ B.split B.mirror₂ _ _ i j <;>
       exact (continuous_energyPhase _ _).comp (by fun_prop)
 
 /-- The phase of a pair on the way through both mirrors. -/
@@ -352,17 +415,6 @@ lemma pair_phase_delay (T₁ T₂ : ℝ) (P x : Space3) (u w : ℂ) :
   rw [← pair_phase]
   linear_combination (ph (-(2 * B.phase₁)) * ph (-(2 * B.phase₂)) * (conj u * w)) * d
 
-/-- The mirror pulse and the flight of the second atom keep the atom. -/
-lemma mirror_flight_mem (t₂ : ℝ) (P x : Space3) :
-    !![energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖, 0; 0, energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖] *
-      pulse B.mirror₂ (M.doppler₂ P₀ (p' - p) P x) B.phase₂ (Real.pi / B.mirror₂) ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
-  have h1 := (pulses_mem M B P₀ p p' t₂ 0 P x).2
-  rw [pulses₂, atomPulses] at h1
-  have h2 := pulse_mem_unitaryGroup (Ω := B.split₂) (Δ := M.doppler₂ P₀ (p' - p) P x) 0 (Real.pi / (2 * B.split₂))
-    (by have := B.split₂_pos; positivity)
-  have h3 := mul_mem (Unitary.star_mem h2) h1
-  rwa [← mul_assoc, Matrix.mem_unitaryGroup_iff'.1 h2, one_mul] at h3
-
 /-- One pair, with the phases of two free flights of any length. -/
 lemma pulses_point_times (t₁ t₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α : ℝ) :
     2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (conj (energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖) *
@@ -372,14 +424,14 @@ lemma pulses_point_times (t₁ t₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Spac
         pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
       bellS (fun φ₁ φ₂ => pointCorr (pulses₁ M B P₀ p p' t₁ φ₁ P x) (pulses₂ M B P₀ p p' t₂ φ₂ P x) u w) α (α + Real.pi / 2)
         (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_pos (M.doppler₁ P₀ (p' - p) P x) B.phase₁
+  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_area B.mirror₁_symm (M.doppler₁ P₀ (p' - p) P x) B.phase₁
     (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖)
-  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_pos (M.doppler₂ P₀ (p' - p) P x) B.phase₂
+  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_area B.mirror₂_symm (M.doppler₂ P₀ (p' - p) P x) B.phase₂
     (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖)
   have n : ∀ (c c' t k k' χ : ℝ), ‖conj (energyPhase c t k) * energyPhase c' t k' * ph (-(2 * χ))‖ = 1 := fun c c' t k k' χ => by
     rw [norm_mul, norm_mul, RCLike.norm_conj, norm_energyPhase, norm_energyPhase, norm_ph]; norm_num
-  exact chsh_point_ge B.split₁_pos B.split₂_pos (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ
-    (mirror_flight_mem M B P₀ p p' t₂ P x) mA mB (n _ _ _ _ _ _) (n _ _ _ _ _ _) zA zB u w α
+  exact chsh_point_ge B.split_area (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ
+    (flight_mirror_mem _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _)) mA mB (n _ _ _ _ _ _) (n _ _ _ _ _ _) zA zB u w α
 
 /-- **One pair and two delays**: the CHSH sum with real pulses when the splitting pulses come `T₁` and `T₂` too late. -/
 theorem pulses_point_delay (T₁ T₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Space3) (u w : ℂ) (α : ℝ) :

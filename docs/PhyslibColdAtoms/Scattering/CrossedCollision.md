@@ -18,7 +18,7 @@ momentum is found in a window `W`.
 
 ## Hypotheses
 
-Square pulses and one pair in each trial. The time of flight after the mirror pulse differs from the one before it by a fixed `T₁` for the
+The pulses of `PulsedCollision` and one pair in each trial. The time of flight after the mirror pulse differs from the one before it by a fixed `T₁` for the
 first atom and `T₂` for the second. A laser couples each momentum of an atom to one other momentum. An atom outside all the selected momenta gives no click, and the pair is not counted.
 
 ## A. Sums over the label and the offset

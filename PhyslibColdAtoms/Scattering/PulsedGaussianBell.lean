@@ -6,26 +6,27 @@ import PhyslibColdAtoms.Scattering.PulsedCollision
 import PhyslibColdAtoms.Scattering.TotalMoments
 
 /-!
-# The Bell test on two Gaussian atoms with real Bragg pulses
+# The Bell test on two Gaussian atoms with Bragg pulses of any shape
 
 ## Overview
 
-The Doppler shift of a pair comes from its total momentum, once the selections are small. It has the opposite sign for the two atoms. If the
-two splitting pulses have the same Rabi frequency `Ω`, its first order drops out of `S` and the fourth order is left. A mirror pulse with
-the Rabi frequency `Ω'` misses some atoms, in the second order. The bound of `TwoGaussianBell` goes down by these two terms.
+The Doppler shift of a pair comes from its total momentum, once the selections are small. It has the opposite sign for the two atoms. The
+two splitting pulses have the same shape, so its first order drops out of `S` and the fourth order is left, with the area in time `J`
+(`tipArea`) of the shape. A mirror pulse with the time `τ` (`missTime`) misses some atoms, in the second order. The bound of `TwoGaussianBell` goes down by these two terms.
 
 ## Key results
 
 * `exists_pairPrice_le` : the price of the pulses for small selections, from the motion of the centre of mass.
+* `short_pulses` : short pulses of any shape are cheap.
 * `dopplerSpread` : the bound `X` on the mean square of the Doppler shift.
 * `SixTail.pulsed_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
 * `SixTail.pulsed_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths,
-  `S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - δ`.
-* `SixTail.pulsed_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta and strong enough pulses.
+  `S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(τ₁² + τ₂²) + 44X²J²) - δ`.
+* `SixTail.pulsed_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta and short enough pulses.
 
 ## Hypotheses
 
-Those of `PulsedCollision` and `TwoGaussians`. The two splitting pulses have the same Rabi frequency, the lasers are on resonance for the
+Those of `PulsedCollision` and `TwoGaussians`. The lasers are on resonance for the
 mean total momentum, and the selections are small. The numbers `18` and `44` are not the best ones.
 -/
 
@@ -51,15 +52,18 @@ lemma shift_bounds (v e : ℝ) : 33 / 2 * (v + e) ^ 2 ≤ 17 * v ^ 2 + 1000 * e 
     rw [h3]
     nlinarith [sq_nonneg (v ^ 2 - 3500 * e ^ 2), sq_nonneg (v ^ 2), sq_nonneg (e ^ 2)]
 
-/-- **The price of the pulses for small selections**, for two splitting pulses with the same Rabi frequency: only the motion of
-the centre of mass is left. -/
-theorem exists_pairPrice_le (hB : B.split₁ = B.split₂) (P₀ q : Space3) {κ ε : ℝ} (hε : 0 < ε) :
+/-- **The price of the pulses for small selections**: only the motion of the centre of mass is left. -/
+theorem exists_pairPrice_le (P₀ q : Space3) {κ ε : ℝ} (hε : 0 < ε) :
     ∃ r > (0 : ℝ), ∀ P x : Space3, ‖x‖ < r → pairPrice M B κ P₀ q P x ≤
-      17 * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) * M.centreShift P₀ q P ^ 2 + 14 / B.split₁ ^ 4 * M.centreShift P₀ q P ^ 4 + ε := by
+      17 * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) * M.centreShift P₀ q P ^ 2 + 14 * B.split.tipArea ^ 2 * M.centreShift P₀ q P ^ 4 + ε := by
+  obtain ⟨T, hT⟩ : ∃ T, T = B.split.duration := ⟨_, rfl⟩
+  obtain ⟨J, hJ⟩ : ∃ J, J = B.split.tipArea := ⟨_, rfl⟩
+  obtain ⟨m₁, hm₁⟩ : ∃ m, m = B.mirror₁.missTime := ⟨_, rfl⟩
+  obtain ⟨m₂, hm₂⟩ : ∃ m, m = B.mirror₂.missTime := ⟨_, rfl⟩
   obtain ⟨g, hg⟩ : ∃ g : Space3 → ℝ, g = fun x => Real.sqrt 2 * (1 + 1 / κ) *
-      ((M.ħ / M.m₁ * inner ℝ q x + M.ħ / M.m₂ * inner ℝ q x) / B.split₁) ^ 2 +
-        1000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 2 / B.mirror₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 2 / B.mirror₂ ^ 2) +
-          2000000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 4 / B.split₁ ^ 4 + (M.ħ / M.m₂ * inner ℝ q x) ^ 4 / B.split₁ ^ 4) := ⟨_, rfl⟩
+      ((M.ħ / M.m₁ * inner ℝ q x + M.ħ / M.m₂ * inner ℝ q x) * T) ^ 2 +
+        1000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 2 * m₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 2 * m₂ ^ 2) +
+          2000000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 4 * J ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 4 * J ^ 2) := ⟨_, rfl⟩
   have cg : Continuous g := by rw [hg]; fun_prop
   have g0 : g 0 = 0 := by rw [hg]; simp
   obtain ⟨r, hr, hb⟩ := Metric.continuousAt_iff.1 cg.continuousAt ε hε
@@ -67,35 +71,17 @@ theorem exists_pairPrice_le (hB : B.split₁ = B.split₂) (P₀ q : Space3) {κ
   have h1 := hb (show dist x 0 < r by rwa [dist_zero_right])
   rw [g0, dist_zero_right, Real.norm_eq_abs] at h1
   refine le_trans ?_ (add_le_add_right ((le_abs_self _).trans h1.le) _)
-  have s0 := B.split₁_pos
-  have s1 := B.mirror₁_pos
-  have s2 := B.mirror₂_pos
-  rw [pairPrice, pulsePrice, ← hB, M.doppler₁_eq, M.doppler₂_eq, hg]
+  rw [pairPrice, pulsePrice, M.doppler₁_eq, M.doppler₂_eq, hg, ← hT, ← hJ, ← hm₁, ← hm₂]
   dsimp only
   generalize M.centreShift P₀ q P = v
   generalize M.ħ / M.m₁ * inner ℝ q x = e₁
   generalize M.ħ / M.m₂ * inner ℝ q x = e₂
   obtain ⟨a1, a2⟩ := shift_bounds v e₁
   obtain ⟨b1, b2⟩ := shift_bounds v (-e₂)
-  have c1 : 33 / 2 * ((-v - e₁) / B.mirror₁) ^ 2 ≤ (17 * v ^ 2 + 1000 * e₁ ^ 2) / B.mirror₁ ^ 2 := by
-    rw [div_pow, mul_div_assoc', show (-v - e₁) ^ 2 = (v + e₁) ^ 2 by ring]; gcongr
-  have c2 : 33 / 2 * ((v - e₂) / B.mirror₂) ^ 2 ≤ (17 * v ^ 2 + 1000 * e₂ ^ 2) / B.mirror₂ ^ 2 := by
-    rw [neg_sq] at b1
-    rw [div_pow, mul_div_assoc', sub_eq_add_neg]; gcongr
-  have c3 : 13 / 2 * ((-v - e₁) / B.split₁) ^ 4 ≤ (7 * v ^ 4 + 2000000 * e₁ ^ 4) / B.split₁ ^ 4 := by
-    rw [div_pow, mul_div_assoc', show (-v - e₁) ^ 4 = (v + e₁) ^ 4 by ring]; gcongr
-  have c4 : 13 / 2 * ((v - e₂) / B.split₁) ^ 4 ≤ (7 * v ^ 4 + 2000000 * e₂ ^ 4) / B.split₁ ^ 4 := by
-    rw [show (-e₂) ^ 4 = e₂ ^ 4 by ring] at b2
-    rw [div_pow, mul_div_assoc', sub_eq_add_neg]; gcongr
-  have c5 : (-v - e₁) / B.split₁ + (v - e₂) / B.split₁ = -((e₁ + e₂) / B.split₁) := by rw [← add_div, ← neg_div]; congr 1; ring
-  rw [c5, neg_sq]
-  have e3 : 17 * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) * v ^ 2 + 14 / B.split₁ ^ 4 * v ^ 4 +
-      (Real.sqrt 2 * (1 + 1 / κ) * ((e₁ + e₂) / B.split₁) ^ 2 + 1000 * (e₁ ^ 2 / B.mirror₁ ^ 2 + e₂ ^ 2 / B.mirror₂ ^ 2) +
-        2000000 * (e₁ ^ 4 / B.split₁ ^ 4 + e₂ ^ 4 / B.split₁ ^ 4)) =
-      Real.sqrt 2 * (1 + 1 / κ) * ((e₁ + e₂) / B.split₁) ^ 2 + (17 * v ^ 2 + 1000 * e₁ ^ 2) / B.mirror₁ ^ 2 +
-        (17 * v ^ 2 + 1000 * e₂ ^ 2) / B.mirror₂ ^ 2 + (7 * v ^ 4 + 2000000 * e₁ ^ 4) / B.split₁ ^ 4 +
-          (7 * v ^ 4 + 2000000 * e₂ ^ 4) / B.split₁ ^ 4 := by ring
-  rw [e3]
+  have c1 := mul_le_mul_of_nonneg_right a1 (sq_nonneg m₁)
+  have c2 := mul_le_mul_of_nonneg_right b1 (sq_nonneg m₂)
+  have c3 := mul_le_mul_of_nonneg_right a2 (sq_nonneg J)
+  have c4 := mul_le_mul_of_nonneg_right b2 (sq_nonneg J)
   linarith
 
 /-- The mean of the price over the pairs, from the second and the fourth moment. -/
@@ -128,6 +114,24 @@ lemma price_numbers {F F' X y z : ℝ} (hX : 0 ≤ X) (hF0 : 0 ≤ F) (hF : F' �
   have q2 : 0 ≤ F * (X ^ 2 * z) := by positivity
   calc _ ≤ 22 / 21 * F * (17 * y * X + 14 * z * (3 * X ^ 2)) := by gcongr
     _ ≤ _ := by linarith
+
+/-- **Short pulses are cheap**: a mean square duration below this number is enough, whatever the shape. -/
+lemma short_pulses {ε F X : ℝ} (_hε : 0 < ε) (F0 : 0 ≤ F) (X0 : 0 ≤ X) {V₀ : ℝ} (hV₀ : V₀ = min 1 (ε / (F * (46 * X + 68 * X ^ 2) + 1)))
+    (g₀ : B.split.meanSquare < V₀) (g₁ : B.mirror₁.meanSquare < V₀) (g₂ : B.mirror₂.meanSquare < V₀) :
+    F * (18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) + 44 * X ^ 2 * B.split.tipArea ^ 2) ≤ ε := by
+  have v0 := B.split.meanSquare_nonneg
+  have o1 : V₀ ≤ 1 := by rw [hV₀]; exact min_le_left _ _
+  have o2 : V₀ * (F * (46 * X + 68 * X ^ 2) + 1) ≤ ε := by
+    rw [← le_div_iff₀ (by positivity), hV₀]; exact min_le_right _ _
+  have h1 : B.split.meanSquare ^ 2 ≤ V₀ := by
+    calc _ = B.split.meanSquare * B.split.meanSquare := sq _
+      _ ≤ V₀ * 1 := mul_le_mul g₀.le (g₀.le.trans o1) v0 (v0.trans g₀.le)
+      _ = V₀ := mul_one _
+  calc _ ≤ F * (23 * X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) + 68 * X ^ 2 * B.split.meanSquare ^ 2) :=
+        mul_le_mul_of_nonneg_left (B.price_le_durations X0) F0
+    _ ≤ F * (23 * X * (V₀ + V₀) + 68 * X ^ 2 * V₀) := by gcongr
+    _ = V₀ * (F * (46 * X + 68 * X ^ 2) + 1) - V₀ := by ring
+    _ ≤ ε := by linarith [v0.trans g₀.le]
 
 end Price
 
@@ -180,16 +184,16 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
           ∫ P, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ →
         ∫ P, ‖φ P (k • (n' : Space3))‖ ^ 2 ∂ρ ≤ (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
           ∫ P, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ →
-      ∀ (M : TwoMasses) (B : BraggLasers), B.split₁ = B.split₂ → ∀ (P₀ : Space3) {b : Space3 → ℝ} {X : ℝ}, 0 ≤ X →
+      ∀ (M : TwoMasses) (B : BraggLasers), ∀ (P₀ : Space3) {b : Space3 → ℝ} {X : ℝ}, 0 ≤ X →
         (∀ P K, ‖φ P K‖ ≤ b P) → Integrable (fun P => b P ^ 2) ρ →
         MeanSquareBound ρ φ b k n n' (M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3))) X →
         MeanSquareBound ρ φ b k n n' (fun P => M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3)) P ^ 2) (3 * X ^ 2) →
         ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
-            ((1 + β) / (1 - β)) ^ 2 * (18 * X * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) + 44 * X ^ 2 * (1 / B.split₁ ^ 4)) - δ <
+            ((1 + β) / (1 - β)) ^ 2 * (18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) + 44 * X ^ 2 * B.split.tipArea ^ 2) - δ <
           pulsedCHSH M B ρ P₀ t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t ((h.memLp P).toLp (φ P))) (k • (n : Space3))
             (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, ε, hε0, hε1, hv, hF, hk₀, hall⟩ := H.exists_slow_pair h0 ha A hβ hβ1 hδ
-  refine ⟨k₀, hk₀, fun {ρ φ} h k hk hb hA n n' hn hn' M B hB P₀ b X hX hφ hb2 h2 h4 => ?_⟩
+  refine ⟨k₀, hk₀, fun {ρ φ} h k hk hb hA n n' hn hn' M B P₀ b X hX hφ hb2 h2 h4 => ?_⟩
   obtain ⟨hw, hV, -, hmom⟩ := hall h k hk hb (ae_of_all _ hA) n n' hn hn'
   obtain ⟨v, hv'⟩ : ∃ v : Space3 → ℝ, v = M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3)) := ⟨_, rfl⟩
   have cv : Continuous v := by rw [hv']; unfold TwoMasses.centreShift; fun_prop
@@ -205,12 +209,12 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
   -- the last bit of the contrast and of the offsets
   obtain ⟨κ', hκ'⟩ : ∃ κ' : ℝ, κ' = δ / 32 := ⟨_, rfl⟩
   have hκ0 : 0 < κ' := by rw [hκ']; positivity
-  obtain ⟨r, hr, hprice⟩ := exists_pairPrice_le M B hB P₀ (k • (n' : Space3) - k • (n : Space3)) (κ := κ') (ε := δ / 8) (by positivity)
-  obtain ⟨y, hy⟩ : ∃ y, y = 1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2 := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 1 / B.split₁ ^ 4 := ⟨_, rfl⟩
-  have y0 : 0 ≤ y := by rw [hy]; have := B.mirror₁_pos; have := B.mirror₂_pos; positivity
-  have z0 : 0 ≤ z := by rw [hz]; have := B.split₁_pos; positivity
-  have hz' : 14 / B.split₁ ^ 4 = 14 * z := by rw [hz]; ring
+  obtain ⟨r, hr, hprice⟩ := exists_pairPrice_le M B P₀ (k • (n' : Space3) - k • (n : Space3)) (κ := κ') (ε := δ / 8) (by positivity)
+  obtain ⟨y, hy⟩ : ∃ y, y = B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2 := ⟨_, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z, z = B.split.tipArea ^ 2 := ⟨_, rfl⟩
+  have y0 : 0 ≤ y := by rw [hy]; positivity
+  have z0 : 0 ≤ z := by rw [hz]; positivity
+  have hz' : 14 * B.split.tipArea ^ 2 = 14 * z := by rw [hz]
   obtain ⟨a, ha'⟩ : ∃ a, a = 17 * y := ⟨_, rfl⟩
   obtain ⟨a', ha''⟩ : ∃ a, a = 14 * z := ⟨_, rfl⟩
   have a0 : 0 ≤ a := by rw [ha']; positivity
@@ -244,25 +248,25 @@ noncomputable def _root_.PhyslibColdAtoms.Scattering.dopplerSpread (M : TwoMasse
 
 /-- **The Bell test on two Gaussian atoms with real Bragg pulses**, for any masses and widths. The atoms have the mean momenta `q₁`, `q₂`
 and the widths `1/s₁`, `1/s₂`. The beam's share in both directions is at most `β < 1`, as in `two_gaussian_chsh`. The two
-splitting pulses have the Rabi frequency `Ω`, the two mirror pulses `Ω₁'` and `Ω₂'`. With the mean square `X` of the Doppler shift,
+splitting pulses have the area in time `J`, the two mirror pulses the times `τ₁` and `τ₂`. With the mean square `X` of the Doppler shift,
 `X = (ħ|q|/(m₁ + m₂))² (1/(4a) + 4k²(s₁²μ₁ - s₂²μ₂)²/a²)`, `a = s₁²μ₁² + s₂²μ₂²`, `q = k(n' - n)`, a slow enough pair gives
-`S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - δ`. -/
+`S > 2√2(1 - 2β²/(1 - β)²) - ((1 + β)/(1 - β))² (18X(τ₁² + τ₂²) + 44X²J²) - δ`. -/
 theorem pulsed_two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
     (hδ : 0 < δ) :
     ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) (B : BraggLasers) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
-      (q₁ q₂ : Space3) (n₀ n n' : Direction), B.split₁ = B.split₂ → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) →
+      (q₁ q₂ : Space3) (n₀ n n' : Direction), M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) →
       2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 * ‖(n : Space3) - n₀‖ ^ 2)) ≤
         β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
       2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 * ‖(n' : Space3) - n₀‖ ^ 2)) ≤
         β * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2))))) →
       ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
-          ((1 + β) / (1 - β)) ^ 2 * (18 * dopplerSpread M s₁ s₂ k (k • (n' : Space3) - k • (n : Space3)) * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) +
-            44 * dopplerSpread M s₁ s₂ k (k • (n' : Space3) - k • (n : Space3)) ^ 2 * (1 / B.split₁ ^ 4)) - δ <
+          ((1 + β) / (1 - β)) ^ 2 * (18 * dopplerSpread M s₁ s₂ k (k • (n' : Space3) - k • (n : Space3)) * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) +
+            44 * dopplerSpread M s₁ s₂ k (k • (n' : Space3) - k • (n : Space3)) ^ 2 * B.split.tipArea ^ 2) - δ <
         pulsedCHSH M B volume (q₁ + q₂) t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
           (((isPairWave_twoAtoms h₁ h₂ M.μ_add q₁ q₂).memLp P).toLp (twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P))) (k • (n : Space3))
           (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, hk₀, hmain⟩ := H.pulsed_chsh_near_max h0 ha 1 hβ hβ1 hδ
-  refine ⟨k₀, hk₀, fun k hk M B s₁ s₂ h₁ h₂ q₁ q₂ n₀ n n' hB hq hn hn' => ?_⟩
+  refine ⟨k₀, hk₀, fun k hk M B s₁ s₂ h₁ h₂ q₁ q₂ n₀ n n' hq hn hn' => ?_⟩
   have hk0 := hk.1
   have hμ := M.μ_add
   obtain ⟨q, hqd⟩ : ∃ q, q = k • (n' : Space3) - k • (n : Space3) := ⟨_, rfl⟩
@@ -314,18 +318,18 @@ theorem pulsed_two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLen
   rw [y1] at b1
   rw [y2] at b2
   rw [← hqd]
-  exact hmain (isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂) k hk hpos hA n n' (share n hn) (share n' hn') M B hB (q₁ + q₂) (by exact hX)
+  exact hmain (isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂) k hk hpos hA n n' (share n hn) (share n' hn') M B (q₁ + q₂) (by exact hX)
     (fun P K => by rw [e2]; exact pairAmp_le h₁ h₂ hμ q₁ q₂ P K)
     (by simpa only [pow_zero, one_mul] using integrable_pow_mul_sq h₁ h₂ q₁ q₂ 0 0) (by rw [← hqd]; exact b1) (by rw [← hqd]; exact b2)
 
 /-- **`S > 2√2 - δ` for two Gaussian atoms with real Bragg pulses**: for every `δ > 0`, any slow enough pair with a narrow enough
-spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) and strong enough pulses breaks the Bell inequality this
+spread of momenta (both widths `1/s₁`, `1/s₂` reduced together, `l` large) and short enough pulses breaks the Bell inequality this
 strongly, in any two directions other than the beam's. -/
 theorem pulsed_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ : Space3) (n₀ n n' : Direction),
       M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ →
-      ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ Ω₀ > (0 : ℝ), ∀ B : BraggLasers, B.split₁ = B.split₂ → Ω₀ < B.split₁ →
-        Ω₀ < B.mirror₁ → Ω₀ < B.mirror₂ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
+      ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.split.meanSquare < V₀ →
+        B.mirror₁.meanSquare < V₀ → B.mirror₂.meanSquare < V₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
           pulsedCHSH M B volume (q₁ + q₂) t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
             (((isPairWave_twoAtoms (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂).memLp P).toLp
               (twoAtoms (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
@@ -342,31 +346,13 @@ theorem pulsed_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scat
     rw [hX]; unfold dopplerSpread; positivity
   obtain ⟨F, hF⟩ : ∃ F, F = ((1 + β) / (1 - β)) ^ 2 := ⟨_, rfl⟩
   have F0 : 0 ≤ F := by rw [hF]; positivity
-  obtain ⟨C, hC⟩ : ∃ C, C = F * (36 * X + 44 * X ^ 2) := ⟨_, rfl⟩
-  have C0 : 0 ≤ C := by rw [hC]; positivity
-  refine ⟨max 1 (4 * C / δ), lt_max_of_lt_left one_pos, fun B hB g1 g2 g3 => ?_⟩
-  obtain ⟨η₀, hη₀, hη⟩ := hmain k hk M B (mul_pos hl h₁) (mul_pos hl h₂) q₁ q₂ n₀ n n' hB hq a b
+  refine ⟨min 1 (δ / 4 / (F * (46 * X + 68 * X ^ 2) + 1)), by positivity, fun B g0 g1 g2 => ?_⟩
+  obtain ⟨η₀, hη₀, hη⟩ := hmain k hk M B (mul_pos hl h₁) (mul_pos hl h₂) q₁ q₂ n₀ n n' hq a b
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm
   refine ⟨α, hα.mono fun t ht => lt_of_le_of_lt ?_ ht⟩
   rw [← hX, ← hF]
-  obtain ⟨Ω, hΩ⟩ : ∃ Ω, Ω = max 1 (4 * C / δ) := ⟨_, rfl⟩
-  rw [← hΩ] at g1 g2 g3
-  have o1 : 1 ≤ Ω := by rw [hΩ]; exact le_max_left _ _
-  have o2 : 4 * C / δ ≤ Ω := by rw [hΩ]; exact le_max_right _ _
-  have o0 : 0 < Ω := one_pos.trans_le o1
-  have inv : ∀ {x : ℝ}, Ω < x → 1 / x ^ 2 ≤ 1 / Ω ∧ 1 / x ^ 4 ≤ 1 / Ω := fun hx => by
-    have h1 := o1.trans hx.le
-    exact ⟨one_div_le_one_div_of_le o0 (hx.le.trans (le_self_pow₀ h1 (by norm_num))),
-      one_div_le_one_div_of_le o0 (hx.le.trans (le_self_pow₀ h1 (by norm_num)))⟩
-  have p1 : F * (18 * X * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) + 44 * X ^ 2 * (1 / B.split₁ ^ 4)) ≤
-      F * (18 * X * (1 / Ω + 1 / Ω) + 44 * X ^ 2 * (1 / Ω)) := by
-    have := (inv g2).1; have := (inv g3).1; have := (inv g1).2
-    gcongr
-  have p2 : F * (18 * X * (1 / Ω + 1 / Ω) + 44 * X ^ 2 * (1 / Ω)) = C / Ω := by rw [hC]; ring
-  have p3 : C / Ω ≤ δ / 4 := by
-    rw [div_le_iff₀ hδ] at o2
-    rw [div_le_iff₀ o0]; linarith
+  have p := short_pulses B (show 0 < δ / 4 by positivity) F0 X0 rfl g0 g1 g2
   linarith
 
 end SixTail

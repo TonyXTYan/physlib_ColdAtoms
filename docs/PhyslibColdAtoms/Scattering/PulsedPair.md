@@ -4,7 +4,7 @@ Module `PhyslibColdAtoms.Scattering.PulsedPair`, source [`PhyslibColdAtoms/Scatt
 
 ## Overview
 
-A pair flies apart, meets a mirror pulse, flies on and meets the splitting pulse. All pulses are square Bragg pulses with a Doppler
+A pair flies apart, meets a mirror pulse, flies on and meets the splitting pulse. The pulses are Bragg pulses of any shape with a Doppler
 shift. For an atom with a given momentum the whole sequence is one `2 × 2` matrix, so the counts are those of `PacketBell` with
 matrices that depend on the total momentum `P` and the offset `x`.
 
@@ -96,20 +96,23 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.mirror_facts`
 
-**A real mirror pulse and the flight after it**, with the phases `d₀`, `d₁` of the two momenta.
+**A real mirror pulse and the flight after it**, with the phases `d₀`, `d₁` of the two momenta. The pulse has the area `π` and any shape
+that is the same forwards and backwards in time.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.mirror_facts {Ω : ℝ} (hΩ : 0 < Ω) (Δ χ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1)
+theorem PhyslibColdAtoms.Scattering.mirror_facts {S : PhyslibQuantumMechanics.Bragg.PulseShape}
+  (hS : S.area = Real.pi) (hS' : S.IsSymmetric) (Δ χ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1)
   (h₁ : ‖d₁‖ = 1) :
-  ∃ ζ ≤ |Δ / Ω|,
+  ∃ ζ ≤ |Δ * S.missTime|,
     PhyslibColdAtoms.Scattering.IsMirror
-      (!![d₀, 0; 0, d₁] * PhyslibQuantumMechanics.Bragg.pulse Ω Δ χ (Real.pi / Ω)) ζ
+      (!![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S Δ χ) ζ
       ((starRingEnd ℂ) d₁ * d₀ * PhyslibQuantumMechanics.Bragg.ph (-(2 * χ)))
 ```
 
 Hypotheses:
 
-- `hΩ : 0 < Ω`
+- `hS : S.area = Real.pi`
+- `hS' : S.IsSymmetric`
 - `h₀ : ‖d₀‖ = 1`
 - `h₁ : ‖d₁‖ = 1`
 
@@ -192,26 +195,26 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.pulsePrice`
 
-**What the real pulses cost in `S`**, for the detunings `a`, `b` of the two splitting pulses and `a'`, `b'` of the two mirror
-pulses, each in units of its Rabi frequency. The first order, `a + b`, costs only its square. If the two atoms have opposite
-detunings the splitting pulses cost the fourth order only.
+**What the real pulses cost in `S`**: the sum `g` of the two detunings times the duration of the splitting pulses, the bounds `b`, `b'`
+for their biases, and `a`, `a'` for the amplitudes that the two mirror pulses miss. For two atoms with opposite detunings `g = 0`, and
+the splitting pulses cost the fourth order only.
 
 ```lean
-def PhyslibColdAtoms.Scattering.pulsePrice (κ a b a' b' : ℝ) : ℝ
+def PhyslibColdAtoms.Scattering.pulsePrice (κ g b b' a a' : ℝ) : ℝ
 ```
 
 Definition:
 
 ```lean
-noncomputable def pulsePrice (κ a b a' b' : ℝ) : ℝ :=
-  Real.sqrt 2 * (1 + 1 / κ) * (a + b) ^ 2 + 33 / 2 * (a' ^ 2 + b' ^ 2) + 13 / 2 * (a ^ 4 + b ^ 4)
+noncomputable def pulsePrice (κ g b b' a a' : ℝ) : ℝ :=
+  Real.sqrt 2 * (1 + 1 / κ) * g ^ 2 + 33 / 2 * (a ^ 2 + a' ^ 2) + 13 / 2 * (b ^ 2 + b' ^ 2)
 ```
 
 ### `PhyslibColdAtoms.Scattering.pulsePrice_nonneg`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.pulsePrice_nonneg {κ : ℝ} (hκ : 0 < κ) (a b a' b' : ℝ) :
-  0 ≤ PhyslibColdAtoms.Scattering.pulsePrice κ a b a' b'
+theorem PhyslibColdAtoms.Scattering.pulsePrice_nonneg {κ : ℝ} (hκ : 0 < κ) (g b b' a a' : ℝ) :
+  0 ≤ PhyslibColdAtoms.Scattering.pulsePrice κ g b b' a a'
 ```
 
 Hypotheses:
@@ -223,9 +226,9 @@ Hypotheses:
 The numbers for one atom.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.price_single {ζ β a a' : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ |a'|) (h2 : 0 ≤ β)
-  (h3 : β ≤ a ^ 2) :
-  2 * √2 * (2 * ζ ^ 2 + 2 * β * ζ) + (β + 2 * ζ) ^ 2 + √2 * β ^ 2 ≤ 33 / 2 * a' ^ 2 + 13 / 2 * a ^ 4
+theorem PhyslibColdAtoms.Scattering.price_single {ζ β b a' : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ |a'|) (h2 : 0 ≤ β)
+  (h3 : β ≤ b) :
+  2 * √2 * (2 * ζ ^ 2 + 2 * β * ζ) + (β + 2 * ζ) ^ 2 + √2 * β ^ 2 ≤ 33 / 2 * a' ^ 2 + 13 / 2 * b ^ 2
 ```
 
 Hypotheses:
@@ -233,25 +236,20 @@ Hypotheses:
 - `h0 : 0 ≤ ζ`
 - `h1 : ζ ≤ |a'|`
 - `h2 : 0 ≤ β`
-- `h3 : β ≤ a ^ 2`
+- `h3 : β ≤ b`
 
 ### `PhyslibColdAtoms.Scattering.splitters_ge`
 
 The splitting pulses alone.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.splitters_ge {κ N : ℝ} (hκ : 0 < κ) (a b : ℝ) {g : ℂ}
-  (ng : 2 * ‖g‖ ≤ N) :
+theorem PhyslibColdAtoms.Scattering.splitters_ge (S : PhyslibQuantumMechanics.Bragg.PulseShape) {κ N : ℝ}
+  (hκ : 0 < κ) (a b : ℝ) {g : ℂ} (ng : 2 * ‖g‖ ≤ N) :
   (1 + κ) * (2 * g.re) - κ * N -
-      ((PhyslibColdAtoms.Scattering.rotB a (Real.pi / 2) ^ 2 +
-                PhyslibColdAtoms.Scattering.rotB b (Real.pi / 2) ^ 2) /
-              2 +
-            (a + b) ^ 2 / 2 +
-          (a + b) ^ 2 / (2 * κ)) *
+      ((S.bias a ^ 2 + S.bias b ^ 2) / 2 + ((a + b) * S.duration) ^ 2 / 2 +
+          ((a + b) * S.duration) ^ 2 / (2 * κ)) *
         N ≤
-    2 *
-      ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.rotZ a * PhyslibColdAtoms.Scattering.rotZ b) *
-          g).re
+    2 * ((starRingEnd ℂ) (S.turn a * S.turn b) * g).re
 ```
 
 Hypotheses:
@@ -296,39 +294,41 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.chsh_point_ge`
 
 **One momentum of the atoms**: the CHSH sum with real pulses. The branches have the amplitudes `u`, `w`, with
-`N = |u|² + |w|²`, and `e` is the phase of the way through the mirrors.
+`N = |u|² + |w|²`, and `e` is the phase of the way through the mirrors. Both splitting pulses have the shape `S` and the area `π/2`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.chsh_point_ge {ΩA ΩB ΔA ΔB a' b' κ : ℝ} (hA : 0 < ΩA) (hB : 0 < ΩB)
-  (hκ : 0 < κ) {TA TB : Matrix (Fin 2) (Fin 2) ℂ} (hTB : TB ∈ Matrix.unitaryGroup (Fin 2) ℂ)
-  {ζA ζB : ℝ} {eA eB : ℂ} (mA : PhyslibColdAtoms.Scattering.IsMirror TA ζA eA)
+theorem PhyslibColdAtoms.Scattering.chsh_point_ge {S : PhyslibQuantumMechanics.Bragg.PulseShape}
+  (hS : S.area = Real.pi / 2) {ΔA ΔB a' b' κ : ℝ} (hκ : 0 < κ) {TA TB : Matrix (Fin 2) (Fin 2) ℂ}
+  (hTB : TB ∈ Matrix.unitaryGroup (Fin 2) ℂ) {ζA ζB : ℝ} {eA eB : ℂ}
+  (mA : PhyslibColdAtoms.Scattering.IsMirror TA ζA eA)
   (mB : PhyslibColdAtoms.Scattering.IsMirror TB ζB eB) (nA : ‖eA‖ = 1) (nB : ‖eB‖ = 1)
   (zA : ζA ≤ |a'|) (zB : ζB ≤ |b'|) (u w : ℂ) (α : ℝ) :
   2 * √2 *
         ((1 + κ) *
             (2 * (PhyslibQuantumMechanics.Bragg.ph α * (eA * eB * ((starRingEnd ℂ) u * w))).re) -
           κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
-      PhyslibColdAtoms.Scattering.pulsePrice κ (ΔA / ΩA) (ΔB / ΩB) a' b' * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      PhyslibColdAtoms.Scattering.pulsePrice κ ((ΔA + ΔB) * S.duration) (ΔA ^ 2 * S.tipArea)
+          (ΔB ^ 2 * S.tipArea) a' b' *
+        (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
     PhyslibQuantumMechanics.Bell.bellS
       (fun φA φB =>
         PhyslibColdAtoms.Scattering.pulseBias
-                (PhyslibQuantumMechanics.Bragg.pulse ΩA ΔA φA (Real.pi / (2 * ΩA)) * TA) *
+                (PhyslibColdAtoms.Scattering.wholePulse S ΔA φA * TA) *
               PhyslibColdAtoms.Scattering.pulseBias
-                (PhyslibQuantumMechanics.Bragg.pulse ΩB ΔB φB (Real.pi / (2 * ΩB)) * TB) *
+                (PhyslibColdAtoms.Scattering.wholePulse S ΔB φB * TB) *
             (‖u‖ ^ 2 + ‖w‖ ^ 2) +
           2 *
             (PhyslibColdAtoms.Scattering.pulseTurn
-                    (PhyslibQuantumMechanics.Bragg.pulse ΩA ΔA φA (Real.pi / (2 * ΩA)) * TA) *
+                    (PhyslibColdAtoms.Scattering.wholePulse S ΔA φA * TA) *
                   PhyslibColdAtoms.Scattering.pulseTurn
-                    (PhyslibQuantumMechanics.Bragg.pulse ΩB ΔB φB (Real.pi / (2 * ΩB)) * TB) *
+                    (PhyslibColdAtoms.Scattering.wholePulse S ΔB φB * TB) *
                 ((starRingEnd ℂ) u * w)).re)
       α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
 
 Hypotheses:
 
-- `hA : 0 < ΩA`
-- `hB : 0 < ΩB`
+- `hS : S.area = Real.pi / 2`
 - `hκ : 0 < κ`
 - `hTB : TB ∈ Matrix.unitaryGroup (Fin 2) ℂ`
 - `mA : PhyslibColdAtoms.Scattering.IsMirror TA ζA eA`
