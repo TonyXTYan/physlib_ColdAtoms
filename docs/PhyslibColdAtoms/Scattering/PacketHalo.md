@@ -60,6 +60,28 @@ noncomputable def haloAmplitude (L : LongTail) (φ : Space3 → ℂ) (n : Direct
   (k ^ 2 : ℝ) * ∫ e : Direction, φ (k • (e : Space3)) * L.fullAmplitude k e n ∂solidAngle
 ```
 
+### `PhyslibColdAtoms.Scattering.LongTail.norm_ray`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.norm_ray {r : ℝ} (hr : 0 < r)
+  (n : ↑PhyslibColdAtoms.Scattering.Direction) : ‖r • ↑n‖ = r
+```
+
+Hypotheses:
+
+- `hr : 0 < r`
+
+### `PhyslibColdAtoms.Scattering.LongTail.unit_ray`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.unit_ray {r : ℝ} (hr : 0 < r)
+  (n : ↑PhyslibColdAtoms.Scattering.Direction) : ‖r • ↑n‖⁻¹ • r • ↑n = ↑n
+```
+
+Hypotheses:
+
+- `hr : 0 < r`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.haloAmplitude_facts`
 
 It is continuous in the wave number, and bounded for all directions at once.
@@ -137,7 +159,8 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.LongTail.norm_haloAmplitude_sub_le`
 
 **A narrow beam measures `|f|²`**: if `f` hardly changes over the packet, `‖f - f₀‖ ≤ δ`, the
-amplitude in the direction `n` is `f₀` times what the packet holds at `k`, up to `δ`.
+amplitude in the direction `n` is `f₀ k² ∫ φ(ke) dΩ(e)`, up to `δ k² ∫ |φ(ke)| dΩ(e)`. This is a small part of
+it if the beam does not cancel in the sum over its directions.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.norm_haloAmplitude_sub_le

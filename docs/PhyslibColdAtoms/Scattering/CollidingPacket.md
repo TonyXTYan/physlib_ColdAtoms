@@ -20,8 +20,8 @@ the atoms found afterwards are counted by `|f|²`.
 ## Hypotheses
 
 Those of `PacketParts`. The integrals go over all space beyond the core. The exact packet solves the
-equation of motion by `PacketEquation`. Not proved: that it is the only solution with this start, and
-the interference with the beam in the directions of the beam.
+equation of motion by `PacketEquation`. Not proved: that it is the only solution with this start. The
+directions of the beam, where the beam interferes with the scattered atoms, are in `OutMomenta`.
 
 ## A. Two families of waves that come close have the same probability
 
@@ -50,6 +50,18 @@ Hypotheses:
 - `h2 : Filter.Tendsto (fun t => ∫ (x : α), ‖g t x‖ ^ 2 ∂μ) T (nhds ℓ)`
 
 ## B. The free packet
+
+### `PhyslibColdAtoms.Scattering.IsPacket.freePacket_eq`
+
+The free packet as a free wave with the spectrum `φ(2πw)`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.IsPacket.freePacket_eq {c : ℝ}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} (t : ℝ) (x : PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.freePacket φ c t x =
+    (2 * Real.pi) ^ 3 •
+      PhyslibColdAtoms.TimeOfFlight.wave (2 * c) 1 0 (fun w => φ ((2 * Real.pi) • w)) x t
+```
 
 ### `PhyslibColdAtoms.Scattering.IsPacket.freePacket_cone`
 
