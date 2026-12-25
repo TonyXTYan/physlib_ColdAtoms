@@ -22,6 +22,7 @@ So three `2 × 2` matrices describe what the lasers do to one momentum of the at
 ## Hypotheses
 
 A pulse moves an atom between two momenta. What the mirror pulse misses is far from the rest when the splitting pulse comes, so it doesn't interfere.
+`AtomPlaces` derives this from the equation of motion, as a limit for a long flight.
 
 ## A. Three places
 

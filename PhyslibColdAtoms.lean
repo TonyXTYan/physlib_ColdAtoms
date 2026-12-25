@@ -80,9 +80,11 @@ import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
+import PhyslibColdAtoms.Scattering.AtomPlaces
 import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.AverageByParts
 import PhyslibColdAtoms.Scattering.Backwards
+import PhyslibColdAtoms.Scattering.BeamMotion
 import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
@@ -92,6 +94,8 @@ import PhyslibColdAtoms.Scattering.CrossedCollision
 import PhyslibColdAtoms.Scattering.CrossedGaussianBell
 import PhyslibColdAtoms.Scattering.CrossedPairs
 import PhyslibColdAtoms.Scattering.CrossedShare
+import PhyslibColdAtoms.Scattering.DerivedBell
+import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
@@ -112,6 +116,7 @@ import PhyslibColdAtoms.Scattering.HighWaveSeries
 import PhyslibColdAtoms.Scattering.HighWaveSizes
 import PhyslibColdAtoms.Scattering.HighWaves
 import PhyslibColdAtoms.Scattering.HigherWaves
+import PhyslibColdAtoms.Scattering.LaserBeams
 import PhyslibColdAtoms.Scattering.Legendre
 import PhyslibColdAtoms.Scattering.LegendreProjections
 import PhyslibColdAtoms.Scattering.LongTail
@@ -119,7 +124,9 @@ import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.MeanFlight
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
+import PhyslibColdAtoms.Scattering.MissedApart
 import PhyslibColdAtoms.Scattering.MissedCollision
+import PhyslibColdAtoms.Scattering.MotionBell
 import PhyslibColdAtoms.Scattering.NearCore
 import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NoBoundState
@@ -142,11 +149,14 @@ import PhyslibColdAtoms.Scattering.PacketScattering
 import PhyslibColdAtoms.Scattering.PairBell
 import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.PairMomentum
+import PhyslibColdAtoms.Scattering.PairMotion
 import PhyslibColdAtoms.Scattering.PartialWaves
+import PhyslibColdAtoms.Scattering.PathPulses
+import PhyslibColdAtoms.Scattering.PlaceOfMomentum
 import PhyslibColdAtoms.Scattering.PlaneWave
 import PhyslibColdAtoms.Scattering.PolarFirst
-import PhyslibColdAtoms.Scattering.LaserBeams
-import PhyslibColdAtoms.Scattering.PathPulses
+import PhyslibColdAtoms.Scattering.PulseMotion
+import PhyslibColdAtoms.Scattering.PulseSolutions
 import PhyslibColdAtoms.Scattering.PulsedCollision
 import PhyslibColdAtoms.Scattering.PulsedGaussianBell
 import PhyslibColdAtoms.Scattering.PulsedLaw

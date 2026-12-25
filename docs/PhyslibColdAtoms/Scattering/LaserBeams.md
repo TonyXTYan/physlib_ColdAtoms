@@ -26,7 +26,7 @@ pulses for the two atoms of a pair, bounds what it costs by a list of errors, an
 
 When the mirror pulse comes, an atom is at the place of its momentum since the collision. When the splitting pulse comes, about as long after the mirror pulse, it is
 at the place of its mean momentum. So the time of flight is long, and the difference of the two flights short against it. What a mirror pulse misses is then far from
-the rest, and doesn't interfere with it. The shape of a pulse in time and its laser phase are the same everywhere in the beam. A width in momentum is a width in space
+the rest, and doesn't interfere with it. `MotionBell` derives these three statements from the equation of motion, as limits for a long flight. The shape of a pulse in time and its laser phase are the same everywhere in the beam. A width in momentum is a width in space
 over the time of flight, so a beam of a given width `b` here is the wider in space the longer the atoms fly.
 
 ## A. The profile of a beam
