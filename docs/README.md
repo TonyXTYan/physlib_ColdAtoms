@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2614 theorems and 564 definitions (with structures and instances) in
-146 files.
+2651 theorems and 574 definitions (with structures and instances) in
+148 files.
 
 **How to find something**
 
@@ -94,6 +94,8 @@ they are out of date.
 - [Dyson's lemma along one ray](PhyslibColdAtoms/DiluteGas/DysonRay.md): `PhyslibColdAtoms.DiluteGas.DysonRay`, 6 theorems, 0 definitions
 - [A gas divided into cells](PhyslibColdAtoms/DiluteGas/GasCells.md): `PhyslibColdAtoms.DiluteGas.GasCells`, 14 theorems, 3 definitions
 - [A dilute gas has at least the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasEnergy.md): `PhyslibColdAtoms.DiluteGas.GasEnergy`, 3 theorems, 0 definitions
+- [The energy of a dilute gas is that of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasLimit.md): `PhyslibColdAtoms.DiluteGas.GasLimit`, 14 theorems, 4 definitions
+- [A wave of a whole gas with the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasTrial.md): `PhyslibColdAtoms.DiluteGas.GasTrial`, 23 theorems, 6 definitions
 - [A wave of two atoms that is exactly one far away](PhyslibColdAtoms/DiluteGas/PairTrial.md): `PhyslibColdAtoms.DiluteGas.PairTrial`, 56 theorems, 7 definitions
 - [The average of the soft potential over a cube](PhyslibColdAtoms/DiluteGas/SoftAverage.md): `PhyslibColdAtoms.DiluteGas.SoftAverage`, 18 theorems, 1 definition
 

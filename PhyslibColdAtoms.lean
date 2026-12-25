@@ -48,6 +48,8 @@ import PhyslibColdAtoms.DiluteGas.DysonLemma
 import PhyslibColdAtoms.DiluteGas.DysonRay
 import PhyslibColdAtoms.DiluteGas.GasCells
 import PhyslibColdAtoms.DiluteGas.GasEnergy
+import PhyslibColdAtoms.DiluteGas.GasLimit
+import PhyslibColdAtoms.DiluteGas.GasTrial
 import PhyslibColdAtoms.DiluteGas.PairTrial
 import PhyslibColdAtoms.DiluteGas.SoftAverage
 import PhyslibColdAtoms.Measurement.KalmanFilter

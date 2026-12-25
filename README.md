@@ -29,8 +29,8 @@ plain text.
 - **[Two-atom scattering](#two-atom-scattering-and-the-coupling).** The scattering length, the
   low-energy limits, and the coupling `4πħ²a/m` for two atoms.
 - **[From two atoms to a gas](#from-two-atoms-to-a-gas).** The coupling `4πħ²a/m` in the energy of many
-  atoms, for a repulsion of any strength: the exact limit for `N` atoms in a large box, and a lower bound
-  for a dilute gas of any number of atoms.
+  atoms, for a repulsion of any strength: the lowest energy of a uniform dilute gas is `(g/2)ρN` (Lieb and
+  Yngvason 1998), with or without a condition at the walls.
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, and the Bell test on pairs
@@ -49,10 +49,9 @@ plain text.
 Lean checks that the conclusions follow. These steps go into the statements as hypotheses or as the model,
 and are **not** proved here:
 
-- **From two atoms to a gas.** For a repulsive potential, the energy of `N` atoms in a large box is proved to
-  be that of the coupling `4πħ²a/m`, and a uniform dilute gas of any number of atoms is proved to have at
-  least that energy. **Not** proved: that a gas at a fixed density comes down to it, the same for a gas in a
-  trap, that the atoms condense, and anything of this for an attractive potential. The rows on the trapped
+- **From two atoms to a gas.** For a repulsive potential, the lowest energy of a uniform dilute gas is proved
+  to be that of the coupling `4πħ²a/m`. **Not** proved: the same for a gas in a trap, that the atoms
+  condense, and anything of this for an attractive potential. The rows on the trapped
   condensate and on Bogoliubov's theory therefore still take the coupling `4πħ²a/m` as a hypothesis. The
   mean-field limit there is a different one, for bounded interactions that get weaker with the number of
   atoms, with the Born value `∫w` as the coupling.
@@ -213,7 +212,7 @@ Files in `Scattering/`.
 Files in `DiluteGas/`. The potential `V ≥ 0` depends on the distance alone and has a finite range; it may be
 as strong as one likes and have a hard core. `a` is its scattering length and `g = 4πħ²a/m`. Waves of many
 atoms are continuously differentiable and vanish where two cores overlap; nothing else is assumed about
-them, and there is no condition at the walls of the box.
+them, and there is no condition at the walls of the box unless a row says so.
 
 <details>
 <summary><b>Show the results</b></summary>
@@ -226,7 +225,10 @@ them, and there is no condition at the walls of the box.
 | **`N` atoms in a box, from below**: energy at least `(g/2)N(N-1)/ℓ³` times an explicit factor | `integral_soft_ge` (`DiluteGas/SoftAverage`), `mean_energy_ge`, `boxEnergy_ge` (`DiluteGas/BoxEnergy`) | proved for every wave of `N` atoms |
 | **From above**: the product over all pairs of a wave near `ψ₀ = 1 - a/r` has the energy `(g/2)N(N-1)/ℓ³` up to a factor near one and terms of order `1/ℓ⁶`; it does not change when atoms are exchanged | `pairTrial`, `lintegral_pairTrial_le` (`DiluteGas/PairTrial`), `jastrow_symm`, `mean_jastrow_energy_le`, `mean_jastrow_norm_ge` (`DiluteGas/BoxUpper`) | proved |
 | **The coupling `4πħ²a/m` for `N` atoms**: the lowest energy of `N` bosons in a cube of side `ℓ` has `ℓ³E₀(N, ℓ) → (g/2)N(N-1)` as `ℓ → ∞` | `tendsto_boxGround` (`DiluteGas/BoxLimit`) | proved for every fixed `N`; no assumption about the state of the atoms |
-| **A dilute gas of any number of atoms, from below**: for every `θ > 0` there is a density `ρ₀` such that every wave of `N ≥ N₀` atoms in a cube at a density `ρ ≤ ρ₀` has at least the energy `(1-θ)(g/2)ρN`; `ρ₀` does not depend on `N` | `gas_ge` (`DiluteGas/GasCells`), `gasEnergy_ge`, `dilute_gas_ge` (`DiluteGas/GasEnergy`) | proved; the lower half of the theorem of Lieb and Yngvason (1998). The upper half at a fixed density is **not** proved |
+| **A dilute gas of any number of atoms, from below**: for every `θ > 0` there is a density `ρ₀` such that every wave of `N ≥ N₀` atoms in a cube at a density `ρ ≤ ρ₀` has at least the energy `(1-θ)(g/2)ρN`; `ρ₀` does not depend on `N` | `gas_ge` (`DiluteGas/GasCells`), `gasEnergy_ge`, `dilute_gas_ge` (`DiluteGas/GasEnergy`) | proved; the lower half of the theorem of Lieb and Yngvason (1998) |
+| **From above**: the product over all pairs of the whole gas. One atom at a time is taken out of the wave, so its tiny norm drops out of the energy | `remove_atom`, `gasWave_energy_le` (`DiluteGas/GasTrial`), `boxGround_dilute_le` (`DiluteGas/GasLimit`) | proved for any number of atoms, after Dyson (1957) |
+| **The energy of a dilute Bose gas**: for every `ε > 0` there is a density `ρ₀` such that `\|E₀/(ρN) - g/2\| ≤ ε` for `N ≥ N₀` bosons at any density `ρ ≤ ρ₀`; `E₀/(ρN) → g/2` along any sequence of gases with `N → ∞` and `ρ → 0` | `dilute_gas_energy`, `tendsto_dilute_gas` (`DiluteGas/GasLimit`) | proved; the theorem of Lieb and Yngvason (1998), without a rate, and without the limit `N → ∞` at one fixed density as a number |
+| **The walls do not matter**: the same for waves that vanish at the walls, where `N₀` depends on the density | `dilute_gas_energy_walls` (`DiluteGas/GasLimit`) | proved |
 
 </details>
 
