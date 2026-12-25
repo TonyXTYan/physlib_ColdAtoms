@@ -190,6 +190,9 @@ import PhyslibColdAtoms.Scattering.SpaceEnergy
 import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.StrayAtoms
+import PhyslibColdAtoms.Scattering.SweptBell
+import PhyslibColdAtoms.Scattering.SweptFlight
+import PhyslibColdAtoms.Scattering.SweptLasers
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments

@@ -11,7 +11,8 @@ difference of the pushes, however many states there are. `LadderPair` uses this 
 
 * `Lasers.Hermitian` : the way from `i` to `j` is the way back run backwards.
 * `re_inner_push` : such lasers make no atoms and lose none.
-* `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `sizeOf₂_le_of_sizeOf₂`, `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `Lasers.Moves.sizeOf₂_le` : the number of atoms in all states together doesn't grow.
 
 ## Hypotheses
 
@@ -107,9 +108,56 @@ Hypotheses:
 
 ## B. A second push
 
+### `PhyslibColdAtoms.Scattering.sizeOf₂_le_of_sizeOf₂`
+
+**How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size, in the mean square. Then `d` grows by at most the change of `H`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_le_of_sizeOf₂.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
+  (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
+  {d e : ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)} (cd : ContinuousOn d (Set.Icc s₀ s₁))
+  (dd : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Set.Ici s) s)
+  {H H' : ℝ → ℝ} (cH : ContinuousOn H (Set.Icc s₀ s₁))
+  (dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s)
+  (he : ∀ s ∈ Set.Ico s₀ s₁, PhyslibColdAtoms.Scattering.sizeOf₂ (e s) ≤ H' s) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (d s₁) ≤
+    PhyslibColdAtoms.Scattering.sizeOf₂ (d s₀) + (H s₁ - H s₀)
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hL : L.Regular A B`
+- `hH : L.Hermitian`
+- `hs : s₀ ≤ s₁`
+- `cd : ContinuousOn d (Set.Icc s₀ s₁)`
+- `dd : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Set.Ici s) s`
+- `cH : ContinuousOn H (Set.Icc s₀ s₁)`
+- `dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s`
+- `he : ∀ s ∈ Set.Ico s₀ s₁, PhyslibColdAtoms.Scattering.sizeOf₂ (e s) ≤ H' s`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_le_sum`
+
+The sum of the sizes is at least the size in the mean square.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_le_sum.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ a ≤ ∑ i, ‖a i‖
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
 ### `PhyslibColdAtoms.Scattering.sizeOf₂_le`
 
-**How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size. Then `d` grows by at most the change of `H`.
+The same for a second push that is at most `H'` in all states together.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.sizeOf₂_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
@@ -137,6 +185,28 @@ Hypotheses:
 - `cH : ContinuousOn H (Set.Icc s₀ s₁)`
 - `dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s`
 - `he : ∀ s ∈ Set.Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s`
+
+### `PhyslibColdAtoms.Scattering.Lasers.Moves.sizeOf₂_le`
+
+**The number of atoms in all states together doesn't grow.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.Lasers.Moves.sizeOf₂_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
+  (hH : L.Hermitian) {T s₀ s₁ : ℝ} {a : ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)}
+  (ha : L.Moves T s₀ s₁ a) {s : ℝ} (hs : s ∈ Set.Icc s₀ s₁) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (a s) ≤ PhyslibColdAtoms.Scattering.sizeOf₂ (a s₀)
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hL : L.Regular A B`
+- `hH : L.Hermitian`
+- `ha : L.Moves T s₀ s₁ a`
+- `hs : s ∈ Set.Icc s₀ s₁`
 
 ### `PhyslibColdAtoms.Scattering.norm_le_sizeOf₂`
 

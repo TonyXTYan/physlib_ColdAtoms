@@ -11,13 +11,15 @@ the ladder of momentum states. What the atoms that go astray cost in `S` is a nu
 
 * `window_detuning` : the Doppler shifts are below the recoil frequencies for a window of the total momentum that is narrower than half of `‖p' - p‖`.
 * `LongTail.exists_two_states` : **`S` on the ladders is close to the `S` of a flight with two states** and the same start.
+* `SixTail.ladder_two_gaussian_chsh_stable` : the next result for all mean counts that are a little off from those on the ladders. `SweptBell` uses it for lasers with a phase that wanders.
 * `SixTail.ladder_two_gaussian_chsh_near_max` : **two Gaussian atoms reach `S > 2√2 - δ` also when the pulses drive every rung**, if they cost little and are gentle. `GentleBeams` shows that such
   pulses exist.
 
 ## Hypotheses
 
 Those of `MotionBell` without the one on two momentum states. Each step of a ladder has the same strength, the pairs start the pulses in the two states of each atom, and only atoms that are found in these two
-states count. The number of further rungs is finite and doesn't enter the bounds.
+states count. The number of further rungs is finite and doesn't enter the bounds. `SweptBell` lets the laser frequency
+change during a pulse.
 
 ## A. The window
 
@@ -78,7 +80,8 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_two_states`
 
 **`S` changes little when the pulses reach all rungs.** The amplitudes `a`, `b` on the ladders start in the two states of each atom, as the wave of the colliding pair. Then there is a flight `b₂` with
-the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 32 x (2 + x)` with `x = 544 K X`.
+the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 32 x (2 + x)` with `x = 544 K X`. The same holds for all mean counts
+`N` that are off from those on the ladders by at most the part `2y` of the pairs that start, with `ζ > 32 (x (2 + x) + 2y)`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.exists_two_states.{u_1, u_2}
@@ -145,24 +148,28 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_two_states.{u_1, u_2}
                     ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
               PhyslibColdAtoms.Scattering.nearSelected p p'
                 (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ n) i κ) ∧
-        ∀ (a₀ a₁ b₀ b₁ ζ : ℝ),
-          32 * (544 * (K * X) * (2 + 544 * (K * X))) < ζ →
-            ∀ᶠ (n : ℕ) in Filter.atTop,
-              |PhyslibColdAtoms.Scattering.countCHSH
-                      (fun φ₁ φ₂ i j =>
-                        PhyslibColdAtoms.Scattering.countIn
-                          (PhyslibColdAtoms.Scattering.bothIn
-                            (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                          (b φ₁ φ₂ n ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))))
-                      a₀ a₁ b₀ b₁ -
-                    PhyslibColdAtoms.Scattering.countCHSH
-                      (fun φ₁ φ₂ i j =>
-                        PhyslibColdAtoms.Scattering.countIn
-                          (PhyslibColdAtoms.Scattering.bothIn
-                            (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                          (b₂ φ₁ φ₂ n ρ' (i, j)))
-                      a₀ a₁ b₀ b₁| <
-                ζ
+        ∀ (a₀ a₁ b₀ b₁ ζ y : ℝ),
+          0 ≤ y →
+            32 * (544 * (K * X) * (2 + 544 * (K * X)) + 2 * y) < ζ →
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                ∀ (N : ℝ → ℝ → Fin 2 → Fin 2 → ℝ),
+                  (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2), 0 ≤ N φ₁ φ₂ i j) →
+                    (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2),
+                        |N φ₁ φ₂ i j -
+                              PhyslibColdAtoms.Scattering.countIn
+                                (PhyslibColdAtoms.Scattering.bothIn
+                                  (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                                (b φ₁ φ₂ n ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j)))| ≤
+                          2 * y * PhyslibColdAtoms.Scattering.sizeOf₂ (a φ₁ φ₂ n 0) ^ 2) →
+                      |PhyslibColdAtoms.Scattering.countCHSH N a₀ a₁ b₀ b₁ -
+                            PhyslibColdAtoms.Scattering.countCHSH
+                              (fun φ₁ φ₂ i j =>
+                                PhyslibColdAtoms.Scattering.countIn
+                                  (PhyslibColdAtoms.Scattering.bothIn
+                                    (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                                  (b₂ φ₁ φ₂ n ρ' (i, j)))
+                              a₀ a₁ b₀ b₁| <
+                        ζ
 ```
 
 Hypotheses:
@@ -192,6 +199,62 @@ Hypotheses:
 - `empty : ∀ (φ₁ φ₂ : ℝ) (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), (∀ (i : Fin 2 × Fin 2), j ≠ PhyslibColdAtoms.Scattering.rung₂ i) → a φ₁ φ₂ n 0 j = 0`
 
 ## C. Two Gaussian atoms
+
+### `PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_stable`
+
+**Two Gaussian atoms reach `2√2` also when the pulses drive every rung of the ladder, and small further errors cost little.** For any `δ > 0` there is a bound `ε₀` that depends only on `δ`. The pulses must
+cost at most `ε₀` (`E.cost`, `E.mismatch`), and the product of `K`, their largest strength times their duration, and the amplitude `X` that one pulse sends astray must be at most `ε₀`. The mean counts `N`
+may be off from those on the ladders by the part `2y` of the pairs that start, with `y ≤ ε₀`. The window for the total momentum is narrower than half of the momentum that the lasers give. The number of
+further rungs is any finite number, and doesn't enter the bounds.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_stable
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
+  (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
+  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  ∃ ε₀ > 0,
+    ∃ k₀ > 0,
+      ∀ k ∈ Set.Ioo 0 k₀,
+        ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+          (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
+          (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
+          0 < w →
+            2 * w < ‖k • ↑n' - k • ↑n‖ →
+              M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+                n ≠ n₀ →
+                  n' ≠ n₀ →
+                    n ≠ n' →
+                      (x₁ ≠ x₂ → w < k) →
+                        ∃ D₀ > 0,
+                          ∃ l₀ > 0,
+                            ∀ {l : ℝ} (hl : 0 < l),
+                              l₀ < l →
+                                ∀ (E : PhyslibColdAtoms.Scattering.PulseErrors),
+                                  E.cost (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ≤ ε₀ →
+                                    E.mismatch ^ 2 ≤ ε₀ →
+                                      ∀ (χ : ℝ) {r₀ : ℝ},
+                                        0 < r₀ →
+                                          ∀ (T₁ T₂ : ℝ),
+                                            |T₁ - T₂| < D₀ →
+                                              ∃ η₀ > 0,
+                                                ∀ η ∈ Set.Ioo 0 η₀,
+                                                  ∃ α,
+                                                    ∀ (B : PhyslibColdAtoms.Scattering.BraggBeams),
+                                                      (B.sequence M).Fits E χ (q₁ + q₂) (k • ↑n)
+                                                          (k • ↑n') (Metric.ball (q₁ + q₂) w) r₀ →
+                                                        ∀ {ρ₁ ρ₂ : Type} [inst : Fintype ρ₁]
+                                                          [inst_1 : Fintype ρ₂]
+                                                          [inst_2 : DecidableEq ρ₁]
+                                                          [inst_3 : DecidableEq ρ₂] {r₁ : ρ₁ → ℤ}
+                                                          {r₂ : ρ₂ → ℤ} {C X K y : ℝ}, 0 ≤ X → ⋯
+```
+
+Hypotheses:
+
+- `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
+- `h0 : L.outerSin 0 ≠ 0`
+- `ha : L.scatteringLength ≠ 0`
+- `hδ : 0 < δ`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_near_max`
 
