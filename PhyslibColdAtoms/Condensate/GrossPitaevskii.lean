@@ -36,7 +36,8 @@ motion that go with it. Write `Hφ = -(ħ²/2m)Δφ + Vφ + g|φ|²φ`.
 The time-dependent equation `iħ∂ₜψ = Hψ` is Hamilton's equation for the energy `𝓔`, and as such a
 definition here (`IsGPSolution`). That atoms which start in one state stay in one state is not proved;
 with interactions it holds only approximately. The minimiser is assumed to exist and to be twice
-continuously differentiable; the potential is continuous. The conservation laws are for solutions that
+continuously differentiable (`DiluteGas/GroundLimit` proves both in three dimensions, for `g ≥ 0` and a
+continuously differentiable trap that grows at infinity); the potential is continuous. The conservation laws are for solutions that
 are twice continuously differentiable and fall off faster than `|x|⁻ᵈ`, together with the derivatives
 that occur.
 -/
