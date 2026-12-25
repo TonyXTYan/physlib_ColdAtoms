@@ -657,7 +657,7 @@ lemma crossCount_le (W : Set Space3) (p p' : Space3) {η Z : ℝ} (hZ : ∀ x : 
   rwa [setIntegral_const, smul_eq_mul] at h2
 
 /-- **Small selections, real pulses and every pair that the detectors see.** `Z` bounds the number of crossed pairs with offsets near
-zero, as the two branch weights count the Bell pairs. -/
+zero, as the two branch weights count the Bell pairs. The selections do hold some Bell pairs. -/
 theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2) (hφ : ∀ P K, ‖φ P K‖ ≤ b P) (P₀ : Space3) (W : Set Space3)
     {k κ σ τ : ℝ} (hk : 0 < k) (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) {n n' : Direction} {q : Space3 → ℝ} (cq : Continuous q) (q0 : ∀ P, 0 ≤ q P)
     (hq2 : IntegrableOn (fun P => q P * ∫ K, ‖φ P K‖ ^ 2) W) (hqb : IntegrableOn (fun P => q P * b P ^ 2) W) {r : ℝ} (hr : 0 < r)
@@ -668,7 +668,7 @@ theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2
       ∫ P in W, (‖L.outMomenta (φ (P - (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n : Space3)) (k • (n' : Space3)) + x)‖ ^ 2 +
         ‖L.outMomenta (φ (P + (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n' : Space3)) (k • (n : Space3)) + x)‖ ^ 2) ≤ Z + ζ)
     {δ : ℝ} (hδ : 0 < δ) :
-    ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop,
+    ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, 0 < (∫ P in W, selWeight (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) (L.outMomenta (φ P))) ∧ ∃ α : ℝ, ∀ᶠ t in atTop,
       2 * Real.sqrt 2 * ((1 + (κ + σ + κ * σ)) * visibility (volume.restrict W) (fun P => L.outMomenta (φ P) (k • (n : Space3)))
           (fun P => L.outMomenta (φ P) (k • (n' : Space3))) - (κ + σ + κ * σ)) -
         (∫ P in W, q P * (‖L.outMomenta (φ P) (k • (n : Space3))‖ ^ 2 + ‖L.outMomenta (φ P) (k • (n' : Space3))‖ ^ 2)) /
@@ -742,7 +742,7 @@ theorem window_pair_chsh {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2
       linarith)
   rw [hF] at key
   rw [← hC]
-  exact key
+  exact ⟨h5', key⟩
 
 end Small
 

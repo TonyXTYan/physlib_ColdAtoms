@@ -116,6 +116,7 @@ import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.PulsedCollision
 import PhyslibColdAtoms.Scattering.PulsedGaussianBell
 import PhyslibColdAtoms.Scattering.PulsedPair
+import PhyslibColdAtoms.Scattering.PulsedLaw
 import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
 import PhyslibColdAtoms.Scattering.GaussianBeam
@@ -150,11 +151,14 @@ import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.SeriesInSpace
+import PhyslibColdAtoms.Scattering.SeveralPairs
+import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments
+import PhyslibColdAtoms.Scattering.TrialBell
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians

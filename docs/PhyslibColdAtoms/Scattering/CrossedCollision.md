@@ -755,7 +755,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh`
 
 **Small selections, real pulses and every pair that the detectors see.** `Z` bounds the number of crossed pairs with offsets near
-zero, as the two branch weights count the Bell pairs.
+zero, as the two branch weights count the Bell pairs. The selections do hold some Bell pairs.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAtoms.Scattering.LongTail}
@@ -804,32 +804,37 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
   {δ : ℝ} (hδ : 0 < δ) :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
-      ∃ α,
-        ∀ᶠ (t : ℝ) in Filter.atTop,
-          (2 * √2 *
-                    (((1 + (κ + σ + κ * σ)) *
-                        PhyslibColdAtoms.Scattering.visibility (MeasureTheory.volume.restrict W)
-                          (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
-                          L.outMomenta (φ P) (k • ↑n')) -
-                      (κ + σ + κ * σ)) -
-                  (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
-                      q P *
-                        (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 + ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2)) /
-                    PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W)
-                      (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
-                      L.outMomenta (φ P) (k • ↑n')) -
-                (4 + 16 / τ + 2 * √2) *
-                  (Z /
-                    PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W)
-                      (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
-                      L.outMomenta (φ P) (k • ↑n')) -
-              δ <
-            PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
-              (fun P =>
-                ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
-                      (MeasureTheory.MemLp.toLp (φ P) ⋯)))
-              (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4)
-              (5 * Real.pi / 4)
+      0 <
+          ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
+            PhyslibColdAtoms.Scattering.selWeight (k • ↑n) (k • ↑n') (Metric.ball 0 η)
+              (L.outMomenta (φ P)) ∧
+        ∃ α,
+          ∀ᶠ (t : ℝ) in Filter.atTop,
+            (2 * √2 *
+                      (((1 + (κ + σ + κ * σ)) *
+                          PhyslibColdAtoms.Scattering.visibility (MeasureTheory.volume.restrict W)
+                            (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+                            L.outMomenta (φ P) (k • ↑n')) -
+                        (κ + σ + κ * σ)) -
+                    (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
+                        q P *
+                          (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 +
+                            ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2)) /
+                      PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W)
+                        (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+                        L.outMomenta (φ P) (k • ↑n')) -
+                  (4 + 16 / τ + 2 * √2) *
+                    (Z /
+                      PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W)
+                        (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+                        L.outMomenta (φ P) (k • ↑n')) -
+                δ <
+              PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
+                (fun P =>
+                  ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
+                        (MeasureTheory.MemLp.toLp (φ P) ⋯)))
+                (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4)
+                (5 * Real.pi / 4)
 ```
 
 Hypotheses:
