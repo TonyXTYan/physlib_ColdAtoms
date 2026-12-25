@@ -11,15 +11,15 @@ momentum is found in a window `W`.
 ## Key results
 
 * `atomWave`, `atomWave_eq` : the wave of a pair in the momenta of the two atoms.
-* `windowCHSH` : `S` from the four outcomes, for all pairs with a total momentum in `W`.
+* `windowCHSH` : `S` from the four outcomes, for all pairs with a total momentum in `W`, with splitting pulses that may come late.
 * `label_four_ge` : from one momentum of the atoms to all of them.
 * `LongTail.window_chsh_ge` : the bound at each time after the collision.
 * `LongTail.eventually_window_chsh` : **the bound long after the collision**.
 
 ## Hypotheses
 
-Square pulses, one pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
-an atom to one other momentum. An atom outside all the selected momenta gives no click, and the pair is not counted.
+Square pulses and one pair in each trial. The time of flight after the mirror pulse differs from the one before it by a fixed `T₁` for the
+first atom and `T₂` for the second. A laser couples each momentum of an atom to one other momentum. An atom outside all the selected momenta gives no click, and the pair is not counted.
 
 ## A. Sums over the label and the offset
 
@@ -258,12 +258,13 @@ noncomputable def fourState (t : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' P x
 ### `PhyslibColdAtoms.Scattering.windowCHSH`
 
 **The CHSH value of every pair that the detectors see**, with real pulses: `P₀₀ + P₁₁ - P₀₁ - P₁₀` over the sum of the four, for the
-total momenta in `W` and the offsets in `V`.
+total momenta in `W` and the offsets in `V`. The mirror pulses come a time `t` after the collision, and the splitting pulses `t + T₁` and
+`t + T₂` after them.
 
 ```lean
 def PhyslibColdAtoms.Scattering.windowCHSH (M : PhyslibColdAtoms.Scattering.TwoMasses)
   (B : PhyslibColdAtoms.Scattering.BraggLasers) (W : Set PhyslibColdAtoms.Scattering.Space3)
-  (P₀ : PhyslibColdAtoms.Scattering.Space3) (t : ℝ)
+  (P₀ : PhyslibColdAtoms.Scattering.Space3) (t T₁ T₂ : ℝ)
   (Ψ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ)
   (p p' : PhyslibColdAtoms.Scattering.Space3) (V : Set PhyslibColdAtoms.Scattering.Space3)
   (a₀ a₁ b₀ b₁ : ℝ) : ℝ
@@ -272,14 +273,14 @@ def PhyslibColdAtoms.Scattering.windowCHSH (M : PhyslibColdAtoms.Scattering.TwoM
 Definition:
 
 ```lean
-noncomputable def windowCHSH (W : Set Space3) (P₀ : Space3) (t : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' : Space3) (V : Set Space3)
+noncomputable def windowCHSH (W : Set Space3) (P₀ : Space3) (t T₁ T₂ : ℝ) (Ψ : Space3 → Space3 → ℂ) (p p' : Space3) (V : Set Space3)
     (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
-  bellS (fun φ₁ φ₂ => (∫ P in W, ∫ x in V, corr (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x)
+  bellS (fun φ₁ φ₂ => (∫ P in W, ∫ x in V, corr (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x)
       (fourState M t Ψ p p' P x))) /
-    ∫ P in W, ∫ x in V, (outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
-      outProb (pulses₁ M B P₀ p p' t φ₁ P x) (pulses₂ M B P₀ p p' t φ₂ P x) (fourState M t Ψ p p' P x) 1 1)) a₀ a₁ b₀ b₁
+    ∫ P in W, ∫ x in V, (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
+      outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 1)) a₀ a₁ b₀ b₁
 ```
 
 ### `PhyslibColdAtoms.Scattering.crossPoint`
@@ -508,23 +509,26 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_chsh_ge {L : PhyslibColdAtom
   {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
   (hF : Continuous F) (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume)
   (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) {W V : Set PhyslibColdAtoms.Scattering.Space3}
-  (hV : MeasurableSet V) {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ)
+  (hV : MeasurableSet V) {κ σ τ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ)
   {q : PhyslibColdAtoms.Scattering.Space3 → ℝ} (cq : Continuous q)
   (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
   (hq2 : MeasureTheory.IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W MeasureTheory.volume)
+  (t T₁ T₂ α : ℝ)
   (hq :
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
-      x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P)
-  (t α : ℝ)
+      x ∈ V →
+        (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x +
+            PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤
+          q P)
   (h0 :
     0 <
       ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
         PhyslibColdAtoms.Scattering.selWeight p p' V
           ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P))) :
   (2 * √2 *
-          ((1 + κ) *
+          ((1 + (κ + σ + κ * σ)) *
               (2 *
-                  (PhyslibQuantumMechanics.Bragg.ph α *
+                  (PhyslibQuantumMechanics.Bragg.ph (α + M.flightPhase T₁ T₂ P₀ p p') *
                       (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
                         ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
                           PhyslibColdAtoms.Scattering.selOverlap p p' V
@@ -532,7 +536,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_chsh_ge {L : PhyslibColdAtom
                 ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
                   PhyslibColdAtoms.Scattering.selWeight p p' V
                     ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P))) -
-            κ) -
+            (κ + σ + κ * σ)) -
         (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
             q P *
               PhyslibColdAtoms.Scattering.selWeight p p' V
@@ -546,7 +550,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_chsh_ge {L : PhyslibColdAtom
           ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
             PhyslibColdAtoms.Scattering.selWeight p p' V
               ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P))) ≤
-    PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t
+    PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
       (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) p p' V α
       (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -559,11 +563,12 @@ Hypotheses:
 - `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
 - `hV : MeasurableSet V`
 - `hκ : 0 < κ`
+- `hσ : 0 < σ`
 - `hτ : 0 < τ`
 - `cq : Continuous q`
 - `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
 - `hq2 : MeasureTheory.IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W MeasureTheory.volume`
-- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x + PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤ q P`
 - `h0 : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑(PhyslibColdAtoms.Scattering.LongTail.settled hR hD ⋯ t (F P))`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.eventually_window_chsh`
@@ -578,13 +583,16 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_window_chsh
   {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
   (hF : Continuous F) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   {W V : Set PhyslibColdAtoms.Scattering.Space3} (hV : MeasurableSet V)
-  (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume) {κ τ : ℝ} (hκ : 0 < κ)
-  (hτ : 0 < τ) {q : PhyslibColdAtoms.Scattering.Space3 → ℝ} (cq : Continuous q)
-  (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
-  (hq2 : MeasureTheory.IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W MeasureTheory.volume)
+  (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume) {κ σ τ : ℝ}
+  (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ) {q : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (cq : Continuous q) (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
+  (hq2 : MeasureTheory.IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W MeasureTheory.volume) {T₁ T₂ : ℝ}
   (hq :
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
-      x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P)
+      x ∈ V →
+        (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x +
+            PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤
+          q P)
   (h0 :
     0 <
       ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
@@ -594,7 +602,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_window_chsh
   (hS :
     S <
       (2 * √2 *
-            ((1 + κ) *
+            ((1 + (κ + σ + κ * σ)) *
                 (2 *
                     ‖∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
                         PhyslibColdAtoms.Scattering.selOverlap p p' V
@@ -603,7 +611,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_window_chsh
                   ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
                     PhyslibColdAtoms.Scattering.selWeight p p' V
                       ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) -
-              κ) -
+              (κ + σ + κ * σ)) -
           (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
               q P *
                 PhyslibColdAtoms.Scattering.selWeight p p' V
@@ -620,7 +628,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_window_chsh
   ∃ α,
     ∀ᶠ (t : ℝ) in Filter.atTop,
       S <
-        PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t
+        PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
           (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) p p' V α
           (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -633,13 +641,14 @@ Hypotheses:
 - `hV : MeasurableSet V`
 - `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
 - `hκ : 0 < κ`
+- `hσ : 0 < σ`
 - `hτ : 0 < τ`
 - `cq : Continuous q`
 - `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
 - `hq2 : MeasureTheory.IntegrableOn (fun P => q P * ‖F P‖ ^ 2) W MeasureTheory.volume`
-- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x ≤ q P`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), x ∈ V → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x + PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x) ≤ q P`
 - `h0 : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))`
-- `hS : S < (2 * √2 * ((1 + κ) * (2 * ‖∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selOverlap p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))‖ / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) - κ) - (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, q P * PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) - (4 + 16 / τ + 2 * √2) * ((PhyslibColdAtoms.Scattering.crossCount M W V p p' fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)))`
+- `hS : S < (2 * √2 * ((1 + (κ + σ + κ * σ)) * (2 * ‖∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selOverlap p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))‖ / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) - (κ + σ + κ * σ)) - (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, q P * PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) - (4 + 16 / τ + 2 * √2) * ((PhyslibColdAtoms.Scattering.crossCount M W V p p' fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))) / ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.selWeight p p' V ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)))`
 
 ## D. Small selections
 
@@ -757,20 +766,23 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
   {b : PhyslibColdAtoms.Scattering.Space3 → ℝ}
   (hb2 : MeasureTheory.Integrable (fun P => b P ^ 2) MeasureTheory.volume)
   (hφ : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P)
-  (P₀ : PhyslibColdAtoms.Scattering.Space3) (W : Set PhyslibColdAtoms.Scattering.Space3) {k κ τ : ℝ}
-  (hk : 0 < k) (hκ : 0 < κ) (hτ : 0 < τ) {n n' : ↑PhyslibColdAtoms.Scattering.Direction}
-  {q : PhyslibColdAtoms.Scattering.Space3 → ℝ} (cq : Continuous q)
-  (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
+  (P₀ : PhyslibColdAtoms.Scattering.Space3) (W : Set PhyslibColdAtoms.Scattering.Space3)
+  {k κ σ τ : ℝ} (hk : 0 < k) (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ)
+  {n n' : ↑PhyslibColdAtoms.Scattering.Direction} {q : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (cq : Continuous q) (q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P)
   (hq2 :
     MeasureTheory.IntegrableOn
       (fun P => q P * ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ^ 2) W
       MeasureTheory.volume)
   (hqb : MeasureTheory.IntegrableOn (fun P => q P * b P ^ 2) W MeasureTheory.volume) {r : ℝ}
-  (hr : 0 < r)
+  (hr : 0 < r) {T₁ T₂ : ℝ}
   (hq :
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
       ‖x‖ < r →
-        (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x ≤ q P)
+        (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x +
+            PhyslibColdAtoms.Scattering.turnPrice κ σ
+              (M.flightTurn T₁ T₂ P₀ (k • ↑n' - k • ↑n) P x) ≤
+          q P)
   (h0 :
     0 <
       PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W)
@@ -795,11 +807,11 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
       ∃ α,
         ∀ᶠ (t : ℝ) in Filter.atTop,
           (2 * √2 *
-                    (((1 + κ) *
+                    (((1 + (κ + σ + κ * σ)) *
                         PhyslibColdAtoms.Scattering.visibility (MeasureTheory.volume.restrict W)
                           (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
                           L.outMomenta (φ P) (k • ↑n')) -
-                      κ) -
+                      (κ + σ + κ * σ)) -
                   (∫ (P : PhyslibColdAtoms.Scattering.Space3) in W,
                       q P *
                         (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 + ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2)) /
@@ -812,7 +824,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
                       (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
                       L.outMomenta (φ P) (k • ↑n')) -
               δ <
-            PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t
+            PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
               (fun P =>
                 ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
                       (MeasureTheory.MemLp.toLp (φ P) ⋯)))
@@ -829,13 +841,14 @@ Hypotheses:
 - `hφ : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ≤ b P`
 - `hk : 0 < k`
 - `hκ : 0 < κ`
+- `hσ : 0 < σ`
 - `hτ : 0 < τ`
 - `cq : Continuous q`
 - `q0 : ∀ (P : PhyslibColdAtoms.Scattering.Space3), 0 ≤ q P`
 - `hq2 : MeasureTheory.IntegrableOn (fun P => q P * ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ ^ 2) W MeasureTheory.volume`
 - `hqb : MeasureTheory.IntegrableOn (fun P => q P * b P ^ 2) W MeasureTheory.volume`
 - `hr : 0 < r`
-- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x ≤ q P`
+- `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x + PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (k • ↑n' - k • ↑n) P x) ≤ q P`
 - `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W) (fun P => L.outMomenta (φ P) (k • ↑n)) fun P => L.outMomenta (φ P) (k • ↑n')`
 - `hZ : ∀ ζ > 0, ∃ r > 0, ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, ‖L.outMomenta (φ (P - (k • ↑n' - k • ↑n))) (PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n') + x)‖ ^ 2 + ‖L.outMomenta (φ (P + (k • ↑n' - k • ↑n))) (PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n) + x)‖ ^ 2 ≤ Z + ζ`
 - `hδ : 0 < δ`

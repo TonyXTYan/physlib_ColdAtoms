@@ -1,7 +1,7 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-3334 theorems and 693 definitions (with structures and instances) in
+3347 theorems and 696 definitions (with structures and instances) in
 190 files.
 
 **How to find something**
@@ -135,8 +135,8 @@ they are out of date.
 - [The number of atoms is the same at every time of a collision](PhyslibColdAtoms/Scattering/CountAtAllTimes.md): `PhyslibColdAtoms.Scattering.CountAtAllTimes`, 17 theorems, 2 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [The Bell test on a collision with every pair that the detectors see](PhyslibColdAtoms/Scattering/CrossedCollision.md): `PhyslibColdAtoms.Scattering.CrossedCollision`, 22 theorems, 7 definitions
-- [The Bell test on two Gaussian atoms with every pair that the detectors see](PhyslibColdAtoms/Scattering/CrossedGaussianBell.md): `PhyslibColdAtoms.Scattering.CrossedGaussianBell`, 11 theorems, 0 definitions
-- [Pairs in all four combinations of the selected momenta](PhyslibColdAtoms/Scattering/CrossedPairs.md): `PhyslibColdAtoms.Scattering.CrossedPairs`, 8 theorems, 1 definition
+- [The Bell test on two Gaussian atoms with every pair that the detectors see](PhyslibColdAtoms/Scattering/CrossedGaussianBell.md): `PhyslibColdAtoms.Scattering.CrossedGaussianBell`, 14 theorems, 0 definitions
+- [Pairs in all four combinations of the selected momenta](PhyslibColdAtoms/Scattering/CrossedPairs.md): `PhyslibColdAtoms.Scattering.CrossedPairs`, 8 theorems, 2 definitions
 - [How many crossed pairs two Gaussian atoms make](PhyslibColdAtoms/Scattering/CrossedShare.md): `PhyslibColdAtoms.Scattering.CrossedShare`, 11 theorems, 0 definitions
 - [How far a detuned Bragg pulse is from the ideal one](PhyslibColdAtoms/Scattering/DetunedPulses.md): `PhyslibColdAtoms.Scattering.DetunedPulses`, 22 theorems, 5 definitions
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
@@ -185,7 +185,7 @@ they are out of date.
 - [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
 - [The plane wave in partial waves](PhyslibColdAtoms/Scattering/PlaneWave.md): `PhyslibColdAtoms.Scattering.PlaneWave`, 16 theorems, 3 definitions
 - [Polar coordinates, first over the distance](PhyslibColdAtoms/Scattering/PolarFirst.md): `PhyslibColdAtoms.Scattering.PolarFirst`, 1 theorem, 0 definitions
-- [Two colliding atoms and real Bragg pulses](PhyslibColdAtoms/Scattering/PulsedCollision.md): `PhyslibColdAtoms.Scattering.PulsedCollision`, 19 theorems, 14 definitions
+- [Two colliding atoms and real Bragg pulses](PhyslibColdAtoms/Scattering/PulsedCollision.md): `PhyslibColdAtoms.Scattering.PulsedCollision`, 29 theorems, 16 definitions
 - [The Bell test on two Gaussian atoms with real Bragg pulses](PhyslibColdAtoms/Scattering/PulsedGaussianBell.md): `PhyslibColdAtoms.Scattering.PulsedGaussianBell`, 8 theorems, 2 definitions
 - [A Bell test in which every pulse is a real one](PhyslibColdAtoms/Scattering/PulsedPair.md): `PhyslibColdAtoms.Scattering.PulsedPair`, 21 theorems, 4 definitions
 - [One partial wave of a packet keeps its atoms at all times](PhyslibColdAtoms/Scattering/RadialCount.md): `PhyslibColdAtoms.Scattering.RadialCount`, 11 theorems, 1 definition

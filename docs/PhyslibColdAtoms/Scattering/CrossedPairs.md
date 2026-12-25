@@ -13,11 +13,13 @@ hit the detectors too, so they count.
 * `corr_fourPair` : the correlation of all four amplitudes, for any two pulses.
 * `abs_corr_four_sub_le` : what the crossed pairs change in it. **Without a bias of the pulses the two kinds of pairs don't interfere.**
 * `chsh_four_ge` : the same for the CHSH sum.
-* `bias_atomPulses_le`, `four_point_ge` : **the CHSH sum of one momentum of the atoms with real pulses**.
+* `bias_atomPulses_le`, `turnPrice`, `four_point_ge` : **the CHSH sum of one momentum of the atoms with real pulses**, also with two
+  delays of the splitting pulses.
 
 ## Hypotheses
 
-Those of `PulsedCollision`, without the one that the pair is found only in `(p, -p)` and `(p', -p')`.
+Those of `PulsedCollision`, without the ones that the pair is found only in `(p, -p)` and `(p', -p')` and that the times of flight
+before and after the mirror pulse are equal.
 
 ## A. The correlation of four amplitudes
 
@@ -180,36 +182,52 @@ Hypotheses:
 - `h₀ : ‖d₀‖ = 1`
 - `h₁ : ‖d₁‖ = 1`
 
+### `PhyslibColdAtoms.Scattering.turnPrice`
+
+What a turn of the phase by `θ` costs a pair, for the share `σ` of it that goes to the contrast.
+
+```lean
+def PhyslibColdAtoms.Scattering.turnPrice (κ σ θ : ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def turnPrice (κ σ θ : ℝ) : ℝ := Real.sqrt 2 * (1 + κ) * (1 + 1 / σ) * θ ^ 2
+```
+
 ### `PhyslibColdAtoms.Scattering.four_point_ge`
 
 **One momentum of the atoms**: the CHSH sum with real pulses and all four combinations of momenta. The factor `1 + τ` on the price
-of the pulses pays for the interference with the crossed pairs.
+of the pulses pays for the interference with the crossed pairs. The splitting pulses come `T₁` and `T₂` too late, and `σ` shares the turn of
+the phase between the contrast and `turnPrice`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.four_point_ge (M : PhyslibColdAtoms.Scattering.TwoMasses)
   (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t : ℝ) {κ τ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ) (P x : PhyslibColdAtoms.Scattering.Space3)
-  (u v v' w : ℂ) (α : ℝ) :
+  (t T₁ T₂ : ℝ) {κ σ τ : ℝ} (hκ : 0 < κ) (hσ : 0 < σ) (hτ : 0 < τ)
+  (P x : PhyslibColdAtoms.Scattering.Space3) (u v v' w : ℂ) (α : ℝ) :
   2 * √2 *
-          ((1 + κ) *
+          ((1 + (κ + σ + κ * σ)) *
               (2 *
-                (PhyslibQuantumMechanics.Bragg.ph α *
+                (PhyslibQuantumMechanics.Bragg.ph (α + M.flightPhase T₁ T₂ P₀ p p') *
                     (PhyslibQuantumMechanics.Bragg.ph (-(2 * (B.phase₁ + B.phase₂))) *
                       ((starRingEnd ℂ)
                           ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p + x‖) *
                             u) *
                         ((starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase M.c t ‖p' + x‖) *
                           w)))).re) -
-            κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
-        (1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x *
+            (κ + σ + κ * σ) * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
+        ((1 + τ) * PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (p' - p) P x +
+            PhyslibColdAtoms.Scattering.turnPrice κ σ (M.flightTurn T₁ T₂ P₀ (p' - p) P x)) *
           (‖u‖ ^ 2 + ‖w‖ ^ 2) -
       (4 + 16 / τ) * (‖v‖ ^ 2 + ‖v'‖ ^ 2) ≤
     PhyslibQuantumMechanics.Bell.bellS
       (fun φ₁ φ₂ =>
         PhyslibQuantumMechanics.Bell.corr
           (PhyslibQuantumMechanics.Bell.outProb
-            (PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ₁ P x)
-            (PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ₂ P x)
+            (PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' (t + T₁) φ₁ P x)
+            (PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' (t + T₂) φ₂ P x)
             (PhyslibColdAtoms.Scattering.fourPair u v v' w)))
       α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -217,4 +235,5 @@ theorem PhyslibColdAtoms.Scattering.four_point_ge (M : PhyslibColdAtoms.Scatteri
 Hypotheses:
 
 - `hκ : 0 < κ`
+- `hσ : 0 < σ`
 - `hτ : 0 < τ`
