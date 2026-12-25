@@ -17,8 +17,8 @@ short distance, with total strength `∫ V ψ₀ d³x`. This file proves that th
 meaning; the same number is then the flux of `∇ψ₀` through any sphere outside the range.
 
 What is **not** proved here: that a gas of many atoms with potential `V` may be described by the contact
-term. For repulsion, `DiluteGas.BoxLimit` proves it for the lowest energy of `N` atoms in a large box, and
-`DiluteGas.GasEnergy` proves the bound from below for a dilute gas. For a gas in a trap the step stays a
+term. For repulsion, `DiluteGas.GasLimit` proves it for the lowest energy of a uniform dilute gas, and
+`DiluteGas.BoxLimit` for a fixed number of atoms in a large box. For a gas in a trap the step stays a
 hypothesis of the Gross-Pitaevskii and Bogoliubov files.
 
 ## Key results

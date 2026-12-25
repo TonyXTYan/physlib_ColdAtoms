@@ -19,9 +19,8 @@ where the error is small when the density is small. The error does not grow with
 This is the lower half of the theorem of Lieb and Yngvason (1998) on the energy of the dilute Bose gas. It
 holds for every wave of the `N` atoms, with or without symmetry under exchange.
 
-The other half, a wave of a large gas that comes this close to `(g/2)ρN`, is proved here only for a fixed
-number of atoms in a large box (`tendsto_boxGround`). For a gas at a fixed density it is not in this
-library.
+The other half, a wave of a large gas that comes this close to `(g/2)ρN`, is in `GasTrial`, and both are
+joined in `GasLimit`.
 
 ## Key results
 
