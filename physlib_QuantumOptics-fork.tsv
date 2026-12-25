@@ -1,0 +1,15 @@
+name	kind	module
+Braket.instFunLikeKet	instance	QuantumInfo.States.Pure.Braket
+Ket	structure	QuantumInfo.States.Pure.Braket
+MState	structure	QuantumInfo.States.Mixed.MState
+MState.IsSeparable	def	QuantumInfo.States.Mixed.MState
+MState.m	def	QuantumInfo.States.Mixed.MState
+MState.pure	def	QuantumInfo.States.Mixed.MState
+MState.pure_apply	theorem	QuantumInfo.States.Mixed.MState
+MState.pure_iff_purity_one	theorem	QuantumInfo.States.Mixed.MState
+MState.pure_separable_iff_traceLeft_pure	theorem	QuantumInfo.States.Mixed.MState
+MState.purity	def	QuantumInfo.States.Mixed.MState
+MState.tr'	theorem	QuantumInfo.States.Mixed.MState
+MState.traceLeft	def	QuantumInfo.States.Mixed.MState
+MState.traceRight	def	QuantumInfo.States.Mixed.MState
+Prob	def	QuantumInfo.ClassicalInfo.Prob
