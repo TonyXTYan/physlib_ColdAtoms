@@ -12,6 +12,9 @@ At low energy and for small selections `S` comes as close to `2√2` as one like
 
 ## Key results
 
+* `tendsto_echoCHSH`, `echo_chsh`, `echo_chsh_small` : `S` settles for any wave whose momenta settle.
+* `LongTail.norm_scatteredMomenta_sub_le` : the scattered atoms are spread nearly evenly over the directions if `f`
+  hardly changes.
 * `LongTail.collisionBranch` : the momentum amplitude in one selection, at the time of the last pulse.
 * `LongTail.tendsto_collision_bellS` : **`S` settles**, for any selection that holds some of the atoms, and any
   four laser phases.
@@ -27,7 +30,7 @@ themselves. The selection holds some of the atoms: its weight in `outMomenta` is
 ideal, act long after the collision, and couple only `p + x` and `p' + x`. The two atoms get opposite momenta
 from them, so the total momentum drops out if the wave is a product `g(P) φ(K)` (`visibility_total`); a wave in
 which the total and the relative momentum are correlated is not covered. A real test needs two different
-directions, and selections so small that they do not meet. The low-energy
+directions, and selections so small that they do not meet. `GaussianBell` allows atoms of the beam in the two directions. The low-energy
 statement needs the conditions of `SixTail`, a scattering length that is finite and not zero, and a beam whose
 amplitudes do not cancel in the sum over its directions.
 
@@ -49,6 +52,35 @@ theorem PhyslibColdAtoms.Scattering.aestronglyMeasurable_energyPhase (c t : ℝ)
   MeasureTheory.AEStronglyMeasurable (fun x => PhyslibColdAtoms.Scattering.energyPhase c t ‖p + x‖)
     ν
 ```
+
+### `PhyslibColdAtoms.Scattering.IsPacket.memLp_two`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.IsPacket.memLp_two {k₁ k₂ : ℝ}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) :
+  MeasureTheory.MemLp φ 2 MeasureTheory.volume
+```
+
+Hypotheses:
+
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+
+### `PhyslibColdAtoms.Scattering.directionCHSH_eq`
+
+The value for two directions, from the contrast.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.directionCHSH_eq {F : ↑PhyslibColdAtoms.Scattering.Direction → ℂ}
+  {n n' : ↑PhyslibColdAtoms.Scattering.Direction} (h0 : F n ≠ 0 ∨ F n' ≠ 0) :
+  PhyslibColdAtoms.Scattering.directionCHSH F n n' =
+    2 * √2 *
+      PhyslibColdAtoms.Scattering.visibility (MeasureTheory.Measure.dirac ()) (fun x => F n)
+        fun x => F n'
+```
+
+Hypotheses:
+
+- `h0 : F n ≠ 0 ∨ F n' ≠ 0`
 
 ### `PhyslibColdAtoms.Scattering.echoBranch`
 
@@ -87,6 +119,159 @@ theorem PhyslibColdAtoms.Scattering.echo_facts {c t : ℝ}
         (fun x => (starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase c t ‖p + x‖) * M (p + x))
         fun x => (starRingEnd ℂ) (PhyslibColdAtoms.Scattering.energyPhase c t ‖p' + x‖) * M (p' + x)
 ```
+
+### `PhyslibColdAtoms.Scattering.echoCHSH`
+
+**The CHSH value** of the pairs in the selections `p + B` and `p' + B` of a wave `Ψ`, after a mirror pulse and
+the same time of flight again.
+
+```lean
+def PhyslibColdAtoms.Scattering.echoCHSH (c t : ℝ) (Ψ : PhyslibColdAtoms.Scattering.Space3 → ℂ)
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (B : Set PhyslibColdAtoms.Scattering.Space3)
+  (a₀ a₁ b₀ b₁ : ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def echoCHSH (c t : ℝ) (Ψ : Space3 → ℂ) (p p' : Space3) (B : Set Space3) (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
+  bellS (fun φA φB => packetCorr (volume.restrict B) (fun _ => splitter φA) (fun _ => splitter φB)
+    (echoBranch c t (momenta Ψ) p p') (echoBranch c t (momenta Ψ) p' p)) a₀ a₁ b₀ b₁
+```
+
+### `PhyslibColdAtoms.Scattering.tendsto_echoCHSH`
+
+**`S` settles** for any wave whose momenta settle to `θ`, up to the phases of the free flight.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.tendsto_echoCHSH {c : ℝ}
+  {Ψ : ℝ → PhyslibColdAtoms.Scattering.Space3 → ℂ} {θ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume)
+  (mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume)
+  (hlim :
+    Filter.Tendsto
+      (fun t =>
+        ∫ (K : PhyslibColdAtoms.Scattering.Space3),
+          ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K -
+                PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^
+            2)
+      Filter.atTop (nhds 0))
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (B : Set PhyslibColdAtoms.Scattering.Space3)
+  (h0 :
+    0 <
+      PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict B)
+        (fun x => θ (p + x)) fun x => θ (p' + x))
+  (a₀ a₁ b₀ b₁ : ℝ) :
+  Filter.Tendsto (fun t => PhyslibColdAtoms.Scattering.echoCHSH c t (Ψ t) p p' B a₀ a₁ b₀ b₁)
+    Filter.atTop
+    (nhds
+      (PhyslibQuantumMechanics.Bell.bellS
+        (fun φA φB =>
+          PhyslibColdAtoms.Scattering.packetCorr (MeasureTheory.volume.restrict B)
+            (fun x => PhyslibQuantumMechanics.Bragg.splitter φA)
+            (fun x => PhyslibQuantumMechanics.Bragg.splitter φB) (fun x => θ (p + x)) fun x =>
+            θ (p' + x))
+        a₀ a₁ b₀ b₁))
+```
+
+Hypotheses:
+
+- `mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume`
+- `mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume`
+- `hlim : Filter.Tendsto (fun t => ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K - PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^ 2) Filter.atTop (nhds 0)`
+- `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict B) (fun x => θ (p + x)) fun x => θ (p' + x)`
+
+### `PhyslibColdAtoms.Scattering.echo_chsh`
+
+**The best value of `S`** is `2√2` times the contrast of `θ`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.echo_chsh {c : ℝ} {Ψ : ℝ → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  {θ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume)
+  (mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume)
+  (hlim :
+    Filter.Tendsto
+      (fun t =>
+        ∫ (K : PhyslibColdAtoms.Scattering.Space3),
+          ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K -
+                PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^
+            2)
+      Filter.atTop (nhds 0))
+  (p p' : PhyslibColdAtoms.Scattering.Space3) (B : Set PhyslibColdAtoms.Scattering.Space3) {α : ℝ}
+  (hα :
+    α =
+      PhyslibColdAtoms.Scattering.branchPhase (MeasureTheory.volume.restrict B) (fun x => θ (p + x))
+        fun x => θ (p' + x))
+  (h0 :
+    0 <
+      PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict B)
+        (fun x => θ (p + x)) fun x => θ (p' + x)) :
+  Filter.Tendsto
+    (fun t =>
+      PhyslibColdAtoms.Scattering.echoCHSH c t (Ψ t) p p' B α (α + Real.pi / 2) (3 * Real.pi / 4)
+        (5 * Real.pi / 4))
+    Filter.atTop
+    (nhds
+      (2 * √2 *
+        PhyslibColdAtoms.Scattering.visibility (MeasureTheory.volume.restrict B)
+          (fun x => θ (p + x)) fun x => θ (p' + x)))
+```
+
+Hypotheses:
+
+- `mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume`
+- `mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume`
+- `hlim : Filter.Tendsto (fun t => ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K - PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^ 2) Filter.atTop (nhds 0)`
+- `hα : α = PhyslibColdAtoms.Scattering.branchPhase (MeasureTheory.volume.restrict B) (fun x => θ (p + x)) fun x => θ (p' + x)`
+- `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict B) (fun x => θ (p + x)) fun x => θ (p' + x)`
+
+### `PhyslibColdAtoms.Scattering.echo_chsh_small`
+
+**Small selections** about two momenta near which `θ` is continuous: `S` comes as close as one likes to the
+value of these two sharp momenta.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.echo_chsh_small {c : ℝ} {Ψ : ℝ → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  {θ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume)
+  (mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume)
+  (hlim :
+    Filter.Tendsto
+      (fun t =>
+        ∫ (K : PhyslibColdAtoms.Scattering.Space3),
+          ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K -
+                PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^
+            2)
+      Filter.atTop (nhds 0))
+  {p p' : PhyslibColdAtoms.Scattering.Space3} {θ' : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (cθ : Continuous θ') {r : ℝ} (hr : 0 < r)
+  (hp : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p + x) = θ' (p + x))
+  (hp' : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p' + x) = θ' (p' + x))
+  (hne : θ p ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  ∃ η₀ > 0,
+    ∀ η ∈ Set.Ioo 0 η₀,
+      ∃ α,
+        ∀ᶠ (t : ℝ) in Filter.atTop,
+          (2 * √2 *
+                PhyslibColdAtoms.Scattering.visibility (MeasureTheory.Measure.dirac ())
+                  (fun x => θ p) fun x => θ p') -
+              δ <
+            PhyslibColdAtoms.Scattering.echoCHSH c t (Ψ t) p p' (Metric.ball 0 η) α
+              (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
+```
+
+Hypotheses:
+
+- `mΨ : ∀ (t : ℝ), MeasureTheory.MemLp (Ψ t) 2 MeasureTheory.volume`
+- `mθ : MeasureTheory.MemLp θ 2 MeasureTheory.volume`
+- `hlim : Filter.Tendsto (fun t => ∫ (K : PhyslibColdAtoms.Scattering.Space3), ‖PhyslibColdAtoms.Scattering.momenta (Ψ t) K - PhyslibColdAtoms.Scattering.energyPhase c t ‖K‖ * θ K‖ ^ 2) Filter.atTop (nhds 0)`
+- `cθ : Continuous θ'`
+- `hr : 0 < r`
+- `hp : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p + x) = θ' (p + x)`
+- `hp' : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p' + x) = θ' (p' + x)`
+- `hne : θ p ≠ 0`
+- `hδ : 0 < δ`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.collisionBranch`
 
@@ -227,6 +412,72 @@ Hypotheses:
 - `hn' : φ (k • ↑n') = 0`
 - `h0 : L.scatteredMomenta φ (k • ↑n) ≠ 0`
 - `hδ : 0 < δ`
+
+### `PhyslibColdAtoms.Scattering.evenShare`
+
+The scattered atoms of an s-wave amplitude `f₀`: `(ik/2π) f₀ ∫ φ(ke) dΩ(e)`, the same in every direction.
+
+```lean
+def PhyslibColdAtoms.Scattering.evenShare (f₀ : ℂ) (φ : PhyslibColdAtoms.Scattering.Space3 → ℂ)
+  (k : ℝ) : ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def _root_.PhyslibColdAtoms.Scattering.evenShare (f₀ : ℂ) (φ : Space3 → ℂ) (k : ℝ) : ℂ :=
+  Complex.I / (2 * Real.pi * k) * (f₀ * ((k ^ 2 : ℝ) * ∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle))
+```
+
+### `PhyslibColdAtoms.Scattering.norm_evenShare`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.norm_evenShare (f₀ : ℂ) (φ : PhyslibColdAtoms.Scattering.Space3 → ℂ)
+  {k : ℝ} (hk : 0 < k) :
+  ‖PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖ =
+    k / (2 * Real.pi) *
+      (‖f₀‖ *
+        ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+            φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖)
+```
+
+Hypotheses:
+
+- `hk : 0 < k`
+
+### `PhyslibColdAtoms.Scattering.LongTail.norm_scatteredMomenta_sub_le`
+
+**The scattered atoms are spread nearly evenly** if the amplitude hardly changes over the packet and the
+directions, `|f - f₀| ≤ ρ|f₀|`, and the beam does not cancel in the sum over its directions.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.norm_scatteredMomenta_sub_le
+  {L : PhyslibColdAtoms.Scattering.LongTail} {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  {D R k₁ k₂ : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) {k A ρ : ℝ} {f₀ : ℂ} (hk : k ∈ Set.Icc k₁ k₂)
+  (hρ : 0 ≤ ρ)
+  (hf :
+    ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ ρ * ‖f₀‖)
+  (hA :
+    ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+        ‖φ (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤
+      A *
+        ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+            φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖)
+  (n : ↑PhyslibColdAtoms.Scattering.Direction) :
+  ‖L.scatteredMomenta φ (k • ↑n) - PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖ ≤
+    A * ρ * ‖PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `hk : k ∈ Set.Icc k₁ k₂`
+- `hρ : 0 ≤ ρ`
+- `hf : ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ ρ * ‖f₀‖`
+- `hA : ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction), ‖φ (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤ A * ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction), φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.chsh_scatteredMomenta_ge`
 
