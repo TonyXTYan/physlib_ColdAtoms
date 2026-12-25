@@ -9,7 +9,25 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
-# scratch
+# The energy of two atoms on test functions beyond the core
+
+## Overview
+
+The wave functions of the relative motion are the square-integrable functions beyond the hard core. On smooth
+functions that are zero except on a bounded region beyond the core, the energy is `∫ |∇ζ|² + U |ζ|²`. Lifted by a
+constant it is at least `∫ |ζ|²`, and these functions come close to every wave function. So the energy fits
+`EnergySpace`.
+
+## Key results
+
+* `testFunctions`, `Waves` : the smooth functions beyond the core, and the wave functions.
+* `integral_conj_laplacian` : integration by parts, `∫ f* Δg = -∫ ∇f* · ∇g`.
+* `dense_test` : test functions come close to every wave function.
+* `LongTail.energyOn` : **the energy of the two atoms**.
+
+## Hypotheses
+
+The potential is bounded beyond the core and depends on the distance alone.
 -/
 
 namespace PhyslibColdAtoms.Scattering

@@ -5,7 +5,28 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import PhyslibColdAtoms.Scattering.SpaceEnergy
 
 /-!
-# scratch
+# Every start of a collision has exactly one solution
+
+## Overview
+
+`IsMeanFlight` says what a solution `Φ(t)` of the equation of motion `i ∂Φ/∂t = c (-Δ + U) Φ` is for a wave function
+that is only square integrable. It is continuous in time in the mean square, the equation holds on average over smooth
+functions beyond the core, and the mean over any stretch of time vanishes at the core: it is a limit of smooth
+functions that are zero near the core, together with their slopes. For every potential with a hard core and a tail,
+every start has exactly one solution.
+
+## Key results
+
+* `VanishesAtCore` : a wave function that vanishes at the core in the mean.
+* `LongTail.IsMeanFlight` : a solution in the mean square.
+* `LongTail.existsUnique_meanFlight` : **every start has exactly one solution**.
+* `LongTail.exists_flow` : the solutions form a unitary flow: linear in the start, no atoms are lost, and times add up.
+
+## Hypotheses
+
+The potential is bounded beyond the core and depends on the distance alone. The solution is one in the mean square:
+that it is continuous in space for a given start is not shown. `FlightsInFlow` compares it with the solutions that
+are known point by point.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -123,20 +144,28 @@ lemma exists_real_parts {c : ℝ} (ζ : testFunctions c) : ∃ (a b : Space3 →
   show (ζ : Space3 → ℂ) x = ((((ζ : Space3 → ℂ) x).re : ℝ) : ℂ) + Complex.I * ((((ζ : Space3 → ℂ) x).im : ℝ) : ℂ)
   rw [mul_comm]; exact (Complex.re_add_im _).symm
 
+/-- The equation on average over real functions gives the one over complex functions. -/
+lemma equation_of_real {Φ : ℝ → Waves L.core} {t : ℝ}
+    (h : ∀ ζ, IsTestInSpace L.core ζ → HasDerivAt (fun t => ∫ x, ζ x • Φ t x ∂(beyondCore L.core))
+      (-(Complex.I * c) * ∫ x, (L.U ‖x‖ * ζ x - (Δ ζ) x) • Φ t x ∂(beyondCore L.core)) t) (z : testFunctions L.core) :
+    HasDerivAt (fun t => ⟪L.energyOn.ι z, Φ t⟫_ℂ)
+      (-(Complex.I * c) * ⟪L.energyOn.T z - ((L.bound + 1 : ℝ) : ℂ) • L.energyOn.ι z, Φ t⟫_ℂ) t := by
+  have h1 : ∀ ζ (hζ : IsTestInSpace L.core ζ), HasDerivAt (fun t => ⟪L.energyOn.ι (realTest hζ), Φ t⟫_ℂ)
+      (-(Complex.I * c) * ⟪L.energyOn.T (realTest hζ) - ((L.bound + 1 : ℝ) : ℂ) • L.energyOn.ι (realTest hζ), Φ t⟫_ℂ) t :=
+    fun ζ hζ => by
+      simp only [inner_realTest hζ, inner_energy_realTest hζ]; exact h ζ hζ
+  obtain ⟨a, b, ha, hb, rfl⟩ := exists_real_parts z
+  convert (h1 a ha).add ((h1 b hb).const_mul (-Complex.I)) using 1
+  · funext t
+    simp only [map_add, map_smul, inner_add_left, inner_smul_left, Complex.conj_I, Pi.add_apply]
+  · simp only [map_add, map_smul, inner_add_left, inner_sub_left, inner_smul_left, Complex.conj_I, smul_add]; ring
+
 /-- A solution in the mean square is a motion with the energy of the two atoms. -/
 theorem isMeanFlight_iff {Φ : ℝ → Waves L.core} : L.IsMeanFlight c Φ ↔ L.energyOn.IsMotion (L.bound + 1) c Φ := by
   constructor
   · intro h
-    refine ⟨h.continuous, fun z t => ?_, fun a b => (isLimit_iff_vanishes _).2 (h.core a b)⟩
-    have h1 : ∀ ζ (hζ : IsTestInSpace L.core ζ), HasDerivAt (fun t => ⟪L.energyOn.ι (realTest hζ), Φ t⟫_ℂ)
-        (-(Complex.I * c) * ⟪L.energyOn.T (realTest hζ) - ((L.bound + 1 : ℝ) : ℂ) • L.energyOn.ι (realTest hζ), Φ t⟫_ℂ) t :=
-      fun ζ hζ => by
-        simp only [inner_realTest hζ, inner_energy_realTest hζ]; exact h.equation ζ hζ t
-    obtain ⟨a, b, ha, hb, rfl⟩ := exists_real_parts z
-    convert (h1 a ha).add ((h1 b hb).const_mul (-Complex.I)) using 1
-    · funext t
-      simp only [map_add, map_smul, inner_add_left, inner_smul_left, Complex.conj_I, Pi.add_apply]
-    · simp only [map_add, map_smul, inner_add_left, inner_sub_left, inner_smul_left, Complex.conj_I, smul_add]; ring
+    exact ⟨h.continuous, fun z t => equation_of_real (fun ζ hζ => h.equation ζ hζ t) z,
+      fun a b => (isLimit_iff_vanishes _).2 (h.core a b)⟩
   · intro h
     refine ⟨h.continuous, fun ζ hζ t => ?_, fun a b => (isLimit_iff_vanishes _).1 (h.average a b)⟩
     have h1 := h.equation (realTest hζ) t

@@ -10,7 +10,22 @@ import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# scratch
+# A unitary flow from the inverse of its generator
+
+## Overview
+
+Let `R` be a bounded self-adjoint operator whose values come close to every vector. The function `x e^{-it/x}` is
+continuous, also at zero, so `R e^{-it/R}` is defined by the continuous functional calculus. It keeps the norm of
+`R x`, so there is a map `U t` with `U t (R x) = R e^{-it/R} x`. These maps are the flow in time with the generator
+`1/R`.
+
+## Key results
+
+* `damped`, `smoothed` : `x e^{-it/x}` and `R e^{-it/R}`.
+* `norm_smoothed` : `‖R e^{-it/R} x‖ = ‖R x‖`.
+* `hasDerivAt_smoothed` : the slope of `R² e^{-it/R} x` in time is `-i R e^{-it/R} x`.
+* `exists_flow` : **the flow**: linear, keeps the norm, adds up in time, continuous in time, and
+  `i ∂(R U)/∂t = U`.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -123,9 +138,6 @@ lemma smoothed_comp (hR : IsSelfAdjoint R) (s t : ℝ) (x : H) : smoothed R s (s
 
 lemma smoothed_apply_comm (t : ℝ) (x : H) (hR : IsSelfAdjoint R) : smoothed R t (R x) = R (smoothed R t x) := by
   have h : smoothed R t * R = R * smoothed R t := by
-    conv_lhs => rw [← eq_cfc_re hR]
-    conv_rhs => rw [← eq_cfc_re hR]
-    rw [eq_cfc_re hR]
     have := cfc_commute_cfc (damped t) (fun z : ℂ => (z.re : ℂ)) R
     rw [eq_cfc_re hR] at this
     exact this

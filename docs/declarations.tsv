@@ -2148,6 +2148,37 @@ PhyslibColdAtoms.Scattering.LongTail.continuousOn_far	theorem	docs/PhyslibColdAt
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_farFactor	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_partialAmplitude	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	**The amplitude of each partial wave is a continuous function of the energy.**
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_scatteredPart_energy	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	
+PhyslibColdAtoms.Scattering.EnergyOn	structure	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	An energy on a set of nice functions `D`, which `ι` puts into the space `H`: `T` is symmetric and at least `1`.
+PhyslibColdAtoms.Scattering.EnergyOn.energy	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The energy of a nice function.
+PhyslibColdAtoms.Scattering.EnergyOn.IsLimit	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	Limits of nice functions in the energy norm.
+PhyslibColdAtoms.Scattering.EnergyOn.Space	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The nice functions with the energy norm.
+PhyslibColdAtoms.Scattering.EnergyOn.instAddCommGroupSpace	instance	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.instModuleComplexSpace	instance	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.toH	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	`ι` and `T` on the nice functions with the energy norm.
+PhyslibColdAtoms.Scattering.EnergyOn.act	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	`T` on the nice functions with the energy norm.
+PhyslibColdAtoms.Scattering.EnergyOn.act_symm	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.act_ge_one	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.toH_injective	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.core	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The inner product from the energy.
+PhyslibColdAtoms.Scattering.EnergyOn.instNormedAddCommGroupSpace	instance	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.instInnerProductSpaceComplexSpace	instance	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.inner_def	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.energy_eq	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.incl	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The nice functions with the energy norm, put into `H`.
+PhyslibColdAtoms.Scattering.EnergyOn.incl_apply	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.incl'	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The completed energy space, put into `H`.
+PhyslibColdAtoms.Scattering.EnergyOn.incl'_coe	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.resolvent	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	**The inverse of the energy operator**, on all of `H`.
+PhyslibColdAtoms.Scattering.EnergyOn.adjoint_act	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The adjoint of the inclusion inverts `T`.
+PhyslibColdAtoms.Scattering.EnergyOn.resolvent_act	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.resolvent_T	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.resolvent_symm	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.isSelfAdjoint_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.denseRange_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.resolvent_injective	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.isLimit_iff	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	A limit of nice functions in the energy norm comes from the completed energy space.
+PhyslibColdAtoms.Scattering.EnergyOn.isLimit_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.eq_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	**The equation `T X = g` on average has one solution among the limits**, the one of the resolvent.
 PhyslibColdAtoms.Scattering.hardSphere	def	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	Two hard spheres that touch at distance `R`: only a core.
 PhyslibColdAtoms.Scattering.hardSphere_U	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	
 PhyslibColdAtoms.Scattering.hardSphere_bound	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	
@@ -2172,6 +2203,25 @@ PhyslibColdAtoms.Scattering.tendsto_well_above	theorem	docs/PhyslibColdAtoms/Sca
 PhyslibColdAtoms.Scattering.barrier_wave	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	Inside a square barrier of height `ħ²κ²/m` the zero-energy wave is `sinh(κr)/κ`.
 PhyslibColdAtoms.Scattering.barrier_scatteringLength	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	**Scattering length of a square barrier** of height `ħ²κ²/m`: `a = R - tanh(κR)/κ`.
 PhyslibColdAtoms.Scattering.tendsto_barrier	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	A high barrier is a hard sphere: `R - 1/κ ≤ a ≤ R`, so `a → R` as `κ → ∞`.
+PhyslibColdAtoms.Scattering.LongTail.probe	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	The test function `τ(r)/r P_l` about the axis `m`.
+PhyslibColdAtoms.Scattering.LongTail.filled	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A wave function, zero in the core.
+PhyslibColdAtoms.Scattering.LongTail.measurable_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.memLp_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.integral_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.integrable_smul_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.inner_shape	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	An average over a shape is an average of the partial wave.
+PhyslibColdAtoms.Scattering.LongTail.memLp_partOf	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.partOf_equation	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	The equation without a source, for one partial wave.
+PhyslibColdAtoms.Scattering.LongTail.SmallNearCore	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A wave function whose partial waves are small near the core, on average.
+PhyslibColdAtoms.Scattering.LongTail.SmallNearCore.sub	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.norm_integral_test_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	An average of something small is small.
+PhyslibColdAtoms.Scattering.LongTail.smallNearCore_of_vanishes	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A wave function that vanishes at the core in the mean is small near it.
+PhyslibColdAtoms.Scattering.LongTail.abs_le_of_averages	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A continuous function whose averages are small is small.
+PhyslibColdAtoms.Scattering.LongTail.eq_zero_of_smallNearCore	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**Only zero solves the equation without a source**, among the wave functions that are small near the core.
+PhyslibColdAtoms.Scattering.LongTail.IsFlight.memLp	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
+PhyslibColdAtoms.Scattering.LongTail.IsFlight.isMeanFlight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**Every solution known point by point is one in the mean square.**
+PhyslibColdAtoms.Scattering.LongTail.IsFlight.ae_eq_meanFlight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**A solution is where the flow takes its start.**
+PhyslibColdAtoms.Scattering.LongTail.isMeanFlight_flight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**The colliding packets are part of the flow**, for every square-integrable amplitude.
 PhyslibColdAtoms.Scattering.freeMix	def	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	The free wave `A ŝ_l + B ĉ_l`.
 PhyslibColdAtoms.Scattering.freeMix'	def	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	Its slope.
 PhyslibColdAtoms.Scattering.hasDerivAt_freeMix	theorem	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	
@@ -2593,6 +2643,23 @@ PhyslibColdAtoms.Scattering.ShortRange.massScale	def	docs/PhyslibColdAtoms/Scatt
 PhyslibColdAtoms.Scattering.ShortRange.speciesPotential_massScale	theorem	docs/PhyslibColdAtoms/Scattering/MassScaling.md	PhyslibColdAtoms/Scattering/MassScaling.lean	**It is the same potential energy**: `S` for the atoms `m₁`, `m₂` and its rescaled version for the atoms `m₃`, `m₄` have the same `V(r)`.
 PhyslibColdAtoms.Scattering.ShortRange.scatteringLength_massScale_mono	theorem	docs/PhyslibColdAtoms/Scattering/MassScaling.md	PhyslibColdAtoms/Scattering/MassScaling.lean	**For a repulsive potential the scattering length grows with the reduced mass.**
 PhyslibColdAtoms.Scattering.hardSphere_massScale	theorem	docs/PhyslibColdAtoms/Scattering/MassScaling.md	PhyslibColdAtoms/Scattering/MassScaling.lean	**Hard spheres do not notice the mass**: `a = R` for every reduced mass.
+PhyslibColdAtoms.Scattering.VanishesAtCore	def	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	A wave function that **vanishes at the core in the mean**: it is a limit of test functions beyond the core, and their slopes converge in the mean square too.
+PhyslibColdAtoms.Scattering.LongTail.IsMeanFlight	structure	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	**A solution of the equation of motion in the mean square**, `i ∂Φ/∂t = c (-Δ + U) Φ` beyond the core, with `c = ħ/2m_r`.
+PhyslibColdAtoms.Scattering.LongTail.energy_eq_slope	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.slope_le_energy	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.energy_le_slope	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.isLimit_iff_vanishes	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.realTest	def	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	A real test function as a complex one.
+PhyslibColdAtoms.Scattering.LongTail.inner_test	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.inner_energy	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.inner_realTest	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.integrable_conj_mul	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.inner_energy_realTest	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	
+PhyslibColdAtoms.Scattering.LongTail.exists_real_parts	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	Every test function is made of two real ones.
+PhyslibColdAtoms.Scattering.LongTail.equation_of_real	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	The equation on average over real functions gives the one over complex functions.
+PhyslibColdAtoms.Scattering.LongTail.isMeanFlight_iff	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	A solution in the mean square is a motion with the energy of the two atoms.
+PhyslibColdAtoms.Scattering.LongTail.existsUnique_meanFlight	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	**Every start has exactly one solution.** For every potential with a hard core and a tail, and every square-integrable wave function `φ`, one solution of the equation of motion in the mean square starts as `φ`.
+PhyslibColdAtoms.Scattering.LongTail.exists_flow	theorem	docs/PhyslibColdAtoms/Scattering/MeanFlight.md	PhyslibColdAtoms/Scattering/MeanFlight.lean	**The flow of all solutions**: one linear map for each time, which keeps the number of atoms.
 PhyslibColdAtoms.Scattering.fourierInv_toLp_ae	theorem	docs/PhyslibColdAtoms/Scattering/MeasuredMomenta.md	PhyslibColdAtoms/Scattering/MeasuredMomenta.lean	For a function that is integrable and square integrable, the inverse Fourier transform on `L²` is the Fourier integral at the opposite point.
 PhyslibColdAtoms.Scattering.momenta	def	docs/PhyslibColdAtoms/Scattering/MeasuredMomenta.md	PhyslibColdAtoms/Scattering/MeasuredMomenta.lean	**The momentum amplitudes** `(2π)⁻³ ∫ Ψ(x) e^{-i⟨K, x⟩} dx` of a wave, with the Fourier transform on `L²`.
 PhyslibColdAtoms.Scattering.momenta_eq	theorem	docs/PhyslibColdAtoms/Scattering/MeasuredMomenta.md	PhyslibColdAtoms/Scattering/MeasuredMomenta.lean	
@@ -2613,6 +2680,9 @@ PhyslibColdAtoms.Scattering.integrable_twoAtomsAt_sum	theorem	docs/PhyslibColdAt
 PhyslibColdAtoms.Scattering.pairAmp_ray	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	For each total momentum the atoms on the sphere are a Gaussian beam about a direction of their own.
 PhyslibColdAtoms.Scattering.norm_integral_twoAtomsAt_ge	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	**What a missed collision costs the scattered atoms**, for a total momentum in the window: their amplitude keeps at least the part `1 - ν`.
 PhyslibColdAtoms.Scattering.twoAtomsAt_window	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	**The scattered atoms in the window** `|P - P₀| < w`, for atoms that miss each other.
+PhyslibColdAtoms.Scattering.sq_ray_le	theorem	docs/PhyslibColdAtoms/Scattering/NearCore.md	PhyslibColdAtoms/Scattering/NearCore.lean	Along a ray, the wave times the distance is small near the core if its slope is.
+PhyslibColdAtoms.Scattering.sq_along_le	theorem	docs/PhyslibColdAtoms/Scattering/NearCore.md	PhyslibColdAtoms/Scattering/NearCore.lean	The slope along a direction is at most the whole slope.
+PhyslibColdAtoms.Scattering.sq_partOf_test_le	theorem	docs/PhyslibColdAtoms/Scattering/NearCore.md	PhyslibColdAtoms/Scattering/NearCore.lean	**A partial wave of a test function is small near the core**, by the mean square of the slopes.
 PhyslibColdAtoms.Scattering.abs_inner_direction_le	theorem	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	
 PhyslibColdAtoms.Scattering.norm_pScattering_le	theorem	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	
 PhyslibColdAtoms.Scattering.directionCHSH	def	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	The CHSH value of the pairs in the directions `n` and `n'` (and their opposites) for the amplitude `F`, for the laser phases that suit it.
@@ -2627,6 +2697,7 @@ PhyslibColdAtoms.Scattering.tendsto_pow_nhdsGT	theorem	docs/PhyslibColdAtoms/Sca
 PhyslibColdAtoms.Scattering.tendsto_norm_of_div_sq	theorem	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	From `f/k² → z` to `|f| → 0`.
 PhyslibColdAtoms.Scattering.tendsto_of_close	theorem	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	Such an amplitude tends to `-a` in every direction.
 PhyslibColdAtoms.Scattering.tendsto_crossSections_of_close	theorem	docs/PhyslibColdAtoms/Scattering/NearlyIsotropic.md	PhyslibColdAtoms/Scattering/NearlyIsotropic.lean	**Low-energy cross-sections** of an amplitude that is an s-wave and a p-wave up to an error of third order in `k`: `4πa²` for different atoms, `8πa²` for identical bosons, and `24πV² k⁴` for identical fermions.
+PhyslibColdAtoms.Scattering.RadialSolution.eq_zero_of_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/NoBoundState.md	PhyslibColdAtoms/Scattering/NoBoundState.lean	**No bound state without attraction.** A solution of `u'' = W u` with `W ≥ 0` that vanishes at the core and is square integrable is zero.
 PhyslibColdAtoms.Scattering.exists_far_le	theorem	docs/PhyslibColdAtoms/Scattering/NoFlow.md	PhyslibColdAtoms/Scattering/NoFlow.lean	An integrable function is small somewhere far out.
 PhyslibColdAtoms.Scattering.exists_far_small	theorem	docs/PhyslibColdAtoms/Scattering/NoFlow.md	PhyslibColdAtoms/Scattering/NoFlow.lean	Somewhere far out both are small.
 PhyslibColdAtoms.Scattering.exists_near_small	theorem	docs/PhyslibColdAtoms/Scattering/NoFlow.md	PhyslibColdAtoms/Scattering/NoFlow.lean	Somewhere close to the core their product is small.
@@ -2649,6 +2720,18 @@ PhyslibColdAtoms.Scattering.ShortRange.growsAtEdge_of_nodes	theorem	docs/Physlib
 PhyslibColdAtoms.Scattering.LongTail.nodes	def	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	The zeros of the wave `l` between the core and `R`.
 PhyslibColdAtoms.Scattering.LongTail.nodes_eq_cut	theorem	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	
 PhyslibColdAtoms.Scattering.SixTail.of_nodes	theorem	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	**Finitely many waves at two energies.** The wave `m` has no zero up to `R` at the wave number `κ`.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion	structure	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**A motion** with the energy `T - β`, `i Φ' = c (T - β) Φ`: it is continuous in time, the equation holds on average over the nice functions, and its average over any stretch of time is a limit of nice functions in the energy norm.
+PhyslibColdAtoms.Scattering.EnergyOn.hasDerivAt_inner_left	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.mean_equation	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	The mean of a motion over a stretch of time solves the equation with its two ends as the source.
+PhyslibColdAtoms.Scattering.EnergyOn.mean_eq_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	The mean of a motion over a stretch of time, from its two ends.
+PhyslibColdAtoms.Scattering.EnergyOn.mean_eq_zero	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**Nothing starts from nothing**: a mean that solves the equation and starts at zero stays zero.
+PhyslibColdAtoms.Scattering.EnergyOn.norm_le_of_inner	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	A vector is as long as its largest product with a unit vector.
+PhyslibColdAtoms.Scattering.EnergyOn.exists_weak_integral	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**The mean over a stretch of time** of a family that is continuous only in each of its products.
+PhyslibColdAtoms.Scattering.EnergyOn.weak_deriv_integral	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.integral_eq	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	The mean of a motion over a stretch of time.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.exists_mean	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	The means of a motion from the time `0` on, and what is known of them.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.eq_of_start	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**A start has at most one motion.**
+PhyslibColdAtoms.Scattering.EnergyOn.exists_motion	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**Every start has a motion**: a unitary flow in time.
 PhyslibColdAtoms.Scattering.lintegral_space	theorem	docs/PhyslibColdAtoms/Scattering/OnlyFlight.md	PhyslibColdAtoms/Scattering/OnlyFlight.lean	**An integral over space**, first over the directions and then over the distance.
 PhyslibColdAtoms.Scattering.lintegral_sq_eq	theorem	docs/PhyslibColdAtoms/Scattering/OnlyFlight.md	PhyslibColdAtoms/Scattering/OnlyFlight.lean	
 PhyslibColdAtoms.Scattering.memLp_two_of_lintegral	theorem	docs/PhyslibColdAtoms/Scattering/OnlyFlight.md	PhyslibColdAtoms/Scattering/OnlyFlight.lean	
@@ -3436,6 +3519,37 @@ PhyslibColdAtoms.Scattering.LongTail.accidentalShare_le	theorem	docs/PhyslibCold
 PhyslibColdAtoms.Scattering.LongTail.few_pairs	theorem	docs/PhyslibColdAtoms/Scattering/SeveralPairsBell.md	PhyslibColdAtoms/Scattering/SeveralPairsBell.lean	The numbers of `eventually_trial`.
 PhyslibColdAtoms.Scattering.LongTail.eventually_trial	theorem	docs/PhyslibColdAtoms/Scattering/SeveralPairsBell.md	PhyslibColdAtoms/Scattering/SeveralPairsBell.lean	**A few pairs in each trial are nearly as good as one**, long after the collision, for any laser phases, any efficiencies of the detectors and any distribution of the number of pairs.
 PhyslibColdAtoms.Scattering.SixTail.trial_two_gaussian_near_max	theorem	docs/PhyslibColdAtoms/Scattering/SeveralPairsBell.md	PhyslibColdAtoms/Scattering/SeveralPairsBell.lean	**Trials with several pairs of Gaussian atoms and detectors that miss some of them reach `2√2`.** In `window_two_gaussian_chsh_near_max` each trial holds one pair.
+PhyslibColdAtoms.Scattering.axis	abbrev	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The unit vectors along the axes.
+PhyslibColdAtoms.Scattering.testFunctions	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The smooth complex functions on space that are zero except on a bounded region beyond the radius `c`.
+PhyslibColdAtoms.Scattering.laplacian_axes	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.contDiff_along	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.compact_along	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.laplacian_axes'	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.continuous_laplacian_smooth	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.laplacian_eq_zero_outside	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.integral_conj_laplacian	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	**Integration by parts** for the kinetic energy.
+PhyslibColdAtoms.Scattering.beyondCore	abbrev	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The space beyond the radius `c`.
+PhyslibColdAtoms.Scattering.Waves	abbrev	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	**The wave functions**: the square-integrable functions beyond the radius `c`.
+PhyslibColdAtoms.Scattering.testFunctions_zero	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.memLp_test	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.energyOf	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	`-Δζ + Wζ`.
+PhyslibColdAtoms.Scattering.memLp_energyOf	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.inner_toLp	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.energyOf_add	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.energyOf_smul	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.slopeSq	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	`∫ |∇ζ|²`.
+PhyslibColdAtoms.Scattering.inner_energyOf	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.inner_energyOf_self	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.integral_sq_test	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.integrable_sq_test	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.isOpen_beyond	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.dense_test	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	**Test functions come close to every wave function.**
+PhyslibColdAtoms.Scattering.toLp_test_injective	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.LongTail.bound_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.LongTail.lifted	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The potential, lifted until it is at least `1`.
+PhyslibColdAtoms.Scattering.LongTail.one_le_lifted	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.LongTail.lifted_boundedBy	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
+PhyslibColdAtoms.Scattering.LongTail.energyOn	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	**The energy of the two atoms** on the test functions beyond the core, lifted by a constant.
 PhyslibColdAtoms.Scattering.SquareIntegrable	abbrev	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	The square-integrable functions of a wave vector, or of a place.
 PhyslibColdAtoms.Scattering.norm_toLp_sq	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	
 PhyslibColdAtoms.Scattering.norm_sq_eq_integral	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	
@@ -3613,6 +3727,31 @@ PhyslibColdAtoms.Scattering.twoAtoms_eq	theorem	docs/PhyslibColdAtoms/Scattering
 PhyslibColdAtoms.Scattering.norm_twoAtoms_le	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	The bound for each total momentum.
 PhyslibColdAtoms.Scattering.isPairWave_of_le	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	A continuous wave below two Gaussian atoms is a pair wave, whatever its phase.
 PhyslibColdAtoms.Scattering.isPairWave_twoAtoms	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	**Two Gaussian atoms are a pair wave** in the sense of `IsPairWave`.
+PhyslibColdAtoms.Scattering.phase	def	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	The phase `e^{-it/x}`.
+PhyslibColdAtoms.Scattering.norm_phase	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.phase_zero	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.phase_mul	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.conj_phase_mul	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.continuousAt_phase	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.damped	def	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	`x e^{-it/x}`, continued by zero.
+PhyslibColdAtoms.Scattering.continuous_damped	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_exp_sub_one_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	`|e^{-iu} - 1| ≤ |u|`.
+PhyslibColdAtoms.Scattering.norm_damped_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_exp_sub_one_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	`|e^{-iu} - 1 + iu| ≤ u²`.
+PhyslibColdAtoms.Scattering.norm_damped_deriv_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.smoothed	def	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	`R e^{-it/R}`.
+PhyslibColdAtoms.Scattering.eq_cfc_re	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.mul_smoothed	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.smoothed_mul_smoothed	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.smoothed_comp	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.smoothed_apply_comm	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.smoothed_zero	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_smoothed	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_smoothed_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_cfc_comb_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.norm_smoothed_deriv_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.hasDerivAt_smoothed	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
+PhyslibColdAtoms.Scattering.exists_flow	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	**A unitary flow from the inverse of its generator.** For a self-adjoint `R` with dense range there are maps `U t` that keep the norm, add up in time, move every start continuously, and follow `i ∂(R U)/∂t = U`.
 PhyslibColdAtoms.Scattering.norm_exp_neg	theorem	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	
 PhyslibColdAtoms.Scattering.tendsto_outgoing	theorem	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	`i^l e^{-ix} (ĉ_l + iŝ_l)(x)` tends to `1`: `ĉ_l + iŝ_l` is the outgoing wave.
 PhyslibColdAtoms.Scattering.LongTail.scatteredPart	def	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	The scattered part of the wave `l`, without the outgoing wave: `i^l e^{-ikr}(u_l/(A - iB) - ŝ_l)/k`.
@@ -3675,10 +3814,15 @@ PhyslibColdAtoms.Scattering.IsTest.integrable	theorem	docs/PhyslibColdAtoms/Scat
 PhyslibColdAtoms.Scattering.IsTest.integral_mul_eq	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	The integral of a product runs over the bounded range alone.
 PhyslibColdAtoms.Scattering.IsTest.exists_primitive	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A test function with the integral zero is the slope of another one.
 PhyslibColdAtoms.Scattering.IsTest.exists_one	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	
-PhyslibColdAtoms.Scattering.exists_eq_const	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A continuous function without a mean slope is constant.
+PhyslibColdAtoms.Scattering.exists_eq_const_ae	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A function without a mean slope is constant at almost every distance.
+PhyslibColdAtoms.Scattering.eq_of_ae_eq	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	Two continuous functions that agree at almost every distance agree everywhere.
+PhyslibColdAtoms.Scattering.exists_eq_line_ae	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A function without a mean curvature is a straight line at almost every distance.
 PhyslibColdAtoms.Scattering.exists_eq_line	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A continuous function without a mean curvature is a straight line.
+PhyslibColdAtoms.Scattering.exists_curved	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	**Every curvature has a function**: for a locally integrable `g` there is a function `Q` with an absolutely continuous slope `P` and the curvature `g`, also on average.
+PhyslibColdAtoms.Scattering.exists_slope_of_average_ae	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	A function with the mean curvature `g` agrees at almost every distance with one that has a slope whose changes are the integrals of `g`.
 PhyslibColdAtoms.Scattering.exists_slope_of_average	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	**A continuous function with the mean curvature `g` has a slope whose changes are the integrals of `g`.**
 PhyslibColdAtoms.Scattering.exists_radialSolution	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	**A continuous function that solves the radial equation on average solves it.**
+PhyslibColdAtoms.Scattering.exists_radialSolution_ae	theorem	docs/PhyslibColdAtoms/Scattering/WeakRadial.md	PhyslibColdAtoms/Scattering/WeakRadial.lean	**A function that solves the radial equation on average agrees with a solution** at almost every distance, also when it is only locally integrable.
 PhyslibColdAtoms.Scattering.integrableOn_directions	theorem	docs/PhyslibColdAtoms/Scattering/WeakWave.md	PhyslibColdAtoms/Scattering/WeakWave.lean	The integral over the directions, with the weight `r²`, is integrable over the distance.
 PhyslibColdAtoms.Scattering.integral_space_eq	theorem	docs/PhyslibColdAtoms/Scattering/WeakWave.md	PhyslibColdAtoms/Scattering/WeakWave.lean	An integral over space, first over the directions and then over the distance.
 PhyslibColdAtoms.Scattering.IsTestInSpace	structure	docs/PhyslibColdAtoms/Scattering/WeakWave.md	PhyslibColdAtoms/Scattering/WeakWave.lean	A smooth function in space that is zero except on a bounded region beyond the radius `c`.

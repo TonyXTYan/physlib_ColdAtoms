@@ -8,7 +8,20 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# scratch
+# Every start has exactly one motion
+
+## Overview
+
+A motion with the energy `T - β` solves `i Φ' = c (T - β) Φ` on average over the nice functions, and its mean over any
+stretch of time is a limit of nice functions in the energy norm. `UnitaryFlow` gives one for every start. The mean of
+the difference of two motions with the same start keeps its norm, which is zero, so there is no other.
+
+## Key results
+
+* `EnergyOn.IsMotion` : a motion.
+* `EnergyOn.IsMotion.eq_of_start` : **a start has at most one motion**.
+* `EnergyOn.exists_motion` : **every start has a motion**, and all of them together are a unitary flow.
+* `EnergyOn.mean_eq_zero` : the step behind it, for families that are continuous only in each of their products.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -34,13 +47,13 @@ lemma hasDerivAt_inner_left {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
 
 variable [CompleteSpace H] {E} {β c : ℝ}
 
-/-- The mean of a motion over a stretch of time, from its two ends. -/
-lemma mean_eq_resolvent (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀ h t, HasDerivAt (fun t => ⟪h, X t⟫_ℂ) ⟪h, W t⟫_ℂ t) {a : ℝ}
-    (h0 : X a = 0) (hl : ∀ t, E.IsLimit (X t))
-    (he : ∀ z t, HasDerivAt (fun t => ⟪E.ι z, W t⟫_ℂ) (-(Complex.I * c) * ⟪E.T z - (β : ℂ) • E.ι z, W t⟫_ℂ) t) (t : ℝ) :
-    X t = E.resolvent ((β : ℂ) • X t + (Complex.I / c) • (W t - W a)) := by
+omit [CompleteSpace H] in
+/-- The mean of a motion over a stretch of time solves the equation with its two ends as the source. -/
+lemma mean_equation (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀ h t, HasDerivAt (fun t => ⟪h, X t⟫_ℂ) ⟪h, W t⟫_ℂ t) {a : ℝ}
+    (h0 : X a = 0)
+    (he : ∀ z t, HasDerivAt (fun t => ⟪E.ι z, W t⟫_ℂ) (-(Complex.I * c) * ⟪E.T z - (β : ℂ) • E.ι z, W t⟫_ℂ) t) (t : ℝ) (z : D) :
+    ⟪E.T z, X t⟫_ℂ = ⟪E.ι z, (β : ℂ) • X t + (Complex.I / c) • (W t - W a)⟫_ℂ := by
   have hc' : (c : ℂ) ≠ 0 := by exact_mod_cast hc
-  refine E.eq_resolvent (hl t) fun z => ?_
   have h1 : ∀ t, HasDerivAt (fun t => ⟪E.ι z, W t⟫_ℂ - -(Complex.I * c) * ⟪E.T z - (β : ℂ) • E.ι z, X t⟫_ℂ) 0 t := fun t => by
     convert (he z t).sub ((hX (E.T z - (β : ℂ) • E.ι z) t).const_mul (-(Complex.I * c))) using 1; ring
   have h2 := is_const_of_deriv_eq_zero (fun t => (h1 t).differentiableAt) (fun t => (h1 t).deriv) t a
@@ -49,6 +62,13 @@ lemma mean_eq_resolvent (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀
   rw [inner_add_right, inner_smul_right, inner_smul_right, inner_sub_right]
   field_simp
   linear_combination -Complex.I * h2 + (⟪E.T z, X t⟫_ℂ - β * ⟪E.ι z, X t⟫_ℂ) * c * Complex.I_sq
+
+/-- The mean of a motion over a stretch of time, from its two ends. -/
+lemma mean_eq_resolvent (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀ h t, HasDerivAt (fun t => ⟪h, X t⟫_ℂ) ⟪h, W t⟫_ℂ t) {a : ℝ}
+    (h0 : X a = 0) (hl : ∀ t, E.IsLimit (X t))
+    (he : ∀ z t, HasDerivAt (fun t => ⟪E.ι z, W t⟫_ℂ) (-(Complex.I * c) * ⟪E.T z - (β : ℂ) • E.ι z, W t⟫_ℂ) t) (t : ℝ) :
+    X t = E.resolvent ((β : ℂ) • X t + (Complex.I / c) • (W t - W a)) :=
+  E.eq_resolvent (hl t) (mean_equation hc hX h0 he t)
 
 /-- **Nothing starts from nothing**: a mean that solves the equation and starts at zero stays zero. -/
 lemma mean_eq_zero (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀ h t, HasDerivAt (fun t => ⟪h, X t⟫_ℂ) ⟪h, W t⟫_ℂ t) {a : ℝ}
@@ -97,6 +117,36 @@ lemma mean_eq_zero (hc : c ≠ 0) {W : ℝ → H} {X : ℝ → H} (hX : ∀ h t,
   simp only [h0, norm_zero] at h1
   simpa using h1
 
+omit [CompleteSpace H] in
+/-- A vector is as long as its largest product with a unit vector. -/
+lemma norm_le_of_inner {v : H} {C : ℝ} (hC : 0 ≤ C) (h : ∀ w, ‖⟪w, v⟫_ℂ‖ ≤ C * ‖w‖) : ‖v‖ ≤ C := by
+  by_cases hv : v = 0
+  · rw [hv, norm_zero]; exact hC
+  have h1 := h v
+  rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _), sq] at h1
+  exact le_of_mul_le_mul_right h1 (norm_pos_iff.2 hv)
+
+/-- **The mean over a stretch of time** of a family that is continuous only in each of its products. -/
+lemma exists_weak_integral {W : ℝ → H} (hW : ∀ h, Continuous fun t => ⟪h, W t⟫_ℂ) {a t M : ℝ} (hM : ∀ s ∈ uIcc a t, ‖W s‖ ≤ M) :
+    ∃ X : H, ∀ h, ⟪h, X⟫_ℂ = ∫ s in a..t, ⟪h, W s⟫_ℂ := by
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM a left_mem_uIcc)
+  have hW' : ∀ h, Continuous fun s => ⟪W s, h⟫_ℂ := fun h => by
+    exact (Complex.continuous_conj.comp (hW h)).congr fun s => inner_conj_symm _ _
+  obtain ⟨f, hf⟩ : ∃ f : H →L[ℂ] ℂ, ∀ h, f h = ∫ s in a..t, ⟪W s, h⟫_ℂ := by
+    refine ⟨LinearMap.mkContinuous { toFun := fun h => ∫ s in a..t, ⟪W s, h⟫_ℂ, map_add' := fun h h' => ?_, map_smul' := fun k h => ?_ }
+      (M * |t - a|) fun h => ?_, fun h => rfl⟩
+    · simp only [inner_add_right]
+      exact intervalIntegral.integral_add ((hW' h).intervalIntegrable _ _) ((hW' h').intervalIntegrable _ _)
+    · simp only [inner_smul_right, RingHom.id_apply, smul_eq_mul]
+      exact intervalIntegral.integral_const_mul _ _
+    · refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := M * ‖h‖) fun s hs => ?_).trans (le_of_eq (by ring))
+      exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hM s (uIoc_subset_uIcc hs)) (norm_nonneg _))
+  refine ⟨(InnerProductSpace.toDual ℂ H).symm f, fun h => ?_⟩
+  rw [← inner_conj_symm, InnerProductSpace.toDual_symm_apply, hf]
+  have h1 := Complex.conjCLE.toContinuousLinearMap.intervalIntegral_comp_comm ((hW' h).intervalIntegrable (μ := volume) a t)
+  refine h1.symm.trans (intervalIntegral.integral_congr fun s _ => ?_)
+  exact inner_conj_symm _ _
+
 lemma weak_deriv_integral {Φ : ℝ → H} (hΦ : Continuous Φ) (a : ℝ) (h : H) (t : ℝ) :
     HasDerivAt (fun t => ⟪h, ∫ s in a..t, Φ s⟫_ℂ) ⟪h, Φ t⟫_ℂ t :=
   hasDerivAt_inner_left (hΦ.integral_hasStrictDerivAt a t).hasDerivAt h
@@ -105,6 +155,16 @@ lemma weak_deriv_integral {Φ : ℝ → H} (hΦ : Continuous Φ) (a : ℝ) (h : 
 lemma IsMotion.integral_eq {Φ : ℝ → H} (h : E.IsMotion β c Φ) (hc : c ≠ 0) (a t : ℝ) :
     ∫ s in a..t, Φ s = E.resolvent ((β : ℂ) • (∫ s in a..t, Φ s) + (Complex.I / c) • (Φ t - Φ a)) :=
   mean_eq_resolvent hc (weak_deriv_integral h.continuous a) intervalIntegral.integral_same (h.average a) h.equation t
+
+/-- The means of a motion from the time `0` on, and what is known of them. -/
+lemma IsMotion.exists_mean {Φ : ℝ → H} (h : E.IsMotion β c Φ) (hc : c ≠ 0) : ∃ Y : ℝ → H, Y 0 = 0 ∧
+    (∀ g t, HasDerivAt (fun t => ⟪g, Y t⟫_ℂ) ⟪g, Φ t⟫_ℂ t) ∧
+    (∀ t, Y t = E.resolvent ((β : ℂ) • Y t + (Complex.I / c) • (Φ t - Φ 0))) ∧
+    ∀ t, ∃ K, ∀ᶠ s in 𝓝 t, ‖Y s - Y t‖ ≤ K * |s - t| := by
+  refine ⟨fun t => ∫ s in (0 : ℝ)..t, Φ s, intervalIntegral.integral_same, weak_deriv_integral h.continuous 0,
+    h.integral_eq hc 0, fun t => ?_⟩
+  obtain ⟨K, hK⟩ := (h.continuous.integral_hasStrictDerivAt 0 t).hasDerivAt.isBigO_sub.bound
+  exact ⟨K, hK⟩
 
 /-- **A start has at most one motion.** -/
 theorem IsMotion.eq_of_start {Φ Φ' : ℝ → H} (h : E.IsMotion β c Φ) (h' : E.IsMotion β c Φ') (hc : c ≠ 0) {a : ℝ}

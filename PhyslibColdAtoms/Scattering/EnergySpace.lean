@@ -5,22 +5,36 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Operator.Extend
-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# scratch
+# The inverse of an energy that is at least one
+
+## Overview
+
+An energy `⟪T z, z⟫ ≥ ‖z‖²` is given on nice functions `z` that come close to every vector of a Hilbert space. The
+nice functions with the energy as their norm are completed, and the completion is mapped back into the space. That
+map times its adjoint is a bounded self-adjoint operator `R` with `R (T z) = z`: the inverse of the energy, with the
+boundary condition that the nice functions carry (Friedrichs).
+
+## Key results
+
+* `EnergyOn` : an energy on nice functions.
+* `EnergyOn.IsLimit` : the limits of nice functions in the energy norm.
+* `EnergyOn.resolvent` : the inverse `R`, on all of the space; `resolvent_T`, `isSelfAdjoint_resolvent`,
+  `denseRange_resolvent`.
+* `EnergyOn.eq_resolvent` : **`T X = g` on average has exactly one solution among the limits**, `X = R g`.
 -/
 
 namespace PhyslibColdAtoms.Scattering
 
-open Filter Set MeasureTheory
+open Filter Set
 open scoped Topology ComplexConjugate InnerProductSpace
 
 /-- An energy on a set of nice functions `D`, which `ι` puts into the space `H`: `T` is symmetric and at least `1`. -/
 structure EnergyOn (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] (D : Type*) [AddCommGroup D] [Module ℂ D] where
+  /-- A nice function as a vector. -/
   ι : D →ₗ[ℂ] H
+  /-- The energy operator on nice functions. -/
   T : D →ₗ[ℂ] H
   symm : ∀ z w, ⟪T z, ι w⟫_ℂ = ⟪ι z, T w⟫_ℂ
   ge_one : ∀ z, ‖ι z‖ ^ 2 ≤ (⟪T z, ι z⟫_ℂ).re
