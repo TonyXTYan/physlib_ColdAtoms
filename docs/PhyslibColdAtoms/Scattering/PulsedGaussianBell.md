@@ -12,7 +12,7 @@ atoms, in the second order. A wrong area adds to the bias of a splitting pulse a
 ## Key results
 
 * `exists_pairPrice_le` : the price of the pulses for small selections, from the motion of the centre of mass.
-* `BraggLasers.exists_moments` : its mean over the pairs, from the size of the Doppler shift.
+* `PulseErrors.exists_moments` : its mean over the pairs, from the size of the Doppler shift.
 * `dopplerSpread` : the bound `X` on the mean square of the Doppler shift.
 * `SixTail.pulsed_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
 * `SixTail.pulsed_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths, and pulses of any areas and shapes,
@@ -47,20 +47,22 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.exists_pairPrice_le (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ q : PhyslibColdAtoms.Scattering.Space3)
+  (E : PhyslibColdAtoms.Scattering.PulseErrors) (P₀ q : PhyslibColdAtoms.Scattering.Space3)
   {κ ε : ℝ} (hκ : 0 < κ) (hε : 0 < ε) :
   ∃ r > 0,
     ∀ (P x : PhyslibColdAtoms.Scattering.Space3),
       ‖x‖ < r →
-        PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ q P x ≤
-          3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 +
-                17 *
-                  (PhyslibColdAtoms.Scattering.mirrorMiss B.mirror₁ (M.centreShift P₀ q P) ^ 2 +
-                    PhyslibColdAtoms.Scattering.mirrorMiss B.mirror₂ (M.centreShift P₀ q P) ^ 2) +
-              7 *
-                (PhyslibColdAtoms.Scattering.splitBias B.split₁ (M.centreShift P₀ q P) ^ 2 +
-                  PhyslibColdAtoms.Scattering.splitBias B.split₂ (M.centreShift P₀ q P) ^ 2) +
-            ε
+        ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
+          E.Covers B →
+            PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ q P x ≤
+              3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
+                    17 *
+                      ((E.miss₁ + |M.centreShift P₀ q P| * E.time₁) ^ 2 +
+                        (E.miss₂ + |M.centreShift P₀ q P| * E.time₂) ^ 2) +
+                  7 *
+                    ((E.bias₁ + M.centreShift P₀ q P ^ 2 * E.tip₁) ^ 2 +
+                      (E.bias₂ + M.centreShift P₀ q P ^ 2 * E.tip₂) ^ 2) +
+                ε
 ```
 
 Hypotheses:
@@ -83,32 +85,28 @@ Hypotheses:
 - `hd : 0 ≤ d`
 - `hε : 0 < ε`
 
-### `PhyslibColdAtoms.Scattering.BraggLasers.exists_moments`
+### `PhyslibColdAtoms.Scattering.PulseErrors.exists_moments`
 
 **The price as a sum of moments**: for the size `d` of the Doppler shift, it is at most `a v² + a' v⁴ + c`, and the mean of that is at most the
 cost of the pulses.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.BraggLasers.exists_moments (B : PhyslibColdAtoms.Scattering.BraggLasers)
+theorem PhyslibColdAtoms.Scattering.PulseErrors.exists_moments (E : PhyslibColdAtoms.Scattering.PulseErrors)
   {d : ℝ} (hd : 0 ≤ d) (κ : ℝ) {ε : ℝ} (hε : 0 < ε) :
   ∃ a a' c,
     0 ≤ a ∧
       0 ≤ a' ∧
-        3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 ≤ c ∧
+        3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 ≤ c ∧
           (∀ (v : ℝ),
-              3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 +
-                    17 *
-                      (PhyslibColdAtoms.Scattering.mirrorMiss B.mirror₁ v ^ 2 +
-                        PhyslibColdAtoms.Scattering.mirrorMiss B.mirror₂ v ^ 2) +
-                  7 *
-                    (PhyslibColdAtoms.Scattering.splitBias B.split₁ v ^ 2 +
-                      PhyslibColdAtoms.Scattering.splitBias B.split₂ v ^ 2) ≤
+              3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
+                    17 * ((E.miss₁ + |v| * E.time₁) ^ 2 + (E.miss₂ + |v| * E.time₂) ^ 2) +
+                  7 * ((E.bias₁ + v ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + v ^ 2 * E.tip₂) ^ 2) ≤
                 a * v ^ 2 + a' * v ^ 4 + c) ∧
             ∀ (F F' : ℝ),
               1 ≤ F →
                 F' ≤ 22 / 21 * F →
                   F' * (a * d ^ 2 + a' * (3 * (d ^ 2) ^ 2)) + c ≤
-                    F * B.cost d + 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 + ε
+                    F * E.cost d + 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 + ε
 ```
 
 Hypotheses:

@@ -24,7 +24,7 @@ detector registers an atom with some probability.
 
 ## Hypotheses
 
-Those of `CrossedCollision` without the one pair in each trial. The pairs are independent and have the same state, the efficiency of a
+Those of `CrossedCollision` without the one pair in each trial. The laser beams are the same in every trial. The pairs are independent and have the same state, the efficiency of a
 detector is the same for all momenta, and the two selected regions of an atom don't overlap. Only coincidences are counted, so the
 result assumes that the atoms that are missed are like the others.
 -/
@@ -37,7 +37,7 @@ open scoped ENNReal Topology
 
 /-! ## A. From the momenta of the atoms to the total momentum and the offset -/
 
-variable (M : TwoMasses) (B : BraggLasers)
+variable (M : TwoMasses) (B : BraggBeams)
 
 /-- The momenta of both atoms, up to `±p` or `±p'`, for the total momentum `P` and the offset `x`. -/
 noncomputable def TwoMasses.split (y : Space3 × Space3) : Space3 × Space3 := (M.μ₁ • y.1 + y.2, M.μ₂ • y.1 - y.2)
@@ -120,29 +120,38 @@ lemma IsWaveOfPair.lintegral_eq {t : ℝ} {Ψ Φ : Space3 → Space3 → ℂ} (h
 
 /-! ## B. The pulses in terms of each atom's own momentum -/
 
-/-- The pulses of the first atom at the momentum `κ` up to `p` or `p'`. -/
-noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ := pulses₁ M B P₀ p p' t φ 0 κ
+/-- The pulses of the first atom at the momentum `κ` up to `p` or `p'`, with the strength of the beams that it sees. -/
+noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  pulses₁ M (B.seen κ κ) P₀ p p' t φ 0 κ
 
 /-- The pulses of the second atom at the momentum `κ` up to `-p` or `-p'`. -/
-noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ := pulses₂ M B P₀ p p' t φ 0 (-κ)
+noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  pulses₂ M (B.seen κ κ) P₀ p p' t φ 0 (-κ)
 
-lemma firstPulses_split (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : firstPulses M B P₀ p p' t φ (M.split (P, x)).1 = pulses₁ M B P₀ p p' t φ P x := by
+lemma firstPulses_split (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : firstPulses M B P₀ p p' t φ (M.split (P, x)).1 =
+    pulses₁ M (B.at M P x) P₀ p p' t φ P x := by
   have e : ∀ a : Space3, M.μ₁ • (0 : Space3) + (a + (M.μ₁ • P + x)) = M.μ₁ • P + (a + x) := fun a => by module
   have e1 : M.μ₁ • ((0 : Space3) - P₀) + (M.μ₁ • P + x) = M.μ₁ • (P - P₀) + x := by module
-  simp only [firstPulses, pulses₁, TwoMasses.split, e, TwoMasses.doppler₁, e1]
+  simp only [firstPulses, pulses₁, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, TwoMasses.split, e, TwoMasses.doppler₁, e1]
 
 lemma secondPulses_split (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) :
-    secondPulses M B P₀ p p' t φ (M.split (P, x)).2 = pulses₂ M B P₀ p p' t φ P x := by
+    secondPulses M B P₀ p p' t φ (M.split (P, x)).2 = pulses₂ M (B.at M P x) P₀ p p' t φ P x := by
   have e : ∀ a : Space3, M.μ₂ • (0 : Space3) - (a + -(M.μ₂ • P - x)) = M.μ₂ • P - (a + x) := fun a => by module
   have e1 : M.μ₂ • ((0 : Space3) - P₀) - -(M.μ₂ • P - x) = M.μ₂ • (P - P₀) - x := by module
-  simp only [secondPulses, pulses₂, TwoMasses.split, e, TwoMasses.doppler₂, e1]
+  simp only [secondPulses, pulses₂, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, TwoMasses.split, e, TwoMasses.doppler₂, e1]
 
 lemma pulses_facts (P₀ p p' : Space3) (t φ : ℝ) : (∀ κ, firstPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧
     (∀ κ, secondPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧ (∀ i j, Measurable fun κ => firstPulses M B P₀ p p' t φ κ i j) ∧
-      ∀ i j, Measurable fun κ => secondPulses M B P₀ p p' t φ κ i j :=
-  ⟨fun κ => (pulses_mem M B P₀ p p' t φ 0 κ).1, fun κ => (pulses_mem M B P₀ p p' t φ 0 (-κ)).2,
-    fun i j => (continuous_pulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_id i j).1.measurable,
-    fun i j => (continuous_pulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_neg i j).2.measurable⟩
+      ∀ i j, Measurable fun κ => secondPulses M B P₀ p p' t φ κ i j := by
+  have e₁ : ∀ κ, firstPulses M B P₀ p p' t φ κ = pulses₁ M (B.at M 0 κ) P₀ p p' t φ 0 κ := fun κ => by
+    simp only [firstPulses, pulses₁, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, smul_zero, zero_add]
+  have e₂ : ∀ κ, secondPulses M B P₀ p p' t φ κ = pulses₂ M (B.at M 0 (-κ)) P₀ p p' t φ 0 (-κ) := fun κ => by
+    simp only [secondPulses, pulses₂, BraggBeams.at, BraggBeams.seen, BraggLasers.scale, smul_zero, zero_sub, neg_neg]
+  refine ⟨fun κ => (pulses_mem M (B.seen κ κ) P₀ p p' t φ 0 κ).1, fun κ => (pulses_mem M (B.seen κ κ) P₀ p p' t φ 0 (-κ)).2, fun i j => ?_, fun i j => ?_⟩
+  · simp only [e₁]
+    exact (continuous_beamPulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_id i j).1.measurable
+  · simp only [e₂]
+    exact (continuous_beamPulses M B P₀ p p' t φ (continuous_const (y := (0 : Space3))) continuous_neg i j).2.measurable
 
 /-! ## C. `S` from the counts of whole trials -/
 
@@ -325,11 +334,11 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
     countCorr_add (ENNReal.mul_ne_top hm1 he) (ENNReal.mul_ne_top ho he) (finP φ₁ φ₂) (finA φ₁ φ₂) (cnt φ₁ φ₂)
   -- the correlation of one pair
   have cP : ∀ φ₁ φ₂, corr (fun i j => (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal) / (trueShare Φ p p' D).toReal =
-      (∫ P in W, ∫ x in O, corr (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x))) /
-        ∫ P in W, ∫ x in O, (outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
-          outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
-          outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
-          outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 1) := fun φ₁ φ₂ => by
+      (∫ P in W, ∫ x in O, corr (outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x))) /
+        ∫ P in W, ∫ x in O, (outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 0 +
+          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 0 1 +
+          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 0 +
+          outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x) (fourState M t Ψ p p' P x) 1 1) := fun φ₁ φ₂ => by
     obtain ⟨o, hoo⟩ : ∃ o : Fin 2 → Fin 2 → Space3 × Space3 → ℝ, o = fun i j y => outProb (U φ₁ (M.split y).1) (V φ₂ (M.split y).2)
       (fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2)) (Φ (p + (M.split y).1) (-p' + (M.split y).2)) (Φ (p' + (M.split y).1) (-p + (M.split y).2))
         (Φ (p' + (M.split y).1) (-p' + (M.split y).2))) i j := ⟨_, rfl⟩
@@ -344,7 +353,7 @@ theorem trialCHSH_ge {ρ : Measure ℕ} (hm : meanPairs ρ ≠ 0) (hm1 : meanPai
     have eo : ∀ i j, (μ φ₁ φ₂ (outcomeSet p p' D i j)).toReal = Z⁻¹.toReal * ∫ y in W ×ˢ O, o i j y := fun i j => by
       rw [hoo, ← (fin i j).2, ← ENNReal.toReal_mul, hμ, hD]
       exact congrArg ENNReal.toReal (law i j)
-    have ae : ∀ P, ∀ᵐ x : Space3, ∀ i j, o i j (P, x) = outProb (pulses₁ M B P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M B P₀ p p' (t + T₂) φ₂ P x)
+    have ae : ∀ P, ∀ᵐ x : Space3, ∀ i j, o i j (P, x) = outProb (pulses₁ M (B.at M P x) P₀ p p' (t + T₁) φ₁ P x) (pulses₂ M (B.at M P x) P₀ p p' (t + T₂) φ₂ P x)
         (fourState M t Ψ p p' P x) i j := fun P => by
       filter_upwards [hΦ.four p p' P] with x hx i j
       rw [hoo, ← hx, ← firstPulses_split, ← secondPulses_split, hU, hV]

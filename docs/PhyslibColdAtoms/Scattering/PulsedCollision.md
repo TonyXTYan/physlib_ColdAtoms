@@ -18,7 +18,6 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
   `BraggLasers.scale` has wrong strengths.
 * `BraggLasers.cost` : **what the pulses cost in `S`**, from their areas and the size of the Doppler shift.
 * `BraggLasers.cost_le_durations` : **only the errors of the areas and the mean square durations of the pulses count**, for every shape.
-* `BraggLasers.exists_cheap` : good enough pulses cost as little as one likes.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
@@ -543,9 +542,23 @@ Hypotheses:
 - `h₁ : 0 < Ω₁`
 - `h₂ : 0 < Ω₂`
 
+### `PhyslibColdAtoms.Scattering.BraggLasers.missTime_le_duration`
+
+A mirror pulse with an area close to `π`: the part from the detuning comes from the rms duration.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.missTime_le_duration
+  {S : PhyslibQuantumMechanics.Bragg.PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10) :
+  S.missTime ≤ 5 / 4 * √S.meanSquare
+```
+
+Hypotheses:
+
+- `h : |S.area - Real.pi| ≤ 3 / 10`
+
 ### `PhyslibColdAtoms.Scattering.BraggLasers.mirrorMiss_le_duration`
 
-A mirror pulse with an area close to `π`: the missed amplitude from the error of the area and the rms duration.
+The missed amplitude of such a pulse, from the error of the area and the rms duration.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggLasers.mirrorMiss_le_duration
@@ -557,9 +570,23 @@ Hypotheses:
 
 - `h : |S.area - Real.pi| ≤ 3 / 10`
 
+### `PhyslibColdAtoms.Scattering.BraggLasers.tipArea_le_duration`
+
+A splitting pulse with an area close to `π/2`: the part of the bias from the detuning comes from the mean square duration.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BraggLasers.tipArea_le_duration
+  {S : PhyslibQuantumMechanics.Bragg.PulseShape} (h : |S.area - Real.pi / 2| ≤ 3 / 20) :
+  S.tipArea ≤ 3 / 2 * S.meanSquare
+```
+
+Hypotheses:
+
+- `h : |S.area - Real.pi / 2| ≤ 3 / 20`
+
 ### `PhyslibColdAtoms.Scattering.BraggLasers.splitBias_le_duration`
 
-A splitting pulse with an area close to `π/2`: the bias from the error of the area and the mean square duration.
+The bias of such a pulse, from the error of the area and the mean square duration.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BraggLasers.splitBias_le_duration
@@ -653,24 +680,6 @@ Hypotheses:
 - `e₁' : |r₁' - 1| ≤ e`
 - `e₂' : |r₂' - 1| ≤ e`
 - `he : 4 * e < ε`
-
-### `PhyslibColdAtoms.Scattering.BraggLasers.exists_cheap`
-
-**Good enough pulses are cheap**, whatever their shapes.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.BraggLasers.exists_cheap {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F)
-  (D0 : 0 ≤ D) :
-  ∃ V₀ > 0,
-    ∀ (B : PhyslibColdAtoms.Scattering.BraggLasers),
-      B.Within V₀ → F * B.cost D ≤ ε ∧ B.mismatch ^ 2 ≤ ε
-```
-
-Hypotheses:
-
-- `hε : 0 < ε`
-- `F0 : 0 ≤ F`
-- `D0 : 0 ≤ D`
 
 ### `PhyslibColdAtoms.Scattering.atomPulses`
 

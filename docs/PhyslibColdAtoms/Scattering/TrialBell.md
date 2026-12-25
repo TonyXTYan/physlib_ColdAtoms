@@ -18,7 +18,7 @@ detector registers an atom with some probability.
 
 ## Hypotheses
 
-Those of `CrossedCollision` without the one pair in each trial. The pairs are independent and have the same state, the efficiency of a
+Those of `CrossedCollision` without the one pair in each trial. The laser beams are the same in every trial. The pairs are independent and have the same state, the efficiency of a
 detector is the same for all momenta, and the two selected regions of an atom don't overlap. Only coincidences are counted, so the
 result assumes that the atoms that are missed are like the others.
 
@@ -165,18 +165,19 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.firstPulses`
 
-The pulses of the first atom at the momentum `κ` up to `p` or `p'`.
+The pulses of the first atom at the momentum `κ` up to `p` or `p'`, with the strength of the beams that it sees.
 
 ```lean
 def PhyslibColdAtoms.Scattering.firstPulses (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
 ```
 
 Definition:
 
 ```lean
-noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ := pulses₁ M B P₀ p p' t φ 0 κ
+noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  pulses₁ M (B.seen κ κ) P₀ p p' t φ 0 κ
 ```
 
 ### `PhyslibColdAtoms.Scattering.secondPulses`
@@ -185,41 +186,42 @@ The pulses of the second atom at the momentum `κ` up to `-p` or `-p'`.
 
 ```lean
 def PhyslibColdAtoms.Scattering.secondPulses (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
 ```
 
 Definition:
 
 ```lean
-noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ := pulses₂ M B P₀ p p' t φ 0 (-κ)
+noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
+  pulses₂ M (B.seen κ κ) P₀ p p' t φ 0 (-κ)
 ```
 
 ### `PhyslibColdAtoms.Scattering.firstPulses_split`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.firstPulses_split (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
   PhyslibColdAtoms.Scattering.firstPulses M B P₀ p p' t φ (M.split (P, x)).1 =
-    PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x
+    PhyslibColdAtoms.Scattering.pulses₁ M (B.at M P x) P₀ p p' t φ P x
 ```
 
 ### `PhyslibColdAtoms.Scattering.secondPulses_split`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.secondPulses_split (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
   PhyslibColdAtoms.Scattering.secondPulses M B P₀ p p' t φ (M.split (P, x)).2 =
-    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x
+    PhyslibColdAtoms.Scattering.pulses₂ M (B.at M P x) P₀ p p' t φ P x
 ```
 
 ### `PhyslibColdAtoms.Scattering.pulses_facts`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.pulses_facts (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) :
   (∀ (κ : PhyslibColdAtoms.Scattering.Space3),
       PhyslibColdAtoms.Scattering.firstPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧
@@ -291,7 +293,7 @@ mirror pulses come. A coincidence is one atom of each kind with a total momentum
 
 ```lean
 def PhyslibColdAtoms.Scattering.trialCHSH (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggLasers) (ρ : MeasureTheory.Measure ℕ) (e₁ e₂ : ENNReal)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (ρ : MeasureTheory.Measure ℕ) (e₁ e₂ : ENNReal)
   (P₀ : PhyslibColdAtoms.Scattering.Space3) (w η t T₁ T₂ : ℝ)
   (Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ)
   (p p' : PhyslibColdAtoms.Scattering.Space3) (a₀ a₁ b₀ b₁ : ℝ) : ℝ
@@ -416,7 +418,7 @@ the two chances. The efficiencies of the detectors drop out.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.trialCHSH_ge {M : PhyslibColdAtoms.Scattering.TwoMasses}
-  {B : PhyslibColdAtoms.Scattering.BraggLasers} {ρ : MeasureTheory.Measure ℕ}
+  {B : PhyslibColdAtoms.Scattering.BraggBeams} {ρ : MeasureTheory.Measure ℕ}
   (hm : PhyslibColdAtoms.Scattering.meanPairs ρ ≠ 0)
   (hm1 : PhyslibColdAtoms.Scattering.meanPairs ρ ≠ ⊤)
   (ho : PhyslibColdAtoms.Scattering.meanOthers ρ ≠ ⊤) {e₁ e₂ : ENNReal} (h₁ : e₁ ≠ 0) (h₁' : e₁ ≠ ⊤)
