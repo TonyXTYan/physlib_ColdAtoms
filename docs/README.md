@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2345 theorems and 520 definitions (with structures and instances) in
-131 files.
+2396 theorems and 526 definitions (with structures and instances) in
+134 files.
 
 **How to find something**
 
@@ -91,6 +91,7 @@ they are out of date.
 `Scattering/`
 
 - [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
+- [No atoms are lost in the collision](PhyslibColdAtoms/Scattering/AtomsConserved.md): `PhyslibColdAtoms.Scattering.AtomsConserved`, 9 theorems, 0 definitions
 - [A solution of the equation solves it on average](PhyslibColdAtoms/Scattering/AverageByParts.md): `PhyslibColdAtoms.Scattering.AverageByParts`, 2 theorems, 0 definitions
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
@@ -112,6 +113,7 @@ they are out of date.
 - [Waves of large angular momentum](PhyslibColdAtoms/Scattering/HighWaves.md): `PhyslibColdAtoms.Scattering.HighWaves`, 13 theorems, 1 definition
 - [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
 - [Legendre polynomials](PhyslibColdAtoms/Scattering/Legendre.md): `PhyslibColdAtoms.Scattering.Legendre`, 13 theorems, 4 definitions
+- [The partial waves do not mix over the directions](PhyslibColdAtoms/Scattering/LegendreProjections.md): `PhyslibColdAtoms.Scattering.LegendreProjections`, 23 theorems, 3 definitions
 - [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
 - [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
 - [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
@@ -119,6 +121,7 @@ they are out of date.
 - [Amplitudes that are nearly the same in every direction](PhyslibColdAtoms/Scattering/NearlyIsotropic.md): `PhyslibColdAtoms.Scattering.NearlyIsotropic`, 13 theorems, 1 definition
 - [Waves with nodes: two energies decide about all in between](PhyslibColdAtoms/Scattering/NodeCount.md): `PhyslibColdAtoms.Scattering.NodeCount`, 12 theorems, 2 definitions
 - [The sum of all partial waves is the only scattering wave](PhyslibColdAtoms/Scattering/OnlyWave.md): `PhyslibColdAtoms.Scattering.OnlyWave`, 9 theorems, 1 definition
+- [The optical theorem and the balance on a sphere of momenta](PhyslibColdAtoms/Scattering/OpticalTheorem.md): `PhyslibColdAtoms.Scattering.OpticalTheorem`, 19 theorems, 3 definitions
 - [The momenta of two atoms after a collision](PhyslibColdAtoms/Scattering/OutMomenta.md): `PhyslibColdAtoms.Scattering.OutMomenta`, 19 theorems, 4 definitions
 - [How fast an outgoing wave takes its final form](PhyslibColdAtoms/Scattering/OutgoingRate.md): `PhyslibColdAtoms.Scattering.OutgoingRate`, 3 theorems, 0 definitions
 - [The p-wave at low energy](PhyslibColdAtoms/Scattering/PWave.md): `PhyslibColdAtoms.Scattering.PWave`, 37 theorems, 14 definitions

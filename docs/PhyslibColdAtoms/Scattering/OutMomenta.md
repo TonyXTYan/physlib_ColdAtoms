@@ -331,22 +331,25 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LongTail.tendsto_freePacket_core`
 
-A free packet leaves the core.
+A free packet is outside the core long before and long after.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_freePacket_core
   {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c k₁ k₂ : ℝ}
-  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) (hc : c ≠ 0) (a : ℝ) :
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) {T : Filter ℝ} [T.IsCountablyGenerated]
+  (hT : T ≤ Filter.cocompact ℝ) (hc : c ≠ 0) (a : ℝ) :
   Filter.Tendsto
     (fun t =>
       ∫ (x : PhyslibColdAtoms.Scattering.Space3) in {x | a < ‖x‖}ᶜ,
         ‖PhyslibColdAtoms.Scattering.freePacket φ c t x‖ ^ 2)
-    Filter.atTop (nhds 0)
+    T (nhds 0)
 ```
 
 Hypotheses:
 
 - `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `[T.IsCountablyGenerated]`
+- `hT : T ≤ Filter.cocompact ℝ`
 - `hc : c ≠ 0`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.measurableSet_beyond`
