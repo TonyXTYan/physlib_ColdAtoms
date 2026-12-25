@@ -40,6 +40,16 @@ import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
+import PhyslibColdAtoms.DiluteGas.BoxEnergy
+import PhyslibColdAtoms.DiluteGas.BoxGap
+import PhyslibColdAtoms.DiluteGas.BoxLimit
+import PhyslibColdAtoms.DiluteGas.BoxUpper
+import PhyslibColdAtoms.DiluteGas.DysonLemma
+import PhyslibColdAtoms.DiluteGas.DysonRay
+import PhyslibColdAtoms.DiluteGas.GasCells
+import PhyslibColdAtoms.DiluteGas.GasEnergy
+import PhyslibColdAtoms.DiluteGas.PairTrial
+import PhyslibColdAtoms.DiluteGas.SoftAverage
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
 import PhyslibColdAtoms.Scattering.AverageByParts

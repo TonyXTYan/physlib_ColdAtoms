@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2463 theorems and 532 definitions (with structures and instances) in
-139 files.
+2652 theorems and 567 definitions (with structures and instances) in
+149 files.
 
 **How to find something**
 
@@ -83,6 +83,19 @@ they are out of date.
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
+
+`DiluteGas/`
+
+- [`N` atoms in a box: the energy is at least that of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/BoxEnergy.md): `PhyslibColdAtoms.DiluteGas.BoxEnergy`, 15 theorems, 4 definitions
+- [The kinetic energy of atoms in a box keeps their wave nearly constant](PhyslibColdAtoms/DiluteGas/BoxGap.md): `PhyslibColdAtoms.DiluteGas.BoxGap`, 25 theorems, 4 definitions
+- [`N` atoms in a large box have the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/BoxLimit.md): `PhyslibColdAtoms.DiluteGas.BoxLimit`, 9 theorems, 2 definitions
+- [`N` atoms in a box: a wave that reaches the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/BoxUpper.md): `PhyslibColdAtoms.DiluteGas.BoxUpper`, 19 theorems, 4 definitions
+- [Dyson's lemma for many atoms](PhyslibColdAtoms/DiluteGas/DysonLemma.md): `PhyslibColdAtoms.DiluteGas.DysonLemma`, 24 theorems, 10 definitions
+- [Dyson's lemma along one ray](PhyslibColdAtoms/DiluteGas/DysonRay.md): `PhyslibColdAtoms.DiluteGas.DysonRay`, 6 theorems, 0 definitions
+- [A gas divided into cells](PhyslibColdAtoms/DiluteGas/GasCells.md): `PhyslibColdAtoms.DiluteGas.GasCells`, 14 theorems, 3 definitions
+- [A dilute gas has at least the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasEnergy.md): `PhyslibColdAtoms.DiluteGas.GasEnergy`, 3 theorems, 0 definitions
+- [A wave of two atoms that is exactly one far away](PhyslibColdAtoms/DiluteGas/PairTrial.md): `PhyslibColdAtoms.DiluteGas.PairTrial`, 56 theorems, 7 definitions
+- [The average of the soft potential over a cube](PhyslibColdAtoms/DiluteGas/SoftAverage.md): `PhyslibColdAtoms.DiluteGas.SoftAverage`, 18 theorems, 1 definition
 
 `Measurement/`
 

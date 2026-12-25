@@ -42,8 +42,9 @@ takes the range of `w` to zero.
 That all atoms share one state is an assumption about `Ψ` in this file. `groundEnergy_le` is the easy
 half of its justification. The other half, that for many weakly interacting atoms no correlated state
 does better to leading order, is stated here as `MeanFieldLimit` and proved in `MeanField` for bounded
-interactions of a certain kind. Its counterpart for dilute gases with a short-range force is the
-theorem of Lieb, Seiringer and Yngvason, which is not in this library.
+interactions of a certain kind. Its counterpart for dilute gases in a trap with a short-range force is the
+theorem of Lieb, Seiringer and Yngvason, which is not in this library. First steps towards it, for atoms
+in a box, are in `DiluteGas`.
 
 The coupling found here is `g = ∫ w`. This is the Born value, not `4πħ²a/m` with the scattering
 length `a`: a product state ignores that two atoms avoid each other at short distance, and for a
