@@ -22,6 +22,8 @@ continuous function without a mean curvature is a straight line.
 * `exists_eq_line` : no mean curvature means a straight line.
 * `exists_slope_of_average` : a mean curvature `g` is the curvature.
 * `exists_radialSolution` : `a` solves the radial equation.
+* `exists_radialSolution_ae` : a function that is only locally integrable agrees with a solution at almost
+  every distance.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -136,12 +138,11 @@ end IsTest
 
 variable {c : ℝ} {h g a : ℝ → ℝ}
 
-/-- A continuous function without a mean slope is constant. -/
-lemma exists_eq_const (hh : ContinuousOn h (Ioi c))
-    (h0 : ∀ φ, IsTest c φ → ∫ x, φ x = 0 → ∫ x, h x * φ x = 0) : ∃ C, ∀ r, c < r → h r = C := by
+/-- A function without a mean slope is constant at almost every distance. -/
+lemma exists_eq_const_ae (hli : LocallyIntegrableOn h (Ioi c))
+    (h0 : ∀ φ, IsTest c φ → ∫ x, φ x = 0 → ∫ x, h x * φ x = 0) : ∃ C, ∀ᵐ r, c < r → h r = C := by
   obtain ⟨ρ, hρ, hρ1⟩ := IsTest.exists_one c
-  have hli := hh.locallyIntegrableOn (μ := volume) measurableSet_Ioi
-  refine ⟨∫ x, h x * ρ x, fun r hr => ?_⟩
+  refine ⟨∫ x, h x * ρ x, ?_⟩
   set C := ∫ x, h x * ρ x with hC
   have hae : ∀ᵐ x, x ∈ Ioi c → h x - C = 0 := by
     refine isOpen_Ioi.ae_eq_zero_of_integral_contDiff_smul_eq_zero
@@ -158,18 +159,18 @@ lemma exists_eq_const (hh : ContinuousOn h (Ioi c))
     simp only [e2]
     rw [integral_sub (hφ.integrable_mul hli) (hφ.integrable.const_mul _), integral_const_mul]
     linarith
-  have h5 : EqOn h (fun _ => C) (Ioi c) := by
-    refine Measure.eqOn_open_of_ae_eq (μ := volume) ?_ isOpen_Ioi hh continuousOn_const
-    refine (ae_restrict_iff' measurableSet_Ioi).2 ?_
-    filter_upwards [hae] with x hx h6 using sub_eq_zero.1 (hx h6)
-  exact h5 hr
+  filter_upwards [hae] with x hx h6 using sub_eq_zero.1 (hx h6)
 
-/-- A continuous function without a mean curvature is a straight line. -/
-lemma exists_eq_line (hh : ContinuousOn h (Ioi c))
+/-- Two continuous functions that agree at almost every distance agree everywhere. -/
+lemma eq_of_ae_eq {f f' : ℝ → ℝ} (hf : ContinuousOn f (Ioi c)) (hf' : ContinuousOn f' (Ioi c))
+    (h0 : ∀ᵐ r, c < r → f r = f' r) {r : ℝ} (hr : c < r) : f r = f' r :=
+  Measure.eqOn_open_of_ae_eq (μ := volume) ((ae_restrict_iff' measurableSet_Ioi).2 h0) isOpen_Ioi hf hf' hr
+
+/-- A function without a mean curvature is a straight line at almost every distance. -/
+lemma exists_eq_line_ae (hli : LocallyIntegrableOn h (Ioi c))
     (h0 : ∀ τ, IsTest c τ → ∫ x, h x * deriv (deriv τ) x = 0) :
-    ∃ A B : ℝ, ∀ r, c < r → h r = A + B * r := by
+    ∃ A B : ℝ, ∀ᵐ r, c < r → h r = A + B * r := by
   obtain ⟨ρ, hρ, hρ1⟩ := IsTest.exists_one c
-  have hli := hh.locallyIntegrableOn (μ := volume) measurableSet_Ioi
   obtain ⟨κ, hκ⟩ : ∃ κ, κ = ∫ x, h x * deriv ρ x := ⟨_, rfl⟩
   -- the mean slope is the same everywhere
   have h1 : ∀ φ, IsTest c φ → ∫ x, h x * deriv φ x = κ * ∫ x, φ x := fun φ hφ => by
@@ -186,8 +187,8 @@ lemma exists_eq_line (hh : ContinuousOn h (Ioi c))
     rw [integral_sub (hφ.derivative.integrable_mul hli) ((hρ.derivative.integrable_mul hli).const_mul _),
       integral_const_mul, ← hκ] at h2
     linarith
-  obtain ⟨A, hA⟩ := exists_eq_const (h := fun x => h x + κ * x)
-    (hh.add (continuous_const.mul continuous_id).continuousOn) fun φ hφ hφ0 => by
+  obtain ⟨A, hA⟩ := exists_eq_const_ae (h := fun x => h x + κ * x)
+    (hli.add ((continuous_const.mul continuous_id).continuousOn.locallyIntegrableOn measurableSet_Ioi)) fun φ hφ hφ0 => by
       obtain ⟨τ, hτ, rfl⟩ := hφ.exists_primitive hφ0
       have e1 : ∀ x, (h x + κ * x) * deriv τ x = h x * deriv τ x + κ * (x * deriv τ x) :=
         fun x => by ring
@@ -203,16 +204,25 @@ lemma exists_eq_line (hh : ContinuousOn h (Ioi c))
           (by simpa only [Pi.mul_def, one_mul] using hτ.integrable) (hτ.integrable_mul hid)
         simpa only [one_mul] using h4
       rw [h3]; ring
-  exact ⟨A, -κ, fun r hr => by have := hA r hr; linarith⟩
+  refine ⟨A, -κ, ?_⟩
+  filter_upwards [hA] with r h2 hr
+  have := h2 hr; linarith
 
-/-- **A continuous function with the mean curvature `g` has a slope whose changes are the integrals of
-`g`.** -/
-theorem exists_slope_of_average (ha : ContinuousOn a (Ioi c)) (hgi : LocallyIntegrableOn g (Ioi c))
-    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * deriv (deriv τ) x = ∫ x, g x * τ x) :
-    ∃ a' : ℝ → ℝ, (∀ r, c < r → HasDerivAt a (a' r) r) ∧
-      (∀ x, c < x → ∀ y, c < y → AbsolutelyContinuousOnInterval a' x y) ∧
-      (∀ᵐ r, c < r → HasDerivAt a' (g r) r) ∧
-      ∀ x, c < x → ∀ y, c < y → a' y - a' x = ∫ t in x..y, g t := by
+/-- A continuous function without a mean curvature is a straight line. -/
+lemma exists_eq_line (hh : ContinuousOn h (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, h x * deriv (deriv τ) x = 0) :
+    ∃ A B : ℝ, ∀ r, c < r → h r = A + B * r := by
+  obtain ⟨A, B, hAB⟩ := exists_eq_line_ae (hh.locallyIntegrableOn (μ := volume) measurableSet_Ioi) h0
+  exact ⟨A, B, fun r hr => eq_of_ae_eq hh (by fun_prop) hAB hr⟩
+
+/-- **Every curvature has a function**: for a locally integrable `g` there is a function `Q` with an absolutely
+continuous slope `P` and the curvature `g`, also on average. -/
+theorem exists_curved (hgi : LocallyIntegrableOn g (Ioi c)) :
+    ∃ Q P : ℝ → ℝ, (∀ r, c < r → HasDerivAt Q (P r) r) ∧
+      (∀ x, c < x → ∀ y, c < y → AbsolutelyContinuousOnInterval P x y) ∧
+      (∀ᵐ r, c < r → HasDerivAt P (g r) r) ∧
+      (∀ x, c < x → ∀ y, c < y → P y - P x = ∫ t in x..y, g t) ∧
+      ∀ τ, IsTest c τ → ∫ x, Q x * deriv (deriv τ) x = ∫ x, g x * τ x := by
   have hii : ∀ x, c < x → ∀ y, c < y → IntervalIntegrable g volume x y := fun x hx y hy =>
     (hgi.integrableOn_compact_subset (t := uIcc x y)
       (fun z hz => (lt_min hx hy).trans_le hz.1) isCompact_uIcc).intervalIntegrable
@@ -263,8 +273,9 @@ theorem exists_slope_of_average (ha : ContinuousOn a (Ioi c)) (hgi : LocallyInte
     exact intervalIntegral.integral_hasDerivAt_right (hPii _ hb _ hx)
       (hPco.stronglyMeasurableAtFilter isOpen_Ioi x hx) (hPc x hx)
   have hQc : ContinuousOn Q (Ioi c) := fun x hx => (hQd x hx).continuousAt.continuousWithinAt
-  obtain ⟨A, B, hAB⟩ := exists_eq_line (h := fun x => a x - Q x) (ha.sub hQc) fun τ hτ => by
-    obtain ⟨p, q, hp, hpq, hz⟩ := hτ.exists_range
+  refine ⟨Q, P, hQd, hPac, hPd, fun x hx y hy => ?_, fun τ hτ => ?_⟩
+  · rw [hP, ← intervalIntegral.integral_interval_sub_left (hii _ hb y hy) (hii _ hb x hx)]
+  · obtain ⟨p, q, hp, hpq, hz⟩ := hτ.exists_range
     have hq := hp.trans hpq
     have hsub : ∀ x ∈ uIcc p q, c < x := fun x hx => (lt_min hp hq).trans_le hx.1
     have hout : ∀ x, x ∉ Icc p q → τ =ᶠ[𝓝 x] fun _ => 0 := fun x hx => by
@@ -308,28 +319,47 @@ theorem exists_slope_of_average (ha : ContinuousOn a (Ioi c)) (hgi : LocallyInte
           filter_upwards [hPd] with x hx hxm
           rw [(hx (hsub x (uIoc_subset_uIcc hxm))).deriv])
       rw [e2]; ring
-    have h1 := h0 τ hτ
-    have hai := ha.locallyIntegrableOn (μ := volume) measurableSet_Ioi
-    have hQi := hQc.locallyIntegrableOn (μ := volume) measurableSet_Ioi
+    exact i1
+
+/-- A function with the mean curvature `g` agrees at almost every distance with one that has a slope whose changes
+are the integrals of `g`. -/
+theorem exists_slope_of_average_ae (hai : LocallyIntegrableOn a (Ioi c)) (hgi : LocallyIntegrableOn g (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * deriv (deriv τ) x = ∫ x, g x * τ x) :
+    ∃ b b' : ℝ → ℝ, (∀ᵐ r, c < r → a r = b r) ∧ (∀ r, c < r → HasDerivAt b (b' r) r) ∧
+      (∀ x, c < x → ∀ y, c < y → AbsolutelyContinuousOnInterval b' x y) ∧
+      (∀ᵐ r, c < r → HasDerivAt b' (g r) r) ∧
+      ∀ x, c < x → ∀ y, c < y → b' y - b' x = ∫ t in x..y, g t := by
+  obtain ⟨Q, P, hQd, hPac, hPd, hPi, hQ⟩ := exists_curved hgi
+  have hQc : ContinuousOn Q (Ioi c) := fun x hx => (hQd x hx).continuousAt.continuousWithinAt
+  have hQi := hQc.locallyIntegrableOn (μ := volume) measurableSet_Ioi
+  obtain ⟨A, B, hAB⟩ := exists_eq_line_ae (h := fun x => a x - Q x) (hai.sub hQi) fun τ hτ => by
     simp only [sub_mul]
-    rw [integral_sub (hτ.derivative.derivative.integrable_mul hai) (hτ.derivative.derivative.integrable_mul hQi), i1, h1, sub_self]
-  refine ⟨fun x => P x + B, ?_, ?_, ?_, ?_⟩
-  · intro r hr
-    have h1 : HasDerivAt (fun x => Q x + (A + B * x)) (P r + B) r := by
-      have h2 := (hQd r hr).add (((hasDerivAt_id' r).const_mul B).const_add A)
-      rw [mul_one] at h2
-      exact h2
-    refine h1.congr_of_eventuallyEq ?_
-    filter_upwards [lt_mem_nhds hr] with x hx
-    have := hAB x hx
-    linarith
+    rw [integral_sub (hτ.derivative.derivative.integrable_mul hai) (hτ.derivative.derivative.integrable_mul hQi), hQ τ hτ,
+      h0 τ hτ, sub_self]
+  refine ⟨fun x => Q x + (A + B * x), fun x => P x + B, ?_, fun r hr => ?_, ?_, ?_, fun x hx y hy => ?_⟩
+  · filter_upwards [hAB] with r h1 hr
+    have := h1 hr; linarith
+  · have h2 := (hQd r hr).add (((hasDerivAt_id' r).const_mul B).const_add A)
+    rw [mul_one] at h2
+    exact h2
   · exact fun x hx y hy => (hPac x hx y hy).add
       (absolutelyContinuous_of_hasDerivAt (fun z _ => hasDerivAt_const z B) continuousOn_const)
   · filter_upwards [hPd] with r hr hcr
     exact (hr hcr).add_const B
-  · intro x hx y hy
-    rw [hP, ← intervalIntegral.integral_interval_sub_left (hii _ hb y hy) (hii _ hb x hx)]
-    ring
+  · rw [← hPi x hx y hy]; ring
+
+/-- **A continuous function with the mean curvature `g` has a slope whose changes are the integrals of
+`g`.** -/
+theorem exists_slope_of_average (ha : ContinuousOn a (Ioi c)) (hgi : LocallyIntegrableOn g (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * deriv (deriv τ) x = ∫ x, g x * τ x) :
+    ∃ a' : ℝ → ℝ, (∀ r, c < r → HasDerivAt a (a' r) r) ∧
+      (∀ x, c < x → ∀ y, c < y → AbsolutelyContinuousOnInterval a' x y) ∧
+      (∀ᵐ r, c < r → HasDerivAt a' (g r) r) ∧
+      ∀ x, c < x → ∀ y, c < y → a' y - a' x = ∫ t in x..y, g t := by
+  obtain ⟨b, b', h1, h2, h3, h4, h5⟩ := exists_slope_of_average_ae (ha.locallyIntegrableOn (μ := volume) measurableSet_Ioi) hgi h0
+  have hb : ContinuousOn b (Ioi c) := fun x hx => (h2 x hx).continuousAt.continuousWithinAt
+  refine ⟨b', fun r hr => (h2 r hr).congr_of_eventuallyEq ?_, h3, h4, h5⟩
+  filter_upwards [lt_mem_nhds hr] with x hx using eq_of_ae_eq ha hb h1 hx
 
 /-- **A continuous function that solves the radial equation on average solves it.** -/
 theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
@@ -347,5 +377,22 @@ theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
       (ha.locallyIntegrableOn (μ := volume) measurableSet_Ioi)) (hτ.integrable_mul hgi)] at h1
     exact sub_eq_zero.1 h1
   exact ⟨a', h1, h2, h3⟩
+
+/-- **A function that solves the radial equation on average agrees with a solution** at almost every distance, also
+when it is only locally integrable. -/
+theorem exists_radialSolution_ae {W : ℝ → ℝ} (ha : LocallyIntegrableOn a (Ioi c))
+    (hW : LocallyIntegrableOn (fun x => W x * a x) (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * (deriv (deriv τ) x - W x * τ x) = 0) :
+    ∃ b b', (∀ᵐ r, c < r → a r = b r) ∧ RadialSolution W c b b' := by
+  obtain ⟨b, b', h1, h2, h3, h4, -⟩ := exists_slope_of_average_ae ha hW fun τ hτ => by
+    have h1 := h0 τ hτ
+    have e3 : ∀ x, a x * (deriv (deriv τ) x - W x * τ x) = a x * deriv (deriv τ) x - W x * a x * τ x :=
+      fun x => by ring
+    simp only [e3] at h1
+    rw [integral_sub (hτ.derivative.derivative.integrable_mul ha) (hτ.integrable_mul hW)] at h1
+    exact sub_eq_zero.1 h1
+  refine ⟨b, b', h1, h2, h3, ?_⟩
+  filter_upwards [h1, h4] with r e1 e2 hr
+  rw [← e1 hr]; exact e2 hr
 
 end PhyslibColdAtoms.Scattering

@@ -15,6 +15,8 @@ continuous function without a mean curvature is a straight line.
 * `exists_eq_line` : no mean curvature means a straight line.
 * `exists_slope_of_average` : a mean curvature `g` is the curvature.
 * `exists_radialSolution` : `a` solves the radial equation.
+* `exists_radialSolution_ae` : a function that is only locally integrable agrees with a solution at almost
+  every distance.
 
 ### `PhyslibColdAtoms.Scattering.IsTest`
 
@@ -168,22 +170,58 @@ theorem PhyslibColdAtoms.Scattering.IsTest.exists_one (c : ℝ) :
   ∃ ρ, PhyslibColdAtoms.Scattering.IsTest c ρ ∧ ∫ (x : ℝ), ρ x = 1
 ```
 
-### `PhyslibColdAtoms.Scattering.exists_eq_const`
+### `PhyslibColdAtoms.Scattering.exists_eq_const_ae`
 
-A continuous function without a mean slope is constant.
+A function without a mean slope is constant at almost every distance.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.exists_eq_const {c : ℝ} {h : ℝ → ℝ} (hh : ContinuousOn h (Set.Ioi c))
+theorem PhyslibColdAtoms.Scattering.exists_eq_const_ae {c : ℝ} {h : ℝ → ℝ}
+  (hli : MeasureTheory.LocallyIntegrableOn h (Set.Ioi c) MeasureTheory.volume)
   (h0 :
     ∀ (φ : ℝ → ℝ),
       PhyslibColdAtoms.Scattering.IsTest c φ → ∫ (x : ℝ), φ x = 0 → ∫ (x : ℝ), h x * φ x = 0) :
-  ∃ C, ∀ (r : ℝ), c < r → h r = C
+  ∃ C, ∀ᵐ (r : ℝ), c < r → h r = C
 ```
 
 Hypotheses:
 
-- `hh : ContinuousOn h (Set.Ioi c)`
+- `hli : MeasureTheory.LocallyIntegrableOn h (Set.Ioi c) MeasureTheory.volume`
 - `h0 : ∀ (φ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c φ → ∫ (x : ℝ), φ x = 0 → ∫ (x : ℝ), h x * φ x = 0`
+
+### `PhyslibColdAtoms.Scattering.eq_of_ae_eq`
+
+Two continuous functions that agree at almost every distance agree everywhere.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.eq_of_ae_eq {c : ℝ} {f f' : ℝ → ℝ} (hf : ContinuousOn f (Set.Ioi c))
+  (hf' : ContinuousOn f' (Set.Ioi c)) (h0 : ∀ᵐ (r : ℝ), c < r → f r = f' r) {r : ℝ} (hr : c < r) :
+  f r = f' r
+```
+
+Hypotheses:
+
+- `hf : ContinuousOn f (Set.Ioi c)`
+- `hf' : ContinuousOn f' (Set.Ioi c)`
+- `h0 : ∀ᵐ (r : ℝ), c < r → f r = f' r`
+- `hr : c < r`
+
+### `PhyslibColdAtoms.Scattering.exists_eq_line_ae`
+
+A function without a mean curvature is a straight line at almost every distance.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_eq_line_ae {c : ℝ} {h : ℝ → ℝ}
+  (hli : MeasureTheory.LocallyIntegrableOn h (Set.Ioi c) MeasureTheory.volume)
+  (h0 :
+    ∀ (τ : ℝ → ℝ),
+      PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), h x * deriv (deriv τ) x = 0) :
+  ∃ A B, ∀ᵐ (r : ℝ), c < r → h r = A + B * r
+```
+
+Hypotheses:
+
+- `hli : MeasureTheory.LocallyIntegrableOn h (Set.Ioi c) MeasureTheory.volume`
+- `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), h x * deriv (deriv τ) x = 0`
 
 ### `PhyslibColdAtoms.Scattering.exists_eq_line`
 
@@ -201,6 +239,55 @@ Hypotheses:
 
 - `hh : ContinuousOn h (Set.Ioi c)`
 - `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), h x * deriv (deriv τ) x = 0`
+
+### `PhyslibColdAtoms.Scattering.exists_curved`
+
+**Every curvature has a function**: for a locally integrable `g` there is a function `Q` with an absolutely
+continuous slope `P` and the curvature `g`, also on average.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_curved {c : ℝ} {g : ℝ → ℝ}
+  (hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume) :
+  ∃ Q P,
+    (∀ (r : ℝ), c < r → HasDerivAt Q (P r) r) ∧
+      (∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → AbsolutelyContinuousOnInterval P x y) ∧
+        (∀ᵐ (r : ℝ), c < r → HasDerivAt P (g r) r) ∧
+          (∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → P y - P x = ∫ (t : ℝ) in x..y, g t) ∧
+            ∀ (τ : ℝ → ℝ),
+              PhyslibColdAtoms.Scattering.IsTest c τ →
+                ∫ (x : ℝ), Q x * deriv (deriv τ) x = ∫ (x : ℝ), g x * τ x
+```
+
+Hypotheses:
+
+- `hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume`
+
+### `PhyslibColdAtoms.Scattering.exists_slope_of_average_ae`
+
+A function with the mean curvature `g` agrees at almost every distance with one that has a slope whose changes
+are the integrals of `g`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_slope_of_average_ae {c : ℝ} {g a : ℝ → ℝ}
+  (hai : MeasureTheory.LocallyIntegrableOn a (Set.Ioi c) MeasureTheory.volume)
+  (hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume)
+  (h0 :
+    ∀ (τ : ℝ → ℝ),
+      PhyslibColdAtoms.Scattering.IsTest c τ →
+        ∫ (x : ℝ), a x * deriv (deriv τ) x = ∫ (x : ℝ), g x * τ x) :
+  ∃ b b',
+    (∀ᵐ (r : ℝ), c < r → a r = b r) ∧
+      (∀ (r : ℝ), c < r → HasDerivAt b (b' r) r) ∧
+        (∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → AbsolutelyContinuousOnInterval b' x y) ∧
+          (∀ᵐ (r : ℝ), c < r → HasDerivAt b' (g r) r) ∧
+            ∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → b' y - b' x = ∫ (t : ℝ) in x..y, g t
+```
+
+Hypotheses:
+
+- `hai : MeasureTheory.LocallyIntegrableOn a (Set.Ioi c) MeasureTheory.volume`
+- `hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume`
+- `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), a x * deriv (deriv τ) x = ∫ (x : ℝ), g x * τ x`
 
 ### `PhyslibColdAtoms.Scattering.exists_slope_of_average`
 
@@ -247,4 +334,26 @@ Hypotheses:
 
 - `ha : ContinuousOn a (Set.Ioi c)`
 - `hW : MeasureTheory.LocallyIntegrableOn W (Set.Ioi c) MeasureTheory.volume`
+- `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), a x * (deriv (deriv τ) x - W x * τ x) = 0`
+
+### `PhyslibColdAtoms.Scattering.exists_radialSolution_ae`
+
+**A function that solves the radial equation on average agrees with a solution** at almost every distance, also
+when it is only locally integrable.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_radialSolution_ae {c : ℝ} {a W : ℝ → ℝ}
+  (ha : MeasureTheory.LocallyIntegrableOn a (Set.Ioi c) MeasureTheory.volume)
+  (hW : MeasureTheory.LocallyIntegrableOn (fun x => W x * a x) (Set.Ioi c) MeasureTheory.volume)
+  (h0 :
+    ∀ (τ : ℝ → ℝ),
+      PhyslibColdAtoms.Scattering.IsTest c τ →
+        ∫ (x : ℝ), a x * (deriv (deriv τ) x - W x * τ x) = 0) :
+  ∃ b b', (∀ᵐ (r : ℝ), c < r → a r = b r) ∧ PhyslibColdAtoms.Scattering.RadialSolution W c b b'
+```
+
+Hypotheses:
+
+- `ha : MeasureTheory.LocallyIntegrableOn a (Set.Ioi c) MeasureTheory.volume`
+- `hW : MeasureTheory.LocallyIntegrableOn (fun x => W x * a x) (Set.Ioi c) MeasureTheory.volume`
 - `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), a x * (deriv (deriv τ) x - W x * τ x) = 0`

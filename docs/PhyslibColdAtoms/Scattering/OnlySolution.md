@@ -26,8 +26,8 @@ of exact waves is a solution, so it is the only one with its start.
 The potential is bounded beyond the core. For the packet, `|U| ≤ D/r⁶` from some distance on, and its momenta
 lie in a bounded range away from zero. A solution is continuous beyond the core, `|x| Ψ` vanishes at the core
 evenly over any stretch of time, and it holds a bounded number of atoms over any stretch of time. It needs no
-derivative in space, and no bound on its energy. That every start has a solution is not shown, nor that every
-solution is a packet of exact waves: two bound atoms are not.
+derivative in space, and no bound on its energy. That every start has a solution is shown in
+`MeanFlight`, in the mean square. Not every solution is a packet of exact waves: two bound atoms are not.
 
 ### `PhyslibColdAtoms.Scattering.LongTail.IsFlight`
 
