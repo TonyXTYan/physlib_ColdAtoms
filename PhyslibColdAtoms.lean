@@ -190,6 +190,10 @@ import PhyslibColdAtoms.Simulation.ProjectedField
 import PhyslibColdAtoms.Simulation.Sampling
 import PhyslibColdAtoms.Simulation.SplitStep
 import PhyslibColdAtoms.Simulation.SplitStepUnitary
+import PhyslibColdAtoms.Trap.AllLevels
+import PhyslibColdAtoms.Trap.Completeness
+import PhyslibColdAtoms.Trap.Counting
+import PhyslibColdAtoms.Trap.Levels
 import PhyslibColdAtoms.TimeOfFlight.Ballistic
 import PhyslibColdAtoms.TimeOfFlight.CondensateExpansion
 import PhyslibColdAtoms.TimeOfFlight.Cones
@@ -203,7 +207,3 @@ import PhyslibColdAtoms.TimeOfFlight.Rescale
 import PhyslibColdAtoms.TimeOfFlight.ScalingEquations
 import PhyslibColdAtoms.TimeOfFlight.TrapRelease
 import PhyslibColdAtoms.TimeOfFlight.Virial
-import PhyslibColdAtoms.Trap.AllLevels
-import PhyslibColdAtoms.Trap.Completeness
-import PhyslibColdAtoms.Trap.Counting
-import PhyslibColdAtoms.Trap.Levels
