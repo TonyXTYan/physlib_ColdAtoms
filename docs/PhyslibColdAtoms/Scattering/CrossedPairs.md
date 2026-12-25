@@ -169,17 +169,14 @@ The bias after a mirror pulse, a flight and a splitting pulse.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.bias_atomPulses_le {S S' : PhyslibQuantumMechanics.Bragg.PulseShape}
-  (hS : S.area = Real.pi / 2) (hS' : S'.area = Real.pi) (hS'' : S'.IsSymmetric) (χ Δ : ℝ)
-  {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
+  (hS'' : S'.IsSymmetric) (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
   |PhyslibColdAtoms.Scattering.pulseBias
         (PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ)| ≤
-    Δ ^ 2 * S.tipArea + 2 * |Δ * S'.missTime|
+    PhyslibColdAtoms.Scattering.splitBias S Δ + 2 * PhyslibColdAtoms.Scattering.mirrorMiss S' Δ
 ```
 
 Hypotheses:
 
-- `hS : S.area = Real.pi / 2`
-- `hS' : S'.area = Real.pi`
 - `hS'' : S'.IsSymmetric`
 - `h₀ : ‖d₀‖ = 1`
 - `h₁ : ‖d₁‖ = 1`

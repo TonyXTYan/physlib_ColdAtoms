@@ -114,10 +114,21 @@ lemma norm_turn_mul_sub_le {ζ : ℝ} {e : ℂ} (hS : S ∈ Matrix.unitaryGroup 
     (c := conj (pulseTurn S) * (conj (T 1 0) * T 0 1 - e))
   linarith
 
-/-- **A real mirror pulse and the flight after it**, with the phases `d₀`, `d₁` of the two momenta. The pulse has the area `π` and any shape
+/-- The amplitude that a mirror pulse with the detuning `Δ` misses at most: the part from a wrong area, and the part from the detuning. -/
+noncomputable def mirrorMiss (S : PulseShape) (Δ : ℝ) : ℝ := |Real.cos (S.area / 2)| + |Δ| * S.missTime
+
+/-- The bias of a splitting pulse with the detuning `Δ` at most: the part from a wrong area, and the part from the detuning. -/
+noncomputable def splitBias (S : PulseShape) (Δ : ℝ) : ℝ := |Real.cos S.area| + Δ ^ 2 * S.tipArea
+
+lemma mirrorMiss_nonneg (S : PulseShape) (Δ : ℝ) : 0 ≤ mirrorMiss S Δ := by
+  have := S.missTime_nonneg; unfold mirrorMiss; positivity
+lemma splitBias_nonneg (S : PulseShape) (Δ : ℝ) : 0 ≤ splitBias S Δ := by
+  have := S.tipArea_nonneg; unfold splitBias; positivity
+
+/-- **A real mirror pulse and the flight after it**, with the phases `d₀`, `d₁` of the two momenta. The pulse has any area and any shape
 that is the same forwards and backwards in time. -/
-theorem mirror_facts {S : PulseShape} (hS : S.area = Real.pi) (hS' : S.IsSymmetric) (Δ χ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
-    ∃ ζ : ℝ, ζ ≤ |Δ * S.missTime| ∧ IsMirror (!![d₀, 0; 0, d₁] * wholePulse S Δ χ) ζ (conj d₁ * d₀ * ph (-(2 * χ))) := by
+theorem mirror_facts {S : PulseShape} (hS' : S.IsSymmetric) (Δ χ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
+    ∃ ζ : ℝ, ζ ≤ mirrorMiss S Δ ∧ IsMirror (!![d₀, 0; 0, d₁] * wholePulse S Δ χ) ζ (conj d₁ * d₀ * ph (-(2 * χ))) := by
   obtain ⟨y, hy⟩ : ∃ y : ℝ, S.move Δ S.duration = Complex.I * y := ⟨(S.move Δ S.duration).im, by
     apply Complex.ext <;> simp [S.move_symm Δ hS']⟩
   obtain ⟨M, hM⟩ : ∃ M, M = wholePulse S Δ χ := ⟨_, rfl⟩
@@ -139,7 +150,7 @@ theorem mirror_facts {S : PulseShape} (hS : S.area = Real.pi) (hS' : S.IsSymmetr
   have hn : ∀ i j, ‖(!![d₀, 0; 0, d₁] * M) i j‖ = ‖M i j‖ := fun i j => by rw [t, norm_mul, hd, one_mul]
   rw [← hM]
   refine ⟨‖S.stay Δ S.duration‖, ?_, n0, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [abs_mul, abs_of_nonneg (S.missTime_nonneg hS.le)]; exact S.norm_stay_le Δ hS
+  · exact S.norm_stay_le Δ
   · exact (sq_le_one_iff₀ n0).1 (by linarith [sq_nonneg y])
   · rw [hn, e00]
   · rw [hn, e11, RCLike.norm_conj]
@@ -239,9 +250,9 @@ lemma im_cost {g : ℂ} {N θ κ : ℝ} (hκ : 0 < κ) (hg : 2 * ‖g‖ ≤ N) 
   refine abs_le_of_sq_le_sq' ?_ (add_nonneg h5 h6) |>.2
   nlinarith [sq_nonneg (κ * (N - 2 * g.re) - θ ^ 2 * N / (2 * κ))]
 
-/-- **What the real pulses cost in `S`**: the sum `g` of the two detunings times the duration of the splitting pulses, the bounds `b`, `b'`
-for their biases, and `a`, `a'` for the amplitudes that the two mirror pulses miss. For two atoms with opposite detunings `g = 0`, and
-the splitting pulses cost the fourth order only. -/
+/-- **What the real pulses cost in `S`**: the difference `g` of the turns of the two splitting pulses, the bounds `b`, `b'`
+for their biases, and `a`, `a'` for the amplitudes that the two mirror pulses miss. For two atoms with opposite detunings and splitting pulses of the
+same shape `g = 0`. -/
 noncomputable def pulsePrice (κ g b b' a a' : ℝ) : ℝ :=
   Real.sqrt 2 * (1 + 1 / κ) * g ^ 2 + 33 / 2 * (a ^ 2 + a' ^ 2) + 13 / 2 * (b ^ 2 + b' ^ 2)
 
@@ -249,11 +260,10 @@ lemma pulsePrice_nonneg {κ : ℝ} (hκ : 0 < κ) (g b b' a a' : ℝ) : 0 ≤ pu
   unfold pulsePrice; positivity
 
 /-- The numbers for one atom. -/
-lemma price_single {ζ β b a' : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ |a'|) (h2 : 0 ≤ β) (h3 : β ≤ b) :
+lemma price_single {ζ β b a' : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ a') (h2 : 0 ≤ β) (h3 : β ≤ b) :
     2 * Real.sqrt 2 * (2 * ζ ^ 2 + 2 * β * ζ) + (β + 2 * ζ) ^ 2 + Real.sqrt 2 * β ^ 2 ≤ 33 / 2 * a' ^ 2 + 13 / 2 * b ^ 2 := by
   have hr2 : Real.sqrt 2 ≤ 1.415 := Real.sqrt_le_iff.2 (by norm_num)
   have h4 := pow_le_pow_left₀ h0 h1 2
-  rw [sq_abs] at h4
   have h5 := pow_le_pow_left₀ h2 h3 2
   have h6 : 2 * β * ζ ≤ β ^ 2 + ζ ^ 2 := by nlinarith [sq_nonneg (β - ζ)]
   have h7 : 2 * Real.sqrt 2 * (2 * ζ ^ 2 + 2 * β * ζ) ≤ 2 * 1.415 * (3 * ζ ^ 2 + β ^ 2) := by
@@ -265,21 +275,22 @@ lemma price_single {ζ β b a' : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ |a'|) (h2 : 0
   linarith [sq_nonneg a', sq_nonneg ζ, sq_nonneg β]
 
 /-- The splitting pulses alone. -/
-lemma splitters_ge (S : PulseShape) {κ N : ℝ} (hκ : 0 < κ) (a b : ℝ) {g : ℂ} (ng : 2 * ‖g‖ ≤ N) :
-    (1 + κ) * (2 * g.re) - κ * N - (((S.bias a ^ 2 + S.bias b ^ 2) / 2 + ((a + b) * S.duration) ^ 2 / 2) +
-        ((a + b) * S.duration) ^ 2 / (2 * κ)) * N ≤ 2 * (conj (S.turn a * S.turn b) * g).re := by
+lemma splitters_ge {S S' : PulseShape} (hS : S.duration = S'.duration) {κ N : ℝ} (hκ : 0 < κ) (a b : ℝ) {g : ℂ} (ng : 2 * ‖g‖ ≤ N) :
+    (1 + κ) * (2 * g.re) - κ * N - (((S.bias a ^ 2 + S'.bias b ^ 2) / 2 + (|a + b| * S.duration + S.mismatch S') ^ 2 / 2) +
+        (|a + b| * S.duration + S.mismatch S') ^ 2 / (2 * κ)) * N ≤ 2 * (conj (S.turn a * S'.turn b) * g).re := by
   have hN0 : 0 ≤ N := by linarith [norm_nonneg g]
-  obtain ⟨o1, o2⟩ := one_sub_re_mul_le S a b
-  have o3 := abs_im_mul_le S a b
-  obtain ⟨θ, hθ⟩ : ∃ θ, θ = (a + b) * S.duration := ⟨_, rfl⟩
+  obtain ⟨o1, o2⟩ := one_sub_re_mul_le hS a b
+  have o3 := abs_im_mul_le hS a b
+  obtain ⟨θ, hθ⟩ : ∃ θ, θ = |a + b| * S.duration + S.mismatch S' := ⟨_, rfl⟩
+  have o5 : θ ≤ |θ| := le_abs_self θ
   rw [← hθ] at o2 o3 ⊢
   have o4 := im_cost (θ := θ) hκ ng
   rw [Complex.mul_re, Complex.conj_re, Complex.conj_im]
-  have h1 : -(|θ| * |g.im|) ≤ (S.turn a * S.turn b).im * g.im := by
-    have := mul_le_mul_of_nonneg_right o3 (abs_nonneg g.im)
+  have h1 : -(|θ| * |g.im|) ≤ (S.turn a * S'.turn b).im * g.im := by
+    have := mul_le_mul_of_nonneg_right (o3.trans o5) (abs_nonneg g.im)
     rw [← abs_mul] at this
     linarith [(abs_le.1 this).1]
-  have h2 : (1 - (S.turn a * S.turn b).re) * (2 * g.re) ≤ ((S.bias a ^ 2 + S.bias b ^ 2) / 2 + θ ^ 2 / 2) * N := by
+  have h2 : (1 - (S.turn a * S'.turn b).re) * (2 * g.re) ≤ ((S.bias a ^ 2 + S'.bias b ^ 2) / 2 + θ ^ 2 / 2) * N := by
     have h3 := (abs_le.1 (Complex.abs_re_le_norm g)).2
     exact (mul_le_mul_of_nonneg_left (by linarith) o1).trans (mul_le_mul_of_nonneg_right o2 hN0)
   have h4 : θ ^ 2 / (2 * κ) * N = θ ^ 2 * N / (2 * κ) := by ring
@@ -330,36 +341,37 @@ lemma mirrors_ge {x₀ x₁ y₀ y₁ zA zB eA eB c : ℂ} {d d' N α α₁ f₀
   linarith
 
 /-- **One momentum of the atoms**: the CHSH sum with real pulses. The branches have the amplitudes `u`, `w`, with
-`N = |u|² + |w|²`, and `e` is the phase of the way through the mirrors. Both splitting pulses have the shape `S` and the area `π/2`. -/
-theorem chsh_point_ge {S : PulseShape} (hS : S.area = Real.pi / 2) {ΔA ΔB a' b' κ : ℝ} (hκ : 0 < κ) {TA TB : Matrix (Fin 2) (Fin 2) ℂ}
+`N = |u|² + |w|²`, and `e` is the phase of the way through the mirrors. The splitting pulses `S` and `S'` may have different shapes and any
+areas. -/
+theorem chsh_point_ge {S S' : PulseShape} (hS : S.duration = S'.duration) {ΔA ΔB a' b' κ : ℝ} (hκ : 0 < κ) {TA TB : Matrix (Fin 2) (Fin 2) ℂ}
     (hTB : TB ∈ Matrix.unitaryGroup (Fin 2) ℂ) {ζA ζB : ℝ}
-    {eA eB : ℂ} (mA : IsMirror TA ζA eA) (mB : IsMirror TB ζB eB) (nA : ‖eA‖ = 1) (nB : ‖eB‖ = 1) (zA : ζA ≤ |a'|)
-    (zB : ζB ≤ |b'|) (u w : ℂ) (α : ℝ) :
+    {eA eB : ℂ} (mA : IsMirror TA ζA eA) (mB : IsMirror TB ζB eB) (nA : ‖eA‖ = 1) (nB : ‖eB‖ = 1) (zA : ζA ≤ a')
+    (zB : ζB ≤ b') (u w : ℂ) (α : ℝ) :
     2 * Real.sqrt 2 * ((1 + κ) * (2 * (ph α * (eA * eB * (conj u * w))).re) - κ * (‖u‖ ^ 2 + ‖w‖ ^ 2)) -
-        pulsePrice κ ((ΔA + ΔB) * S.duration) (ΔA ^ 2 * S.tipArea) (ΔB ^ 2 * S.tipArea) a' b' * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
-      bellS (fun φA φB => pulseBias (wholePulse S ΔA φA * TA) * pulseBias (wholePulse S ΔB φB * TB) * (‖u‖ ^ 2 + ‖w‖ ^ 2) +
-          2 * (pulseTurn (wholePulse S ΔA φA * TA) * pulseTurn (wholePulse S ΔB φB * TB) * (conj u * w)).re) α (α + Real.pi / 2)
+        pulsePrice κ (|ΔA + ΔB| * S.duration + S.mismatch S') (splitBias S ΔA) (splitBias S' ΔB) a' b' * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+      bellS (fun φA φB => pulseBias (wholePulse S ΔA φA * TA) * pulseBias (wholePulse S' ΔB φB * TB) * (‖u‖ ^ 2 + ‖w‖ ^ 2) +
+          2 * (pulseTurn (wholePulse S ΔA φA * TA) * pulseTurn (wholePulse S' ΔB φB * TB) * (conj u * w)).re) α (α + Real.pi / 2)
         (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨N, hN⟩ : ∃ N, N = ‖u‖ ^ 2 + ‖w‖ ^ 2 := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ c, c = conj u * w := ⟨_, rfl⟩
   have hN0 : 0 ≤ N := by rw [hN]; positivity
   have hcN : 2 * ‖c‖ ≤ N := by
     rw [hc, hN, norm_mul, RCLike.norm_conj]; nlinarith [sq_nonneg (‖u‖ - ‖w‖)]
-  have uB : ∀ φ, wholePulse S ΔB φ ∈ Matrix.unitaryGroup (Fin 2) ℂ := wholePulse_mem S ΔB
-  have tt : ∀ (Δ φ : ℝ) (e : ℂ), conj (pulseTurn (wholePulse S Δ φ)) * e = Complex.I * ph φ * conj (S.turn Δ) * e := fun Δ φ e => by
+  have uB : ∀ φ, wholePulse S' ΔB φ ∈ Matrix.unitaryGroup (Fin 2) ℂ := wholePulse_mem S' ΔB
+  have tt : ∀ (S : PulseShape) (Δ φ : ℝ) (e : ℂ), conj (pulseTurn (wholePulse S Δ φ)) * e = Complex.I * ph φ * conj (S.turn Δ) * e := fun S Δ φ e => by
     rw [turn_wholePulse, turn_splitter]; simp [conj_ph']
   obtain ⟨βA, hβA⟩ : ∃ β, β = |S.bias ΔA| := ⟨_, rfl⟩
-  obtain ⟨βB, hβB⟩ : ∃ β, β = |S.bias ΔB| := ⟨_, rfl⟩
+  obtain ⟨βB, hβB⟩ : ∃ β, β = |S'.bias ΔB| := ⟨_, rfl⟩
   have dA : ∀ φ, ‖pulseTurn (wholePulse S ΔA φ * TA) - Complex.I * ph φ * conj (S.turn ΔA) * eA‖ ≤ 2 * ζA ^ 2 + 2 * βA * ζA := fun φ => by
     have := norm_turn_mul_sub_le (wholePulse_mem S ΔA φ) mA
     rwa [bias_wholePulse, ← hβA, tt] at this
-  have dB : ∀ φ, ‖pulseTurn (wholePulse S ΔB φ * TB) - Complex.I * ph φ * conj (S.turn ΔB) * eB‖ ≤ 2 * ζB ^ 2 + 2 * βB * ζB := fun φ => by
+  have dB : ∀ φ, ‖pulseTurn (wholePulse S' ΔB φ * TB) - Complex.I * ph φ * conj (S'.turn ΔB) * eB‖ ≤ 2 * ζB ^ 2 + 2 * βB * ζB := fun φ => by
     have := norm_turn_mul_sub_le (uB φ) mB
     rwa [bias_wholePulse, ← hβB, tt] at this
   have cA : ∀ φ, |pulseBias (wholePulse S ΔA φ * TA)| ≤ βA + 2 * ζA := fun φ => by
     have := bias_mul_le (wholePulse_mem S ΔA φ) mA
     rwa [bias_wholePulse, ← hβA] at this
-  have cB : ∀ φ, |pulseBias (wholePulse S ΔB φ * TB)| ≤ βB + 2 * ζB := fun φ => by
+  have cB : ∀ φ, |pulseBias (wholePulse S' ΔB φ * TB)| ≤ βB + 2 * ζB := fun φ => by
     have := bias_mul_le (uB φ) mB
     rwa [bias_wholePulse, ← hβB] at this
   obtain ⟨f₀, hf₀⟩ : ∃ x, x = 3 * Real.pi / 4 := ⟨_, rfl⟩
@@ -369,14 +381,15 @@ theorem chsh_point_ge {S : PulseShape} (hS : S.area = Real.pi / 2) {ΔA ΔB a' b
   have k1 := mirrors_ge hα₁ hf₀ hf₁ (dA α) (dA α₁) (dB f₀) (dB f₁) (norm_turn_le (mul_mem (uB f₀) hTB))
     (norm_turn_le (mul_mem (uB f₁) hTB)) (S.norm_turn_le ΔA) nA hcN
   have ng : 2 * ‖ph α * (eA * eB * c)‖ ≤ N := by rw [norm_mul, norm_mul, norm_mul, norm_ph, nA, nB]; linarith
-  have k8 := mul_le_mul_of_nonneg_left (splitters_ge S hκ ΔA ΔB ng) (by positivity : 0 ≤ 2 * Real.sqrt 2)
-  rw [← sq_abs (S.bias ΔA), ← sq_abs (S.bias ΔB), ← hβA, ← hβB] at k8
-  have l3 := mul_le_mul_of_nonneg_right (add_le_add (price_single mA.nonneg zA (hβA ▸ abs_nonneg _) (hβA ▸ S.abs_bias_le ΔA hS))
-    (price_single mB.nonneg zB (hβB ▸ abs_nonneg _) (hβB ▸ S.abs_bias_le ΔB hS))) hN0
-  obtain ⟨g, hg⟩ : ∃ g, g = (ΔA + ΔB) * S.duration := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, b = ΔA ^ 2 * S.tipArea := ⟨_, rfl⟩
-  obtain ⟨b₁, hb₁⟩ : ∃ b, b = ΔB ^ 2 * S.tipArea := ⟨_, rfl⟩
+  have k8 := mul_le_mul_of_nonneg_left (splitters_ge hS hκ ΔA ΔB ng) (by positivity : 0 ≤ 2 * Real.sqrt 2)
+  rw [← sq_abs (S.bias ΔA), ← sq_abs (S'.bias ΔB), ← hβA, ← hβB] at k8
+  have l3 := mul_le_mul_of_nonneg_right (add_le_add (price_single mA.nonneg zA (hβA ▸ abs_nonneg _) (hβA ▸ S.abs_bias_le ΔA))
+    (price_single mB.nonneg zB (hβB ▸ abs_nonneg _) (hβB ▸ S'.abs_bias_le ΔB))) hN0
+  obtain ⟨g, hg⟩ : ∃ g, g = |ΔA + ΔB| * S.duration + S.mismatch S' := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = splitBias S ΔA := ⟨_, rfl⟩
+  obtain ⟨b₁, hb₁⟩ : ∃ b, b = splitBias S' ΔB := ⟨_, rfl⟩
   rw [← hg] at k8
+  change _ ≤ (33 / 2 * a' ^ 2 + 13 / 2 * splitBias S ΔA ^ 2 + (33 / 2 * b' ^ 2 + 13 / 2 * splitBias S' ΔB ^ 2)) * N at l3
   rw [← hb, ← hb₁] at l3
   have e2 : pulsePrice κ g b b₁ a' b' * N = 2 * Real.sqrt 2 * ((g ^ 2 / 2 + g ^ 2 / (2 * κ)) * N) +
       (33 / 2 * a' ^ 2 + 13 / 2 * b ^ 2 + (33 / 2 * b' ^ 2 + 13 / 2 * b₁ ^ 2)) * N := by
