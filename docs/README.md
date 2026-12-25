@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-2856 theorems and 608 definitions (with structures and instances) in
-163 files.
+3049 theorems and 640 definitions (with structures and instances) in
+171 files.
 
 **How to find something**
 
@@ -96,8 +96,16 @@ they are out of date.
 - [A dilute gas has at least the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasEnergy.md): `PhyslibColdAtoms.DiluteGas.GasEnergy`, 4 theorems, 0 definitions
 - [The energy of a dilute gas is that of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasLimit.md): `PhyslibColdAtoms.DiluteGas.GasLimit`, 14 theorems, 4 definitions
 - [A wave of a whole gas with the energy of the coupling `4πħ²a/m`](PhyslibColdAtoms/DiluteGas/GasTrial.md): `PhyslibColdAtoms.DiluteGas.GasTrial`, 23 theorems, 6 definitions
+- [The condensate state is bounded and goes to zero far away](PhyslibColdAtoms/DiluteGas/GroundBound.md): `PhyslibColdAtoms.DiluteGas.GroundBound`, 13 theorems, 2 definitions
+- [Waves of bounded energy in a trap have a limit](PhyslibColdAtoms/DiluteGas/GroundCompact.md): `PhyslibColdAtoms.DiluteGas.GroundCompact`, 22 theorems, 1 definition
+- [The energy of a gas in any trap that grows at infinity](PhyslibColdAtoms/DiluteGas/GroundLimit.md): `PhyslibColdAtoms.DiluteGas.GroundLimit`, 12 theorems, 3 definitions
+- [A ground state has no zero](PhyslibColdAtoms/DiluteGas/GroundPositive.md): `PhyslibColdAtoms.DiluteGas.GroundPositive`, 11 theorems, 0 definitions
+- [The condensate state exists](PhyslibColdAtoms/DiluteGas/GroundState.md): `PhyslibColdAtoms.DiluteGas.GroundState`, 12 theorems, 1 definition
+- [The limit of waves of lowest energy](PhyslibColdAtoms/DiluteGas/GroundWeak.md): `PhyslibColdAtoms.DiluteGas.GroundWeak`, 39 theorems, 5 definitions
 - [A wave of two atoms that is exactly one far away](PhyslibColdAtoms/DiluteGas/PairTrial.md): `PhyslibColdAtoms.DiluteGas.PairTrial`, 56 theorems, 7 definitions
+- [The wave of a point source, rounded off at the source and cut off far away](PhyslibColdAtoms/DiluteGas/PointSource.md): `PhyslibColdAtoms.DiluteGas.PointSource`, 62 theorems, 18 definitions
 - [The average of the soft potential over a cube](PhyslibColdAtoms/DiluteGas/SoftAverage.md): `PhyslibColdAtoms.DiluteGas.SoftAverage`, 18 theorems, 1 definition
+- [The field of many point sources is smooth](PhyslibColdAtoms/DiluteGas/SourceField.md): `PhyslibColdAtoms.DiluteGas.SourceField`, 22 theorems, 2 definitions
 - [A trapped gas in small cells](PhyslibColdAtoms/DiluteGas/TrapCells.md): `PhyslibColdAtoms.DiluteGas.TrapCells`, 6 theorems, 0 definitions
 - [A trap for which the condensate is known](PhyslibColdAtoms/DiluteGas/TrapExample.md): `PhyslibColdAtoms.DiluteGas.TrapExample`, 17 theorems, 3 definitions
 - [The energy of a gas in a trap is the Gross-Pitaevskii energy](PhyslibColdAtoms/DiluteGas/TrapLimit.md): `PhyslibColdAtoms.DiluteGas.TrapLimit`, 12 theorems, 4 definitions
