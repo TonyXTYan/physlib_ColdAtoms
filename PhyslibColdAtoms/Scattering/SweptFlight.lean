@@ -136,8 +136,8 @@ lemma pair_pulse_sub_le {S₁ S₂ : Type*} [NormedAddCommGroup S₁] [InnerProd
   linarith
 
 omit [Fintype ρ₁] [Fintype ρ₂] in
-/-- The lasers with a wander are regular, with the bounds of those without one. -/
-lemma sweeps_regular (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (φ₁ φ₂ : ℝ) (W : Wander) : ∃ M, 0 ≤ M ∧
+/-- The lasers with a wander are regular, with the bounds of those without one, the same for every wander. -/
+lemma sweeps_regular_all (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (φ₁ φ₂ : ℝ) : ∃ M, 0 ≤ M ∧ ∀ W : Wander,
     ((pairLasers (A₁.mirrorSwept r₁ W.mirror₁) (A₂.mirrorSwept r₂ W.mirror₂)).Regular M B ∧ (pairLasers (A₁.splitSwept r₁ φ₁ W.split₁) (A₂.splitSwept r₂ φ₂ W.split₂)).Regular M B) ∧
       (pairLasers (A₁.mirrorLadder r₁) (A₂.mirrorLadder r₂)).Regular M B ∧ (pairLasers (A₁.splitLadder r₁ φ₁) (A₂.splitLadder r₂ φ₂)).Regular M B := by
   obtain ⟨a1, a1', q1⟩ := ladder_regular (rung := r₁) (P := A₁.mirror) (s₀ := 0) (φ := A₁.χ) (A₁.continuous_rungEnergy r₁) A₁.continuous_mirrorProfile A₁.mirrorProfile_nonneg (B := B)
@@ -153,8 +153,16 @@ lemma sweeps_regular (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ 
   have r2 := q2.mono (show a2 ≤ a1 + a2 + a3 + a4 by linarith) le_rfl
   have r3 := q3.mono (show a3 ≤ a1 + a2 + a3 + a4 by linarith) le_rfl
   have r4 := q4.mono (show a4 ≤ a1 + a2 + a3 + a4 by linarith) le_rfl
-  exact ⟨a1 + a2 + a3 + a4, M0, ⟨pairLasers_regular M0 (swept_regular r1) (swept_regular r2), pairLasers_regular M0 (swept_regular r3) (swept_regular r4)⟩,
-    pairLasers_regular M0 r1 r2, pairLasers_regular M0 r3 r4⟩
+  exact ⟨a1 + a2 + a3 + a4, M0, fun W => ⟨⟨pairLasers_regular M0 (swept_regular r1) (swept_regular r2), pairLasers_regular M0 (swept_regular r3) (swept_regular r4)⟩,
+    pairLasers_regular M0 r1 r2, pairLasers_regular M0 r3 r4⟩⟩
+
+omit [Fintype ρ₁] [Fintype ρ₂] in
+/-- The same for one wander. -/
+lemma sweeps_regular (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (φ₁ φ₂ : ℝ) (W : Wander) : ∃ M, 0 ≤ M ∧
+    ((pairLasers (A₁.mirrorSwept r₁ W.mirror₁) (A₂.mirrorSwept r₂ W.mirror₂)).Regular M B ∧ (pairLasers (A₁.splitSwept r₁ φ₁ W.split₁) (A₂.splitSwept r₂ φ₂ W.split₂)).Regular M B) ∧
+      (pairLasers (A₁.mirrorLadder r₁) (A₂.mirrorLadder r₂)).Regular M B ∧ (pairLasers (A₁.splitLadder r₁ φ₁) (A₂.splitLadder r₂ φ₂)).Regular M B := by
+  obtain ⟨M, M0, h⟩ := sweeps_regular_all c₁ c₂ φ₁ φ₂
+  exact ⟨M, M0, h W⟩
 
 /-- **Every start has a flight through lasers whose phase wanders.** -/
 theorem exists_sweptFlight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) {W : Wander} {Y : ℝ} (hW : W.Within A₁ A₂ Y) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ)

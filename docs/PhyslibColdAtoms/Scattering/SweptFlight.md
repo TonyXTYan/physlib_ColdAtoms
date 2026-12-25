@@ -278,9 +278,38 @@ Hypotheses:
 - `ha : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Moves T u₀ u₁ a`
 - `ha' : (PhyslibColdAtoms.Scattering.pairLasers L₁' L₂').Moves T u₀ u₁ a'`
 
+### `PhyslibColdAtoms.Scattering.sweeps_regular_all`
+
+The lasers with a wander are regular, with the bounds of those without one, the same for every wander.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sweeps_regular_all.{u_1, u_2} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
+  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
+  {r₂ : ρ₂ → ℤ} {B X K : ℝ} (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (φ₁ φ₂ : ℝ) :
+  ∃ M,
+    0 ≤ M ∧
+      ∀ (W : PhyslibColdAtoms.Scattering.Wander),
+        ((PhyslibColdAtoms.Scattering.pairLasers (A₁.mirrorSwept r₁ W.mirror₁)
+                  (A₂.mirrorSwept r₂ W.mirror₂)).Regular
+              M B ∧
+            (PhyslibColdAtoms.Scattering.pairLasers (A₁.splitSwept r₁ φ₁ W.split₁)
+                  (A₂.splitSwept r₂ φ₂ W.split₂)).Regular
+              M B) ∧
+          (PhyslibColdAtoms.Scattering.pairLasers (A₁.mirrorLadder r₁) (A₂.mirrorLadder r₂)).Regular
+              M B ∧
+            (PhyslibColdAtoms.Scattering.pairLasers (A₁.splitLadder r₁ φ₁)
+                  (A₂.splitLadder r₂ φ₂)).Regular
+              M B
+```
+
+Hypotheses:
+
+- `c₁ : A₁.Careful r₁ B X K`
+- `c₂ : A₂.Careful r₂ B X K`
+
 ### `PhyslibColdAtoms.Scattering.sweeps_regular`
 
-The lasers with a wander are regular, with the bounds of those without one.
+The same for one wander.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.sweeps_regular.{u_1, u_2} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
