@@ -79,6 +79,7 @@ import PhyslibColdAtoms.Measurement.ColdDamping
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AllPackets
+import PhyslibColdAtoms.Scattering.AloneCount
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
 import PhyslibColdAtoms.Scattering.AtomPlaces
 import PhyslibColdAtoms.Scattering.AtomsApart

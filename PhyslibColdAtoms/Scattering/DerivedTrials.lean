@@ -2,8 +2,8 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import PhyslibColdAtoms.Scattering.AloneCount
 import PhyslibColdAtoms.Scattering.TrialMeans
-import PhyslibColdAtoms.Scattering.WholeWave
 import PhyslibColdAtoms.Scattering.SquareBell
 
 /-!
@@ -18,13 +18,13 @@ Most atoms of a trial don't have the selected momenta. They are part of the pair
 
 ## Key results
 
-* `eventually_trials` : **for few enough pairs in a trial `S` loses at most `ε` more than with one pair.**
-* `SixTail.trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε` from whole trials**, with pulse errors of the order `√δ` and detectors that miss atoms.
+* `eventually_trials` : **what several pairs in a trial cost.** `S` loses at most `10 g p₁ p₂ / p` more than with one pair, where `g` is the mean number of other pairs for each pair, `p` the chance that a pair is selected, and `p₁`,
+  `p₂` the chances that one atom alone has an offset that a selected pair can have. For `p = p₁ = p₂` this is `10 g p`: the pairs in a trial may be many as long as few of them are selected.
+* `SixTail.trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε - 10 g p₁ p₂ / p` from whole trials**, with pulse errors of the order `√δ` and detectors that miss atoms.
 
 ## Hypotheses
 
-Those of `SquareBell`, uniformly continuous beams, and pairs that are independent of each other. The rest of the wave settles to fixed momenta, up to phases, and has no atoms in the closed set of the selected offsets. The chance that two
-atoms of different pairs count is only bounded by 1, so the number of pairs that is allowed is far from the best.
+Those of `SquareBell`, uniformly continuous beams, and pairs that are independent of each other. The rest of the wave settles to fixed momenta, up to phases, and has no atoms in the closed set of the selected offsets.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -48,48 +48,83 @@ lemma Settles.eventually_size {ι : Type} [Fintype ι] {rest : ℕ → ι → Pa
 
 variable {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K Y : ℝ} {σ ρ₀ ρ' : ℝ} {E : Set (Space3 × Space3)}
 
-/-- What long enough flights have in common, for one choice of the two laser phases: the whole pair and its selected part give close counts, and at least half of the selected part is counted. -/
+/-- What long enough flights have in common, for one choice of the two laser phases: the whole pair and its selected part give close counts, and at least the part `T` of the selected atoms is counted. -/
 def CountsNear (A₁ A₂ : FlyingAtom) (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ) (Y t σ ρ₀ ρ' φ₁ φ₂ : ℝ) (D : Set (Both Space3 Space3)) (x : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) (y : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) (e T : ℝ) : Prop :=
   ∀ {d₁ d₂ : Drift} {a b a' b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, (d₁.both d₂).Within A₁ A₂ Y → SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) t σ ρ₀ ρ' φ₁ φ₂ a b →
     SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) t σ ρ₀ ρ' φ₁ φ₂ a' b' → a 0 = extend x + y → a' 0 = extend x →
     (∀ j, |countIn D (b ρ' j) - countIn D (b' ρ' j)| ≤ e) ∧ T ≤ ∑ i, countIn D (b' ρ' (rung₂ i))
 
-/-- **Few pairs in each trial are nearly as good as one**, with real pulses. `f` is the selected part of the pair long after the collision and `R` the rest. When at most `g` times as many pairs of other pairs come as pairs, and
-`512 g (‖f‖ + ‖R‖)² ≤ ε ‖f‖²`, the accidental coincidences cost `S` at most `ε`. -/
+/-- The atoms that have a selected offset by themselves don't become more during the flight, except by `e`. -/
+def AloneKept (A₁ A₂ : FlyingAtom) (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ) (t σ ρ₀ ρ' φ₁ φ₂ : ℝ) (K₁ K₂ : Set Space3) (s : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) (e : ℝ) : Prop :=
+  ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W t σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = s →
+    alone₁ K₁ (b ρ') ≤ alone₁ K₁ s + e ∧ alone₂ K₂ (b ρ') ≤ alone₂ K₂ s + e
+
+/-- The cost of the accidental coincidences. `u` is the size of the selected part long after the collision, `s` its size at the start of the pulses. -/
+lemma accidental_cost_le {u ε x g Z V₁ V₂ s : ℝ} (u0 : 0 < u) (ε0 : 0 < ε) (hx : x ≤ ε * u / 80) (g0 : 0 ≤ g) (Z0 : 0 < Z) (s0 : 0 < s) (hs : s ≤ 26 / 25 * u + u / 100) (h₁ : 3 / 5 * u ≤ V₁) (h₂ : 3 / 5 * u ≤ V₂) :
+    8 * ((8 * x + g * Z * ((V₁ + u / 200) / Z * ((V₂ + u / 200) / Z))) / (9 / 10 * u)) ≤ ε + 10 * g * (V₁ * V₂) / (s * Z) := by
+  have v1 : 0 < V₁ := by linarith
+  have v2 : 0 < V₂ := by linarith
+  have e : g * Z * ((V₁ + u / 200) / Z * ((V₂ + u / 200) / Z)) = g * ((V₁ + u / 200) * (V₂ + u / 200)) / Z := by field_simp
+  have p : (V₁ + u / 200) * (V₂ + u / 200) ≤ 121 / 120 * V₁ * (121 / 120 * V₂) := mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+  have a : 8 * (8 * x / (9 / 10 * u)) ≤ ε := by
+    rw [← mul_div_assoc, div_le_iff₀ (by positivity)]; nlinarith [mul_pos ε0 u0]
+  have b : 8 * (g * ((V₁ + u / 200) * (V₂ + u / 200)) / Z / (9 / 10 * u)) ≤ 10 * g * (V₁ * V₂) / (s * Z) := by
+    calc _ ≤ 8 * (g * (121 / 120 * V₁ * (121 / 120 * V₂)) / Z / (9 / 10 * u)) := by gcongr
+      _ = 8 * (121 / 120) ^ 2 / (9 / 10) * (g * (V₁ * V₂) / Z) / u := by field_simp
+      _ ≤ 10 * (g * (V₁ * V₂) / Z) / s := by
+          rw [div_le_div_iff₀ u0 s0]
+          have q : 0 ≤ g * (V₁ * V₂) / Z := by positivity
+          calc _ ≤ 8 * (121 / 120) ^ 2 / (9 / 10) * (g * (V₁ * V₂) / Z) * (26 / 25 * u + u / 100) := by gcongr
+            _ = 8 * (121 / 120) ^ 2 / (9 / 10) * (26 / 25 + 1 / 100) * (g * (V₁ * V₂) / Z * u) := by ring
+            _ ≤ 10 * (g * (V₁ * V₂) / Z * u) := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+            _ = _ := by ring
+      _ = _ := by field_simp
+  rw [e, add_div, mul_add]
+  exact add_le_add a b
+
+/-- **What several pairs in each trial cost**, with real pulses. `f` is the selected part of the pair long after the collision and `R` the rest. When `g` times as many pairs of other pairs come as pairs, the accidental coincidences
+cost `S` at most `10 g p₁ p₂ / p`. Here `p` is the chance that a pair is selected, and `p₁`, `p₂` are the chances that the first or the second atom alone has an offset in `K₁` or `K₂`, all at the start of the pulses. -/
 theorem eventually_trials (Q : Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ' (bothIn E)) (u : UniformBeams A₁ A₂) (mE : MeasurableSet E) {k : Set (Both Space3 Space3)} (ck : IsCompact k) (hk : bothIn E ⊆ k)
+    {K₁ K₂ : Set Space3} (cK₁ : IsCompact K₁) (cK₂ : IsCompact K₂) (sub : E ⊆ K₁ ×ˢ K₂)
     {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ bothIn E → f i κ = 0) (f0 : 0 < sizeOf₂ f) {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5) (off : offBy B X K Y ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ}
     (best : 2 * √2 - δ / 5000 ≤ countCHSH (fun φ₁ φ₂ i j => ∫ κ, modelCount A₁ A₂ φ₁ φ₂ (fun n => f n) 0 i j κ) a₀ a₁ b₀ b₁) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) {rest : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
-    {R : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hR : Settles rest R k) {ε g : ℝ} (ε0 : 0 < ε) (g0 : 0 ≤ g) (few : 512 * g * (sizeOf₂ f + sizeOf₂ R) ^ 2 ≤ ε * sizeOf₂ f ^ 2) :
+    {R : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hR : Settles rest R k) {ε : ℝ} (ε0 : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] {d₁ d₂ : ℝ → Ω → Drift}, (∀ φ₁ φ₂ ω, ((d₁ φ₁ ω).both (d₂ φ₂ ω)).Within A₁ A₂ Y) →
       ∀ {a b : ℝ → ℝ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)},
       (∀ φ₁ φ₂ ω, SweptFlight A₁ A₂ r₁ r₂ ((d₁ φ₁ ω).both (d₂ φ₂ ω)) (t n) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ ω) (b φ₁ φ₂ ω)) → (∀ φ₁ φ₂ ω, a φ₁ φ₂ ω 0 = extend (ψ n) + rest n) →
       (∀ φ₁ φ₂ i j, AEStronglyMeasurable (fun ω => countIn (bothIn E) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))) ν) →
-      ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
-      2 * √2 - δ - ε < trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet E) a₀ a₁ b₀ b₁ := by
+      ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → ∀ {g : ℝ}, 0 ≤ g → meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
+      2 * √2 - δ - ε - 10 * g * (alone₁ K₁ (extend (ψ n) + rest n) * alone₂ K₂ (extend (ψ n) + rest n)) / (sizeOf₂ (ψ n) ^ 2 * sizeOf₂ (extend (ψ n) + rest n) ^ 2) <
+        trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet E) a₀ a₁ b₀ b₁ := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans Q.time.mirror₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, Q.time.before₁, Q.time.after₁]
   have mD := measurableSet_bothIn mE
-  have o2 : offBy B X K Y < 1 / 2 := by nlinarith [sq_nonneg (offBy B X K Y - 1 / 2)]
+  have o2 : offBy B X K Y ^ 2 < 1 / 20 := by linarith
   obtain ⟨F, hF⟩ : ∃ F, F = sizeOf₂ f := ⟨_, rfl⟩
-  obtain ⟨V, hV⟩ : ∃ V, V = sizeOf₂ f + sizeOf₂ R := ⟨_, rfl⟩
-  have V0 : F ≤ V := by rw [hF, hV]; linarith [sizeOf₂_nonneg R]
   rw [← hF] at f0
-  obtain ⟨x, hx⟩ : ∃ x, x = min (F ^ 2 / 16) (ε * F ^ 2 / 256) := ⟨_, rfl⟩
+  obtain ⟨x, hx⟩ : ∃ x, x = min (F ^ 2 / 16) (ε * F ^ 2 / 80) := ⟨_, rfl⟩
   have x0 : 0 < x := by rw [hx]; positivity
   have x1 : x ≤ F ^ 2 / 16 := by rw [hx]; exact min_le_left _ _
-  have x2 : x ≤ ε * F ^ 2 / 256 := by rw [hx]; exact min_le_right _ _
+  have x2 : x ≤ ε * F ^ 2 / 80 := by rw [hx]; exact min_le_right _ _
   have size := tendsto_sizeOf₂ hψ fun n => sizeOf₂_freeStart (t n) f
   rw [← hF] at size
   obtain ⟨θ, mθ, hθ⟩ := hR.phases
-  have cn : ∀ φ₁ φ₂, ∀ᶠ n in atTop, CountsNear A₁ A₂ r₁ r₂ Y (t n) σ ρ₀ ρ' φ₁ φ₂ (bothIn E) (ψ n) (rest n) x (F ^ 2 / 2) := fun φ₁ φ₂ => by
+  have cn : ∀ φ₁ φ₂, ∀ᶠ n in atTop, CountsNear A₁ A₂ r₁ r₂ Y (t n) σ ρ₀ ρ' φ₁ φ₂ (bothIn E) (ψ n) (rest n) x (9 / 10 * F ^ 2) := fun φ₁ φ₂ => by
     filter_upwards [eventually_counts_near Q u ck hk mD hR.outside ht mθ hθ ((size.eventually (gt_mem_nhds (lt_add_one F))).mono fun _ h => h.le) φ₁ φ₂ x0,
       eventually_counts_ge Q mD hf (hF ▸ f0) o2 ht hψ φ₁ φ₂] with n h1 h2 d₁ d₂ a b a' b' hW fly fly' s s'
     exact ⟨h1 hW fly fly' s s', by rw [hF]; exact h2 hW fly' s'⟩
+  obtain ⟨θ', mθ', hθ'⟩ := exists_whole_phases (A₁ := A₁) (A₂ := A₂) mD hf (fun j => (hR.outside j).mono fun κ h hκ => h (hk hκ)) hψ mθ hθ
+  have ak : ∀ φ₁ φ₂, ∀ᶠ n in atTop, AloneKept A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ K₁ K₂ (extend (ψ n) + rest n) (F ^ 2 / 200) := fun φ₁ φ₂ => by
+    filter_upwards [eventually_alone₁_le Q.first Q.second u T0 R0 cK₁ ht mθ' hθ' φ₁ φ₂ (show 0 < F ^ 2 / 200 by positivity),
+      eventually_alone₂_le Q.first Q.second u T0 R0 cK₂ ht mθ' hθ' φ₁ φ₂ (show 0 < F ^ 2 / 200 by positivity)] with n h1 h2 W a b fly s
+    exact ⟨h1 fly s, h2 fly s⟩
   have sq := eventually_square Q mD hf (hF ▸ f0) δ0 δ1 off best ht hψ
-  filter_upwards [cn a₀ b₀, cn a₀ b₁, cn a₁ b₀, cn a₁ b₁, sq, size.eventually (gt_mem_nhds (show F < F + F / 2 by linarith)), hR.eventually_size (show 0 < F / 2 by linarith)]
-    with n k1 k2 k3 k4 sq s1 s2 Ω _ ν _ d₁ d₂ hd a b fly begins meas ρ hm0 hm ho e₁ e₂ h₁ h₁' h₂ h₂'
-  have settings : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), CountsNear A₁ A₂ r₁ r₂ Y (t n) σ ρ₀ ρ' φ₁ φ₂ (bothIn E) (ψ n) (rest n) x (F ^ 2 / 2) := by
+  filter_upwards [cn a₀ b₀, cn a₀ b₁, cn a₁ b₀, cn a₁ b₁, ak a₀ b₀, ak a₀ b₁, ak a₁ b₀, ak a₁ b₁, sq, size.eventually (gt_mem_nhds (show F < 51 / 50 * F by linarith)), size.eventually (lt_mem_nhds f0)]
+    with n k1 k2 k3 k4 l1 l2 l3 l4 sq s1 s2 Ω _ ν _ d₁ d₂ hd a b fly begins meas ρ hm0 hm g g0 ho e₁ e₂ h₁ h₁' h₂ h₂'
+  have settings : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), CountsNear A₁ A₂ r₁ r₂ Y (t n) σ ρ₀ ρ' φ₁ φ₂ (bothIn E) (ψ n) (rest n) x (9 / 10 * F ^ 2) := by
+    rintro φ₁ (rfl | rfl) φ₂ (rfl | rfl) <;> assumption
+  have kept : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), AloneKept A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ K₁ K₂ (extend (ψ n) + rest n) (F ^ 2 / 200) := by
     rintro φ₁ (rfl | rfl) φ₂ (rfl | rfl) <;> assumption
   -- the selected part alone
   choose a' b' fly' first using fun φ₁ φ₂ ω => exists_sweptFlight Q.first Q.second (hd φ₁ φ₂ ω) (t n) T0 R0 φ₁ φ₂ (extend (ψ n))
@@ -99,42 +134,55 @@ theorem eventually_trials (Q : Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ'
     obtain ⟨_, m₁, n₁⟩ := swept_oneAtom Q.first φ₁ cont.1 cont.2.2.1
     obtain ⟨_, m₂, n₂⟩ := swept_oneAtom Q.second φ₂ cont.2.1 cont.2.2.2
     rw [(fly φ₁ φ₂ ω).pulses.size_eq m₁ n₁ m₂ n₂ T0 R0, begins, hZ]
-  have Zle : Z ≤ 4 * V ^ 2 := by
-    have : sizeOf₂ (extend (ψ n) + rest n) ≤ 2 * V := by
-      refine (sizeOf₂_add_le _ _).trans ?_
-      rw [sizeOf₂_extend]; linarith
-    rw [hZ]; nlinarith [sizeOf₂_nonneg (extend (ψ n) + rest n)]
   obtain ⟨ω₀⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure ν
   have split : ∀ c : Fin 2 × Fin 2 → ℝ, ∑ i, c i = c (0, 0) + c (0, 1) + c (1, 0) + c (1, 1) := fun c => by
     rw [Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]; ring
-  have Z0 : 0 < Z := by
+  obtain ⟨V₁, hV₁⟩ : ∃ V, V = alone₁ K₁ (extend (ψ n) + rest n) := ⟨_, rfl⟩
+  obtain ⟨V₂, hV₂⟩ : ∃ V, V = alone₂ K₂ (extend (ψ n) + rest n) := ⟨_, rfl⟩
+  have lower : 0 < Z ∧ 3 / 5 * F ^ 2 ≤ V₁ ∧ 3 / 5 * F ^ 2 ≤ V₂ := by
     obtain ⟨p1, p2⟩ := settings a₀ (by simp) b₀ (by simp) (hd a₀ b₀ ω₀) (fly a₀ b₀ ω₀) (fly' a₀ b₀ ω₀) (begins _ _ _) (first _ _ _)
     rw [split] at p2
     have q1 := (abs_le.1 (p1 (rung₂ (0, 0)))).1; have q2 := (abs_le.1 (p1 (rung₂ (0, 1)))).1; have q3 := (abs_le.1 (p1 (rung₂ (1, 0)))).1; have q4 := (abs_le.1 (p1 (rung₂ (1, 1)))).1
     have q5 := sum_counts_le (b a₀ b₀ ω₀ ρ') mD
     rw [sb] at q5
     have : 0 < F ^ 2 := by positivity
-    linarith
+    obtain ⟨m1, m2⟩ := sum_counts_le_alone sub (b a₀ b₀ ω₀ ρ')
+    obtain ⟨m3, m4⟩ := kept a₀ (by simp) b₀ (by simp) (fly a₀ b₀ ω₀) (begins _ _ _)
+    rw [split] at m1 m2
+    rw [← hV₁] at m3; rw [← hV₂] at m4
+    exact ⟨by linarith, by linarith, by linarith⟩
+  obtain ⟨Z0, low₁, low₂⟩ := lower
+  have α0 : 0 ≤ (V₁ + F ^ 2 / 200) / Z * ((V₂ + F ^ 2 / 200) / Z) := by
+    have : 0 < F ^ 2 := by positivity
+    exact mul_nonneg (div_nonneg (by linarith) Z0.le) (div_nonneg (by linarith) Z0.le)
   have sb0 : ∀ φ₁ φ₂ ω, 0 < sizeOf₂ (b φ₁ φ₂ ω ρ') := fun φ₁ φ₂ ω => (sizeOf₂_nonneg _).lt_of_ne' fun h => by
     have := sb φ₁ φ₂ ω
     rw [h] at this; norm_num at this; linarith
   have key := trialS_gt (ν := ν) (ρ := ρ) hm0 hm g0 ho h₁ h₁' h₂ h₂' (μ := fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (O := rungSet E) (measurableSet_rungSet mE) (a₀ := a₀) (a₁ := a₁) (b₀ := b₀) (b₁ := b₁)
-    (c := fun φ₁ φ₂ ω i j => countIn (bothIn E) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))) (p := fun φ₁ φ₂ ω i j => countIn (bothIn E) (b' φ₁ φ₂ ω ρ' (rung₂ (i, j)))) (Z := Z) (T := F ^ 2 / 2) (r := ε / 8) (x := x)
+    (c := fun φ₁ φ₂ ω i j => countIn (bothIn E) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))) (p := fun φ₁ φ₂ ω i j => countIn (bothIn E) (b' φ₁ φ₂ ω ρ' (rung₂ (i, j)))) (Z := Z) (T := 9 / 10 * F ^ 2) (r := (8 * x + g * Z * ((V₁ + F ^ 2 / 200) / Z * ((V₂ + F ^ 2 / 200) / Z))) / (9 / 10 * F ^ 2)) (x := x)
     (S := 2 * √2 - δ) Z0 (by positivity) x0 (fun φ₁ φ₂ ω => isProbabilityMeasure_pairLaw (sb0 _ _ _))
     (fun φ₁ φ₂ ω i j => by rw [pairLaw_outcome (rungs_injective Q.first.inj Q.first.ne) (rungs_injective Q.second.inj Q.second.ne) (sb0 _ _ _) mE, sb]) (fun _ _ _ _ _ => countIn_nonneg _ _) (fun φ₁ φ₂ ω i j => ?_) meas
     (fun φ₁ m₁ φ₂ m₂ ω i j => (settings φ₁ m₁ φ₂ m₂ (hd _ _ ω) (fly _ _ ω) (fly' _ _ ω) (begins _ _ _) (first _ _ _)).1 _)
     (fun φ₁ m₁ φ₂ m₂ ω => (settings φ₁ m₁ φ₂ m₂ (hd _ _ ω) (fly _ _ ω) (fly' _ _ ω) (begins _ _ _) (first _ _ _)).2.trans_eq (split _))
     (fun {ι} _ ν' _ z all => sq ν' (d₁ := fun φ i => d₁ φ (z i)) (d₂ := fun φ i => d₂ φ (z i)) (fun φ₁ φ₂ i => hd φ₁ φ₂ (z i)) (a := fun φ₁ φ₂ i => a' φ₁ φ₂ (z i)) (b := fun φ₁ φ₂ i => b' φ₁ φ₂ (z i))
-      (fun φ₁ φ₂ i => fly' φ₁ φ₂ (z i)) (fun φ₁ φ₂ i => first φ₁ φ₂ (z i)) fun φ₁ φ₂ i j => (show Measurable _ from fun s _ => all _).aestronglyMeasurable) ?_
-  · convert key using 1; ring
+      (fun φ₁ φ₂ i => fly' φ₁ φ₂ (z i)) (fun φ₁ φ₂ i => first φ₁ φ₂ (z i)) fun φ₁ φ₂ i j => (show Measurable _ from fun s _ => all _).aestronglyMeasurable)
+    (α := (V₁ + F ^ 2 / 200) / Z * ((V₂ + F ^ 2 / 200) / Z)) α0 (fun φ₁ m₁ φ₂ m₂ ω => ?_) (div_mul_cancel₀ _ (by positivity)).ge
+  · refine lt_of_le_of_lt ?_ key
+    have s3 : sizeOf₂ (ψ n) ^ 2 ≤ 26 / 25 * F ^ 2 + F ^ 2 / 100 := by nlinarith
+    have cost := accidental_cost_le (s := sizeOf₂ (ψ n) ^ 2) (by positivity) ε0 x2 g0 Z0 (by positivity) s3 low₁ low₂
+    rw [← hV₁, ← hV₂, ← hZ]
+    linarith
   · have q := sum_counts_le (b φ₁ φ₂ ω ρ') mD
     rw [sb] at q
     have n1 := fun i j => countIn_nonneg (bothIn E) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))
     have a := n1 0 0; have b := n1 0 1; have c := n1 1 0; have d := n1 1 1
     fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one] <;> linarith
-  · rw [← hV, ← hF] at few
-    have : g * Z ≤ g * (4 * V ^ 2) := mul_le_mul_of_nonneg_left Zle g0
-    linarith
+  · refine (sum_accidental_le (sb0 φ₁ φ₂ ω) cK₁.measurableSet cK₂.measurableSet sub).trans (ENNReal.ofReal_le_ofReal ?_)
+    obtain ⟨m3, m4⟩ := kept φ₁ m₁ φ₂ m₂ (fly φ₁ φ₂ ω) (begins _ _ _)
+    rw [sb]
+    rw [← hV₁] at m3; rw [← hV₂] at m4
+    exact mul_le_mul (div_le_div_of_nonneg_right m3 Z0.le) (div_le_div_of_nonneg_right m4 Z0.le) (div_nonneg (alone₂_nonneg _ _) Z0.le)
+      (div_nonneg ((alone₁_nonneg _ _).trans m3) Z0.le)
 
 /-! ## The colliding pair -/
 
@@ -186,15 +234,16 @@ theorem trials_chsh (B : BraggBeams) (uB : B.Uniform) {C X K Y : ℝ} (P₀ : Sp
       ∀ᶠ m in atTop, 2 * √2 - δ / 5000 < countCHSH (fun φ₁ φ₂ i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁ b₀ b₁)
     {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (start : ∀ m i, ψ m i =ᵐ[volume] fun κ => ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
       nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) {rest : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
-    {R' : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hR' : Settles rest R' (bothIn (M.selected (Metric.closedBall P₀ w) (Metric.closedBall 0 η)))) {ε g : ℝ} (ε0 : 0 < ε) (g0 : 0 ≤ g)
-    (few : 512 * g * (sizeOf₂ f + sizeOf₂ R') ^ 2 ≤ ε * sizeOf₂ f ^ 2) :
+    {R' : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hR' : Settles rest R' (bothIn (M.selected (Metric.closedBall P₀ w) (Metric.closedBall 0 η)))) {ε : ℝ} (ε0 : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] {d₁ d₂ : ℝ → Ω → Drift}, (∀ φ₁ φ₂ ω, ((d₁ φ₁ ω).both (d₂ φ₂ ω)).Within (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) Y) →
       ∀ {a b : ℝ → ℝ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)},
       (∀ φ₁ φ₂ ω, SweptFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) r₁ r₂ ((d₁ φ₁ ω).both (d₂ φ₂ ω)) (t n) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ ω) (b φ₁ φ₂ ω)) →
       (∀ φ₁ φ₂ ω, a φ₁ φ₂ ω 0 = extend (ψ n) + rest n) →
       (∀ φ₁ φ₂ i j, AEStronglyMeasurable (fun ω => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))) ν) →
-      ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
-      2 * √2 - δ - ε < trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) a₀ a₁ b₀ b₁ := by
+      ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → ∀ {g : ℝ}, 0 ≤ g → meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
+      2 * √2 - δ - ε - 10 * g * (alone₁ (Metric.closedBall (M.μ₁ • P₀) (M.μ₁ * w + η)) (extend (ψ n) + rest n) * alone₂ (Metric.closedBall (M.μ₂ • P₀) (M.μ₂ * w + η)) (extend (ψ n) + rest n)) /
+          (sizeOf₂ (ψ n) ^ 2 * sizeOf₂ (extend (ψ n) + rest n) ^ 2) <
+        trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) a₀ a₁ b₀ b₁ := by
   have T0 : 0 ≤ σ := B.lasers.mirror₁.duration_nonneg.trans g₁
   have R0 : ρ₀ ≤ ρ' := by linarith [B.lasers.split₁.duration_nonneg]
   have mD := measurableSet_bothIn mE
@@ -205,7 +254,8 @@ theorem trials_chsh (B : BraggBeams) (uB : B.Uniform) {C X K Y : ℝ} (P₀ : Sp
   have lim : Tendsto (fun n => ‖ψ n - freeStart (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) (t n) f‖) atTop (𝓝 0) := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (a₀ := ψ) start hf
   choose a₂ b₂ fly₂ first using fun φ₁ φ₂ m => exists_pairFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) Q.time.beam (t m) T0 R0 φ₁ φ₂ (ψ m)
   have best := model_best Q.time mD offD f0 ht fly₂ (fun φ₁ φ₂ => by simpa only [first] using lim) (two fly₂ fun φ₁ φ₂ m i => by rw [first]; exact start m i)
-  exact eventually_trials Q ⟨uB.mirror₁, uB.mirror₂, uB.split₁, uB.split₂⟩ mE (isCompact_selected M P₀ w η) (selected_mono M P₀ w η) offD f0 hδ hδ' off best ht lim hR' ε0 g0 few
+  exact eventually_trials Q ⟨uB.mirror₁, uB.mirror₂, uB.split₁, uB.split₂⟩ mE (isCompact_selected M P₀ w η) (selected_mono M P₀ w η) (isCompact_closedBall _ _) (isCompact_closedBall _ _)
+    ((selected_subset M P₀ w η).trans (prod_mono Metric.ball_subset_closedBall Metric.ball_subset_closedBall)) offD f0 hδ hδ' off best ht lim hR' ε0
 
 omit [DecidableEq ρ₁] [DecidableEq ρ₂] in
 /-- **The rest of a colliding pair settles**: the atoms with other offsets `E'` from the two states, among them those that scattered in other directions or not at all. -/
@@ -246,16 +296,18 @@ namespace SixTail
 variable {L : LongTail} {D R κ₀ : ℝ} (H : SixTail L D R κ₀)
 include H
 
-/-- **Two Gaussian atoms reach `S > 2√2 - δ - ε` from whole trials with real pulses.** Each trial holds any number of independent pairs, with the distribution `ρ`. All of them obey the equation of motion in the same laser beams, whose
+/-- **Two Gaussian atoms reach `S > 2√2 - δ - ε - 10 g p₁ p₂ / p` from whole trials with real pulses.** Each trial holds any number of independent pairs, with the distribution `ρ`. All of them obey the equation of motion in the same laser beams, whose
 phases wander, for each kind of atom in a way of its own that may differ from trial to trial (`ω`). The detectors register an atom with the probability `e₁` or `e₂`, and `S` comes from the mean numbers of coincidences, the accidental ones
-between atoms of different pairs included. The pulses change the amplitudes by at most the part `offBy C X K Y`, whose square may be up to `δ/50`. The accidental coincidences cost at most `ε` when the mean of `n(n - 1)` is below `g₀` times
-the mean of `n`. The rest of a pair may be anywhere outside the selection, with a size of at most `N`. -/
+between atoms of different pairs included. The pulses change the amplitudes by at most the part `offBy C X K Y`, whose square may be up to `δ/50`. The rest of a pair may be anywhere outside the selection.
+
+The accidental coincidences cost at most `10 g p₁ p₂ / p`, when the mean of `n(n - 1)` is `g` times the mean of `n`. Here `p` is the chance that a pair is selected, and `p₁`, `p₂` are the chances that the first or the second atom alone
+has an offset that a selected pair can have, all before the pulses. -/
 theorem trials_two_gaussian_chsh_square (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) :
     ∃ ε₀ > (0 : ℝ), ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
       0 < w → 2 * w < ‖k • (n' : Space3) - k • (n : Space3)‖ → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' → (x₁ ≠ x₂ → w < k) →
       ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∀ E : PulseErrors,
       E.cost (M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ≤ ε₀ → E.mismatch ^ 2 ≤ ε₀ → ∀ (χ : ℝ) {r₀ : ℝ}, 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ →
-      ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ ε > (0 : ℝ), ∀ N : ℝ, ∃ g₀ > (0 : ℝ), ∀ B : BraggBeams, B.Uniform →
+      ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ ε > (0 : ℝ), ∀ B : BraggBeams, B.Uniform →
         (B.sequence M).Fits E χ (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball (q₁ + q₂) w) r₀ →
         ∀ {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {C X K Y : ℝ}, 0 ≤ X → X ≤ 1 → 0 ≤ Y → offBy C X K Y ^ 2 ≤ δ / 50 →
           (B.flying₁ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₁).Careful r₁ C X K → (B.flying₂ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₂).Careful r₂ C X K →
@@ -268,15 +320,17 @@ theorem trials_two_gaussian_chsh_square (h0 : L.outerSin 0 ≠ 0) (ha : L.scatte
               ![0, (B.flying₂ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₂).freq] i.2)) *
             nearSelected (k • (n : Space3)) (k • (n' : Space3)) (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η)) (Φ m) i κ) →
         ∀ {rest : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {R' : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)},
-          Settles rest R' (bothIn (M.selected (Metric.closedBall (q₁ + q₂) w) (Metric.closedBall 0 η))) → sizeOf₂ R' ≤ N →
+          Settles rest R' (bothIn (M.selected (Metric.closedBall (q₁ + q₂) w) (Metric.closedBall 0 η))) →
         ∀ᶠ m in atTop, ∀ {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] {d₁ d₂ : ℝ → Ω → Drift},
           (∀ φ₁ φ₂ ω, ((d₁ φ₁ ω).both (d₂ φ₂ ω)).Within (B.flying₁ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₁) (B.flying₂ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₂) Y) →
           ∀ {a b : ℝ → ℝ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)},
           (∀ φ₁ φ₂ ω, SweptFlight (B.flying₁ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₁) (B.flying₂ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₂) r₁ r₂
             ((d₁ φ₁ ω).both (d₂ φ₂ ω)) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ ω) (b φ₁ φ₂ ω)) → (∀ φ₁ φ₂ ω, a φ₁ φ₂ ω 0 = extend (ψ m) + rest m) →
           (∀ φ₁ φ₂ i j, AEStronglyMeasurable (fun ω => countIn (bothIn (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η))) (b φ₁ φ₂ ω ρ' (rung₂ (i, j)))) ν) →
-          ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g₀ * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
-          2 * √2 - δ - ε < trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η)))
+          ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → ∀ {g : ℝ}, 0 ≤ g → meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
+          2 * √2 - δ - ε - 10 * g * (alone₁ (Metric.closedBall (M.μ₁ • (q₁ + q₂)) (M.μ₁ * w + η)) (extend (ψ m) + rest m) *
+              alone₂ (Metric.closedBall (M.μ₂ • (q₁ + q₂)) (M.μ₂ * w + η)) (extend (ψ m) + rest m)) / (sizeOf₂ (ψ m) ^ 2 * sizeOf₂ (extend (ψ m) + rest m) ^ 2) <
+            trialS ν ρ e₁ e₂ (fun φ₁ φ₂ ω => pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ')) (rungSet (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η)))
             α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨ε₀, hε₀, k₀, hk₀, hmain⟩ := H.motion_two_gaussian_chsh_cheap h0 ha (show 0 < δ / 5000 by positivity)
   refine ⟨ε₀, hε₀, k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hw2 hq hn hn' hnn hwk => ?_⟩
@@ -293,14 +347,9 @@ theorem trials_two_gaussian_chsh_square (h0 : L.outerSin 0 ≠ 0) (ha : L.scatte
   obtain ⟨G, hG⟩ := LongTail.exists_isFinal H.core_lt H.tail_le M cF
   have mE := measurableSet_selected M (measurableSet_ball (x := q₁ + q₂) (ε := w)) (measurableSet_ball (x := (0 : Space3)) (ε := η))
   obtain ⟨f, hf, offD, f0⟩ := LongTail.exists_final H.core_lt H.tail_le M F2 hG (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) held mE
-  refine ⟨α, fun ε hε N => ⟨ε * sizeOf₂ f ^ 2 / (512 * (sizeOf₂ f + |N|) ^ 2), by positivity, ?_⟩⟩
-  intro B uB hB ρ₁ ρ₂ _ _ _ _ r₁ r₂ C X K Y X0 X1 Y0 off c₁ c₂ σ ρ₀ ρ' g₁ g₂ j₁ j₂ g₃ g₄ t ht Φ hΦ ψ start rest R' hR' hN
-  refine LongTail.trials_chsh H.core_lt H.tail_le M cF F2 hG B uB (q₁ + q₂) hp c₁ c₂ X0 X1 Y0 hδ hδ' off g₁ g₂ j₁ j₂ g₃ g₄ hη2 mE hf offD f0 ht hΦ
-    (hα B hB (fun κ => ⟨c₁.mirror_le κ, c₁.split_le κ, c₂.mirror_le κ, c₂.split_le κ⟩) g₁ g₂ j₁ j₂ g₃ g₄ ht hΦ) start hR' hε (by positivity) ?_
-  have v : (sizeOf₂ f + sizeOf₂ R') ^ 2 ≤ (sizeOf₂ f + |N|) ^ 2 := pow_le_pow_left₀ (add_nonneg f0.le (sizeOf₂_nonneg _)) (add_le_add_right (hN.trans (le_abs_self N)) _) 2
-  have v0 : 0 < (sizeOf₂ f + |N|) ^ 2 := by positivity
-  calc _ ≤ 512 * (ε * sizeOf₂ f ^ 2 / (512 * (sizeOf₂ f + |N|) ^ 2)) * (sizeOf₂ f + |N|) ^ 2 := mul_le_mul_of_nonneg_left v (by positivity)
-    _ = _ := by field_simp
+  refine ⟨α, fun ε hε B uB hB ρ₁ ρ₂ _ _ _ _ r₁ r₂ C X K Y X0 X1 Y0 off c₁ c₂ σ ρ₀ ρ' g₁ g₂ j₁ j₂ g₃ g₄ t ht Φ hΦ ψ start rest R' hR' => ?_⟩
+  exact LongTail.trials_chsh H.core_lt H.tail_le M cF F2 hG B uB (q₁ + q₂) hp c₁ c₂ X0 X1 Y0 hδ hδ' off g₁ g₂ j₁ j₂ g₃ g₄ hη2 mE hf offD f0 ht hΦ
+    (hα B hB (fun κ => ⟨c₁.mirror_le κ, c₁.split_le κ, c₂.mirror_le κ, c₂.split_le κ⟩) g₁ g₂ j₁ j₂ g₃ g₄ ht hΦ) start hR' hε
 
 end SixTail
 

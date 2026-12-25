@@ -17,7 +17,8 @@ beam has the width of a fixed part of `T`, so this spread falls as `1/T`. This f
 
 * `inSpace_mult_ph` : a plane wave in the momentum is a shift in space.
 * `eventually_commute` : after a long flight, multiplication by a smooth function of the momentum and by a function of the place `x/T` commute, up to any small part of the whole.
-* `exists_window` : a smooth function that is 1 on a compact set and leaves little of given packets outside this set.
+* `Window` : a function of the momentum with this property. It may depend on a part of the momentum only, like that of one atom of a pair (`window_part`).
+* `exists_window_part`, `exists_window` : a smooth window that is 1 on a compact set, with little more in it than on this set.
 * `Lasers.Moves.window_le` : **the atoms in a smooth window of momenta don't become more** during a pulse, up to any small part of the whole.
 
 ## Hypotheses
@@ -74,45 +75,53 @@ lemma norm_planeWave_place_le {g : S → ℂ} (cg : Tame g) (T : ℝ) (a : S) {c
   rw [norm_sub_rev, sub_neg_eq_add, smul_add]
   exact hc _
 
-/-- Multiplication by a function of the momentum, as a sum of plane waves. -/
-lemma inner_mult_planeWaves (h : SchwartzMap S ℂ) (u f : Packet S) : Integrable (fun a => 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪a, κ⟫_ℝ)) f⟫_ℂ) ∧
-    ⟪u, mult h f⟫_ℂ = ∫ a, 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪a, κ⟫_ℝ)) f⟫_ℂ := by
-  have th : Tame h := ⟨h.continuous.measurable, by obtain ⟨C, -, hC⟩ := h.decay 0 0; exact ⟨C, fun x => by simpa using hC x⟩⟩
-  have t : ∀ a : S, Tame fun κ : S => ph (2 * Real.pi * ⟪a, κ⟫_ℝ) := fun a => tame_ph (by fun_prop)
+section Part
+
+variable {S₁ : Type*} [NormedAddCommGroup S₁] [InnerProductSpace ℝ S₁] [FiniteDimensional ℝ S₁] [MeasurableSpace S₁] [BorelSpace S₁] {p : S → S₁} {q : S₁ → S}
+
+omit [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [FiniteDimensional ℝ S₁] [MeasurableSpace S₁] [BorelSpace S₁] in
+/-- A smooth function that falls off fast, of the part `p κ` of the momentum. -/
+lemma tame_part (h : SchwartzMap S₁ ℂ) (cp : Continuous p) : Tame fun κ => h (p κ) :=
+  ⟨(h.continuous.comp cp).measurable, by obtain ⟨C, -, hC⟩ := h.decay 0 0; exact ⟨C, fun x => by simpa using hC (p x)⟩⟩
+
+/-- Multiplication by a function of a part of the momentum, as a sum of plane waves. -/
+lemma inner_mult_planeWaves (h : SchwartzMap S₁ ℂ) (cp : Continuous p) (cq : Continuous q) (hpq : ∀ a κ, ⟪q a, κ⟫_ℝ = ⟪a, p κ⟫_ℝ) (u f : Packet S) : Integrable (fun a => 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ)) f⟫_ℂ) ∧
+    ⟪u, mult (fun κ => h (p κ)) f⟫_ℂ = ∫ a, 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ)) f⟫_ℂ := by
+  have th : Tame fun κ => h (p κ) := tame_part h cp
+  have t : ∀ a : S₁, Tame fun κ : S => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ) := fun a => tame_ph (by fun_prop)
   have iF : Integrable fun κ => conj (u κ) * f κ := L2.integrable_inner (𝕜 := ℂ) u f |>.congr (ae_of_all _ fun κ => by simp [mul_comm])
-  have ip : Integrable (Function.uncurry fun a κ => 𝓕 h a * (ph (2 * Real.pi * ⟪a, κ⟫_ℝ) * (conj (u κ) * f κ))) (volume.prod volume) := by
+  have ip : Integrable (Function.uncurry fun a κ => 𝓕 h a * (ph (2 * Real.pi * ⟪q a, κ⟫_ℝ) * (conj (u κ) * f κ))) (volume.prod volume) := by
     have k := (𝓕 h).integrable (μ := volume).mul_prod iF
-    have c : Continuous fun y : S × S => ph (2 * Real.pi * ⟪y.1, y.2⟫_ℝ) := by unfold ph; fun_prop
+    have c : Continuous fun y : S₁ × S => ph (2 * Real.pi * ⟪q y.1, y.2⟫_ℝ) := by unfold ph; fun_prop
     have := k.bdd_mul (c := 1) c.aestronglyMeasurable (ae_of_all _ fun y => (norm_ph _).le)
     refine this.congr (ae_of_all _ fun y => ?_)
     simp only [Function.uncurry]; ring
-  have e : ∀ a, 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪a, κ⟫_ℝ)) f⟫_ℂ = ∫ κ, 𝓕 h a * (ph (2 * Real.pi * ⟪a, κ⟫_ℝ) * (conj (u κ) * f κ)) := fun a => by
+  have e : ∀ a, 𝓕 h a * ⟪u, mult (fun κ => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ)) f⟫_ℂ = ∫ κ, 𝓕 h a * (ph (2 * Real.pi * ⟪q a, κ⟫_ℝ) * (conj (u κ) * f κ)) := fun a => by
     rw [inner_mult (t a), integral_const_mul]
   simp only [e]
   refine ⟨ip.integral_prod_left, ?_⟩
   rw [integral_integral_swap ip, inner_mult th]
   refine integral_congr_ae (ae_of_all _ fun κ => ?_)
-  have inv : h κ = ∫ a, ph (2 * Real.pi * ⟪a, κ⟫_ℝ) * 𝓕 h a := by
-    have k : h κ = 𝓕⁻ (𝓕 h) κ := by rw [FourierTransform.fourierInv_fourier_eq]
+  have inv : h (p κ) = ∫ a, ph (2 * Real.pi * ⟪q a, κ⟫_ℝ) * 𝓕 h a := by
+    have k : h (p κ) = 𝓕⁻ (𝓕 h) (p κ) := by rw [FourierTransform.fourierInv_fourier_eq]
     rw [k, SchwartzMap.fourierInv_coe, Real.fourierInv_eq]
     refine integral_congr_ae (ae_of_all _ fun a => ?_)
-    simp only [Circle.smul_def, Real.fourierChar_apply, ph, smul_eq_mul]
+    simp only [Circle.smul_def, Real.fourierChar_apply, ph, smul_eq_mul, hpq]
   simp only
   rw [inv, ← integral_mul_const]
   refine integral_congr_ae (ae_of_all _ fun a => ?_)
   simp only; ring
 
-/-- **After a long flight the momentum and the place `x/T` commute**, up to any small part of the whole. -/
-theorem eventually_commute (h : SchwartzMap S ℂ) {g : S → ℂ} (ug : UniformContinuous g) {B : ℝ} (hB : ∀ x, ‖g x‖ ≤ B) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ T in atTop, ∀ f, ‖atPlace g T (mult h f) - mult h (atPlace g T f)‖ ≤ ε * ‖f‖ := by
+/-- **After a long flight a part of the momentum and the place `x/T` commute**, up to any small part of the whole. The part may be the momentum of one atom of a pair. -/
+theorem eventually_commute (h : SchwartzMap S₁ ℂ) (cp : Continuous p) (cq : Continuous q) (hpq : ∀ a κ, ⟪q a, κ⟫_ℝ = ⟪a, p κ⟫_ℝ) {g : S → ℂ} (ug : UniformContinuous g) {B : ℝ} (hB : ∀ x, ‖g x‖ ≤ B) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T in atTop, ∀ f, ‖atPlace g T (mult (fun κ => h (p κ)) f) - mult (fun κ => h (p κ)) (atPlace g T f)‖ ≤ ε * ‖f‖ := by
   have tg : Tame g := ⟨ug.continuous.measurable, B, hB⟩
   have B0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  have th : Tame h := ⟨h.continuous.measurable, by obtain ⟨C, -, hC⟩ := h.decay 0 0; exact ⟨C, fun x => by simpa using hC x⟩⟩
   -- how much `g` changes over the way of a plane wave
-  obtain ⟨c, hc⟩ : ∃ c : ℝ → S → ℝ, c = fun T a => ⨆ x, ‖g (x + (2 * Real.pi / T) • a) - g x‖ := ⟨_, rfl⟩
-  have two : ∀ T a x, ‖g (x + (2 * Real.pi / T) • a) - g x‖ ≤ 2 * B := fun T a x => (norm_sub_le _ _).trans (by linarith [hB (x + (2 * Real.pi / T) • a), hB x])
-  have bd : ∀ T a, BddAbove (range fun x => ‖g (x + (2 * Real.pi / T) • a) - g x‖) := fun T a => ⟨2 * B, by rintro _ ⟨x, rfl⟩; exact two T a x⟩
-  have c_ge : ∀ T a x, ‖g (x + (2 * Real.pi / T) • a) - g x‖ ≤ c T a := fun T a x => by rw [hc]; exact le_ciSup (bd T a) x
+  obtain ⟨c, hc⟩ : ∃ c : ℝ → S₁ → ℝ, c = fun T a => ⨆ x, ‖g (x + (2 * Real.pi / T) • q a) - g x‖ := ⟨_, rfl⟩
+  have two : ∀ T a x, ‖g (x + (2 * Real.pi / T) • q a) - g x‖ ≤ 2 * B := fun T a x => (norm_sub_le _ _).trans (by linarith [hB (x + (2 * Real.pi / T) • q a), hB x])
+  have bd : ∀ T a, BddAbove (range fun x => ‖g (x + (2 * Real.pi / T) • q a) - g x‖) := fun T a => ⟨2 * B, by rintro _ ⟨x, rfl⟩; exact two T a x⟩
+  have c_ge : ∀ T a x, ‖g (x + (2 * Real.pi / T) • q a) - g x‖ ≤ c T a := fun T a x => by rw [hc]; exact le_ciSup (bd T a) x
   have c0 : ∀ T a, 0 ≤ c T a := fun T a => (norm_nonneg _).trans (c_ge T a 0)
   have c_le : ∀ T a, c T a ≤ 2 * B := fun T a => by rw [hc]; exact ciSup_le (two T a)
   have cm : ∀ T, Measurable (c T) := fun T => by
@@ -122,8 +131,8 @@ theorem eventually_commute (h : SchwartzMap S ℂ) {g : S → ℂ} (ug : Uniform
   have lim : ∀ a, Tendsto (fun T => c T a) atTop (𝓝 0) := fun a => by
     refine Metric.tendsto_nhds.2 fun e he => ?_
     obtain ⟨d, hd, hd'⟩ := Metric.uniformContinuous_iff.1 ug (e / 2) (half_pos he)
-    have z : Tendsto (fun T : ℝ => ‖(2 * Real.pi / T) • a‖) atTop (𝓝 0) := by
-      have := ((tendsto_const_nhds (x := 2 * Real.pi)).div_atTop tendsto_id).smul_const a
+    have z : Tendsto (fun T : ℝ => ‖(2 * Real.pi / T) • q a‖) atTop (𝓝 0) := by
+      have := ((tendsto_const_nhds (x := 2 * Real.pi)).div_atTop tendsto_id).smul_const (q a)
       simpa using this.norm
     filter_upwards [z.eventually (gt_mem_nhds hd)] with T hT
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (c0 _ _)]
@@ -134,18 +143,18 @@ theorem eventually_commute (h : SchwartzMap S ℂ) {g : S → ℂ} (ug : Uniform
     exact (hd' (by rwa [dist_eq_norm, add_sub_cancel_left])).le
   have iF := (𝓕 h).integrable (μ := volume)
   have small : Tendsto (fun T => ∫ a, ‖𝓕 h a‖ * c T a) atTop (𝓝 0) := by
-    have k := tendsto_integral_filter_of_dominated_convergence (μ := (volume : Measure S)) (l := (atTop : Filter ℝ)) (F := fun T a => ‖𝓕 h a‖ * c T a) (f := fun _ => 0) (fun a => ‖𝓕 h a‖ * (2 * B))
+    have k := tendsto_integral_filter_of_dominated_convergence (μ := (volume : Measure S₁)) (l := (atTop : Filter ℝ)) (F := fun T a => ‖𝓕 h a‖ * c T a) (f := fun _ => 0) (fun a => ‖𝓕 h a‖ * (2 * B))
       (Eventually.of_forall fun T => (iF.norm.aestronglyMeasurable.mul (cm T).aestronglyMeasurable))
       (Eventually.of_forall fun T => ae_of_all _ fun a => by
         rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (c0 _ _))]; exact mul_le_mul_of_nonneg_left (c_le _ _) (norm_nonneg _))
       (iF.norm.mul_const _) (ae_of_all _ fun a => by simpa using (lim a).const_mul ‖𝓕 h a‖)
     simpa using k
   filter_upwards [small.eventually (gt_mem_nhds hε)] with T hT f
-  obtain ⟨v, hv⟩ : ∃ v, v = atPlace g T (mult h f) - mult h (atPlace g T f) := ⟨_, rfl⟩
-  obtain ⟨w, hw⟩ : ∃ w : S → Packet S, w = fun a => atPlace g T (mult (fun κ => ph (2 * Real.pi * ⟪a, κ⟫_ℝ)) f) - mult (fun κ => ph (2 * Real.pi * ⟪a, κ⟫_ℝ)) (atPlace g T f) := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = atPlace g T (mult (fun κ => h (p κ)) f) - mult (fun κ => h (p κ)) (atPlace g T f) := ⟨_, rfl⟩
+  obtain ⟨w, hw⟩ : ∃ w : S₁ → Packet S, w = fun a => atPlace g T (mult (fun κ => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ)) f) - mult (fun κ => ph (2 * Real.pi * ⟪q a, κ⟫_ℝ)) (atPlace g T f) := ⟨_, rfl⟩
   have e : ∀ u, ⟪u, v⟫_ℂ = ∫ a, 𝓕 h a * ⟪u, w a⟫_ℂ := fun u => by
-    obtain ⟨i1, k1⟩ := inner_mult_planeWaves h ((atPlace g T).adjoint u) f
-    obtain ⟨i2, k2⟩ := inner_mult_planeWaves h u (atPlace g T f)
+    obtain ⟨i1, k1⟩ := inner_mult_planeWaves h cp cq hpq ((atPlace g T).adjoint u) f
+    obtain ⟨i2, k2⟩ := inner_mult_planeWaves h cp cq hpq u (atPlace g T f)
     rw [hv, inner_sub_right, ← ContinuousLinearMap.adjoint_inner_left, k1, k2, ← integral_sub i1 i2]
     refine integral_congr_ae (ae_of_all _ fun a => ?_)
     simp only [hw]
@@ -157,7 +166,7 @@ theorem eventually_commute (h : SchwartzMap S ℂ) {g : S → ℂ} (ug : Uniform
     rw [← n1, e v]
     calc _ ≤ ∫ a, ‖𝓕 h a‖ * c T a * (‖v‖ * ‖f‖) := by
           refine norm_integral_le_of_norm_le (ic.mul_const _) (ae_of_all _ fun a => ?_)
-          have := norm_planeWave_place_le tg T a (c_ge T a) f
+          have := norm_planeWave_place_le tg T (q a) (c_ge T a) f
           rw [norm_mul, mul_assoc]
           refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (norm_nonneg _)
           rw [hw]
@@ -171,17 +180,28 @@ theorem eventually_commute (h : SchwartzMap S ℂ) {g : S → ℂ} (ug : Uniform
   · rw [← h0]; positivity
   · exact le_of_mul_le_mul_right k h0
 
-/-! ## B. A smooth window of momenta -/
+/-- **A window of momenta**: a bounded function of the momentum that commutes with the place `x/T` after long flights, up to any small part of the whole. -/
+structure Window (h : S → ℂ) : Prop where
+  tame : Tame h
+  commutes : ∀ {g : S → ℂ}, UniformContinuous g → ∀ {B : ℝ}, (∀ x, ‖g x‖ ≤ B) → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ T in atTop, ∀ f, ‖atPlace g T (mult h f) - mult h (atPlace g T f)‖ ≤ ε * ‖f‖
 
-omit [FiniteDimensional ℝ S] in
-lemma tame_schwartz (h : SchwartzMap S ℂ) : Tame h := ⟨h.continuous.measurable, by obtain ⟨C, -, hC⟩ := h.decay 0 0; exact ⟨C, fun x => by simpa using hC x⟩⟩
+lemma window_part (h : SchwartzMap S₁ ℂ) (cp : Continuous p) (cq : Continuous q) (hpq : ∀ a κ, ⟪q a, κ⟫_ℝ = ⟪a, p κ⟫_ℝ) : Window fun κ => h (p κ) :=
+  ⟨tame_part h cp, fun ug _ hB _ hε => eventually_commute h cp cq hpq ug hB hε⟩
+
+end Part
+
+/-! ## B. A smooth window of momenta -/
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **A smooth window** that is 1 on a compact set `K` and leaves as little as we like of packets that vanish on `K`. -/
-theorem exists_window {K : Set S} (cK : IsCompact K) (f : ι → Packet S) (hf : ∀ j, ∀ᵐ κ, κ ∈ K → f j κ = 0) {ε : ℝ} (hε : 0 < ε) :
-    ∃ h : SchwartzMap S ℂ, (∀ κ ∈ K, h κ = 1) ∧ (∀ κ, ‖h κ‖ ≤ 1) ∧ sizeOf₂ (fun j => mult h (f j)) ≤ ε := by
-  obtain ⟨U, hU⟩ : ∃ U : ℕ → Set S, U = fun n : ℕ => Metric.thickening (1 / ((n : ℝ) + 1)) K := ⟨_, rfl⟩
+section Exists
+
+variable {S₁ : Type*} [NormedAddCommGroup S₁] [InnerProductSpace ℝ S₁] [FiniteDimensional ℝ S₁] {p : S → S₁}
+
+/-- **A smooth window** for a part `p κ` of the momentum. It is 1 where the part is in the compact set `K`, and packets have in it at most a little more than they have there. -/
+theorem exists_window_part {K : Set S₁} (cK : IsCompact K) (cp : Continuous p) (f : ι → Packet S) {ε : ℝ} (hε : 0 < ε) :
+    ∃ h : SchwartzMap S₁ ℂ, (∀ x ∈ K, h x = 1) ∧ (∀ x, ‖h x‖ ≤ 1) ∧ sizeOf₂ (fun j => mult (fun κ => h (p κ)) (f j)) ^ 2 ≤ (∑ j, ∫ κ in p ⁻¹' K, ‖f j κ‖ ^ 2) + ε := by
+  obtain ⟨U, hU⟩ : ∃ U : ℕ → Set S₁, U = fun n : ℕ => Metric.thickening (1 / ((n : ℝ) + 1)) K := ⟨_, rfl⟩
   have d0 : ∀ n : ℕ, 0 < 1 / ((n : ℝ) + 1) := fun n => by positivity
   have UK : ⋂ n, U n = K := by
     rw [hU]
@@ -192,21 +212,15 @@ theorem exists_window {K : Set S} (cK : IsCompact K) (f : ι → Packet S) (hf :
     simp
   have anti : Antitone U := by
     rw [hU]; exact fun m n h => Metric.thickening_mono (one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right h 1)) _
-  have small : Tendsto (fun n => ∑ j, ∫ κ in U n, ‖f j κ‖ ^ 2) atTop (𝓝 0) := by
-    have one : ∀ j, Tendsto (fun n => ∫ κ in U n, ‖f j κ‖ ^ 2) atTop (𝓝 0) := fun j => by
-      have k := tendsto_setIntegral_of_antitone (μ := (volume : Measure S)) (f := fun κ => ‖f j κ‖ ^ 2) (fun n => by rw [hU]; exact Metric.isOpen_thickening.measurableSet) anti
-        ⟨0, (integrable_norm_sq_packet (f j)).integrableOn⟩
-      rw [UK] at k
-      have z : ∫ κ in K, ‖f j κ‖ ^ 2 = 0 := by
-        refine setIntegral_eq_zero_of_ae_eq_zero ?_
-        filter_upwards [hf j] with κ h1 h2
-        rw [h1 h2]; simp
-      rwa [z] at k
-    simpa using tendsto_finsetSum Finset.univ fun j _ => one j
-  obtain ⟨n, hn⟩ := (small.eventually (gt_mem_nhds (show 0 < ε ^ 2 by positivity))).exists
-  have oU : IsOpen (U n) := by rw [hU]; exact Metric.isOpen_thickening
-  have KU : K ⊆ interior (U n) := by rw [oU.interior_eq, hU]; exact Metric.self_subset_thickening (d0 n) K
-  obtain ⟨g, g1, g0, gI⟩ := exists_contMDiffMap_one_nhds_of_subset_interior (n := ⊤) 𝓘(ℝ, S) cK.isClosed KU
+  have oU : ∀ n, IsOpen (U n) := fun n => by rw [hU]; exact Metric.isOpen_thickening
+  have near : Tendsto (fun n => ∑ j, ∫ κ in p ⁻¹' U n, ‖f j κ‖ ^ 2) atTop (𝓝 (∑ j, ∫ κ in p ⁻¹' K, ‖f j κ‖ ^ 2)) := by
+    refine tendsto_finsetSum Finset.univ fun j _ => ?_
+    have k := tendsto_setIntegral_of_antitone (μ := (volume : Measure S)) (f := fun κ => ‖f j κ‖ ^ 2) (s := fun n => p ⁻¹' U n) (fun n => ((oU n).preimage cp).measurableSet)
+      (fun m n h => preimage_mono (anti h)) ⟨0, (integrable_norm_sq_packet (f j)).integrableOn⟩
+    rwa [← preimage_iInter, UK] at k
+  obtain ⟨n, hn⟩ := (near.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε))).exists
+  have KU : K ⊆ interior (U n) := by rw [(oU n).interior_eq, hU]; exact Metric.self_subset_thickening (d0 n) K
+  obtain ⟨g, g1, g0, gI⟩ := exists_contMDiffMap_one_nhds_of_subset_interior (n := ⊤) 𝓘(ℝ, S₁) cK.isClosed KU
   have cs : HasCompactSupport fun κ => ((g κ : ℝ) : ℂ) := by
     refine HasCompactSupport.of_support_subset_isCompact (cK.cthickening (r := 1 / ((n : ℝ) + 1))) fun κ h => ?_
     by_contra hκ
@@ -216,25 +230,38 @@ theorem exists_window {K : Set S} (cK : IsCompact K) (f : ι → Packet S) (hf :
   have sm : ContDiff ℝ ∞ fun κ => ((g κ : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp g.contMDiff.contDiff
   have v : ∀ κ, cs.toSchwartzMap sm κ = ((g κ : ℝ) : ℂ) := fun κ => rfl
   have b : ∀ κ, ‖cs.toSchwartzMap sm κ‖ ≤ 1 := fun κ => by rw [v, Complex.norm_real, Real.norm_of_nonneg (gI κ).1]; exact (gI κ).2
-  refine ⟨cs.toSchwartzMap sm, fun κ hκ => ?_, b, ?_⟩
-  · rw [v, g1.self_of_nhdsSet κ hκ]; simp
-  · refine Real.sqrt_le_iff.2 ⟨hε.le, le_trans (Finset.sum_le_sum fun j _ => ?_) hn.le⟩
-    rw [norm_mult_sq (tame_schwartz _), ← integral_indicator oU.measurableSet]
-    refine integral_mono ?_ ((integrable_norm_sq_packet (f j)).indicator oU.measurableSet) fun κ => ?_
-    · refine (integrable_norm_sq_packet (f j)).bdd_mul (c := 1) ((tame_schwartz _).meas.norm.pow_const 2).aestronglyMeasurable (ae_of_all _ fun κ => ?_)
-      rw [Real.norm_of_nonneg (by positivity)]; exact pow_le_one₀ (norm_nonneg _) (b κ)
-    · by_cases h : κ ∈ U n
-      · simp only [indicator_of_mem h]
-        exact mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ (norm_nonneg _) (b κ))
-      · simp only [indicator_of_notMem h, v, g0 κ h]; simp
+  have mU := ((oU n).preimage cp).measurableSet
+  have th : Tame fun κ => cs.toSchwartzMap sm (p κ) := ⟨((cs.toSchwartzMap sm).continuous.comp cp).measurable, 1, fun κ => b _⟩
+  refine ⟨cs.toSchwartzMap sm, fun κ hκ => by rw [v, g1.self_of_nhdsSet κ hκ]; simp, b, ?_⟩
+  rw [sizeOf₂, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+  refine le_trans (Finset.sum_le_sum fun j _ => ?_) hn.le
+  rw [norm_mult_sq th, ← integral_indicator mU]
+  refine integral_mono ?_ ((integrable_norm_sq_packet (f j)).indicator mU) fun κ => ?_
+  · refine (integrable_norm_sq_packet (f j)).bdd_mul (c := 1) (th.meas.norm.pow_const 2).aestronglyMeasurable (ae_of_all _ fun κ => ?_)
+    rw [Real.norm_of_nonneg (by positivity)]; exact pow_le_one₀ (norm_nonneg _) (b _)
+  · by_cases h : κ ∈ p ⁻¹' U n
+    · simp only [indicator_of_mem h]
+      exact mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ (norm_nonneg _) (b _))
+    · simp only [indicator_of_notMem h, v, g0 (p κ) h]; simp
+
+end Exists
+
+/-- **A smooth window** that is 1 on a compact set `K` and leaves as little as we like of packets that vanish on `K`. -/
+theorem exists_window {K : Set S} (cK : IsCompact K) (f : ι → Packet S) (hf : ∀ j, ∀ᵐ κ, κ ∈ K → f j κ = 0) {ε : ℝ} (hε : 0 < ε) :
+    ∃ h : S → ℂ, Window h ∧ (∀ κ ∈ K, h κ = 1) ∧ (∀ κ, ‖h κ‖ ≤ 1) ∧ sizeOf₂ (fun j => mult h (f j)) ≤ ε := by
+  obtain ⟨h, h1, h2, h3⟩ := exists_window_part cK continuous_id f (show 0 < ε ^ 2 by positivity)
+  refine ⟨h, window_part h continuous_id continuous_id fun _ _ => rfl, h1, h2, (sq_le_sq₀ (Real.sqrt_nonneg _) hε.le).1 (h3.trans_eq ?_)⟩
+  rw [Finset.sum_eq_zero fun j _ => ?_, zero_add]
+  refine setIntegral_eq_zero_of_ae_eq_zero ?_
+  filter_upwards [hf j] with κ k1 k2
+  rw [k1 k2]; simp
 
 /-! ## C. The window during a pulse -/
 
 /-- What a pulse does to a smooth window of momenta. -/
-lemma norm_push_window_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (A0 : 0 ≤ A) (h : SchwartzMap S ℂ) {T c : ℝ} (c0 : 0 ≤ c)
+lemma norm_push_window_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (A0 : 0 ≤ A) {h : S → ℂ} (th : Tame h) {T c : ℝ} (c0 : 0 ≤ c)
     (hc : ∀ i j f, ‖atPlace (L.profile i j) T (mult h f) - mult h (atPlace (L.profile i j) T f)‖ ≤ c * ‖f‖) (s : ℝ) (a : ι → Packet S) :
     sizeOf₂ ((fun i => mult h (L.push T s a i)) - L.push T s fun i => mult h (a i)) ≤ Fintype.card ι * (Fintype.card ι * (A * c)) * sizeOf₂ a := by
-  have th := tame_schwartz h
   have m : ∀ i, Measurable fun κ => s * L.energy i κ := fun i => (hL.energy i).measurable.const_mul s
   have comm : ∀ {q : S → ℂ}, Tame q → ∀ f, mult h (mult q f) = mult q (mult h f) := fun {q} hq f => by
     rw [mult_mult th hq, mult_mult hq th]; simp only [mul_comm]
@@ -251,7 +278,7 @@ lemma norm_push_window_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (A0
   rw [nsmul_eq_mul, Finset.card_univ]; ring
 
 /-- **The atoms in a smooth window of momenta don't become more during a pulse**, up to any small part of the whole, for all lasers with the same beams and the same largest strength. -/
-theorem Lasers.Moves.window_le (h : SchwartzMap S ℂ) {G : ι → ι → S → ℂ} (uG : ∀ i j, UniformContinuous (G i j)) {A B : ℝ} (A0 : 0 ≤ A) (hG : ∀ i j v, ‖G i j v‖ ≤ B) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
+theorem Lasers.Moves.window_le {h : S → ℂ} (wh : Window h) {G : ι → ι → S → ℂ} (uG : ∀ i j, UniformContinuous (G i j)) {A B : ℝ} (A0 : 0 ≤ A) (hG : ∀ i j v, ‖G i j v‖ ≤ B) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ T in atTop, ∀ L : Lasers ι S, L.profile = G → L.Regular A B → L.Hermitian → ∀ a, L.Moves T s₀ s₁ a →
       sizeOf₂ (fun i => mult h (a s₁ i)) ≤ sizeOf₂ (fun i => mult h (a s₀ i)) + ε * sizeOf₂ (a s₀) := by
   obtain ⟨N, hN⟩ : ∃ N : ℝ, N = Fintype.card ι * (Fintype.card ι * A) * (s₁ - s₀) := ⟨_, rfl⟩
@@ -259,7 +286,7 @@ theorem Lasers.Moves.window_le (h : SchwartzMap S ℂ) {G : ι → ι → S → 
   obtain ⟨c, hc⟩ : ∃ c, c = ε / (N + 1) := ⟨_, rfl⟩
   have c0 : 0 < c := by rw [hc]; positivity
   have k : ∀ᶠ T in atTop, ∀ i j f, ‖atPlace (G i j) T (mult h f) - mult h (atPlace (G i j) T f)‖ ≤ c * ‖f‖ :=
-    eventually_all.2 fun i => eventually_all.2 fun j => eventually_commute h (uG i j) (hG i j) c0
+    eventually_all.2 fun i => eventually_all.2 fun j => wh.commutes (uG i j) (hG i j) c0
   filter_upwards [k] with T hT L e hL hH a ha
   obtain ⟨Q, hQ⟩ : ∃ Q : (ι → Packet S) →L[ℂ] (ι → Packet S), Q = ContinuousLinearMap.pi fun i => mult h ∘L ContinuousLinearMap.proj i := ⟨_, rfl⟩
   have eQ : ∀ x, Q x = fun i => mult h (x i) := fun x => by rw [hQ]; rfl
@@ -269,7 +296,7 @@ theorem Lasers.Moves.window_le (h : SchwartzMap S ℂ) {G : ι → ι → S → 
       have := ((Q.restrictScalars ℝ).hasFDerivAt (x := a s)).comp_hasDerivWithinAt s (ha.deriv s hs')
       rw [add_sub_cancel]; exact this) (by fun_prop) (fun s _ => by simpa using ((hasDerivAt_id s).const_mul C).hasDerivWithinAt) (fun s hs' => by
       rw [eQ, eQ, hC]
-      refine (norm_push_window_le hL A0 h c0.le (by rw [e]; exact hT) s (a s)).trans (mul_le_mul_of_nonneg_left (ha.sizeOf₂_le hL hH ⟨hs'.1, hs'.2.le⟩) (by positivity)))
+      refine (norm_push_window_le hL A0 wh.tame c0.le (by rw [e]; exact hT) s (a s)).trans (mul_le_mul_of_nonneg_left (ha.sizeOf₂_le hL hH ⟨hs'.1, hs'.2.le⟩) (by positivity)))
   simp only [eQ] at key
   refine key.trans (add_le_add_right ?_ _)
   have e2 : C * s₁ - C * s₀ = N * c * sizeOf₂ (a s₀) := by rw [hC, hN]; ring

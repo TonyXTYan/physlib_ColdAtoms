@@ -11,13 +11,13 @@ Most atoms of a trial don't have the selected momenta. They are part of the pair
 
 ## Key results
 
-* `eventually_trials` : **for few enough pairs in a trial `S` loses at most `ε` more than with one pair.**
-* `SixTail.trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε` from whole trials**, with pulse errors of the order `√δ` and detectors that miss atoms.
+* `eventually_trials` : **what several pairs in a trial cost.** `S` loses at most `10 g p₁ p₂ / p` more than with one pair, where `g` is the mean number of other pairs for each pair, `p` the chance that a pair is selected, and `p₁`,
+  `p₂` the chances that one atom alone has an offset that a selected pair can have. For `p = p₁ = p₂` this is `10 g p`: the pairs in a trial may be many as long as few of them are selected.
+* `SixTail.trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε - 10 g p₁ p₂ / p` from whole trials**, with pulse errors of the order `√δ` and detectors that miss atoms.
 
 ## Hypotheses
 
-Those of `SquareBell`, uniformly continuous beams, and pairs that are independent of each other. The rest of the wave settles to fixed momenta, up to phases, and has no atoms in the closed set of the selected offsets. The chance that two
-atoms of different pairs count is only bounded by 1, so the number of pairs that is allowed is far from the best.
+Those of `SquareBell`, uniformly continuous beams, and pairs that are independent of each other. The rest of the wave settles to fixed momenta, up to phases, and has no atoms in the closed set of the selected offsets.
 
 ### `PhyslibColdAtoms.Scattering.Settles`
 
@@ -82,7 +82,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.CountsNear`
 
-What long enough flights have in common, for one choice of the two laser phases: the whole pair and its selected part give close counts, and at least half of the selected part is counted.
+What long enough flights have in common, for one choice of the two laser phases: the whole pair and its selected part give close counts, and at least the part `T` of the selected atoms is counted.
 
 ```lean
 def PhyslibColdAtoms.Scattering.CountsNear {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁]
@@ -114,10 +114,58 @@ def CountsNear (A₁ A₂ : FlyingAtom) (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ →
     (∀ j, |countIn D (b ρ' j) - countIn D (b' ρ' j)| ≤ e) ∧ T ≤ ∑ i, countIn D (b' ρ' (rung₂ i))
 ```
 
+### `PhyslibColdAtoms.Scattering.AloneKept`
+
+The atoms that have a selected offset by themselves don't become more during the flight, except by `e`.
+
+```lean
+def PhyslibColdAtoms.Scattering.AloneKept {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁]
+  [DecidableEq ρ₂] (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom) (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ)
+  (t σ ρ₀ ρ' φ₁ φ₂ : ℝ) (K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3)
+  (s :
+    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  (e : ℝ) : Prop
+```
+
+Definition:
+
+```lean
+def AloneKept (A₁ A₂ : FlyingAtom) (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ) (t σ ρ₀ ρ' φ₁ φ₂ : ℝ) (K₁ K₂ : Set Space3) (s : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) (e : ℝ) : Prop :=
+  ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W t σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = s →
+    alone₁ K₁ (b ρ') ≤ alone₁ K₁ s + e ∧ alone₂ K₂ (b ρ') ≤ alone₂ K₂ s + e
+```
+
+### `PhyslibColdAtoms.Scattering.accidental_cost_le`
+
+The cost of the accidental coincidences. `u` is the size of the selected part long after the collision, `s` its size at the start of the pulses.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.accidental_cost_le {u ε x g Z V₁ V₂ s : ℝ} (u0 : 0 < u) (ε0 : 0 < ε)
+  (hx : x ≤ ε * u / 80) (g0 : 0 ≤ g) (Z0 : 0 < Z) (s0 : 0 < s) (hs : s ≤ 26 / 25 * u + u / 100)
+  (h₁ : 3 / 5 * u ≤ V₁) (h₂ : 3 / 5 * u ≤ V₂) :
+  8 * ((8 * x + g * Z * ((V₁ + u / 200) / Z * ((V₂ + u / 200) / Z))) / (9 / 10 * u)) ≤
+    ε + 10 * g * (V₁ * V₂) / (s * Z)
+```
+
+Hypotheses:
+
+- `u0 : 0 < u`
+- `ε0 : 0 < ε`
+- `hx : x ≤ ε * u / 80`
+- `g0 : 0 ≤ g`
+- `Z0 : 0 < Z`
+- `s0 : 0 < s`
+- `hs : s ≤ 26 / 25 * u + u / 100`
+- `h₁ : 3 / 5 * u ≤ V₁`
+- `h₂ : 3 / 5 * u ≤ V₂`
+
 ### `PhyslibColdAtoms.Scattering.eventually_trials`
 
-**Few pairs in each trial are nearly as good as one**, with real pulses. `f` is the selected part of the pair long after the collision and `R` the rest. When at most `g` times as many pairs of other pairs come as pairs, and
-`512 g (‖f‖ + ‖R‖)² ≤ ε ‖f‖²`, the accidental coincidences cost `S` at most `ε`.
+**What several pairs in each trial cost**, with real pulses. `f` is the selected part of the pair long after the collision and `R` the rest. When `g` times as many pairs of other pairs come as pairs, the accidental coincidences
+cost `S` at most `10 g p₁ p₂ / p`. Here `p` is the chance that a pair is selected, and `p₁`, `p₂` are the chances that the first or the second atom alone has an offset in `K₁` or `K₂`, all at the start of the pulses.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
@@ -133,6 +181,8 @@ theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fint
       (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
         PhyslibColdAtoms.Scattering.Space3)}
   (ck : IsCompact k) (hk : PhyslibColdAtoms.Scattering.bothIn E ⊆ k)
+  {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3} (cK₁ : IsCompact K₁) (cK₂ : IsCompact K₂)
+  (sub : E ⊆ K₁ ×ˢ K₂)
   {f :
     Fin 2 × Fin 2 →
       ↥(PhyslibColdAtoms.Scattering.Packet
@@ -176,10 +226,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fint
       ↥(PhyslibColdAtoms.Scattering.Packet
           (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3))}
-  (hR : PhyslibColdAtoms.Scattering.Settles rest R k) {ε g : ℝ} (ε0 : 0 < ε) (g0 : 0 ≤ g)
-  (few :
-    512 * g * (PhyslibColdAtoms.Scattering.sizeOf₂ f + PhyslibColdAtoms.Scattering.sizeOf₂ R) ^ 2 ≤
-      ε * PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2) :
+  (hR : PhyslibColdAtoms.Scattering.Settles rest R k) {ε : ℝ} (ε0 : 0 < ε) :
   ∀ᶠ (n : ℕ) in Filter.atTop,
     ∀ {Ω : Type} [inst : MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
       [MeasureTheory.IsProbabilityMeasure ν] {d₁ d₂ : ℝ → Ω → PhyslibColdAtoms.Scattering.Drift},
@@ -208,18 +255,33 @@ theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fint
                 ∀ (ρ : MeasureTheory.Measure ℕ),
                   PhyslibColdAtoms.Scattering.meanPairs ρ ≠ 0 →
                     PhyslibColdAtoms.Scattering.meanPairs ρ ≠ ⊤ →
-                      PhyslibColdAtoms.Scattering.meanOthers ρ ≤
-                          ENNReal.ofReal g * PhyslibColdAtoms.Scattering.meanPairs ρ →
-                        ∀ (e₁ e₂ : ENNReal),
-                          e₁ ≠ 0 →
-                            e₁ ≠ ⊤ →
-                              e₂ ≠ 0 →
-                                e₂ ≠ ⊤ →
-                                  2 * √2 - δ - ε <
-                                    PhyslibColdAtoms.Scattering.trialS ν ρ e₁ e₂
-                                      (fun φ₁ φ₂ ω =>
-                                        PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ'))
-                                      (PhyslibColdAtoms.Scattering.rungSet E) a₀ a₁ b₀ b₁
+                      ∀ {g : ℝ},
+                        0 ≤ g →
+                          PhyslibColdAtoms.Scattering.meanOthers ρ ≤
+                              ENNReal.ofReal g * PhyslibColdAtoms.Scattering.meanPairs ρ →
+                            ∀ (e₁ e₂ : ENNReal),
+                              e₁ ≠ 0 →
+                                e₁ ≠ ⊤ →
+                                  e₂ ≠ 0 →
+                                    e₂ ≠ ⊤ →
+                                      2 * √2 - δ - ε -
+                                          10 * g *
+                                              (PhyslibColdAtoms.Scattering.alone₁ K₁
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n) *
+                                                PhyslibColdAtoms.Scattering.alone₂ K₂
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n)) /
+                                            (PhyslibColdAtoms.Scattering.sizeOf₂ (ψ n) ^ 2 *
+                                              PhyslibColdAtoms.Scattering.sizeOf₂
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n) ^
+                                                2) <
+                                        PhyslibColdAtoms.Scattering.trialS ν ρ e₁ e₂
+                                          (fun φ₁ φ₂ ω =>
+                                            PhyslibColdAtoms.Scattering.pairLaw r₁ r₂
+                                              (b φ₁ φ₂ ω ρ'))
+                                          (PhyslibColdAtoms.Scattering.rungSet E) a₀ a₁ b₀ b₁
 ```
 
 Hypotheses:
@@ -229,6 +291,9 @@ Hypotheses:
 - `mE : MeasurableSet E`
 - `ck : IsCompact k`
 - `hk : PhyslibColdAtoms.Scattering.bothIn E ⊆ k`
+- `cK₁ : IsCompact K₁`
+- `cK₂ : IsCompact K₂`
+- `sub : E ⊆ K₁ ×ˢ K₂`
 - `hf : ∀ (i : Fin 2 × Fin 2), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), κ ∉ PhyslibColdAtoms.Scattering.bothIn E → ↑↑(f i) κ = 0`
 - `f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f`
 - `δ0 : 0 < δ`
@@ -239,8 +304,6 @@ Hypotheses:
 - `hψ : Filter.Tendsto (fun n => ‖ψ n - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖) Filter.atTop (nhds 0)`
 - `hR : PhyslibColdAtoms.Scattering.Settles rest R k`
 - `ε0 : 0 < ε`
-- `g0 : 0 ≤ g`
-- `few : 512 * g * (PhyslibColdAtoms.Scattering.sizeOf₂ f + PhyslibColdAtoms.Scattering.sizeOf₂ R) ^ 2 ≤ ε * PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2`
 
 ## The colliding pair
 
@@ -393,10 +456,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.trials_chsh {ρ₁ ρ₂ : Type} [F
     PhyslibColdAtoms.Scattering.Settles rest R'
       (PhyslibColdAtoms.Scattering.bothIn
         (M.selected (Metric.closedBall P₀ w) (Metric.closedBall 0 η))))
-  {ε g : ℝ} (ε0 : 0 < ε) (g0 : 0 ≤ g)
-  (few :
-    512 * g * (PhyslibColdAtoms.Scattering.sizeOf₂ f + PhyslibColdAtoms.Scattering.sizeOf₂ R') ^ 2 ≤
-      ε * PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2) :
+  {ε : ℝ} (ε0 : 0 < ε) :
   ∀ᶠ (n : ℕ) in Filter.atTop,
     ∀ {Ω : Type} [inst : MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
       [MeasureTheory.IsProbabilityMeasure ν] {d₁ d₂ : ℝ → Ω → PhyslibColdAtoms.Scattering.Drift},
@@ -429,20 +489,37 @@ theorem PhyslibColdAtoms.Scattering.LongTail.trials_chsh {ρ₁ ρ₂ : Type} [F
                 ∀ (ρ : MeasureTheory.Measure ℕ),
                   PhyslibColdAtoms.Scattering.meanPairs ρ ≠ 0 →
                     PhyslibColdAtoms.Scattering.meanPairs ρ ≠ ⊤ →
-                      PhyslibColdAtoms.Scattering.meanOthers ρ ≤
-                          ENNReal.ofReal g * PhyslibColdAtoms.Scattering.meanPairs ρ →
-                        ∀ (e₁ e₂ : ENNReal),
-                          e₁ ≠ 0 →
-                            e₁ ≠ ⊤ →
-                              e₂ ≠ 0 →
-                                e₂ ≠ ⊤ →
-                                  2 * √2 - δ - ε <
-                                    PhyslibColdAtoms.Scattering.trialS ν ρ e₁ e₂
-                                      (fun φ₁ φ₂ ω =>
-                                        PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ (b φ₁ φ₂ ω ρ'))
-                                      (PhyslibColdAtoms.Scattering.rungSet
-                                        (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                                      a₀ a₁ b₀ b₁
+                      ∀ {g : ℝ},
+                        0 ≤ g →
+                          PhyslibColdAtoms.Scattering.meanOthers ρ ≤
+                              ENNReal.ofReal g * PhyslibColdAtoms.Scattering.meanPairs ρ →
+                            ∀ (e₁ e₂ : ENNReal),
+                              e₁ ≠ 0 →
+                                e₁ ≠ ⊤ →
+                                  e₂ ≠ 0 →
+                                    e₂ ≠ ⊤ →
+                                      2 * √2 - δ - ε -
+                                          10 * g *
+                                              (PhyslibColdAtoms.Scattering.alone₁
+                                                  (Metric.closedBall (M.μ₁ • P₀) (M.μ₁ * w + η))
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n) *
+                                                PhyslibColdAtoms.Scattering.alone₂
+                                                  (Metric.closedBall (M.μ₂ • P₀) (M.μ₂ * w + η))
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n)) /
+                                            (PhyslibColdAtoms.Scattering.sizeOf₂ (ψ n) ^ 2 *
+                                              PhyslibColdAtoms.Scattering.sizeOf₂
+                                                  (PhyslibColdAtoms.Scattering.extend (ψ n) +
+                                                    rest n) ^
+                                                2) <
+                                        PhyslibColdAtoms.Scattering.trialS ν ρ e₁ e₂
+                                          (fun φ₁ φ₂ ω =>
+                                            PhyslibColdAtoms.Scattering.pairLaw r₁ r₂
+                                              (b φ₁ φ₂ ω ρ'))
+                                          (PhyslibColdAtoms.Scattering.rungSet
+                                            (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                                          a₀ a₁ b₀ b₁
 ```
 
 Hypotheses:
@@ -479,8 +556,6 @@ Hypotheses:
 - `start : ∀ (m : ℕ) (i : Fin 2 × Fin 2), ↑↑(ψ m i) =ᵐ[MeasureTheory.volume] fun κ => PhyslibQuantumMechanics.Bragg.ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * PhyslibColdAtoms.Scattering.nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ`
 - `hR' : PhyslibColdAtoms.Scattering.Settles rest R' (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.closedBall P₀ w) (Metric.closedBall 0 η)))`
 - `ε0 : 0 < ε`
-- `g0 : 0 ≤ g`
-- `few : 512 * g * (PhyslibColdAtoms.Scattering.sizeOf₂ f + PhyslibColdAtoms.Scattering.sizeOf₂ R') ^ 2 ≤ ε * PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.settles_rest`
 
@@ -541,10 +616,12 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.SixTail.trials_two_gaussian_chsh_square`
 
-**Two Gaussian atoms reach `S > 2√2 - δ - ε` from whole trials with real pulses.** Each trial holds any number of independent pairs, with the distribution `ρ`. All of them obey the equation of motion in the same laser beams, whose
+**Two Gaussian atoms reach `S > 2√2 - δ - ε - 10 g p₁ p₂ / p` from whole trials with real pulses.** Each trial holds any number of independent pairs, with the distribution `ρ`. All of them obey the equation of motion in the same laser beams, whose
 phases wander, for each kind of atom in a way of its own that may differ from trial to trial (`ω`). The detectors register an atom with the probability `e₁` or `e₂`, and `S` comes from the mean numbers of coincidences, the accidental ones
-between atoms of different pairs included. The pulses change the amplitudes by at most the part `offBy C X K Y`, whose square may be up to `δ/50`. The accidental coincidences cost at most `ε` when the mean of `n(n - 1)` is below `g₀` times
-the mean of `n`. The rest of a pair may be anywhere outside the selection, with a size of at most `N`.
+between atoms of different pairs included. The pulses change the amplitudes by at most the part `offBy C X K Y`, whose square may be up to `δ/50`. The rest of a pair may be anywhere outside the selection.
+
+The accidental coincidences cost at most `10 g p₁ p₂ / p`, when the mean of `n(n - 1)` is `g` times the mean of `n`. Here `p` is the chance that a pair is selected, and `p₁`, `p₂` are the chances that the first or the second atom alone
+has an offset that a selected pair can have, all before the pulses.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.trials_two_gaussian_chsh_square
@@ -579,17 +656,18 @@ theorem PhyslibColdAtoms.Scattering.SixTail.trials_two_gaussian_chsh_square
                                                 ∀ η ∈ Set.Ioo 0 η₀,
                                                   ∃ α,
                                                     ∀ ε > 0,
-                                                      ∀ (N : ℝ),
-                                                        ∃ g₀ > 0,
-                                                          ∀
-                                                            (B :
-                                                              PhyslibColdAtoms.Scattering.BraggBeams),
-                                                            B.Uniform →
-                                                              (B.sequence M).Fits E χ (q₁ + q₂)
-                                                                  (k • ↑n) (k • ↑n')
-                                                                  (Metric.ball (q₁ + q₂) w) r₀ →
-                                                                ∀ {ρ₁ ρ₂ : Type} [inst : Fintype ρ₁]
-                                                                  [inst_1 : Fintype ρ₂], ⋯
+                                                      ∀
+                                                        (B :
+                                                          PhyslibColdAtoms.Scattering.BraggBeams),
+                                                        B.Uniform →
+                                                          (B.sequence M).Fits E χ (q₁ + q₂) (k • ↑n)
+                                                              (k • ↑n') (Metric.ball (q₁ + q₂) w)
+                                                              r₀ →
+                                                            ∀ {ρ₁ ρ₂ : Type} [inst : Fintype ρ₁]
+                                                              [inst_1 : Fintype ρ₂]
+                                                              [inst_2 : DecidableEq ρ₁]
+                                                              [inst_3 : DecidableEq ρ₂]
+                                                              {r₁ : ρ₁ → ℤ}, ⋯
 ```
 
 Hypotheses:

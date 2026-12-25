@@ -60,7 +60,8 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 noncomputable def trialS {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) (ρ : Measure ℕ) (e₁ e₂ : ℝ≥0∞) (μ : ℝ → ℝ → Ω → Measure (X × Y)) (O : Fin 2 → Fin 2 → Set (X × Y)) (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
   bellS (fun φ₁ φ₂ => countCorr fun i j => trialCount ν ρ e₁ e₂ (μ φ₁ φ₂) (O i j)) a₀ a₁ b₀ b₁
 
-/-- **The accidental coincidences and the rest of the pair cost `S` at most `8r`.** `c` are the counts of the whole pair, of size `Z`, and `p` those of its selected part. -/
+/-- **The accidental coincidences and the rest of the pair cost `S` at most `8r`.** `c` are the counts of the whole pair, of size `Z`, `p` those of its selected part, and `α` bounds the chance that two atoms of
+different pairs are counted. -/
 theorem trialS_gt {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν] {ρ : Measure ℕ} (hm0 : meanPairs ρ ≠ 0) (hm : meanPairs ρ ≠ ⊤) {g : ℝ} (g0 : 0 ≤ g)
     (ho : meanOthers ρ ≤ ENNReal.ofReal g * meanPairs ρ) {e₁ e₂ : ℝ≥0∞} (h₁ : e₁ ≠ 0) (h₁' : e₁ ≠ ⊤) (h₂ : e₂ ≠ 0) (h₂' : e₂ ≠ ⊤) {μ : ℝ → ℝ → Ω → Measure (X × Y)} {O : Fin 2 → Fin 2 → Set (X × Y)}
     (mO : ∀ i j, MeasurableSet (O i j)) {a₀ a₁ b₀ b₁ : ℝ} {c p : ℝ → ℝ → Ω → Fin 2 → Fin 2 → ℝ} {Z T r x S : ℝ} (Z0 : 0 < Z) (hT : 0 < T) (x0 : 0 < x)
@@ -69,7 +70,8 @@ theorem trialS_gt {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabil
     (near : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), ∀ ω i j, |c φ₁ φ₂ ω i j - p φ₁ φ₂ ω i j| ≤ x)
     (tot : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), ∀ ω, T ≤ p φ₁ φ₂ ω 0 0 + p φ₁ φ₂ ω 0 1 + p φ₁ φ₂ ω 1 0 + p φ₁ φ₂ ω 1 1)
     (one : ∀ {ι : Type} [MeasurableSpace ι] (ν' : Measure ι) [IsProbabilityMeasure ν'] (z : ι → Ω), (∀ s : Set ι, MeasurableSet s) →
-      S < countCHSH (fun φ₁ φ₂ i j => ∫ k, p φ₁ φ₂ (z k) i j ∂ν') a₀ a₁ b₀ b₁) (hr : 4 * (2 * x + g * Z) ≤ r * T) : S - 8 * r < trialS ν ρ e₁ e₂ μ O a₀ a₁ b₀ b₁ := by
+      S < countCHSH (fun φ₁ φ₂ i j => ∫ k, p φ₁ φ₂ (z k) i j ∂ν') a₀ a₁ b₀ b₁) {α : ℝ} (α0 : 0 ≤ α)
+    (acc : ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), ∀ ω, ∑ i, ∑ j, ((μ φ₁ φ₂ ω).fst.prod (μ φ₁ φ₂ ω).snd) (O i j) ≤ ENNReal.ofReal α) (hr : 8 * x + g * Z * α ≤ r * T) : S - 8 * r < trialS ν ρ e₁ e₂ μ O a₀ a₁ b₀ b₁ := by
   have int : ∀ φ₁ φ₂ i j, Integrable (fun ω => c φ₁ φ₂ ω i j) ν := fun φ₁ φ₂ i j =>
     Integrable.of_bound (meas φ₁ φ₂ i j) Z (ae_of_all _ fun ω => by rw [Real.norm_of_nonneg (c0 _ _ _ _ _)]; exact cZ _ _ _ _ _)
   obtain ⟨ι, _, _, ν', z, pν, all, hz⟩ := exists_few_trials ν (J := (Fin 2 × Fin 2) × Fin 2 × Fin 2) (q := fun k ω => c (![a₀, a₁] k.1.1) (![b₀, b₁] k.1.2) ω k.2.1 k.2.2) (fun k => int _ _ _ _) x0
@@ -86,7 +88,7 @@ theorem trialS_gt {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabil
     generalize ![a₀, a₁] m = φ₁ at *
     generalize ![b₀, b₁] n = φ₂ at *
     refine countCorr_trial_near hm0 hm g0 ho h₁ h₁' h₂ h₂' (pμ φ₁ φ₂) mO (fun i j => ?_) (q := fun i j => ∫ ω, c φ₁ φ₂ ω i j ∂ν) (Z := Z) Z0 (fun i j => integral_nonneg fun _ => c0 _ _ _ _ _) (fun i j => ?_) hT ?_
-      (x := 2 * x) (fun i j => ?_) hr
+      (x := 2 * x) (fun i j => ?_) α0 (acc φ₁ memA φ₂ memB) (by linarith)
     · simp only [hμ]; exact ((meas φ₁ φ₂ i j).aemeasurable.div_const Z).ennreal_ofReal
     · simp only [hμ]
       rw [← ofReal_integral_eq_lintegral_ofReal ((int φ₁ φ₂ i j).div_const Z) (ae_of_all _ fun ω => div_nonneg (c0 _ _ _ _ _) Z0.le), integral_div]

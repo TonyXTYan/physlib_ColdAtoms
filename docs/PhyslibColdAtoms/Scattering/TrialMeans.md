@@ -57,7 +57,8 @@ noncomputable def trialS {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) (ρ
 
 ### `PhyslibColdAtoms.Scattering.trialS_gt`
 
-**The accidental coincidences and the rest of the pair cost `S` at most `8r`.** `c` are the counts of the whole pair, of size `Z`, and `p` those of its selected part.
+**The accidental coincidences and the rest of the pair cost `S` at most `8r`.** `c` are the counts of the whole pair, of size `Z`, `p` those of its selected part, and `α` bounds the chance that two atoms of
+different pairs are counted.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.trialS_gt.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MeasurableSpace X]
@@ -91,7 +92,12 @@ theorem PhyslibColdAtoms.Scattering.trialS_gt.{u_1, u_2} {X : Type u_1} {Y : Typ
         S <
           PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => ∫ (k : ι), p φ₁ φ₂ (z k) i j ∂ν')
             a₀ a₁ b₀ b₁)
-  (hr : 4 * (2 * x + g * Z) ≤ r * T) :
+  {α : ℝ} (α0 : 0 ≤ α)
+  (acc :
+    ∀ φ₁ ∈ {a₀, a₁},
+      ∀ φ₂ ∈ {b₀, b₁},
+        ∀ (ω : Ω), ∑ i, ∑ j, ((μ φ₁ φ₂ ω).fst.prod (μ φ₁ φ₂ ω).snd) (O i j) ≤ ENNReal.ofReal α)
+  (hr : 8 * x + g * Z * α ≤ r * T) :
   S - 8 * r < PhyslibColdAtoms.Scattering.trialS ν ρ e₁ e₂ μ O a₀ a₁ b₀ b₁
 ```
 
@@ -118,4 +124,6 @@ Hypotheses:
 - `near : ∀ φ₁ ∈ {a₀, a₁}, ∀ φ₂ ∈ {b₀, b₁}, ∀ (ω : Ω) (i j : Fin 2), |c φ₁ φ₂ ω i j - p φ₁ φ₂ ω i j| ≤ x`
 - `tot : ∀ φ₁ ∈ {a₀, a₁}, ∀ φ₂ ∈ {b₀, b₁}, ∀ (ω : Ω), T ≤ p φ₁ φ₂ ω 0 0 + p φ₁ φ₂ ω 0 1 + p φ₁ φ₂ ω 1 0 + p φ₁ φ₂ ω 1 1`
 - `one : ∀ {ι : Type} [inst : MeasurableSpace ι] (ν' : MeasureTheory.Measure ι) [MeasureTheory.IsProbabilityMeasure ν'] (z : ι → Ω), (∀ (s : Set ι), MeasurableSet s) → S < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => ∫ (k : ι), p φ₁ φ₂ (z k) i j ∂ν') a₀ a₁ b₀ b₁`
-- `hr : 4 * (2 * x + g * Z) ≤ r * T`
+- `α0 : 0 ≤ α`
+- `acc : ∀ φ₁ ∈ {a₀, a₁}, ∀ φ₂ ∈ {b₀, b₁}, ∀ (ω : Ω), ∑ i, ∑ j, ((μ φ₁ φ₂ ω).fst.prod (μ φ₁ φ₂ ω).snd) (O i j) ≤ ENNReal.ofReal α`
+- `hr : 8 * x + g * Z * α ≤ r * T`
