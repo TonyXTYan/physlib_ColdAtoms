@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-3136 theorems and 647 definitions (with structures and instances) in
-177 files.
+3193 theorems and 659 definitions (with structures and instances) in
+181 files.
 
 **How to find something**
 
@@ -143,7 +143,7 @@ they are out of date.
 - [How large a free wave can be](PhyslibColdAtoms/Scattering/FreeEnvelope.md): `PhyslibColdAtoms.Scattering.FreeEnvelope`, 17 theorems, 3 definitions
 - [The free waves of every angular momentum](PhyslibColdAtoms/Scattering/FreeWaves.md): `PhyslibColdAtoms.Scattering.FreeWaves`, 35 theorems, 6 definitions
 - [A Gaussian beam summed over all directions](PhyslibColdAtoms/Scattering/GaussianBeam.md): `PhyslibColdAtoms.Scattering.GaussianBeam`, 2 theorems, 0 definitions
-- [The Bell test on a colliding Gaussian packet](PhyslibColdAtoms/Scattering/GaussianBell.md): `PhyslibColdAtoms.Scattering.GaussianBell`, 14 theorems, 0 definitions
+- [The Bell test on a colliding Gaussian packet](PhyslibColdAtoms/Scattering/GaussianBell.md): `PhyslibColdAtoms.Scattering.GaussianBell`, 17 theorems, 0 definitions
 - [A Gaussian packet in a collision](PhyslibColdAtoms/Scattering/GaussianPacket.md): `PhyslibColdAtoms.Scattering.GaussianPacket`, 4 theorems, 2 definitions
 - [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
@@ -171,10 +171,12 @@ they are out of date.
 - [The p-wave in space](PhyslibColdAtoms/Scattering/PWaveSpace.md): `PhyslibColdAtoms.Scattering.PWaveSpace`, 4 theorems, 1 definition
 - [A Bell test with wave packets instead of sharp momenta](PhyslibColdAtoms/Scattering/PacketBell.md): `PhyslibColdAtoms.Scattering.PacketBell`, 45 theorems, 8 definitions
 - [The colliding wave packet solves the equation of motion](PhyslibColdAtoms/Scattering/PacketEquation.md): `PhyslibColdAtoms.Scattering.PacketEquation`, 5 theorems, 0 definitions
-- [Where a colliding wave packet goes](PhyslibColdAtoms/Scattering/PacketHalo.md): `PhyslibColdAtoms.Scattering.PacketHalo`, 9 theorems, 2 definitions
+- [Where a colliding wave packet goes](PhyslibColdAtoms/Scattering/PacketHalo.md): `PhyslibColdAtoms.Scattering.PacketHalo`, 10 theorems, 2 definitions
 - [A colliding wave packet](PhyslibColdAtoms/Scattering/PacketParts.md): `PhyslibColdAtoms.Scattering.PacketParts`, 18 theorems, 6 definitions
 - [Wave packets in a potential: how much is not an s-wave](PhyslibColdAtoms/Scattering/PacketScattering.md): `PhyslibColdAtoms.Scattering.PacketScattering`, 33 theorems, 6 definitions
+- [The Bell test on a pair with correlated total and relative momentum](PhyslibColdAtoms/Scattering/PairBell.md): `PhyslibColdAtoms.Scattering.PairBell`, 7 theorems, 1 definition
 - [Two atoms in a large sphere: the energy that the contact term reproduces](PhyslibColdAtoms/Scattering/PairLevels.md): `PhyslibColdAtoms.Scattering.PairLevels`, 11 theorems, 2 definitions
+- [A pair with a total momentum that nobody records](PhyslibColdAtoms/Scattering/PairMomentum.md): `PhyslibColdAtoms.Scattering.PairMomentum`, 22 theorems, 6 definitions
 - [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
 - [The plane wave in partial waves](PhyslibColdAtoms/Scattering/PlaneWave.md): `PhyslibColdAtoms.Scattering.PlaneWave`, 16 theorems, 3 definitions
 - [Polar coordinates, first over the distance](PhyslibColdAtoms/Scattering/PolarFirst.md): `PhyslibColdAtoms.Scattering.PolarFirst`, 1 theorem, 0 definitions
@@ -196,6 +198,8 @@ they are out of date.
 - [All partial waves of a potential with a `1/r⁶` tail](PhyslibColdAtoms/Scattering/TailAllWaves.md): `PhyslibColdAtoms.Scattering.TailAllWaves`, 35 theorems, 4 definitions
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions
 - [From two atoms in space to the radial equation](PhyslibColdAtoms/Scattering/TwoAtoms.md): `PhyslibColdAtoms.Scattering.TwoAtoms`, 8 theorems, 3 definitions
+- [The Bell test on two Gaussian atoms](PhyslibColdAtoms/Scattering/TwoGaussianBell.md): `PhyslibColdAtoms.Scattering.TwoGaussianBell`, 10 theorems, 2 definitions
+- [The wave of two Gaussian atoms in the total and the relative momentum](PhyslibColdAtoms/Scattering/TwoGaussians.md): `PhyslibColdAtoms.Scattering.TwoGaussians`, 14 theorems, 3 definitions
 - [The scattering wave far away](PhyslibColdAtoms/Scattering/WaveFarAway.md): `PhyslibColdAtoms.Scattering.WaveFarAway`, 18 theorems, 4 definitions
 - [The scattering wave of two atoms in space](PhyslibColdAtoms/Scattering/WaveInSpace.md): `PhyslibColdAtoms.Scattering.WaveInSpace`, 8 theorems, 3 definitions
 - [There is only one scattering wave](PhyslibColdAtoms/Scattering/WaveUnique.md): `PhyslibColdAtoms.Scattering.WaveUnique`, 5 theorems, 1 definition

@@ -18,6 +18,7 @@ an error as small as one likes for a slow pair.
   square-integrable amplitude.
 * `LongTail.tendsto_flight_bellS`, `LongTail.flight_chsh` : **`S` settles**, to its value for `φ_out`.
 * `LongTail.flight_chsh_small` : small selections in two directions.
+* `LongTail.norm_scatteredMomenta_sub_le'` : the scattered atoms are spread nearly evenly over the directions.
 * `LongTail.chsh_outMomenta_ge` : the bound on `S` with the beam's atoms in the two directions.
 * `SixTail.flight_chsh_near_max` : slow pairs, with the beam's share `β` measured against the scattering length.
 * `SixTail.gaussian_chsh` : a Gaussian packet about the wave vector `kn₀` has
@@ -29,7 +30,7 @@ an error as small as one likes for a slow pair.
 
 Those of `AllPackets` and `CollisionBell`: a core with the wave zero on it, a bounded potential, `|U| ≤ D/r⁶` from
 some distance on, ideal pulses long after the collision, one pair in each trial, and a total momentum that is a
-separate factor of the wave. The Gaussian packet is centred on the collision (`x₀ = 0`). For the last three results
+separate factor of the wave (`PairBell` allows any correlation). The Gaussian packet is centred on the collision (`x₀ = 0`). For the last three results
 the scattering length is not zero and the wave at zero energy has no resonance (`outerSin 0 ≠ 0`).
 
 ## A. The momenta of any square-integrable packet
@@ -259,6 +260,38 @@ Hypotheses:
 - `h0 : L.outMomenta φ (k • ↑n) ≠ 0`
 - `hδ : 0 < δ`
 
+### `PhyslibColdAtoms.Scattering.LongTail.norm_scatteredMomenta_sub_le'`
+
+The scattered atoms are spread nearly evenly, for any continuous amplitude.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.norm_scatteredMomenta_sub_le'
+  {L : PhyslibColdAtoms.Scattering.LongTail} {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {D R : ℝ}
+  (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (hφ : Continuous φ) {k A ρ : ℝ}
+  {f₀ : ℂ} (hk : 0 < k) (hρ : 0 ≤ ρ)
+  (hf :
+    ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ ρ * ‖f₀‖)
+  (hA :
+    ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+        ‖φ (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤
+      A *
+        ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+            φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖)
+  (m : ↑PhyslibColdAtoms.Scattering.Direction) :
+  ‖L.scatteredMomenta φ (k • ↑m) - PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖ ≤
+    A * ρ * ‖PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hφ : Continuous φ`
+- `hk : 0 < k`
+- `hρ : 0 ≤ ρ`
+- `hf : ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ ρ * ‖f₀‖`
+- `hA : ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction), ‖φ (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤ A * ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction), φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.chsh_outMomenta_ge`
 
 **What the beam's atoms in the two directions cost**: if the amplitude hardly changes over the packet and the
@@ -308,6 +341,52 @@ Hypotheses:
 - `hn' : ‖φ (k • ↑n')‖ ≤ β * ‖PhyslibColdAtoms.Scattering.evenShare f₀ φ k‖`
 
 ## C. Slow pairs
+
+### `PhyslibColdAtoms.Scattering.exists_small_share`
+
+A small enough share of the beam costs `S` less than `δ/2`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_small_share {δ : ℝ} (hδ : 0 < δ) :
+  ∃ β, 0 < β ∧ β < 1 ∧ 2 * √2 - δ / 2 < 2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2)
+```
+
+Hypotheses:
+
+- `hδ : 0 < δ`
+
+### `PhyslibColdAtoms.Scattering.SixTail.exists_slow`
+
+**How slow is slow enough**: below some `k₀` the amplitude is so nearly the same for all beams and directions, and so
+nearly as large as `|a|`, that both together cost `S` less than `δ/2`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  ∃ ρ k₀,
+    0 < ρ ∧
+      ρ < 1 ∧
+        0 ≤ |A| * ρ + β / (1 - ρ) ∧
+          |A| * ρ + β / (1 - ρ) < 1 ∧
+            2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
+                2 * √2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧
+              0 < k₀ ∧
+                ∀ k ∈ Set.Ioo 0 k₀,
+                  L.amplitude k ≠ 0 ∧
+                    (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ ∧
+                      ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction),
+                        ‖L.fullAmplitude k (↑e) n - L.amplitude k‖ ≤ ρ * ‖L.amplitude k‖
+```
+
+Hypotheses:
+
+- `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
+- `h0 : L.outerSin 0 ≠ 0`
+- `ha : L.scatteringLength ≠ 0`
+- `hβ : 0 ≤ β`
+- `hβ1 : β < 1`
+- `hδ : 0 < δ`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.flight_chsh_near_max`
 

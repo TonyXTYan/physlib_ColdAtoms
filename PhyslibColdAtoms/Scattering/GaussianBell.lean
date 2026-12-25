@@ -25,6 +25,7 @@ an error as small as one likes for a slow pair.
   square-integrable amplitude.
 * `LongTail.tendsto_flight_bellS`, `LongTail.flight_chsh` : **`S` settles**, to its value for `φ_out`.
 * `LongTail.flight_chsh_small` : small selections in two directions.
+* `LongTail.norm_scatteredMomenta_sub_le'` : the scattered atoms are spread nearly evenly over the directions.
 * `LongTail.chsh_outMomenta_ge` : the bound on `S` with the beam's atoms in the two directions.
 * `SixTail.flight_chsh_near_max` : slow pairs, with the beam's share `β` measured against the scattering length.
 * `SixTail.gaussian_chsh` : a Gaussian packet about the wave vector `kn₀` has
@@ -36,7 +37,7 @@ an error as small as one likes for a slow pair.
 
 Those of `AllPackets` and `CollisionBell`: a core with the wave zero on it, a bounded potential, `|U| ≤ D/r⁶` from
 some distance on, ideal pulses long after the collision, one pair in each trial, and a total momentum that is a
-separate factor of the wave. The Gaussian packet is centred on the collision (`x₀ = 0`). For the last three results
+separate factor of the wave (`PairBell` allows any correlation). The Gaussian packet is centred on the collision (`x₀ = 0`). For the last three results
 the scattering length is not zero and the wave at zero energy has no resonance (`outerSin 0 ≠ 0`).
 -/
 
@@ -231,6 +232,19 @@ theorem flight_chsh_small (hc : 0 < c) (hφ : Continuous φ) (h2 : MemLp φ 2) {
   exact echo_chsh_small (Ψ := fun t => flight hR hD hc t (h2.toLp φ)) (fun _ => Lp.memLp _) (memLp_outMomenta hR hD hφ h2)
     (tendsto_momenta_outMomenta hR hD hc hφ h2) (isPacket_outMomenta hR hD h).continuous (half_pos hk) (near n) (near n') h0 hδ
 
+/-- The scattered atoms are spread nearly evenly, for any continuous amplitude. -/
+lemma norm_scatteredMomenta_sub_le' (hφ : Continuous φ) {k A ρ : ℝ} {f₀ : ℂ} (hk : 0 < k) (hρ : 0 ≤ ρ)
+    (hf : ∀ e n : Direction, ‖L.fullAmplitude k e n - f₀‖ ≤ ρ * ‖f₀‖)
+    (hA : ∫ e : Direction, ‖φ (k • (e : Space3))‖ ∂solidAngle ≤ A * ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)
+    (m : Direction) : ‖L.scatteredMomenta φ (k • (m : Space3)) - evenShare f₀ φ k‖ ≤ A * ρ * ‖evenShare f₀ φ k‖ := by
+  obtain ⟨k₁, k₂, χ, h, hkm, hχ⟩ := exists_packet_near (L := L) hφ hk
+  have on : ∀ e : Direction, ‖k • (e : Space3)‖ ∈ Icc (k / 2) (2 * k) := fun e => by
+    rw [norm_ray hk]; exact ⟨by linarith, by linarith⟩
+  have e1 : ∀ e : Direction, χ (k • (e : Space3)) = φ (k • (e : Space3)) := fun e => (hχ _ (on e)).1
+  have h1 := norm_scatteredMomenta_sub_le hR hD h hkm hρ hf (A := A) (by simpa only [e1] using hA) m
+  have e2 : evenShare f₀ χ k = evenShare f₀ φ k := by simp only [evenShare, e1]
+  rwa [e2, (hχ _ (on m)).2.2] at h1
+
 /-- **What the beam's atoms in the two directions cost**: if the amplitude hardly changes over the packet and the
 directions, `|f - f₀| ≤ ρ|f₀|`, the beam does not cancel in the sum over its directions, `∫ |φ| ≤ A |∫ φ|`, and the
 beam's amplitude in the two directions is at most `β` times the one of the scattered atoms, then
@@ -246,19 +260,11 @@ theorem chsh_outMomenta_ge (hφ : Continuous φ) {k A ρ β : ℝ} {f₀ : ℂ} 
         directionCHSH (fun n => L.outMomenta φ (k • (n : Space3))) n n' := by
   classical
   have hπ := Real.pi_pos
-  obtain ⟨k₁, k₂, χ, h, hkm, hχ⟩ := exists_packet_near (L := L) hφ hk
-  have on : ∀ e : Direction, ‖k • (e : Space3)‖ ∈ Icc (k / 2) (2 * k) := fun e => by
-    rw [norm_ray hk]; exact ⟨by linarith, by linarith⟩
-  have e1 : ∀ e : Direction, χ (k • (e : Space3)) = φ (k • (e : Space3)) := fun e => (hχ _ (on e)).1
   have hg0 : 0 < ‖evenShare f₀ φ k‖ := by
     have := norm_pos_iff.2 hf₀
     have := norm_pos_iff.2 hb
     rw [norm_evenShare f₀ φ hk]; positivity
-  have close : ∀ m : Direction, ‖L.scatteredMomenta φ (k • (m : Space3)) - evenShare f₀ φ k‖ ≤
-      A * ρ * ‖evenShare f₀ φ k‖ := fun m => by
-    have h1 := norm_scatteredMomenta_sub_le hR hD h hkm hρ hf (A := A) (by simpa only [e1] using hA) m
-    have e2 : evenShare f₀ χ k = evenShare f₀ φ k := by simp only [evenShare, e1]
-    rwa [e2, (hχ _ (on m)).2.2] at h1
+  have close := norm_scatteredMomenta_sub_le' hR hD hφ hk hρ hf hA
   generalize evenShare f₀ φ k = g at *
   have cl : ∀ m : Direction, ‖φ (k • (m : Space3))‖ ≤ β * ‖g‖ →
       ‖L.outMomenta φ (k • (m : Space3)) - g‖ ≤ (A * ρ + β) * ‖g‖ := fun m hm => by
@@ -304,30 +310,30 @@ private lemma continuousAt_bound {β : ℝ} (hβ : β < 1) :
     d1.continuousAt.div d2.continuousAt (pow_ne_zero 2 (sub_pos.2 hβ).ne')
   exact continuousAt_const.mul (continuousAt_const.sub d3)
 
+/-- A small enough share of the beam costs `S` less than `δ/2`. -/
+lemma exists_small_share {δ : ℝ} (hδ : 0 < δ) : ∃ β : ℝ, 0 < β ∧ β < 1 ∧
+      2 * Real.sqrt 2 - δ / 2 < 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) := by
+  have c1 := continuousAt_bound (zero_lt_one (α := ℝ))
+  have h1 := c1.eventually (lt_mem_nhds (show 2 * Real.sqrt 2 - δ / 2 <
+    2 * Real.sqrt 2 * (1 - 2 * 0 ^ 2 / (1 - 0) ^ 2) by norm_num; exact hδ))
+  obtain ⟨u, ⟨a, b⟩, d⟩ := ((h1.and (gt_mem_nhds (zero_lt_one (α := ℝ)))).filter_mono nhdsWithin_le_nhds |>.and
+    (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+  exact ⟨u, d, b, a⟩
+
 namespace SixTail
 
 variable {L : LongTail} {D R κ : ℝ} (H : SixTail L D R κ)
 include H
 
-/-- **Slow pairs, with the beam's atoms in the two directions**: if the beam's amplitude there is at most `β < 1`
-times the one of the scattered atoms, `(k|a|/2π) |∫ φ(ke) dΩ(e)|` with the scattering length `a`, then for every
-`δ > 0` a slow enough pair gives `S > 2√2 (1 - 2β²/(1 - β)²) - δ`, for all small enough selections and late enough
-times. -/
-theorem flight_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β)
+/-- **How slow is slow enough**: below some `k₀` the amplitude is so nearly the same for all beams and directions, and so
+nearly as large as `|a|`, that both together cost `S` less than `δ/2`. -/
+lemma exists_slow (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β)
     (hβ1 : β < 1) (hδ : 0 < δ) :
-    ∃ k₀ > (0 : ℝ), ∀ {φ : Space3 → ℂ} {c : ℝ} (_ : Continuous φ) (h2 : MemLp φ 2 volume) (hc : 0 < c), ∀ k ∈ Ioo 0 k₀,
-      ∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle ≠ 0 →
-      ∫ e : Direction, ‖φ (k • (e : Space3))‖ ∂solidAngle ≤
-        A * ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖ →
-      ∀ n n' : Direction,
-        ‖φ (k • (n : Space3))‖ ≤ β * (k / (2 * Real.pi) * (|L.scatteringLength| *
-          ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)) →
-        ‖φ (k • (n' : Space3))‖ ≤ β * (k / (2 * Real.pi) * (|L.scatteringLength| *
-          ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)) →
-        ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
-          echoCHSH c t (LongTail.flight H.core_lt H.tail_le hc t (h2.toLp φ)) (k • (n : Space3)) (k • (n' : Space3))
-            (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  have hπ := Real.pi_pos
+    ∃ ρ k₀ : ℝ, 0 < ρ ∧ ρ < 1 ∧ 0 ≤ |A| * ρ + β / (1 - ρ) ∧ |A| * ρ + β / (1 - ρ) < 1 ∧
+      2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
+        2 * Real.sqrt 2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧ 0 < k₀ ∧
+      ∀ k ∈ Ioo 0 k₀, L.amplitude k ≠ 0 ∧ (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ ∧
+        ∀ e n : Direction, ‖L.fullAmplitude k e n - L.amplitude k‖ ≤ ρ * ‖L.amplitude k‖ := by
   have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
   obtain ⟨ρ, hρ, hρ1, hpos, hs, hv⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ 0 ≤ |A| * ρ + β / (1 - ρ) ∧ |A| * ρ + β / (1 - ρ) < 1 ∧
       2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
@@ -360,9 +366,32 @@ theorem flight_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
     rw [Complex.norm_real, Real.norm_eq_abs, abs_neg] at h1
     exact h1.eventually (lt_mem_nhds (by nlinarith))
   obtain ⟨k₁, hk₁, hlow⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 low
-  refine ⟨min k₀ k₁, lt_min hk₀ hk₁, fun {φ c} hφ h2 hc k hk hb hA n n' hn hn' => ?_⟩
+  refine ⟨ρ, min k₀ k₁, hρ, hρ1, hpos, hs, hv, lt_min hk₀ hk₁, fun k hk => ?_⟩
   obtain ⟨hf₀, hf⟩ := hiso k ⟨hk.1, hk.2.trans_le (min_le_left _ _)⟩
-  have hl : (1 - ρ) * |L.scatteringLength| < ‖L.amplitude k‖ := hlow ⟨hk.1, hk.2.trans_le (min_le_right _ _)⟩
+  exact ⟨hf₀, hlow ⟨hk.1, hk.2.trans_le (min_le_right _ _)⟩, hf⟩
+
+/-- **Slow pairs, with the beam's atoms in the two directions**: if the beam's amplitude there is at most `β < 1`
+times the one of the scattered atoms, `(k|a|/2π) |∫ φ(ke) dΩ(e)|` with the scattering length `a`, then for every
+`δ > 0` a slow enough pair gives `S > 2√2 (1 - 2β²/(1 - β)²) - δ`, for all small enough selections and late enough
+times. -/
+theorem flight_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β)
+    (hβ1 : β < 1) (hδ : 0 < δ) :
+    ∃ k₀ > (0 : ℝ), ∀ {φ : Space3 → ℂ} {c : ℝ} (_ : Continuous φ) (h2 : MemLp φ 2 volume) (hc : 0 < c), ∀ k ∈ Ioo 0 k₀,
+      ∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle ≠ 0 →
+      ∫ e : Direction, ‖φ (k • (e : Space3))‖ ∂solidAngle ≤
+        A * ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖ →
+      ∀ n n' : Direction,
+        ‖φ (k • (n : Space3))‖ ≤ β * (k / (2 * Real.pi) * (|L.scatteringLength| *
+          ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)) →
+        ‖φ (k • (n' : Space3))‖ ≤ β * (k / (2 * Real.pi) * (|L.scatteringLength| *
+          ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)) →
+        ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+          echoCHSH c t (LongTail.flight H.core_lt H.tail_le hc t (h2.toLp φ)) (k • (n : Space3)) (k • (n' : Space3))
+            (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  have hπ := Real.pi_pos
+  obtain ⟨ρ, k₀, hρ, hρ1, hpos, hs, hv, hk₀, hslow⟩ := H.exists_slow h0 ha A hβ hβ1 hδ
+  refine ⟨k₀, hk₀, fun {φ c} hφ h2 hc k hk hb hA n n' hn hn' => ?_⟩
+  obtain ⟨hf₀, hl, hf⟩ := hslow k hk
   have hk0 := hk.1
   have share : β * (k / (2 * Real.pi) * (|L.scatteringLength| * ‖∫ e : Direction, φ (k • (e : Space3)) ∂solidAngle‖)) ≤
       β / (1 - ρ) * ‖evenShare (L.amplitude k) φ k‖ := by
@@ -460,14 +489,7 @@ theorem gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLengt
         ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
           echoCHSH c t (LongTail.flight H.core_lt H.tail_le hc t (gaussian hs (k • (n₀ : Space3)) 0)) (k • (n : Space3))
             (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  obtain ⟨β, hβ, hβ1, hv⟩ : ∃ β : ℝ, 0 < β ∧ β < 1 ∧
-      2 * Real.sqrt 2 - δ / 2 < 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) := by
-    have c1 := continuousAt_bound (zero_lt_one (α := ℝ))
-    have h1 := c1.eventually (lt_mem_nhds (show 2 * Real.sqrt 2 - δ / 2 <
-      2 * Real.sqrt 2 * (1 - 2 * 0 ^ 2 / (1 - 0) ^ 2) by norm_num; exact hδ))
-    obtain ⟨u, ⟨a, b⟩, d⟩ := ((h1.and (gt_mem_nhds (zero_lt_one (α := ℝ)))).filter_mono nhdsWithin_le_nhds |>.and
-      (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
-    exact ⟨u, d, b, a⟩
+  obtain ⟨β, hβ, hβ1, hv⟩ := exists_small_share hδ
   obtain ⟨k₀, hk₀, hmain⟩ := H.gaussian_chsh h0 ha hβ.le hβ1 (half_pos hδ)
   refine ⟨k₀, hk₀, fun k hk n₀ n n' hn hn' => ?_⟩
   have hk0 := hk.1

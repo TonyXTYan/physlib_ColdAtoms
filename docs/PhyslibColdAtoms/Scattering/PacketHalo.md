@@ -82,6 +82,31 @@ Hypotheses:
 
 - `hr : 0 < r`
 
+### `PhyslibColdAtoms.Scattering.LongTail.amplitude_facts`
+
+One bound for the amplitude, and its continuity in the wave number and in each direction.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.amplitude_facts {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) :
+  ∃ H,
+    0 ≤ H ∧
+      (∀ k ∈ Set.Icc k₁ k₂,
+          ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude k (↑e) n‖ ≤ H) ∧
+        (∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction),
+            ContinuousOn (fun k => L.fullAmplitude k (↑e) n) (Set.Icc k₁ k₂)) ∧
+          ∀ k ∈ Set.Icc k₁ k₂,
+            ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction),
+              Continuous fun e => L.fullAmplitude k (↑e) n
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.haloAmplitude_facts`
 
 It is continuous in the wave number, and bounded for all directions at once.
