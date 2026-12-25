@@ -554,6 +554,50 @@ theorem label_chsh_ge (hU : ∀ φ P x, U φ P x ∈ Matrix.unitaryGroup (Fin 2)
   refine le_trans (le_of_eq ?_) h1
   field_simp
 
+/-- A bounded factor that is continuous in the label keeps a family of waves continuous in the mean square. -/
+lemma tendsto_bounded_mul {Λ : Type*} [TopologicalSpace Λ] [FirstCountableTopology Λ] {k f : Λ → X → ℂ} (hk : ∀ P x, ‖k P x‖ ≤ 1)
+    (mk : ∀ P, AEStronglyMeasurable (k P) ν) (ck : ∀ x, Continuous fun P => k P x) (hf : ∀ P, MemLp (f P) 2 ν)
+    (tf : ∀ P₀, Tendsto (fun P => ∫ x, ‖f P x - f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0)) :
+    (∀ P, MemLp (fun x => k P x * f P x) 2 ν) ∧
+      ∀ P₀, Tendsto (fun P => ∫ x, ‖k P x * f P x - k P₀ x * f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0) := by
+  have hkf : ∀ P Q, MemLp (fun x => k P x * f Q x) 2 ν := fun P Q =>
+    (hf Q).mono ((mk P).mul (hf Q).aestronglyMeasurable) (ae_of_all _ fun x => by
+      rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hk P x))
+  refine ⟨fun P => hkf P P, fun P₀ => ?_⟩
+  have i0 := (hf P₀).integrable_norm_pow two_ne_zero
+  have t1 : Tendsto (fun P => ∫ x, ‖(k P x - k P₀ x) * f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0) := by
+    have h0 : ∫ _x : X, (0 : ℝ) ∂ν = 0 := integral_zero _ _
+    rw [← h0]
+    refine tendsto_integral_filter_of_dominated_convergence (fun x => 4 * ‖f P₀ x‖ ^ 2) ?_ ?_ (i0.const_mul 4)
+      (ae_of_all _ fun x => ?_)
+    · exact Eventually.of_forall fun P => ((((mk P).sub (mk P₀)).mul (hf P₀).aestronglyMeasurable).norm.pow 2)
+    · refine Eventually.of_forall fun P => ae_of_all _ fun x => ?_
+      have h1 : ‖k P x - k P₀ x‖ ≤ 2 := (norm_sub_le _ _).trans (by linarith [hk P x, hk P₀ x])
+      have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+      rw [Real.norm_of_nonneg (by positivity), norm_mul, mul_pow]
+      have := mul_le_mul_of_nonneg_right h2 (sq_nonneg ‖f P₀ x‖)
+      linarith
+    · have c1 : Continuous fun P => ‖(k P x - k P₀ x) * f P₀ x‖ ^ 2 :=
+        (((ck x).sub continuous_const).mul continuous_const).norm.pow 2
+      simpa using c1.tendsto P₀
+  have t2 := ((tf P₀).const_mul 2).add (t1.const_mul 2)
+  rw [mul_zero, add_zero] at t2
+  refine squeeze_zero (fun P => integral_nonneg fun x => sq_nonneg _) (fun P => ?_) t2
+  have i1 : Integrable (fun x => ‖f P x - f P₀ x‖ ^ 2) ν := ((hf P).sub (hf P₀)).integrable_norm_pow two_ne_zero
+  have m2 : MemLp (fun x => (k P x - k P₀ x) * f P₀ x) 2 ν := by
+    refine ((hkf P P₀).sub (hkf P₀ P₀)).ae_eq (ae_of_all _ fun x => ?_)
+    simp only [Pi.sub_apply]; ring
+  have i2 := m2.integrable_norm_pow two_ne_zero
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (i1.const_mul 2) (i2.const_mul 2)]
+  refine integral_mono (((hkf P P).sub (hkf P₀ P₀)).integrable_norm_pow two_ne_zero) ((i1.const_mul 2).add (i2.const_mul 2)) fun x => ?_
+  have e : k P x * f P x - k P₀ x * f P₀ x = k P x * (f P x - f P₀ x) + (k P x - k P₀ x) * f P₀ x := by ring
+  have h1 : ‖k P x * (f P x - f P₀ x)‖ ≤ ‖f P x - f P₀ x‖ := by
+    rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hk P x)
+  have h2 := (norm_add_le (k P x * (f P x - f P₀ x)) ((k P x - k P₀ x) * f P₀ x)).trans (add_le_add_left h1 _)
+  have h3 := pow_le_pow_left₀ (norm_nonneg _) h2 2
+  simp only [e]
+  nlinarith [sq_nonneg (‖f P x - f P₀ x‖ - ‖(k P x - k P₀ x) * f P₀ x‖)]
+
 /-- The correlations of all offsets change continuously with the pulses and, in the mean square, with the branches. -/
 theorem continuous_pointCorr {Λ : Type*} [TopologicalSpace Λ] [FirstCountableTopology Λ] {U V : Λ → X → Matrix (Fin 2) (Fin 2) ℂ}
     (hU : ∀ P x, U P x ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : ∀ P x, V P x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
@@ -563,50 +607,6 @@ theorem continuous_pointCorr {Λ : Type*} [TopologicalSpace Λ] [FirstCountableT
     (tu : ∀ P₀, Tendsto (fun P => ∫ x, ‖u P x - u P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0))
     (tw : ∀ P₀, Tendsto (fun P => ∫ x, ‖w P x - w P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0)) :
     Continuous fun P => ∫ x, pointCorr (U P x) (V P x) (u P x) (w P x) ∂ν := by
-  -- a bounded factor
-  have factor : ∀ {k : Λ → X → ℂ} {f : Λ → X → ℂ}, (∀ P x, ‖k P x‖ ≤ 1) → (∀ P, AEStronglyMeasurable (k P) ν) →
-      (∀ x, Continuous fun P => k P x) → (hf : ∀ P, MemLp (f P) 2 ν) →
-      (∀ P₀, Tendsto (fun P => ∫ x, ‖f P x - f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0)) →
-      (∀ P, MemLp (fun x => k P x * f P x) 2 ν) ∧
-        ∀ P₀, Tendsto (fun P => ∫ x, ‖k P x * f P x - k P₀ x * f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0) := by
-    intro k f hk mk ck hf tf
-    have hkf : ∀ P Q, MemLp (fun x => k P x * f Q x) 2 ν := fun P Q =>
-      (hf Q).mono ((mk P).mul (hf Q).aestronglyMeasurable) (ae_of_all _ fun x => by
-        rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hk P x))
-    refine ⟨fun P => hkf P P, fun P₀ => ?_⟩
-    have i0 := (hf P₀).integrable_norm_pow two_ne_zero
-    have t1 : Tendsto (fun P => ∫ x, ‖(k P x - k P₀ x) * f P₀ x‖ ^ 2 ∂ν) (𝓝 P₀) (𝓝 0) := by
-      have h0 : ∫ _x : X, (0 : ℝ) ∂ν = 0 := integral_zero _ _
-      rw [← h0]
-      refine tendsto_integral_filter_of_dominated_convergence (fun x => 4 * ‖f P₀ x‖ ^ 2) ?_ ?_ (i0.const_mul 4)
-        (ae_of_all _ fun x => ?_)
-      · exact Eventually.of_forall fun P => ((((mk P).sub (mk P₀)).mul (hf P₀).aestronglyMeasurable).norm.pow 2)
-      · refine Eventually.of_forall fun P => ae_of_all _ fun x => ?_
-        have h1 : ‖k P x - k P₀ x‖ ≤ 2 := (norm_sub_le _ _).trans (by linarith [hk P x, hk P₀ x])
-        have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-        rw [Real.norm_of_nonneg (by positivity), norm_mul, mul_pow]
-        have := mul_le_mul_of_nonneg_right h2 (sq_nonneg ‖f P₀ x‖)
-        linarith
-      · have c1 : Continuous fun P => ‖(k P x - k P₀ x) * f P₀ x‖ ^ 2 :=
-          (((ck x).sub continuous_const).mul continuous_const).norm.pow 2
-        simpa using c1.tendsto P₀
-    have t2 := ((tf P₀).const_mul 2).add (t1.const_mul 2)
-    rw [mul_zero, add_zero] at t2
-    refine squeeze_zero (fun P => integral_nonneg fun x => sq_nonneg _) (fun P => ?_) t2
-    have i1 : Integrable (fun x => ‖f P x - f P₀ x‖ ^ 2) ν := ((hf P).sub (hf P₀)).integrable_norm_pow two_ne_zero
-    have m2 : MemLp (fun x => (k P x - k P₀ x) * f P₀ x) 2 ν := by
-      refine ((hkf P P₀).sub (hkf P₀ P₀)).ae_eq (ae_of_all _ fun x => ?_)
-      simp only [Pi.sub_apply]; ring
-    have i2 := m2.integrable_norm_pow two_ne_zero
-    rw [← integral_const_mul, ← integral_const_mul, ← integral_add (i1.const_mul 2) (i2.const_mul 2)]
-    refine integral_mono (((hkf P P).sub (hkf P₀ P₀)).integrable_norm_pow two_ne_zero) ((i1.const_mul 2).add (i2.const_mul 2)) fun x => ?_
-    have e : k P x * f P x - k P₀ x * f P₀ x = k P x * (f P x - f P₀ x) + (k P x - k P₀ x) * f P₀ x := by ring
-    have h1 : ‖k P x * (f P x - f P₀ x)‖ ≤ ‖f P x - f P₀ x‖ := by
-      rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (hk P x)
-    have h2 := (norm_add_le (k P x * (f P x - f P₀ x)) ((k P x - k P₀ x) * f P₀ x)).trans (add_le_add_left h1 _)
-    have h3 := pow_le_pow_left₀ (norm_nonneg _) h2 2
-    simp only [e]
-    nlinarith [sq_nonneg (‖f P x - f P₀ x‖ - ‖(k P x - k P₀ x) * f P₀ x‖)]
   obtain ⟨b, hb⟩ : ∃ b : Λ → X → ℂ, b = fun P x => ((pulseBias (U P x) * pulseBias (V P x) : ℝ) : ℂ) := ⟨_, rfl⟩
   obtain ⟨τ, hτ⟩ : ∃ τ : Λ → X → ℂ, τ = fun P x => conj (pulseTurn (U P x) * pulseTurn (V P x)) := ⟨_, rfl⟩
   have b1 : ∀ P x, ‖b P x‖ ≤ 1 := fun P x => by
@@ -632,9 +632,9 @@ theorem continuous_pointCorr {Λ : Type*} [TopologicalSpace Λ] [FirstCountableT
     rw [hb]; exact Complex.continuous_ofReal.comp ((fc (cU x)).1.mul (fc (cV x)).1)
   have cτ : ∀ x, Continuous fun P => τ P x := fun x => by
     rw [hτ]; exact Complex.continuous_conj.comp ((fc (cU x)).2.mul (fc (cV x)).2)
-  obtain ⟨A1, A2⟩ := factor b1 mb cb hu tu
-  obtain ⟨B1, B2⟩ := factor b1 mb cb hw tw
-  obtain ⟨C1, C2⟩ := factor τ1 mτ cτ hu tu
+  obtain ⟨A1, A2⟩ := tendsto_bounded_mul b1 mb cb hu tu
+  obtain ⟨B1, B2⟩ := tendsto_bounded_mul b1 mb cb hw tw
+  obtain ⟨C1, C2⟩ := tendsto_bounded_mul τ1 mτ cτ hu tu
   have e : ∀ P, ∫ x, pointCorr (U P x) (V P x) (u P x) (w P x) ∂ν =
       (branchOverlap ν (fun x => b P x * u P x) (u P)).re + (branchOverlap ν (fun x => b P x * w P x) (w P)).re +
         2 * (branchOverlap ν (fun x => τ P x * u P x) (w P)).re := fun P => by

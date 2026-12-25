@@ -1,0 +1,533 @@
+/-
+Copyright (c) 2026 Tony Yan. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import PhyslibColdAtoms.Scattering.PulsedGaussianBell
+import PhyslibColdAtoms.Scattering.CrossedShare
+
+/-!
+# The Bell test on two Gaussian atoms with every pair that the detectors see
+
+## Overview
+
+Two Gaussian atoms collide, fly apart, and meet real Bragg pulses. The first atom is found near `kn` or `kn'`, the second near `-kn` or
+`-kn'`, and all four combinations count. The total momentum lies in a window `|P - P₀| < w`. A crossed pair has a relative momentum
+inside the sphere `|K| = k`, so energy conservation makes it rare.
+
+## Key results
+
+* `SixTail.window_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
+* `SixTail.window_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths,
+  `S > 2√2(1 - 2β²/(1 - β)²) - (1 + τ)((1 + β)/(1 - β))²(18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) - (9 + 20/τ)(γ/(1 - β))² - δ`.
+* `SixTail.window_two_gaussian_chsh_near_max` : **`S > 2√2 - δ`** for slow pairs, narrow spreads of momenta and strong enough pulses, for
+  any window.
+
+## Hypotheses
+
+Those of `CrossedCollision` and `TwoGaussians`. The two splitting pulses have the same Rabi frequency, the lasers are on resonance for the
+mean total momentum, and the selections are small. The numbers are not the best ones.
+-/
+
+namespace PhyslibColdAtoms.Scattering
+
+open MeasureTheory Set Filter
+open scoped Topology ENNReal
+
+/-- What the crossed pairs cost, in numbers. -/
+lemma cross_numbers {τ β γ u I w Z : ℝ} (hτ : 0 < τ) (hβ1 : β < 1) (hu : 0 < u) (hI : 0 < I)
+    (hw : 2 * (20 / 21 * (1 - β) * u) ^ 2 * I ≤ w) (hZ : Z = 2 * (22 / 21 * γ * u) ^ 2 * I) :
+    (4 + 16 / τ + 2 * Real.sqrt 2) * (Z / w) ≤ (9 + 20 / τ) * (γ / (1 - β)) ^ 2 := by
+  have hβ : 0 < 1 - β := sub_pos.2 hβ1
+  have hr2 : Real.sqrt 2 ≤ 1.415 := Real.sqrt_le_iff.2 (by norm_num)
+  have h1 : Z / w ≤ 1.21 * (γ / (1 - β)) ^ 2 := by
+    have h2 : 0 < 2 * (20 / 21 * (1 - β) * u) ^ 2 * I := by positivity
+    calc Z / w ≤ Z / (2 * (20 / 21 * (1 - β) * u) ^ 2 * I) := div_le_div_of_nonneg_left (by rw [hZ]; positivity) h2 hw
+      _ = 1.21 * (γ / (1 - β)) ^ 2 := by rw [hZ]; field_simp; ring
+  have h3 : 0 ≤ (γ / (1 - β)) ^ 2 := sq_nonneg _
+  have h4 : 0 ≤ 16 / τ := by positivity
+  have h5 : 0 ≤ Z / w := by
+    have : 0 < 2 * (20 / 21 * (1 - β) * u) ^ 2 * I := by positivity
+    exact div_nonneg (by rw [hZ]; positivity) (this.le.trans hw)
+  calc _ ≤ (4 + 16 / τ + 2 * 1.415) * (1.21 * (γ / (1 - β)) ^ 2) := by gcongr
+    _ = (8.2643 + 19.36 * (1 / τ)) * (γ / (1 - β)) ^ 2 := by ring
+    _ ≤ (9 + 20 * (1 / τ)) * (γ / (1 - β)) ^ 2 := by
+        have : 0 ≤ 1 / τ := by positivity
+        gcongr <;> norm_num
+    _ = _ := by ring
+
+namespace SixTail
+
+variable {L : LongTail} {D R κ : ℝ} (H : SixTail L D R κ)
+include H
+
+/-- At low energy the scattering amplitude is hardly above `|a|` in any direction. -/
+lemma exists_amplitude_le (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ e n : Direction, ‖L.fullAmplitude k e n‖ ≤ 22 / 21 * |L.scatteringLength| := by
+  have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
+  obtain ⟨k₀, hk₀, hiso⟩ := H.exists_isotropic h0 ha (ρ := 1 / 100) (by norm_num)
+  have low : ∀ᶠ k in 𝓝[>] (0 : ℝ), ‖L.amplitude k‖ < 103 / 100 * |L.scatteringLength| := by
+    have h1 := ((L.tendsto_amplitude h0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))).norm
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_neg] at h1
+    exact h1.eventually (gt_mem_nhds (by linarith))
+  obtain ⟨k₁, hk₁, hlow⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 low
+  refine ⟨min k₀ k₁, lt_min hk₀ hk₁, fun k hk e n => ?_⟩
+  have h1 := (hiso k ⟨hk.1, hk.2.trans_le (min_le_left _ _)⟩).2 e n
+  have h2 : ‖L.amplitude k‖ < 103 / 100 * |L.scatteringLength| := hlow ⟨hk.1, hk.2.trans_le (min_le_right _ _)⟩
+  have h3 := norm_add_le (L.fullAmplitude k e n - L.amplitude k) (L.amplitude k)
+  rw [sub_add_cancel] at h3
+  linarith
+
+/-- **Slow pairs, real pulses and every pair that the detectors see**, with any correlation of total and relative momentum. The crossed
+pairs number at most `γ²` for each scattered pair in the two directions, and `τ` shares the interference between the price of the pulses
+and that of the crossed pairs. -/
+theorem window_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) (A : ℝ) {β γ δ τ : ℝ} (hβ : 0 ≤ β)
+    (hβ1 : β < 1) (hδ : 0 < δ) (hτ : 0 < τ) :
+    ∃ k₀ > (0 : ℝ), ∀ {φ : Space3 → Space3 → ℂ} (h : IsPairWave (volume : Measure Space3) φ) (W : Set Space3), ∀ k ∈ Ioo 0 k₀,
+      0 < ∫ P in W, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 →
+      (∀ P, ∫ e : Direction, ‖φ P (k • (e : Space3))‖ ∂solidAngle ≤
+        A * ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖) →
+      ∀ n n' : Direction,
+        ∫ P in W, ‖φ P (k • (n : Space3))‖ ^ 2 ≤ (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+          ∫ P in W, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 →
+        ∫ P in W, ‖φ P (k • (n' : Space3))‖ ^ 2 ≤ (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+          ∫ P in W, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 →
+      ∀ (M : TwoMasses) (B : BraggLasers), B.split₁ = B.split₂ → ∀ (P₀ : Space3) {b : Space3 → ℝ} {X : ℝ}, 0 ≤ X →
+        (∀ P K, ‖φ P K‖ ≤ b P) → Integrable (fun P => b P ^ 2) →
+        MeanSquareBound (volume.restrict W) φ b k n n' (M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3))) X →
+        MeanSquareBound (volume.restrict W) φ b k n n' (fun P => M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3)) P ^ 2) (3 * X ^ 2) →
+        (∀ ζ > (0 : ℝ), ∃ r > (0 : ℝ), ∀ x : Space3, ‖x‖ < r →
+          ∫ P in W, (‖L.outMomenta (φ (P - (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n : Space3)) (k • (n' : Space3)) + x)‖ ^ 2 +
+            ‖L.outMomenta (φ (P + (k • (n' : Space3) - k • (n : Space3)))) (crossPoint M (k • (n' : Space3)) (k • (n : Space3)) + x)‖ ^ 2) ≤
+          2 * (22 / 21 * γ * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+            (∫ P in W, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2) + ζ) →
+        ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
+            (1 + τ) * (((1 + β) / (1 - β)) ^ 2 * (18 * X * (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) + 44 * X ^ 2 * (1 / B.split₁ ^ 4))) -
+            (9 + 20 / τ) * (γ / (1 - β)) ^ 2 - δ <
+          windowCHSH M B W P₀ t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t ((h.memLp P).toLp (φ P))) (k • (n : Space3))
+            (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨k₀, ε, hε0, hε1, hv, hF, hk₀, hall⟩ := H.exists_slow_pair h0 ha A hβ hβ1 hδ
+  refine ⟨k₀, hk₀, fun {φ} h W k hk hb hA n n' hn hn' M B hB P₀ b X hX hφ hb2 h2 h4 hZ => ?_⟩
+  obtain ⟨hw, hV, hW, hmom⟩ := hall (h.restrict W) k hk hb hA n n' hn hn'
+  obtain ⟨v, hv'⟩ : ∃ v : Space3 → ℝ, v = M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3)) := ⟨_, rfl⟩
+  have cv : Continuous v := by rw [hv']; unfold TwoMasses.centreShift; fun_prop
+  rw [← hv'] at h2
+  simp only [← hv'] at h4
+  have M1 := hmom cv h2.bound hφ hX h2.beam h2.scattered
+  have M2 := hmom (ω := fun P => v P ^ 2) (cv.pow 2) h4.bound hφ (by positivity) h4.beam h4.scattered
+  have p4 : ∀ x : ℝ, (x ^ 2) ^ 2 = x ^ 4 := fun x => by ring
+  have i2 := h4.bound
+  have j2 := h4.total
+  simp only [p4] at i2 j2 M2
+  clear hmom hall hn hn' hA
+  have τ1 : 0 < 1 + τ := by linarith
+  -- the last bit of the contrast and of the offsets
+  obtain ⟨κ', hκ'⟩ : ∃ κ' : ℝ, κ' = δ / 32 := ⟨_, rfl⟩
+  have hκ0 : 0 < κ' := by rw [hκ']; positivity
+  obtain ⟨r, hr, hprice⟩ := exists_pairPrice_le M B hB P₀ (k • (n' : Space3) - k • (n : Space3)) (κ := κ')
+    (ε := δ / 8 / (1 + τ)) (by positivity)
+  obtain ⟨y, hy⟩ : ∃ y, y = 1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2 := ⟨_, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z, z = 1 / B.split₁ ^ 4 := ⟨_, rfl⟩
+  have y0 : 0 ≤ y := by rw [hy]; have := B.mirror₁_pos; have := B.mirror₂_pos; positivity
+  have z0 : 0 ≤ z := by rw [hz]; have := B.split₁_pos; positivity
+  have hz' : 14 / B.split₁ ^ 4 = 14 * z := by rw [hz]; ring
+  obtain ⟨a, ha'⟩ : ∃ a, a = 17 * ((1 + τ) * y) := ⟨_, rfl⟩
+  obtain ⟨a', ha''⟩ : ∃ a, a = 14 * ((1 + τ) * z) := ⟨_, rfl⟩
+  have a0 : 0 ≤ a := by rw [ha']; positivity
+  have a0' : 0 ≤ a' := by rw [ha'']; positivity
+  rw [← hy, hz', ← hv'] at hprice
+  have qi : ∀ {f : Space3 → ℝ}, IntegrableOn (fun P => v P ^ 2 * f P) W → IntegrableOn (fun P => v P ^ 4 * f P) W → IntegrableOn f W →
+      IntegrableOn (fun P => (a * v P ^ 2 + a' * v P ^ 4 + δ / 8) * f P) W := fun h1 h2 h3 => by
+    refine (((h1.const_mul a).add (h2.const_mul a')).add (h3.const_mul (δ / 8))).congr (ae_of_all _ fun P => ?_)
+    simp only [Pi.add_apply]; ring
+  obtain ⟨η₀, hη₀, hη⟩ := LongTail.window_pair_chsh H.core_lt H.tail_le M B h hb2 hφ P₀ W hk.1 hκ0 hτ
+    (q := fun P => a * v P ^ 2 + a' * v P ^ 4 + δ / 8) (by fun_prop) (fun P => by positivity) (qi h2.total j2 h.sq.integrableOn)
+    (qi h2.bound i2 hb2.integrableOn) hr (fun P x hx => by
+      have h5 := mul_le_mul_of_nonneg_left (hprice P x hx) τ1.le
+      refine h5.trans (le_of_eq ?_)
+      rw [ha', ha'']; field_simp) hw hZ (δ := δ / 8) (by positivity)
+  refine ⟨η₀, hη₀, fun η hηm => ?_⟩
+  obtain ⟨α, hα⟩ := hη η hηm
+  refine ⟨α, hα.mono fun t ht => lt_of_le_of_lt ?_ ht⟩
+  -- the mean price
+  have mo := LongTail.memLp_out H.core_lt H.tail_le (h.restrict W) hk.1
+  obtain ⟨C, hC, hCb⟩ := LongTail.exists_out_bound (L := L) H.core_lt H.tail_le hk.1
+  have Nb : ∀ P, ‖L.outMomenta (φ P) (k • (n : Space3))‖ ^ 2 + ‖L.outMomenta (φ P) (k • (n' : Space3))‖ ^ 2 ≤ 2 * C ^ 2 * b P ^ 2 := fun P => by
+    have h4 : ∀ m : Direction, ‖L.outMomenta (φ P) (k • (m : Space3))‖ ^ 2 ≤ (C * b P) ^ 2 := fun m =>
+      pow_le_pow_left₀ (norm_nonneg _) (hCb _ _ (hφ P) (k • (m : Space3)) (by
+        rw [LongTail.norm_ray hk.1]; exact ⟨by linarith [hk.1], by linarith [hk.1]⟩)) 2
+    linarith [h4 n, h4 n', mul_pow C (b P) 2]
+  have e5 := mean_price_le cv (integrable_weight (mo n) (mo n')) (fun P => by positivity) Nb h2.bound i2 rfl hw a0 a0' M1 M2 (δ / 8)
+  have e6 := final_numbers hδ hκ' hV (visibility_nonneg _ _ _) (visibility_le_one (mo n) (mo n')) hv hX (by positivity) hF
+    (mul_nonneg τ1.le y0) (mul_nonneg τ1.le z0) ha' ha'' e5
+  have hu : 0 < k / (2 * Real.pi) * |L.scatteringLength| := by
+    have := hk.1; have := Real.pi_pos; have := abs_pos.2 ha; positivity
+  have e7 := cross_numbers (γ := γ) hτ hβ1 hu hb hW rfl
+  rw [← hy, ← hz]
+  have e8 : (1 + τ) * (((1 + β) / (1 - β)) ^ 2 * (18 * X * y + 44 * X ^ 2 * z)) =
+      ((1 + β) / (1 - β)) ^ 2 * (18 * X * ((1 + τ) * y) + 44 * X ^ 2 * ((1 + τ) * z)) := by ring
+  have comb : ∀ a f d v i g c x : ℝ, a - f - d ≤ v - i - g → c ≤ x → a - f - x - d ≤ v - i - c - g := fun a f d v i g c x h1 h2 => by
+    linarith
+  rw [e8]
+  exact comb _ _ _ _ _ _ _ _ e6 e7
+
+end SixTail
+
+/-! ## B. Two Gaussian atoms -/
+
+/-- A factor that is bounded in the window has a bounded mean there. -/
+lemma meanSquareBound_of_le {W : Set Space3} (hW : MeasurableSet W) {φ : Space3 → Space3 → ℂ} (h : IsPairWave (volume : Measure Space3) φ)
+    {b : Space3 → ℝ} (hb2 : Integrable fun P => b P ^ 2) (hφ : ∀ P K, ‖φ P K‖ ≤ b P) {k : ℝ} (n n' : Direction) {v : Space3 → ℝ}
+    (cv : Continuous v) {Y : ℝ} (hv : ∀ P ∈ W, v P ^ 2 ≤ Y)
+    (hI : Integrable fun P => ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2) : MeanSquareBound (volume.restrict W) φ b k n n' v Y := by
+  have key : ∀ {f : Space3 → ℝ}, (∀ P, 0 ≤ f P) → Integrable f → Integrable (fun P => v P ^ 2 * f P) (volume.restrict W) ∧
+      ∫ P in W, v P ^ 2 * f P ≤ Y * ∫ P in W, f P := fun {f} f0 hf => by
+    have a1 : ∀ᵐ P ∂(volume.restrict W), v P ^ 2 * f P ≤ Y * f P := by
+      filter_upwards [ae_restrict_mem hW] with P hP
+      exact mul_le_mul_of_nonneg_right (hv P hP) (f0 P)
+    have i1 : Integrable (fun P => v P ^ 2 * f P) (volume.restrict W) := by
+      refine (hf.integrableOn.const_mul Y).mono' ((cv.pow 2).aestronglyMeasurable.mul hf.integrableOn.aestronglyMeasurable) ?_
+      filter_upwards [a1] with P hP
+      rwa [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (f0 P))]
+    exact ⟨i1, by rw [← integral_const_mul]; exact integral_mono_ae i1 (hf.integrableOn.const_mul Y) a1⟩
+  refine ⟨(key (fun P => sq_nonneg _) hb2).1, (key (fun P => integral_nonneg fun K => sq_nonneg _) h.sq).1, fun m _ => ?_,
+    (key (fun P => sq_nonneg _) hI).2⟩
+  have c1 : Continuous fun P => φ P (k • (m : Space3)) := h.cont.comp (continuous_id.prodMk continuous_const)
+  refine (key (fun P => sq_nonneg _) (hb2.mono' (c1.norm.pow 2).aestronglyMeasurable (ae_of_all _ fun P => ?_))).2
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact pow_le_pow_left₀ (norm_nonneg _) (hφ P _) 2
+
+/-- The width of the relative momentum when both beams are narrowed by the same factor. -/
+lemma relativeWidthSq_scale {s₁ s₂ μ₁ μ₂ l : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hl : l ≠ 0) :
+    relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ = l ^ 2 * relativeWidthSq s₁ s₂ μ₁ μ₂ := by
+  have := (totalWidth_pos h₁ h₂ hμ).ne'
+  rw [relativeWidthSq, relativeWidthSq]
+  have e : (l * s₁) ^ 2 * μ₁ ^ 2 + (l * s₂) ^ 2 * μ₂ ^ 2 = l ^ 2 * (s₁ ^ 2 * μ₁ ^ 2 + s₂ ^ 2 * μ₂ ^ 2) := by ring
+  rw [e]
+  field_simp
+
+/-- Pulses above `max 1 (8C/δ)` cost less than `δ/8`. -/
+lemma strong_pulses {δ F X C V m₁ m₂ s : ℝ} (hδ : 0 < δ) (F0 : 0 ≤ F) (X0 : 0 ≤ X) (hC : C = 2 * (F * (36 * X + 44 * X ^ 2)))
+    (hV : 2 * Real.sqrt 2 - δ / 2 ≤ V) (g1 : max 1 (8 * C / δ) < s) (g2 : max 1 (8 * C / δ) < m₁) (g3 : max 1 (8 * C / δ) < m₂) :
+    2 * Real.sqrt 2 - δ ≤ V - (1 + 1) * (F * (18 * X * (1 / m₁ ^ 2 + 1 / m₂ ^ 2) + 44 * X ^ 2 * (1 / s ^ 4))) - δ / 4 - δ / 8 := by
+  obtain ⟨Ω, hΩ⟩ : ∃ Ω, Ω = max 1 (8 * C / δ) := ⟨_, rfl⟩
+  rw [← hΩ] at g1 g2 g3
+  have o1 : 1 ≤ Ω := by rw [hΩ]; exact le_max_left _ _
+  have o2 : 8 * C / δ ≤ Ω := by rw [hΩ]; exact le_max_right _ _
+  have o0 : 0 < Ω := one_pos.trans_le o1
+  have inv : ∀ {x : ℝ}, Ω < x → 1 / x ^ 2 ≤ 1 / Ω ∧ 1 / x ^ 4 ≤ 1 / Ω := fun hx => by
+    have h1 := o1.trans hx.le
+    exact ⟨one_div_le_one_div_of_le o0 (hx.le.trans (le_self_pow₀ h1 (by norm_num))),
+      one_div_le_one_div_of_le o0 (hx.le.trans (le_self_pow₀ h1 (by norm_num)))⟩
+  have p1 : F * (18 * X * (1 / m₁ ^ 2 + 1 / m₂ ^ 2) + 44 * X ^ 2 * (1 / s ^ 4)) ≤
+      F * (18 * X * (1 / Ω + 1 / Ω) + 44 * X ^ 2 * (1 / Ω)) := by
+    have := (inv g2).1; have := (inv g3).1; have := (inv g1).2
+    gcongr
+  have p2 : 2 * (F * (18 * X * (1 / Ω + 1 / Ω) + 44 * X ^ 2 * (1 / Ω))) = C / Ω := by rw [hC]; ring
+  have p3 : C / Ω ≤ δ / 8 := by
+    rw [div_le_iff₀ hδ] at o2
+    rw [div_le_iff₀ o0]; linarith
+  linarith
+
+/-- Narrow beams make the crossed pairs rare. -/
+lemma eventually_narrow {a : ℝ} (ha : 0 < a) {s₁ s₂ μ₁ μ₂ k γ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hk0 : 0 < k) (hγ : 0 < γ)
+    {K₀ c : Space3} (hc : ‖c‖ < k) (hK : ‖K₀‖ = k) : ∀ᶠ l : ℝ in atTop,
+      2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * ‖c - K₀‖ ^ 2)) +
+        ((l * s₁) ^ 2 + (l * s₂) ^ 2) / relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ *
+          Real.exp (-(relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * (k - ‖c‖) ^ 2)) * (k * a) ≤
+        γ * (k * a * (1 - Real.exp (-(4 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2))))) := by
+  have hσ := relativeWidthSq_pos h₁ h₂ hμ
+  have hd : 0 < ‖c - K₀‖ := norm_pos_iff.2 (sub_ne_zero.2 fun h => by rw [h, hK] at hc; exact lt_irrefl _ hc)
+  have hd' : 0 < k - ‖c‖ := sub_pos.2 hc
+  obtain ⟨u, hu⟩ : ∃ u, u = (s₁ ^ 2 + s₂ ^ 2) * k ^ 2 := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖c - K₀‖ ^ 2 := ⟨_, rfl⟩
+  obtain ⟨w, hw⟩ : ∃ w, w = relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖c‖) ^ 2 := ⟨_, rfl⟩
+  obtain ⟨r, hr⟩ : ∃ r, r = (s₁ ^ 2 + s₂ ^ 2) / relativeWidthSq s₁ s₂ μ₁ μ₂ := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; positivity
+  have hv0 : 0 < v := by rw [hv]; positivity
+  have hw0 : 0 < w := by rw [hw]; positivity
+  have t0 : Tendsto (fun l : ℝ => l ^ 2) atTop atTop := tendsto_pow_atTop two_ne_zero
+  have t1 : Tendsto (fun x : ℝ => 2 * (x * u) * Real.exp (-(x * v))) atTop (𝓝 0) := by
+    have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp (tendsto_id.atTop_mul_const hv0)
+    have h2 := h1.const_mul (2 * u / v)
+    rw [mul_zero] at h2
+    refine h2.congr fun x => ?_
+    simp only [Function.comp, id, pow_one]
+    have := hv0.ne'
+    field_simp
+  have t2 : Tendsto (fun x : ℝ => r * Real.exp (-(x * w)) * (k * a)) atTop (𝓝 (r * 0 * (k * a))) :=
+    ((Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_mul_const hw0)).const_mul r).mul_const _
+  have t3 : Tendsto (fun x : ℝ => γ * (k * a * (1 - Real.exp (-(4 * (x * u)))))) atTop (𝓝 (γ * (k * a * (1 - 0)))) := by
+    refine ((tendsto_const_nhds.sub ?_).const_mul _).const_mul _
+    exact Real.tendsto_exp_neg_atTop_nhds_zero.comp ((tendsto_id.atTop_mul_const hu0).const_mul_atTop (by norm_num : (0 : ℝ) < 4))
+  have h3 := ((t1.add t2).comp t0).eventually_lt (t3.comp t0) (by rw [mul_zero, zero_mul, add_zero, sub_zero, mul_one]; positivity)
+  filter_upwards [h3, eventually_gt_atTop (0 : ℝ)] with l h4 hl
+  have eσ := relativeWidthSq_scale h₁ h₂ hμ hl.ne'
+  have a1 : ((l * s₁) ^ 2 + (l * s₂) ^ 2) * k ^ 2 = l ^ 2 * u := by rw [hu]; ring
+  have a2 : relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * ‖c - K₀‖ ^ 2 = l ^ 2 * v := by rw [eσ, hv]; ring
+  have a3 : relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ * (k - ‖c‖) ^ 2 = l ^ 2 * w := by rw [eσ, hw]; ring
+  have a4 : ((l * s₁) ^ 2 + (l * s₂) ^ 2) / relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ = r := by rw [eσ, hr]; field_simp
+  rw [a1, a2, a3, a4]
+  exact h4.le
+
+/-- Narrow beams leave the scattered atoms in any window of the total momentum. -/
+lemma eventually_window {s₁ s₂ μ₁ μ₂ w θ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hw : 0 < w) (hθ : 0 < θ) :
+    ∀ᶠ l : ℝ in atTop, 2 * (((l * s₁) ^ 2 + (l * s₂) ^ 2) / relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂) *
+      Real.exp (-(((l * s₁) ^ 2 * μ₁ ^ 2 + (l * s₂) ^ 2 * μ₂ ^ 2) * w ^ 2 / 2)) ≤ θ := by
+  have hσ := relativeWidthSq_pos h₁ h₂ hμ
+  obtain ⟨r, hr⟩ : ∃ r, r = (s₁ ^ 2 + s₂ ^ 2) / relativeWidthSq s₁ s₂ μ₁ μ₂ := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = (s₁ ^ 2 * μ₁ ^ 2 + s₂ ^ 2 * μ₂ ^ 2) * w ^ 2 / 2 := ⟨_, rfl⟩
+  have hv0 : 0 < v := by have := totalWidth_pos h₁ h₂ hμ; rw [hv]; positivity
+  have t0 : Tendsto (fun l : ℝ => l ^ 2) atTop atTop := tendsto_pow_atTop two_ne_zero
+  have t1 : Tendsto (fun x : ℝ => 2 * r * Real.exp (-(x * v))) atTop (𝓝 (2 * r * 0)) :=
+    (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_mul_const hv0)).const_mul _
+  filter_upwards [(t1.comp t0).eventually_lt_const (show 2 * r * 0 < θ by rw [mul_zero]; exact hθ), eventually_gt_atTop (0 : ℝ)] with l h4 hl
+  have a1 : ((l * s₁) ^ 2 * μ₁ ^ 2 + (l * s₂) ^ 2 * μ₂ ^ 2) * w ^ 2 / 2 = l ^ 2 * v := by rw [hv]; ring
+  have a4 : ((l * s₁) ^ 2 + (l * s₂) ^ 2) / relativeWidthSq (l * s₁) (l * s₂) μ₁ μ₂ = r := by
+    rw [relativeWidthSq_scale h₁ h₂ hμ hl.ne', hr]; field_simp
+  rw [a1, a4]
+  exact h4.le
+
+namespace SixTail
+
+variable {L : LongTail} {D R κ : ℝ} (H : SixTail L D R κ)
+include H
+
+/-- The number of crossed pairs of two Gaussian atoms near one point `c`, for small offsets `x`. -/
+lemma exists_cross_near {k₀ A : ℝ} (hA0 : 0 ≤ A) (hA : ∀ k ∈ Ioo 0 k₀, ∀ e n : Direction, ‖L.fullAmplitude k e n‖ ≤ A)
+    {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : Space3) {k : ℝ} (hk : 0 < k) {n₀ : Direction}
+    (hq : μ₂ • q₁ - μ₁ • q₂ = k • (n₀ : Space3)) (W : Set Space3) {c : Space3} (hc : ‖c‖ < k₀) (s : Space3) {ζ : ℝ} (hζ : 0 < ζ) :
+    ∃ r > (0 : ℝ), ∀ x : Space3, ‖x‖ < r →
+      IntegrableOn (fun P => ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ (P + s)) (c + x)‖ ^ 2) W ∧
+      ∫ P in W, ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ (P + s)) (c + x)‖ ^ 2 ≤ pairNumber s₁ s₂ μ₁ μ₂ *
+        (Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖c - k • (n₀ : Space3)‖ ^ 2)) +
+          A / (2 * relativeWidthSq s₁ s₂ μ₁ μ₂ * k) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖c‖) ^ 2))) ^ 2 + ζ := by
+  obtain ⟨g, hg⟩ : ∃ g : Space3 → ℝ, g = fun x => pairNumber s₁ s₂ μ₁ μ₂ *
+    (Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖c + x - k • (n₀ : Space3)‖ ^ 2)) +
+      A / (2 * relativeWidthSq s₁ s₂ μ₁ μ₂ * k) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖c + x‖) ^ 2))) ^ 2 := ⟨_, rfl⟩
+  have cg : Continuous g := by rw [hg]; fun_prop
+  obtain ⟨r, hr, hb⟩ := Metric.continuousAt_iff.1 cg.continuousAt ζ hζ
+  refine ⟨min r (k₀ - ‖c‖), lt_min hr (sub_pos.2 hc), fun x hx => ?_⟩
+  have h1 := hb (show dist x 0 < r by rw [dist_zero_right]; exact hx.trans_le (min_le_left _ _))
+  rw [Real.dist_eq] at h1
+  have h2 := (abs_lt.1 h1).2
+  have hK : ‖c + x‖ < k₀ := (norm_add_le c x).trans_lt (by linarith [hx.trans_le (min_le_right r (k₀ - ‖c‖))])
+  obtain ⟨i1, h3⟩ := integral_out_le h₁ h₂ hμ q₁ q₂ hk hq (L := L) (K := c + x) hA0
+    (fun h0 => hA _ ⟨norm_pos_iff.2 h0, hK⟩) (LongTail.continuous_out_point H.core_lt H.tail_le (isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂) _)
+  have i2 : Integrable fun P => ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ (P + s)) (c + x)‖ ^ 2 := i1.comp_add_right s
+  refine ⟨i2.integrableOn, (setIntegral_le_integral i2 (ae_of_all _ fun P => sq_nonneg _)).trans ?_⟩
+  rw [integral_add_right_eq_self (fun P => ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) (c + x)‖ ^ 2) s]
+  have e0 : g 0 = pairNumber s₁ s₂ μ₁ μ₂ * (Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖c - k • (n₀ : Space3)‖ ^ 2)) +
+      A / (2 * relativeWidthSq s₁ s₂ μ₁ μ₂ * k) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖c‖) ^ 2))) ^ 2 := by
+    rw [hg]; simp only [add_zero]
+  have e1 : g x = pairNumber s₁ s₂ μ₁ μ₂ * (Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖c + x - k • (n₀ : Space3)‖ ^ 2)) +
+      A / (2 * relativeWidthSq s₁ s₂ μ₁ μ₂ * k) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖c + x‖) ^ 2))) ^ 2 := by rw [hg]
+  rw [← e0]
+  rw [← e1] at h3
+  linarith
+
+/-- **The Bell test on two Gaussian atoms with every pair that the detectors see**, for any masses and widths. With `s² = s₁² + s₂²`,
+`a = s₁²μ₁² + s₂²μ₂²` and the width of the relative momentum `1/σ² = μ₂²/s₁² + μ₁²/s₂²`:
+* the window `|P - P₀| < w` holds the scattered atoms up to the part `θ ≥ 2(s²/σ²) e^{-aw²/2}` of their amplitude;
+* the beam's share in both directions is at most `β`, as in `two_gaussian_chsh`;
+* the crossed pairs, at the relative momenta `c = μ₂p + μ₁p'` and `μ₂p' + μ₁p`, have at most the part `γ` of the scattered amplitude. Their
+  own part is the one of the beam at `c`, and `(s²/σ²) e^{-σ²(k - |c|)²}` from the collision, with `|c|² = k² - μ₁μ₂|p' - p|²`.
+
+A slow enough pair then gives `S > 2√2(1 - 2β²/(1 - β)²) - (1 + τ)((1 + β)/(1 - β))²(18X(1/Ω₁'² + 1/Ω₂'²) + 44X²/Ω⁴) -
+(9 + 20/τ)(γ/(1 - β))² - δ`, with the square `X = (ħ|p' - p|w/(m₁ + m₂))²` of the largest Doppler shift in the window. -/
+theorem window_two_gaussian_chsh (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {β γ θ δ τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
+    (hθ1 : θ < 1) (hδ : 0 < δ) (hτ : 0 < τ) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) (B : BraggLasers) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+      (q₁ q₂ : Space3) (n₀ n n' : Direction) {w : ℝ}, 0 < w → B.split₁ = B.split₂ → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) →
+      2 * ((s₁ ^ 2 + s₂ ^ 2) / relativeWidthSq s₁ s₂ M.μ₁ M.μ₂) * Real.exp (-((s₁ ^ 2 * M.μ₁ ^ 2 + s₂ ^ 2 * M.μ₂ ^ 2) * w ^ 2 / 2)) ≤ θ →
+      (∀ m ∈ ({n, n'} : Set Direction),
+        2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k ^ 2 * ‖(m : Space3) - n₀‖ ^ 2)) ≤
+          β * (1 - θ) * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
+      (∀ c ∈ ({crossPoint M (k • (n : Space3)) (k • (n' : Space3)), crossPoint M (k • (n' : Space3)) (k • (n : Space3))} : Set Space3),
+        2 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2) * Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * ‖c - k • (n₀ : Space3)‖ ^ 2)) +
+          (s₁ ^ 2 + s₂ ^ 2) / relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * (k - ‖c‖) ^ 2)) *
+            (k * |L.scatteringLength|) ≤
+          γ * (1 - θ) * (k * |L.scatteringLength| * (1 - Real.exp (-(4 * ((s₁ ^ 2 + s₂ ^ 2) * k ^ 2)))))) →
+      ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) -
+          (1 + τ) * (((1 + β) / (1 - β)) ^ 2 * (18 * (M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ^ 2 *
+            (1 / B.mirror₁ ^ 2 + 1 / B.mirror₂ ^ 2) + 44 * ((M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ^ 2) ^ 2 *
+              (1 / B.split₁ ^ 4))) - (9 + 20 / τ) * (γ / (1 - β)) ^ 2 - δ <
+        windowCHSH M B (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
+          (((isPairWave_twoAtoms h₁ h₂ M.μ_add q₁ q₂).memLp P).toLp (twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P))) (k • (n : Space3))
+          (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
+  have hπ := Real.pi_pos
+  obtain ⟨k₁, hk₁, hmain⟩ := H.window_chsh_near_max h0 ha 1 (γ := γ) hβ hβ1 hδ hτ
+  obtain ⟨k₂, hk₂, hamp⟩ := H.exists_amplitude_le h0 ha
+  refine ⟨min k₁ k₂, lt_min hk₁ hk₂, fun k hk' M B s₁ s₂ h₁ h₂ q₁ q₂ n₀ n n' w hw hB hq hθ hbeam hcross => ?_⟩
+  have hk : k ∈ Ioo 0 k₁ := ⟨hk'.1, hk'.2.trans_le (min_le_left _ _)⟩
+  have hkA : k < k₂ := hk'.2.trans_le (min_le_right _ _)
+  have hk0 := hk.1
+  have hμ := M.μ_add
+  have hN := pairNumber_pos h₁ h₂ hμ
+  have hσ := relativeWidthSq_pos h₁ h₂ hμ
+  have pw := isPairWave_twoAtoms h₁ h₂ hμ q₁ q₂
+  have e2 : ∀ P K, ‖twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P K‖ = pairAmp s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P K := fun P K => by
+    rw [twoAtoms_eq hμ, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]; rfl
+  have e3 := norm_integral_twoAtoms (s₁ := s₁) (s₂ := s₂) hμ q₁ q₂ k
+  obtain ⟨-, hA, -⟩ := two_atoms_share (L := L) (β := β) ha h₁ h₂ hμ q₁ q₂ hk0 hq
+  -- the scattered atoms in the window
+  have win := integral_window_ge h₁ h₂ hμ q₁ q₂ hk0 hq hw.le hθ1.le hθ
+  obtain ⟨y, hy⟩ : ∃ y, y = (s₁ ^ 2 + s₂ ^ 2) * k ^ 2 := ⟨_, rfl⟩
+  have hy0 : 0 < y := by rw [hy]; positivity
+  obtain ⟨E, hE⟩ : ∃ E, E = 1 - Real.exp (-(4 * y)) := ⟨_, rfl⟩
+  have hE0 : 0 < E := by rw [hE, sub_pos, Real.exp_lt_one_iff]; linarith
+  obtain ⟨J, hJ⟩ : ∃ J, J = (1 - θ) * (Real.pi * E / y) := ⟨_, rfl⟩
+  have hθ' : 0 < 1 - θ := sub_pos.2 hθ1
+  have hJ0 : 0 < J := by rw [hJ]; positivity
+  obtain ⟨u, hu⟩ : ∃ u, u = k / (2 * Real.pi) * |L.scatteringLength| := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; positivity
+  obtain ⟨I, hI⟩ : ∃ I, I = ∫ P in Metric.ball (q₁ + q₂) w,
+    ‖∫ e : Direction, twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 := ⟨_, rfl⟩
+  have hNI : pairNumber s₁ s₂ M.μ₁ M.μ₂ * J ^ 2 ≤ I := by
+    rw [hI]; simp only [e3]; rw [hJ, hE, hy]; exact win
+  have hI0 : 0 < I := lt_of_lt_of_le (by positivity) hNI
+  have uJ : 2 * y * (u * J) = (1 - θ) * (k * |L.scatteringLength| * E) := by rw [hu, hJ]; field_simp
+  rw [← hy, ← hE] at hbeam hcross
+  -- an amplitude below `v u J` gives atoms below `(v u)² I`
+  have conv : ∀ {F v : ℝ}, 0 ≤ F → F ≤ v * (u * J) → pairNumber s₁ s₂ M.μ₁ M.μ₂ * F ^ 2 ≤ (v * u) ^ 2 * I := fun {F v} hF h => by
+    calc _ ≤ pairNumber s₁ s₂ M.μ₁ M.μ₂ * (v * (u * J)) ^ 2 := by gcongr
+      _ = (v * u) ^ 2 * (pairNumber s₁ s₂ M.μ₁ M.μ₂ * J ^ 2) := by ring
+      _ ≤ _ := by gcongr
+  have share : ∀ m ∈ ({n, n'} : Set Direction), ∫ P in Metric.ball (q₁ + q₂) w, ‖twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P (k • (m : Space3))‖ ^ 2 ≤
+      (β * u) ^ 2 * I := fun m hm => by
+    simp only [e2]
+    refine (setIntegral_le_integral (integrable_pairAmp_sq h₁ h₂ hμ q₁ q₂ _) (ae_of_all _ fun P => sq_nonneg _)).trans ?_
+    rw [integral_beam h₁ h₂ hμ q₁ q₂ hk0 hq]
+    refine conv (Real.exp_pos _).le ?_
+    have h3 := hbeam m hm
+    refine le_of_mul_le_mul_left ?_ (by positivity : 0 < 2 * y)
+    refine h3.trans (le_of_eq ?_)
+    linear_combination (-β) * uJ
+  -- the crossed pairs
+  have np : ∀ m : Direction, ‖k • (m : Space3)‖ = k := fun m => LongTail.norm_ray hk0 m
+  have cr : ∀ m m' : Direction, ‖crossPoint M (k • (m : Space3)) (k • (m' : Space3))‖ < k₂ := fun m m' => by
+    refine lt_of_le_of_lt ?_ hkA
+    refine (sq_le_sq₀ (norm_nonneg _) hk0.le).1 ?_
+    rw [norm_crossPoint_sq M (np m) (np m')]
+    have h3 : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
+    have h4 : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
+    have : 0 ≤ M.μ₁ * M.μ₂ * ‖k • (m' : Space3) - k • (m : Space3)‖ ^ 2 := by positivity
+    linarith
+  have crossed : ∀ c ∈ ({crossPoint M (k • (n : Space3)) (k • (n' : Space3)), crossPoint M (k • (n' : Space3)) (k • (n : Space3))} : Set Space3),
+      pairNumber s₁ s₂ M.μ₁ M.μ₂ * (Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * ‖c - k • (n₀ : Space3)‖ ^ 2)) +
+        22 / 21 * |L.scatteringLength| / (2 * relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k) *
+          Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * (k - ‖c‖) ^ 2))) ^ 2 ≤ (22 / 21 * γ * u) ^ 2 * I := fun c hc => by
+    refine conv (by positivity) ?_
+    have h3 := hcross c hc
+    refine le_of_mul_le_mul_left ?_ (by positivity : 0 < 2 * y)
+    obtain ⟨E₁, hE₁⟩ : ∃ E₁, E₁ = Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * ‖c - k • (n₀ : Space3)‖ ^ 2)) := ⟨_, rfl⟩
+    obtain ⟨E₂, hE₂⟩ : ∃ E₂, E₂ = Real.exp (-(relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * (k - ‖c‖) ^ 2)) := ⟨_, rfl⟩
+    have E10 : 0 ≤ E₁ := by rw [hE₁]; positivity
+    rw [← hE₁, ← hE₂] at h3 ⊢
+    have e4 : 2 * y * (22 / 21 * |L.scatteringLength| / (2 * relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * k) * E₂) =
+        22 / 21 * ((s₁ ^ 2 + s₂ ^ 2) / relativeWidthSq s₁ s₂ M.μ₁ M.μ₂ * E₂ * (k * |L.scatteringLength|)) := by
+      rw [hy]; field_simp
+    have e5 : 2 * y * (22 / 21 * γ * (u * J)) = 22 / 21 * (γ * (1 - θ) * (k * |L.scatteringLength| * E)) := by
+      linear_combination (22 / 21 * γ) * uJ
+    rw [mul_add, e4, e5]
+    have : 0 ≤ y * E₁ := by positivity
+    linarith
+  have hV : ∀ P ∈ Metric.ball (q₁ + q₂) w, M.centreShift (q₁ + q₂) (k • (n' : Space3) - k • (n : Space3)) P ^ 2 ≤
+      (M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ^ 2 := fun P hP => by
+    have h3 : ‖P - (q₁ + q₂)‖ ≤ w := by rw [Metric.mem_ball, dist_eq_norm] at hP; exact hP.le
+    have h4 := (abs_real_inner_le_norm (k • (n' : Space3) - k • (n : Space3)) (P - (q₁ + q₂))).trans
+      (mul_le_mul_of_nonneg_left h3 (norm_nonneg _))
+    have h5 := M.ħ_pos
+    have h6 := M.total_pos
+    rw [← sq_abs, TwoMasses.centreShift, abs_mul, abs_of_pos (div_pos h5 h6)]
+    refine pow_le_pow_left₀ (by positivity) ?_ 2
+    calc _ ≤ M.ħ / M.total * (‖k • (n' : Space3) - k • (n : Space3)‖ * w) := mul_le_mul_of_nonneg_left h4 (by positivity)
+      _ = _ := by ring
+  have cs : Continuous (M.centreShift (q₁ + q₂) (k • (n' : Space3) - k • (n : Space3))) := by unfold TwoMasses.centreShift; fun_prop
+  have hb2 := integrable_env h₁ h₂ q₁ q₂
+  have hφ : ∀ P K, ‖twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P K‖ ≤
+      Real.exp (-(s₁ ^ 2 * s₂ ^ 2 / (s₁ ^ 2 + s₂ ^ 2) * ‖P - (q₁ + q₂)‖ ^ 2)) := fun P K => by rw [e2]; exact pairAmp_le h₁ h₂ hμ q₁ q₂ P K
+  have hS : Integrable fun P => ‖∫ e : Direction, twoAtoms s₁ s₂ M.μ₁ M.μ₂ q₁ q₂ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 := by
+    simp only [e3]; exact integrable_sphereSum_sq h₁ h₂ hμ q₁ q₂ k
+  refine hmain pw (Metric.ball (q₁ + q₂) w) k hk (by rw [← hI]; exact hI0) hA n n' (by rw [← hu, ← hI]; exact share n (by simp))
+    (by rw [← hu, ← hI]; exact share n' (by simp)) M B hB (q₁ + q₂) (sq_nonneg _) hφ hb2
+    (meanSquareBound_of_le Metric.isOpen_ball.measurableSet pw hb2 hφ n n' cs hV hS)
+    (meanSquareBound_of_le Metric.isOpen_ball.measurableSet pw hb2 hφ n n' (cs.pow 2) (fun P hP => by
+      have h3 := pow_le_pow_left₀ (sq_nonneg _) (hV P hP) 2
+      have h4 := sq_nonneg ((M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ^ 2)
+      exact h3.trans (by linarith)) hS) fun ζ hζ => ?_
+  rw [← hu, ← hI]
+  obtain ⟨r, hr, h3⟩ := H.exists_cross_near (by positivity) hamp h₁ h₂ hμ q₁ q₂ hk0 hq (Metric.ball (q₁ + q₂) w) (cr n n')
+    (-(k • (n' : Space3) - k • (n : Space3))) (half_pos hζ)
+  obtain ⟨r', hr', h4⟩ := H.exists_cross_near (by positivity) hamp h₁ h₂ hμ q₁ q₂ hk0 hq (Metric.ball (q₁ + q₂) w) (cr n' n)
+    (k • (n' : Space3) - k • (n : Space3)) (half_pos hζ)
+  refine ⟨min r r', lt_min hr hr', fun x hx => ?_⟩
+  obtain ⟨i1, g1⟩ := h3 x (hx.trans_le (min_le_left _ _))
+  obtain ⟨i2, g2⟩ := h4 x (hx.trans_le (min_le_right _ _))
+  have g3 := crossed _ (Set.mem_insert _ _)
+  have g4 := crossed _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+  simp only [sub_eq_add_neg (_ : Space3) (k • (n' : Space3) - k • (n : Space3))]
+  rw [integral_add i1 i2]
+  linarith
+
+/-- **Two Gaussian atoms with real Bragg pulses reach `2√2` with every pair that the detectors see.** For any `δ > 0`, any masses, any
+beam direction away from two different selected directions, and total momenta in a window of any radius `w > 0`: a slow enough pair with
+narrow enough beams and strong enough pulses gives `S > 2√2 - δ`, the crossed pairs included. -/
+theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
+      0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' →
+      ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ Ω₀ > (0 : ℝ), ∀ B : BraggLasers, B.split₁ = B.split₂ → Ω₀ < B.split₁ →
+        Ω₀ < B.mirror₁ → Ω₀ < B.mirror₂ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ α : ℝ, ∀ᶠ t in atTop, 2 * Real.sqrt 2 - δ <
+          windowCHSH M B (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
+            (((isPairWave_twoAtoms (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂).memLp P).toLp
+              (twoAtoms (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
+            (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨β, hβ, hβ1, hv⟩ := exists_small_share hδ
+  have hβ' : 0 < 1 - β := sub_pos.2 hβ1
+  obtain ⟨γ, hγ⟩ : ∃ γ, γ = (1 - β) * Real.sqrt (δ / 116) := ⟨_, rfl⟩
+  have hγ0 : 0 < γ := by rw [hγ]; positivity
+  have eγ : (9 + 20 / 1) * (γ / (1 - β)) ^ 2 = δ / 4 := by
+    rw [hγ, mul_div_cancel_left₀ _ hβ'.ne', Real.sq_sqrt (by positivity)]; ring
+  obtain ⟨k₀, hk₀, hmain⟩ := H.window_two_gaussian_chsh h0 ha (γ := γ) (θ := 1 / 2) (τ := 1) hβ.le hβ1 (by norm_num) (δ := δ / 8)
+    (by positivity) one_pos
+  refine ⟨k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ n₀ n n' w hw hq hn hn' hnn => ?_⟩
+  have hk0 := hk.1
+  have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
+  have np : ∀ m : Direction, ‖k • (m : Space3)‖ = k := fun m => LongTail.norm_ray hk0 m
+  have cr : ∀ m m' : Direction, m ≠ m' → ‖crossPoint M (k • (m : Space3)) (k • (m' : Space3))‖ < k := fun m m' hm => by
+    refine (sq_lt_sq₀ (norm_nonneg _) hk0.le).1 ?_
+    rw [norm_crossPoint_sq M (np m) (np m')]
+    have h3 : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
+    have h4 : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
+    have h5 : 0 < ‖k • (m' : Space3) - k • (m : Space3)‖ := by
+      rw [norm_pos_iff, ← smul_sub]
+      exact smul_ne_zero hk0.ne' (sub_ne_zero.2 fun h => hm (Subtype.ext h.symm))
+    have : 0 < M.μ₁ * M.μ₂ * ‖k • (m' : Space3) - k • (m : Space3)‖ ^ 2 := by positivity
+    linarith
+  have hγ2 : 0 < γ * (1 - 1 / 2) := by linarith
+  obtain ⟨l₁, hl₁, hshare⟩ := exists_narrow_share ha h₁ h₂ M.μ_add hk0 hn hn' (show 0 < β * (1 - 1 / 2) by linarith)
+  obtain ⟨l₂, hl₂⟩ := eventually_atTop.1 ((eventually_window h₁ h₂ M.μ_add hw one_half_pos).and
+    ((eventually_narrow ha' h₁ h₂ M.μ_add hk0 hγ2 (cr n n' hnn) (np n₀)).and
+      (eventually_narrow ha' h₁ h₂ M.μ_add hk0 hγ2 (cr n' n hnn.symm) (np n₀))))
+  refine ⟨max l₁ l₂, lt_max_of_lt_left hl₁, fun {l} hl hlt => ?_⟩
+  obtain ⟨a, b⟩ := hshare l ((le_max_left _ _).trans_lt hlt)
+  obtain ⟨c, d, e⟩ := hl₂ l ((le_max_right _ _).trans hlt.le)
+  obtain ⟨X, hX⟩ : ∃ X, X = (M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ^ 2 := ⟨_, rfl⟩
+  have X0 : 0 ≤ X := by rw [hX]; exact sq_nonneg _
+  obtain ⟨F, hF⟩ : ∃ F, F = ((1 + β) / (1 - β)) ^ 2 := ⟨_, rfl⟩
+  have F0 : 0 ≤ F := by rw [hF]; positivity
+  obtain ⟨C, hC⟩ : ∃ C, C = 2 * (F * (36 * X + 44 * X ^ 2)) := ⟨_, rfl⟩
+  have C0 : 0 ≤ C := by rw [hC]; positivity
+  refine ⟨max 1 (8 * C / δ), lt_max_of_lt_left one_pos, fun B hB g1 g2 g3 => ?_⟩
+  obtain ⟨η₀, hη₀, hη⟩ := hmain k hk M B (mul_pos hl h₁) (mul_pos hl h₂) q₁ q₂ n₀ n n' hw hB hq c
+    (fun m hm => by rcases hm with rfl | hm; exacts [a, (Set.mem_singleton_iff.1 hm) ▸ b])
+    (fun m hm => by rcases hm with rfl | hm; exacts [d, (Set.mem_singleton_iff.1 hm) ▸ e])
+  refine ⟨η₀, hη₀, fun η hηm => ?_⟩
+  obtain ⟨α, hα⟩ := hη η hηm
+  refine ⟨α, hα.mono fun t ht => lt_of_le_of_lt ?_ ht⟩
+  rw [← hX, ← hF, eγ]
+  exact strong_pulses hδ F0 X0 hC hv.le g1 g2 g3
+
+end SixTail
+
+end PhyslibColdAtoms.Scattering

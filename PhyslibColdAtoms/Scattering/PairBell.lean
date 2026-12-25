@@ -397,6 +397,9 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
         0 < branchWeight ρ (fun P => L.outMomenta (φ P) (k • (n : Space3))) (fun P => L.outMomenta (φ P) (k • (n' : Space3))) ∧
         1 - 2 * ε ^ 2 / (1 - ε) ^ 2 ≤ visibility ρ (fun P => L.outMomenta (φ P) (k • (n : Space3)))
           (fun P => L.outMomenta (φ P) (k • (n' : Space3))) ∧
+        2 * (20 / 21 * (1 - β) * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+            ∫ P, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ ≤
+          branchWeight ρ (fun P => L.outMomenta (φ P) (k • (n : Space3))) (fun P => L.outMomenta (φ P) (k • (n' : Space3))) ∧
         ∀ {ω : Λ → ℝ} {b : Λ → ℝ} {Y : ℝ}, Continuous ω → Integrable (fun P => ω P ^ 2 * b P ^ 2) ρ → (∀ P K, ‖φ P K‖ ≤ b P) → 0 ≤ Y →
           (∀ m ∈ ({n, n'} : Set Direction), ∫ P, ω P ^ 2 * ‖φ P (k • (m : Space3))‖ ^ 2 ∂ρ ≤ Y * ∫ P, ‖φ P (k • (m : Space3))‖ ^ 2 ∂ρ) →
           ∫ P, ω P ^ 2 * ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ ≤
@@ -405,7 +408,7 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
             Y * ((1 + ε) / (1 - ε)) ^ 2 *
               branchWeight ρ (fun P => L.outMomenta (φ P) (k • (n : Space3))) fun P => L.outMomenta (φ P) (k • (n' : Space3)) := by
   have hπ := Real.pi_pos
-  obtain ⟨r, k₀, hr, hr1, hpos, hs, hv, hF, hk₀, hslow⟩ := H.exists_slow h0 ha A hβ hβ1 hδ
+  obtain ⟨r, k₀, hr, hr1, hpos, hs, hv, hF, hFw, hk₀, hslow⟩ := H.exists_slow h0 ha A hβ hβ1 hδ
   refine ⟨k₀, |A| * r + β / (1 - r), hpos, hs, hv, hF, hk₀, fun {Λ _ _ _ _ _ ρ φ} h k hk hb hA n n' hn hn' => ?_⟩
   obtain ⟨hf₀, hl, hf⟩ := hslow k hk
   have hk0 := hk.1
@@ -480,7 +483,22 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
     (LongTail.memLp_out H.core_lt H.tail_le h hk0 n') mg bn bn' hs hG
   have hW := weight_ge_of_common (LongTail.memLp_out H.core_lt H.tail_le h hk0 n)
     (LongTail.memLp_out H.core_lt H.tail_le h hk0 n') mg bn bn' hs
-  refine ⟨hw, hV, fun {ω b Y} cω iω hφb' hY hm hI => ?_⟩
+  have hW' : 2 * (20 / 21 * (1 - β) * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
+      ∫ P, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ ≤ branchWeight ρ (fun P => L.outMomenta (φ P) (k • (n : Space3)))
+        (fun P => L.outMomenta (φ P) (k • (n' : Space3))) := by
+    refine le_trans ?_ hW
+    have hε : 0 < 1 - (|A| * r + β / (1 - r)) := sub_pos.2 hs
+    have h3 : 20 / 21 * (1 - β) * (k / (2 * Real.pi) * |L.scatteringLength|) ≤
+        (1 - (|A| * r + β / (1 - r))) * (k / (2 * Real.pi) * ‖f₀‖) := by
+      calc _ ≤ (1 - r) * (1 - (|A| * r + β / (1 - r))) * (k / (2 * Real.pi) * |L.scatteringLength|) := by gcongr
+        _ = (1 - (|A| * r + β / (1 - r))) * (k / (2 * Real.pi) * ((1 - r) * |L.scatteringLength|)) := by ring
+        _ ≤ _ := by gcongr
+    have h4 := pow_le_pow_left₀ (by have := sub_pos.2 hβ1; positivity) h3 2
+    rw [mul_pow (1 - _) ‖mg.toLp g‖, ng, mul_assoc (2 : ℝ)]
+    refine mul_le_mul_of_nonneg_left ?_ zero_le_two
+    rw [mul_pow (1 - (|A| * r + β / (1 - r)))] at h4
+    exact (mul_le_mul_of_nonneg_right h4 hb.le).trans (le_of_eq (mul_assoc _ _ _))
+  refine ⟨hw, hV, hW', fun {ω b Y} cω iω hφb' hY hm hI => ?_⟩
   obtain ⟨G, hG'⟩ : ∃ G, G = ‖mg.toLp g‖ := ⟨_, rfl⟩
   rw [← hG'] at hW hG ng
   obtain ⟨y, hy⟩ : ∃ y, y = Real.sqrt Y := ⟨_, rfl⟩
@@ -589,7 +607,7 @@ theorem pair_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength �
             (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, ε, hε0, hε1, hv, -, hk₀, hall⟩ := H.exists_slow_pair h0 ha A hβ hβ1 hδ
   refine ⟨k₀, hk₀, fun {Λ _ _ _ _ _ ρ φ c} h hc k hk hb hA n n' hn hn' => ?_⟩
-  obtain ⟨hw, hV, -⟩ := hall h k hk hb hA n n' hn hn'
+  obtain ⟨hw, hV, -, -⟩ := hall h k hk hb hA n n' hn hn'
   obtain ⟨η₀, hη₀, hη⟩ := LongTail.pair_chsh_small H.core_lt H.tail_le h hc hk.1 hw (half_pos hδ)
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm
