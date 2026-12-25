@@ -80,7 +80,7 @@ theorem hasDerivAt_balance (h : IsVortexProfile d f f') {r : ℝ} (hr : 0 < r) :
   have h3 := (((h1.pow 2).const_mul (d ^ 2)).add
     (((hasDerivAt_id r).mul ((h1.pow 2).const_sub 1)).pow 2)).sub (h2.pow 2)
   refine h3.congr_deriv ?_
-  simp only [id, Pi.mul_apply, Pi.pow_apply, Pi.sub_apply]
+  simp only [id, Pi.mul_apply, Pi.pow_apply]
   field_simp
   ring
 
@@ -108,15 +108,16 @@ theorem tendsto_density (h : IsVortexProfile d f f') : Tendsto (fun r => f r ^ 2
 theorem tendsto_balance (h : IsVortexProfile d f f') :
     Tendsto (balance d f f') atTop (𝓝 (d ^ 2)) := by
   have := ((h.tendsto_density.const_mul (d ^ 2)).add (h.far.pow 2)).sub (h.far_slope.pow 2)
-  simpa [balance] using this
+  rw [show d ^ 2 * 1 + 0 ^ 2 - 0 ^ 2 = d ^ 2 by ring] at this
+  exact this
 
 theorem integrableOn_core (h : IsVortexProfile d f f') :
     IntegrableOn (fun r => r * (1 - f r ^ 2) ^ 2) (Ioi 0) := by
   have h1 := integrableOn_Ioi_deriv_of_nonneg h.continuousWithinAt_balance
     (fun r hr => hasDerivAt_balance h hr)
     (fun r hr => by have : (0 : ℝ) < r := hr; positivity) h.tendsto_balance
-  refine (h1.const_mul (1 / 2)).congr_fun (fun r _ => ?_) measurableSet_Ioi
-  ring
+  have h2 : IntegrableOn (fun r => 1 / 2 * (2 * (r * (1 - f r ^ 2) ^ 2))) (Ioi 0) := h1.const_mul _
+  exact h2.congr_fun (fun r _ => by simp only; ring) measurableSet_Ioi
 
 /-- **The integral over the core**, without knowing the profile. -/
 theorem integral_core (h : IsVortexProfile d f f') :
@@ -151,9 +152,9 @@ theorem interaction_energy (h : IsVortexProfile d f f') {m g n₀ : ℝ} (hm : 0
       n₀ ^ 2 * (fun y : EuclideanSpace ℝ (Fin 2) => (1 - f ‖y‖ ^ 2) ^ 2) (ξ⁻¹ • x) := fun x => by
     simp only [norm_smul, norm_inv, norm_eq_abs, abs_of_pos hξ, div_eq_inv_mul]
     ring
-  simp only [h1]
-  rw [integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg _ _ hξ.le,
-    h.integral_core_plane]
+  rw [integral_congr_ae (Eventually.of_forall h1), integral_const_mul,
+    Measure.integral_comp_inv_smul_of_nonneg volume
+      (fun y : EuclideanSpace ℝ (Fin 2) => (1 - f ‖y‖ ^ 2) ^ 2) hξ.le, h.integral_core_plane]
   have h2 : ξ ^ 2 = ℏ ^ 2 / (m * g * n₀) := by
     rw [hdef, div_pow, sq_sqrt (by positivity)]
   simp only [finrank_euclideanSpace, Fintype.card_fin, smul_eq_mul, h2]

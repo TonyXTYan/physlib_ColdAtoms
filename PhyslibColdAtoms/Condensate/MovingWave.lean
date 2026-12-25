@@ -117,8 +117,7 @@ theorem partialR_energyDensity (hφ : ContDiff ℝ 2 φ) (a : Fin d) (x : Pos d)
     ((((hasFDerivAt_normSq hφ x).sub_const n₀).pow 2).const_mul (g / 2))
   have h3 : HasFDerivAt (energyDensity m g n₀ φ) _ x := h2
   rw [partialR, h3.fderiv]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.sum_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply, smul_eq_mul,
+  simp only [add_apply, smul_apply, sum_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply, smul_eq_mul,
     nsmul_eq_mul, Nat.cast_ofNat, ← mul_sum, partialD]
   ring
 
@@ -137,15 +136,21 @@ theorem divergence_stress (hφ : ContDiff ℝ 2 φ) (a : Fin d) (x : Pos d) :
     rw [← partialR_inner hφ]
     by_cases hj : j = a
     · subst hj
-      have h3 : HasFDerivAt (stress m g n₀ φ j j) _ x := by
-        simpa [stress] using h2.sub (h1.const_mul (ℏ ^ 2 / m))
+      have h3 : HasFDerivAt (stress m g n₀ φ j j) (fderiv ℝ (energyDensity m g n₀ φ) x -
+          (ℏ ^ 2 / m : ℝ) • fderiv ℝ (fun x => ⟪partialD j φ x, partialD j φ x⟫) x) x := by
+        refine (h2.sub (h1.const_mul (ℏ ^ 2 / m : ℝ))).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun y => ?_)
+        simp only [stress, ite_true, Pi.sub_apply]
       rw [partialR, h3.fderiv]
       simp [partialR]
-    · have h3 : HasFDerivAt (stress m g n₀ φ a j) _ x := by
-        simpa [stress, hj] using (h1.const_mul (ℏ ^ 2 / m)).neg
+    · have h3 : HasFDerivAt (stress m g n₀ φ a j) (-((ℏ ^ 2 / m : ℝ) •
+          fderiv ℝ (fun x => ⟪partialD a φ x, partialD j φ x⟫) x)) x := by
+        refine (h1.const_mul (ℏ ^ 2 / m : ℝ)).neg.congr_of_eventuallyEq
+          (Filter.Eventually.of_forall fun y => ?_)
+        simp only [stress, hj, ite_false, zero_sub, Pi.neg_apply]
       rw [partialR, h3.fderiv]
       simp [partialR, hj]
-  simp only [e, sum_sub_distrib, sum_ite_eq', mem_univ, if_true, partialR_energyDensity hφ]
+  simp only [e, sum_sub_distrib, sum_ite_eq', mem_univ, ite_true, partialR_energyDensity hφ]
   have h4 : ∀ j, ⟪partialD j (partialD a φ) x, partialD j φ x⟫ =
       ⟪partialD j φ x, partialD a (partialD j φ) x⟫ := fun j => by
     rw [partialD_comm hφ j a, real_inner_comm]
@@ -178,11 +183,16 @@ theorem energy_eq (hφ : ContDiff ℝ 2 φ) (h : IsMovingWave m g n₀ v a φ)
     have k2 := (contDiff_inner_partialD hφ a j).differentiable one_ne_zero x
     unfold stress
     by_cases hj : j = a
-    · simpa [hj] using k1.sub ((hj ▸ k2).const_mul (ℏ ^ 2 / m))
-    · simpa [hj] using (k2.const_mul (ℏ ^ 2 / m))
+    · simp only [hj, ite_true]
+      exact k1.sub (((contDiff_inner_partialD hφ a a).differentiable one_ne_zero x).const_mul _)
+    · simp only [hj, ite_false]
+      exact (differentiableAt_const _).sub (k2.const_mul _)
   have c1 : ∀ j x, fderiv ℝ (fun x : Pos d => x a) x (Pi.single j 1) = if j = a then 1 else 0 :=
     fun j x => by
-      rw [(ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) a).hasFDerivAt.fderiv]
+      have : HasFDerivAt (fun x : Pos d => x a)
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) a) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) a).hasFDerivAt
+      rw [this.fderiv]
       simp [Pi.single_apply, eq_comm]
   have key : ∀ j, ∫ x, x a * partialR j (stress m g n₀ φ a j) x =
       -∫ x, (if j = a then 1 else 0) * stress m g n₀ φ a j x := fun j => by
@@ -196,7 +206,8 @@ theorem energy_eq (hφ : ContDiff ℝ 2 φ) (h : IsMovingWave m g n₀ v a φ)
       (f := fun x => x a) (g := stress m g n₀ φ a j) (v := Pi.single j 1) k1 (h2 j) (h1 j)
       (fun x _ => (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) a).differentiableAt)
       (fun x _ => d1 j x)
-    simpa only [c1] using this
+    simp only [c1] at this
+    exact this
   have s2 : ∑ j, ∫ x, x a * partialR j (stress m g n₀ φ a j) x = 0 := by
     rw [← integral_finsetSum _ fun j _ => h2 j]
     simp only [← mul_sum, divergence_stress_eq_zero hφ h, mul_zero, integral_zero]

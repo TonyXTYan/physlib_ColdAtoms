@@ -56,20 +56,23 @@ theorem hasDerivAt_ratio (l z : ℝ) :
   have hc := (cosh_pos (z / l)).ne'
   refine (h1.sinh.div h1.cosh hc).congr_deriv ?_
   simp only [id]
-  have := cosh_sq (z / l)
-  field_simp
-  linear_combination (1 : ℝ) * this
+  rw [show cosh (z / l) * (1 / l) * cosh (z / l) - sinh (z / l) * (sinh (z / l) * (1 / l)) =
+    (cosh (z / l) ^ 2 - sinh (z / l) ^ 2) * (1 / l) by ring, cosh_sq_sub_sinh_sq, one_mul]
 
 theorem hasDerivAt_slope (l z : ℝ) :
     HasDerivAt (fun z => 1 / l / cosh (z / l) ^ 2)
       (-(2 / l ^ 2) * (sinh (z / l) / cosh (z / l)) / cosh (z / l) ^ 2) z := by
   have h1 := ((hasDerivAt_id z).div_const l)
   have hc := (cosh_pos (z / l)).ne'
-  refine ((h1.cosh.pow 2).const_div_of_ne ?_).congr_deriv ?_
-  · exact pow_ne_zero _ hc
-  · simp only [id]
-    field_simp
-    try ring
+  have h2 := (((h1.cosh).fun_pow 2).fun_inv (pow_ne_zero 2 hc)).const_mul (1 / l)
+  simp only [id] at h2
+  refine (h2.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)
+  · push_cast
+    rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+    rcases eq_or_ne l 0 with rfl | hl
+    · simp
+    · field_simp
+  · simp only [div_eq_mul_inv]
 
 /-- **The wave at a wall solves the Gross-Pitaevskii equation** with the chemical potential of the
 uniform gas. -/
@@ -92,8 +95,13 @@ theorem wallWave_solves (hm : 0 < m) (hg : 0 < g) (hn : 0 < n) (z : ℝ) :
   set C := cosh (z / healing m g n)
   have h5 : (√n * (S / C)) ^ 3 = n * √n * (S / C) ^ 3 := by rw [mul_pow, pow_succ, h4]
   rw [h5]
-  field_simp
-  linear_combination (-(g * n * √n * S)) * h3
+  have h6 : S / C / C ^ 2 = S / C - (S / C) ^ 3 := by
+    field_simp
+    linear_combination -h3
+  rw [show -(g * n / 2 * healing m g n ^ 2) * (√n * (-(2 / healing m g n ^ 2) * (S / C) / C ^ 2)) =
+      g * n * √n * (S / C / C ^ 2) * (healing m g n ^ 2 / healing m g n ^ 2) by ring,
+    div_self (pow_ne_zero 2 hξ.ne'), mul_one, h6]
+  ring
 
 /-- **The wall pushes away the atoms of a layer of one healing length.** -/
 theorem integral_missing (hm : 0 < m) (hg : 0 < g) (hn : 0 < n) :

@@ -74,7 +74,8 @@ theorem response_pos (hΓ : 0 < Γ) (h0 : 0 < ω₀) (ω : ℝ) : 0 < response �
 
 theorem continuous_response (hΓ : 0 < Γ) (h0 : 0 < ω₀) : Continuous (response Γ ω₀) := by
   unfold response
-  exact Continuous.inv₀ (by fun_prop) fun ω => (denominator_pos hΓ h0 ω).ne'
+  exact Continuous.inv₀ ((((continuous_pow 2).sub continuous_const).pow 2).add
+    (continuous_const.mul (continuous_pow 2))) fun ω => (denominator_pos hΓ h0 ω).ne'
 
 /-- The antiderivative of `(ω² + ω₀²) response`. -/
 theorem hasDerivAt_arctan (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hω : 0 < ω) :
@@ -88,9 +89,9 @@ theorem hasDerivAt_arctan (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hω : 0 < ω) :
       ((ω ^ 2 - ω₀ ^ 2) ^ 2 + 4 * Γ ^ 2 * ω ^ 2) / (4 * Γ ^ 2 * ω ^ 2) := by
     field_simp
     ring
-  simp only [id, response, h3]
+  have h4 : (id - fun y => ω₀ ^ 2 * y⁻¹) ω = ω - ω₀ ^ 2 * ω⁻¹ := rfl
+  rw [h4, h3, response]
   field_simp
-  ring
 
 theorem tendsto_arg_atTop (hΓ : 0 < Γ) :
     Tendsto (fun ω => (ω - ω₀ ^ 2 * ω⁻¹) / (2 * Γ)) atTop atTop := by
@@ -201,9 +202,9 @@ theorem integral_response (hΓ : 0 < Γ) (h0 : 0 < ω₀) :
   have h2 := integral_swap hΓ h0
   rw [integral_Ioi hΓ h0, integral_const_mul] at h2
   simp only [response, sq_abs] at h1 h2 ⊢
-  rw [h1]
-  field_simp at h2 ⊢
-  linarith
+  rw [h1, eq_div_iff (by positivity)]
+  have h3 : π / (4 * Γ) * (4 * Γ) = π := by field_simp
+  linear_combination 4 * Γ * h2 + h3
 
 /-- The measured velocity fed back: mean square of `x` for a spectral density `Sζ` of the detector's
 noise and `SF` of the random force, with the mass `M`; `S_x(ω) = (4Γ²ω² Sζ + SF/M²) response`. -/
@@ -266,7 +267,7 @@ theorem two_mul_sqrt_le_energy (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hM : 0 < M) (hζ
 
 /-- **The loop cannot cool below the ground state**: with `Sζ SF ≥ ħ²/4`, the least product that quantum
 mechanics allows a detector and its back-action, `M ω₀²⟨x²⟩ ≥ ħω₀/2`. -/
-theorem ground_state_le (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hM : 0 < M) (hħ : 0 ≤ ħ) (hζ : 0 ≤ Sζ)
+theorem ground_state_le (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hM : 0 < M) (hζ : 0 ≤ Sζ)
     (hF : 0 ≤ SF) (h : ħ ^ 2 / 4 ≤ Sζ * SF) :
     ħ * ω₀ / 2 ≤ M * ω₀ ^ 2 * variance M Γ ω₀ Sζ SF := by
   refine le_trans ?_ (two_mul_sqrt_le_energy hΓ h0 hM hζ hF)

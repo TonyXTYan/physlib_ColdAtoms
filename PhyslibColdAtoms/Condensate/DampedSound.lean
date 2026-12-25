@@ -127,24 +127,24 @@ theorem isRate_iff (hm : 0 < m) (hG : 0 ≤ G) (hk : k ≠ 0) {l : ℂ} : IsRate
     (l - (γ * (kinetic m k + G) : ℝ)) ^ 2 = ((γ * G) ^ 2 - energy m G k ^ 2 : ℝ) := by
   have hε := kinetic_pos hm hk
   have hε' : (kinetic m k : ℂ) ≠ 0 := by exact_mod_cast hε.ne'
-  rw [energy_sq hm hG]
-  set ε := kinetic m k
+  rw [energy_sq hm hG, IsRate]
+  generalize kinetic m k = ε at *
   constructor
   · rintro ⟨A, B, h0, h1, h2⟩
     have hA : A ≠ 0 := by
       rintro rfl
-      have : B = 0 := by simpa [hε'] using h1
-      simp [this] at h0
+      simp only [mul_zero, sub_zero, zero_eq_mul, hε', false_or] at h1
+      simp [h1] at h0
     have h3 : ((l - (γ * (ε + G) : ℝ)) ^ 2 - ((γ * G) ^ 2 - ε * (ε + 2 * G) : ℝ)) * A = 0 := by
       have h4 : (ε : ℂ) * B = (γ * (ε + 2 * G) - l) * A := by linear_combination -h1
       have h5 : (ε : ℂ) * (γ * ε - l) * B = -(ε * (ε + 2 * G)) * A := by linear_combination ε * h2
       push_cast
-      linear_combination -h5 + (γ * ε - l) * h4
+      linear_combination h5 - (γ * ε - l) * h4
     exact sub_eq_zero.1 ((mul_eq_zero.1 h3).resolve_right hA)
   · intro h
     refine ⟨ε, γ * (ε + 2 * G) - l, Or.inl hε', by ring, ?_⟩
     push_cast at h
-    linear_combination -h
+    linear_combination h
 
 /-- **Waves that oscillate** (`γG < E`): every rate has the real part `γ(ε + G)`, and the frequency is
 `√(E² - γ²G²)/ħ`. -/
