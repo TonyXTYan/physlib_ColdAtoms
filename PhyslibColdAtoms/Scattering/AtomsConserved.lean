@@ -28,8 +28,8 @@ out of it: `∫ |φ_out|² = ∫ |φ|²`. The scattering operator keeps the norm
 ## Hypotheses
 
 Those of `PacketParts`: a packet with momenta in a bounded range away from zero. The statements in time
-are limits `t → ±∞`. That the exact packet holds the same number of atoms at every time in between is
-not shown here, nor that every packet after the collision comes from one before it.
+are limits `t → ±∞`; `CountAtAllTimes` follows the count through the collision. That every packet after the
+collision comes from one before it is not shown.
 -/
 
 namespace PhyslibColdAtoms.Scattering
