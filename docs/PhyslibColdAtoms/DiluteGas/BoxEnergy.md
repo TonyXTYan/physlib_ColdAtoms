@@ -150,6 +150,61 @@ Hypotheses:
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 
+### `PhyslibColdAtoms.DiluteGas.integrableOn_partDensity`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.integrableOn_partDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ}
+  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
+  {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (R : ℝ) (i : ι) :
+  MeasureTheory.IntegrableOn (PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i)
+    (PhyslibColdAtoms.DiluteGas.boxes ι ℓ) MeasureTheory.volume
+```
+
+Hypotheses:
+
+- `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd0 : 0 ≤ d`
+- `hd1 : d ≤ 1`
+
+### `PhyslibColdAtoms.DiluteGas.partDensity_nonneg`
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.partDensity_nonneg.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
+  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
+  {d : ℝ} (hd1 : d ≤ 1) (R : ℝ) (i : ι) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  0 ≤ PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X
+```
+
+Hypotheses:
+
+- `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd1 : d ≤ 1`
+
+### `PhyslibColdAtoms.DiluteGas.partDensity_ge`
+
+A share `ε` of all kinetic energy and the rest near other atoms.
+
+```lean
+theorem PhyslibColdAtoms.DiluteGas.partDensity_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
+  {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
+  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
+  {d ε : ℝ} (hε : 0 ≤ ε) (hd : d ≤ 1 - ε) (R : ℝ) (i : ι)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  ε * PhyslibColdAtoms.DiluteGas.gradAt i Ψ X +
+      (1 - ε) * PhyslibColdAtoms.DiluteGas.partDensity S 1 R Ψ i X ≤
+    PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X
+```
+
+Hypotheses:
+
+- `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hε : 0 ≤ ε`
+- `hd : d ≤ 1 - ε`
+
 ### `PhyslibColdAtoms.DiluteGas.dyson_many`
 
 Dyson's lemma for all atoms, with integrals of real functions.
@@ -158,12 +213,13 @@ Dyson's lemma for all atoms, with integrals of real functions.
 theorem PhyslibColdAtoms.DiluteGas.dyson_many.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {w : ℝ → ℝ} {b : ℝ} (hw : PhyslibColdAtoms.DiluteGas.IsSoft S w b)
-  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) :
+  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
+  {R : ℝ} (hR : ∀ (r : ℝ), R ≤ r → w r = 0) :
   S.scatteringLength *
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι ℓ,
         (∑ i, PhyslibColdAtoms.DiluteGas.softAt w i X) * ‖Ψ X‖ ^ 2 ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι ℓ,
-      ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X
+      ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S 1 R Ψ i X
 ```
 
 Hypotheses:
@@ -171,6 +227,7 @@ Hypotheses:
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hw : PhyslibColdAtoms.DiluteGas.IsSoft S w b`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hR : ∀ (r : ℝ), R ≤ r → w r = 0`
 
 ## B. A weak potential and a gap
 
@@ -191,15 +248,16 @@ Hypotheses:
 ### `PhyslibColdAtoms.DiluteGas.mean_energy_ge`
 
 **The energy per volume of configuration space**, in units of `ħ²/2m`. A share `ε` of the kinetic
-energy holds the wave together against the soft potential; `δ` is the price.
+energy holds the wave together against the soft potential; `δ` is the price. The share
+`d ≤ 1 - ε` of the kinetic energy farther than `R` from all other atoms is not needed.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.mean_energy_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   (hℓ : 0 < ℓ) {w : ℝ → ℝ} {b : ℝ} (hw : PhyslibColdAtoms.DiluteGas.IsSoft S w b)
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
-  (hδ : S.scatteringLength * (↑(Fintype.card ι) * b) * ℓ ^ 2 / ε ≤ 1) {M : ℝ}
+  {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {R : ℝ} (hR : ∀ (r : ℝ), R ≤ r → w r = 0) {d : ℝ} (hd0 : 0 ≤ d)
+  (hd : d ≤ 1 - ε) (hδ : S.scatteringLength * (↑(Fintype.card ι) * b) * ℓ ^ 2 / ε ≤ 1) {M : ℝ}
   (hM :
     M ≤
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
@@ -212,7 +270,7 @@ theorem PhyslibColdAtoms.DiluteGas.mean_energy_ge.{u_1} {ι : Type u_1} [Fintype
         ‖Ψ X‖ ^ 2 ∂MeasureTheory.Measure.pi fun x => PhyslibColdAtoms.DiluteGas.cubeUnif ℓ) ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
       ∑ i,
-        PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i
+        PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i
           X ∂MeasureTheory.Measure.pi fun x => PhyslibColdAtoms.DiluteGas.cubeUnif ℓ
 ```
 
@@ -224,6 +282,9 @@ Hypotheses:
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hε : 0 < ε`
 - `hε1 : ε ≤ 1`
+- `hR : ∀ (r : ℝ), R ≤ r → w r = 0`
+- `hd0 : 0 ≤ d`
+- `hd : d ≤ 1 - ε`
 - `hδ : S.scatteringLength * (↑(Fintype.card ι) * b) * ℓ ^ 2 / ε ≤ 1`
 - `hM : M ≤ ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3), ∑ i, PhyslibColdAtoms.DiluteGas.softAt w i X ∂MeasureTheory.Measure.pi fun x => PhyslibColdAtoms.DiluteGas.cubeUnif ℓ`
 
@@ -297,21 +358,23 @@ noncomputable def lossFactor (S : ShortRange) (ℓ R ε n : ℝ) : ℝ :=
 
 ### `PhyslibColdAtoms.DiluteGas.boxDensity_ge`
 
-The bound in units of `ħ²/2m`.
+The bound in units of `ħ²/2m`. A share `d` of the kinetic energy is left over where an atom is farther
+than `R` from all others.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.boxDensity_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {R : ℝ} (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
   (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
-  (hδ : 3 * S.scatteringLength * ↑(Fintype.card ι) * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1) :
+  (hδ : 3 * S.scatteringLength * ↑(Fintype.card ι) * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
+  {d : ℝ} (hd0 : 0 ≤ d) (hd : d ≤ 1 - ε) :
   4 * Real.pi * S.scatteringLength / ℓ ^ 3 *
           PhyslibColdAtoms.DiluteGas.lossFactor S ℓ R ε ↑(Fintype.card ι) *
         (↑(Fintype.card ι) * (↑(Fintype.card ι) - 1)) *
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι ℓ,
         ‖Ψ X‖ ^ 2 ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι ℓ,
-      ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X
+      ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X
 ```
 
 Hypotheses:
@@ -323,6 +386,8 @@ Hypotheses:
 - `hε : 0 < ε`
 - `hε1 : ε ≤ 1`
 - `hδ : 3 * S.scatteringLength * ↑(Fintype.card ι) * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1`
+- `hd0 : 0 ≤ d`
+- `hd : d ≤ 1 - ε`
 
 ### `PhyslibColdAtoms.DiluteGas.boxEnergy_ge`
 

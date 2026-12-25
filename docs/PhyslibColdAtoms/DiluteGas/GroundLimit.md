@@ -22,7 +22,7 @@ Nothing is assumed about the state of the atoms or about `φ`.
 ## What is assumed
 
 The interaction is repulsive and of finite range. The trap is continuously differentiable and grows at infinity.
-No rate is given, and it is not proved here that the atoms condense.
+No rate is given. That the atoms condense is proved in `Condensation`.
 
 ## References
 
