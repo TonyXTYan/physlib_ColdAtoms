@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-3049 theorems and 640 definitions (with structures and instances) in
-171 files.
+3072 theorems and 642 definitions (with structures and instances) in
+173 files.
 
 **How to find something**
 
@@ -127,7 +127,7 @@ they are out of date.
 - [A collision run backwards](PhyslibColdAtoms/Scattering/Backwards.md): `PhyslibColdAtoms.Scattering.Backwards`, 15 theorems, 1 definition
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
-- [A Bell test on the atoms of a colliding wave packet](PhyslibColdAtoms/Scattering/CollisionBell.md): `PhyslibColdAtoms.Scattering.CollisionBell`, 9 theorems, 3 definitions
+- [A Bell test on the atoms of a colliding wave packet](PhyslibColdAtoms/Scattering/CollisionBell.md): `PhyslibColdAtoms.Scattering.CollisionBell`, 16 theorems, 5 definitions
 - [The number of atoms is the same at every time of a collision](PhyslibColdAtoms/Scattering/CountAtAllTimes.md): `PhyslibColdAtoms.Scattering.CountAtAllTimes`, 17 theorems, 2 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
@@ -138,6 +138,8 @@ they are out of date.
 - [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions
 - [How large a free wave can be](PhyslibColdAtoms/Scattering/FreeEnvelope.md): `PhyslibColdAtoms.Scattering.FreeEnvelope`, 17 theorems, 3 definitions
 - [The free waves of every angular momentum](PhyslibColdAtoms/Scattering/FreeWaves.md): `PhyslibColdAtoms.Scattering.FreeWaves`, 35 theorems, 6 definitions
+- [A Gaussian beam summed over all directions](PhyslibColdAtoms/Scattering/GaussianBeam.md): `PhyslibColdAtoms.Scattering.GaussianBeam`, 2 theorems, 0 definitions
+- [The Bell test on a colliding Gaussian packet](PhyslibColdAtoms/Scattering/GaussianBell.md): `PhyslibColdAtoms.Scattering.GaussianBell`, 14 theorems, 0 definitions
 - [A Gaussian packet in a collision](PhyslibColdAtoms/Scattering/GaussianPacket.md): `PhyslibColdAtoms.Scattering.GaussianPacket`, 4 theorems, 2 definitions
 - [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
