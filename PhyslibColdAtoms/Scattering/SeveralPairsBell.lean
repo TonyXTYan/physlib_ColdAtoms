@@ -131,11 +131,11 @@ lemma few_pairs {S s δ r : ℝ} (hs : s < S) (hs4 : s ≤ 4) (hδ : 0 < δ) (hr
 
 /-- **A few pairs in each trial are nearly as good as one**, long after the collision, for any laser phases, any efficiencies of the
 detectors and any distribution of the number of pairs. -/
-theorem eventually_trial (B : BraggLasers) {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁ * w + η) ≤ ‖p' - p‖) (hq₂ : 2 * (M.μ₂ * w + η) ≤ ‖p' - p‖)
+theorem eventually_trial {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁ * w + η) ≤ ‖p' - p‖) (hq₂ : 2 * (M.μ₂ * w + η) ≤ ‖p' - p‖)
     (held : 0 < ∫ P in Metric.ball P₀ w, selWeight p p' (Metric.ball 0 η) (scatteringOperator hR hD (F P))) {δ : ℝ} (hδ : 0 < δ) :
     ∃ g₀ > (0 : ℝ), ∀ᶠ t in atTop, ∀ Φ, IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ → ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 →
       meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g₀ * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
-        ∀ T₁ T₂ a₀ a₁ b₀ b₁ s : ℝ, s ≤ 4 → s < windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p'
+        ∀ (B : BraggBeams) (T₁ T₂ a₀ a₁ b₀ b₁ s : ℝ), s ≤ 4 → s < windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p'
           (Metric.ball 0 η) a₀ a₁ b₀ b₁ → s - δ < trialCHSH M B ρ e₁ e₂ P₀ w η t T₁ T₂ Φ p p' a₀ a₁ b₀ b₁ := by
   obtain ⟨X, hX⟩ : ∃ X, X = ∫ P in Metric.ball P₀ w, selWeight p p' (Metric.ball 0 η) (scatteringOperator hR hD (F P)) := ⟨_, rfl⟩
   obtain ⟨N, hN⟩ : ∃ N, N = ∫ P, ‖F P‖ ^ 2 := ⟨_, rfl⟩
@@ -157,7 +157,7 @@ theorem eventually_trial (B : BraggLasers) {P₀ p p' : Space3} {w η : ℝ} (hq
     rw [LinearIsometryEquiv.norm_map, show ‖F P‖ ^ 2 = 0 from hP, mul_zero] at h3
     exact le_antisymm h3 (selWeight_nonneg _ _ _ _)
   refine ⟨δ / 32 * (N⁻¹ * (X / 2)), by positivity, ?_⟩
-  filter_upwards [t2.eventually (lt_mem_nhds (half_lt_self held))] with t ht Φ hΦ ρ hm hm1 ho e₁ e₂ h₁ h₁' h₂ h₂' T₁ T₂ a₀ a₁ b₀ b₁ s hs4 hs
+  filter_upwards [t2.eventually (lt_mem_nhds (half_lt_self held))] with t ht Φ hΦ ρ hm hm1 ho e₁ e₂ h₁ h₁' h₂ h₂' B T₁ T₂ a₀ a₁ b₀ b₁ s hs4 hs
   have eZ := lintegral_wave hR hD M hF2 hΦ
   rw [← hN] at eZ
   have z0 : ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 ≠ 0 := by rw [eZ]; exact (ENNReal.ofReal_pos.2 N0).ne'
@@ -199,18 +199,20 @@ include H
 each trial holds one pair. Here it holds any number of independent pairs with the distribution `ρ`, each atom is registered with the
 probability `e₁` or `e₂`, and `S` comes from the mean numbers of coincidences, the accidental ones between atoms of different pairs
 included. If the mean of `n(n - 1)` is below `g₀` times the mean of `n`, then `S > 2√2 - δ`. The radius of the window is at most half the
-momentum of the lasers, so that no atom counts in two selections.The pulses have any shapes, are short,
-and have areas close to `π/2` and `π` and nearly equal splitting pulses (`BraggLasers.Within`). -/
+momentum of the lasers, so that no atom counts in two selections. The four laser beams may have
+a profile, so that each atom sees its own strength. For every pair in the window the pulses are short, have areas close to `π/2` and `π`, and
+nearly equal splitting pulses (`BraggBeams.Good`). Four Gaussian beams that are much wider than the window are an example
+(`BraggBeams.within_gaussian`). -/
 theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
       0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' → (x₁ ≠ x₂ → w < k) →
       2 * w ≤ ‖k • (n' : Space3) - k • (n : Space3)‖ →
-      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.Within V₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
+      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ > (0 : ℝ), ∀ (u χ : ℝ) {r₀ : ℝ}, 0 ≤ u → 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
           ∀ Φ, IsWaveOfPair M t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
             (((isPairWave_twoAtomsAt (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂ x₁ x₂).memLp P).toLp
               (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) Φ →
           ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g₀ * meanPairs ρ →
-          ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
+          ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ → ∀ B : BraggBeams, B.Good M V₀ u χ (Metric.ball (q₁ + q₂) w) r₀ →
             2 * Real.sqrt 2 - δ < trialCHSH M B ρ e₁ e₂ (q₁ + q₂) w η t T₁ T₂ Φ (k • (n : Space3)) (k • (n' : Space3)) α
               (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, hk₀, hmain⟩ := H.window_two_gaussian_chsh_near_max h0 ha (half_pos hδ)
@@ -218,8 +220,8 @@ theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scattering
   obtain ⟨D₀, hD₀, l₀, hl₀, h3⟩ := hmain k hk M h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' hw hq hn hn' hnn hwk
   refine ⟨D₀, hD₀, l₀, hl₀, fun {l} hl hlt => ?_⟩
   obtain ⟨V₀, hV₀, h4⟩ := h3 hl hlt
-  refine ⟨V₀, hV₀, fun B hB T₁ T₂ hT => ?_⟩
-  obtain ⟨η₀, hη₀, h5⟩ := h4 B hB T₁ T₂ hT
+  refine ⟨V₀, hV₀, fun u χ r₀ hu hr₀ T₁ T₂ hT => ?_⟩
+  obtain ⟨η₀, hη₀, h5⟩ := h4 u χ hu hr₀ T₁ T₂ hT
   have hμ₁ : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
   have hμ₂ : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
   refine ⟨min η₀ (min (M.μ₁ * w) (M.μ₂ * w)), by positivity, fun η hη => ?_⟩
@@ -234,12 +236,12 @@ theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scattering
         (L.outMomenta (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P)) := fun P =>
     (sel_congr _ _ _ (LongTail.scatteringOperator_continuous H.core_lt H.tail_le (LongTail.continuous_slice pw P) (pw.memLp P))).2
   obtain ⟨g₀, hg₀, h6⟩ := LongTail.eventually_trial H.core_lt H.tail_le M (F := fun P => (pw.memLp P).toLp
-      (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P)) pw.cont_toLp (by simpa only [norm_toLp_sq] using pw.sq) B (P₀ := q₁ + q₂)
+      (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P)) pw.cont_toLp (by simpa only [norm_toLp_sq] using pw.sq) (P₀ := q₁ + q₂)
     (p := k • (n : Space3)) (p' := k • (n' : Space3)) (w := w) (η := η) (by linarith) (by linarith) (by simp only [eS]; exact held) (half_pos hδ)
   refine ⟨g₀, hg₀, α, ?_⟩
-  filter_upwards [hα, h6] with t h7 h8 Φ hΦ ρ hm hm1 ho e₁ e₂ e1 e1' e2 e2'
+  filter_upwards [hα, h6] with t h7 h8 Φ hΦ ρ hm hm1 ho e₁ e₂ e1 e1' e2 e2' B hB
   have hr2 : Real.sqrt 2 ≤ 1.5 := Real.sqrt_le_iff.2 (by norm_num)
-  have h9 := h8 Φ hΦ ρ hm hm1 ho e₁ e₂ e1 e1' e2 e2' T₁ T₂ _ _ _ _ _ (by linarith) h7
+  have h9 := h8 Φ hΦ ρ hm hm1 ho e₁ e₂ e1 e1' e2 e2' B T₁ T₂ _ _ _ _ _ (by linarith) (h7 B hB)
   linarith
 
 end SixTail

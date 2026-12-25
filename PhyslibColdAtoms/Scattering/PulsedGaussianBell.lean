@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Scattering.PulsedCollision
+import PhyslibColdAtoms.Scattering.LaserBeams
 import PhyslibColdAtoms.Scattering.TotalMoments
 
 /-!
@@ -18,7 +18,7 @@ atoms, in the second order. A wrong area adds to the bias of a splitting pulse a
 ## Key results
 
 * `exists_pairPrice_le` : the price of the pulses for small selections, from the motion of the centre of mass.
-* `BraggLasers.exists_moments` : its mean over the pairs, from the size of the Doppler shift.
+* `PulseErrors.exists_moments` : its mean over the pairs, from the size of the Doppler shift.
 * `dopplerSpread` : the bound `X` on the mean square of the Doppler shift.
 * `SixTail.pulsed_chsh_near_max` : slow pairs with any correlation of total and relative momentum.
 * `SixTail.pulsed_two_gaussian_chsh` : **the bound on `S`** for two Gaussian atoms of any masses and widths, and pulses of any areas and shapes,
@@ -40,7 +40,7 @@ open scoped Topology ENNReal
 
 section Price
 
-variable (M : TwoMasses) (B : BraggLasers)
+variable (M : TwoMasses) (E : PulseErrors)
 
 /-- The numbers for one atom, with the Doppler shift `v` of the centre and a small rest `e`. -/
 lemma shift_bounds {η τ : ℝ} (hη : 0 ≤ η) (hτ : 0 ≤ τ) (v e : ℝ) : 33 / 2 * (η + |v + e| * τ) ^ 2 ≤ 17 * (η + |v| * τ) ^ 2 + 1000 * (e ^ 2 * τ ^ 2) ∧
@@ -64,31 +64,40 @@ lemma shift_bounds {η τ : ℝ} (hη : 0 ≤ η) (hτ : 0 ≤ τ) (v e : ℝ) :
 
 /-- **The price of the pulses for small selections**: only the motion of the centre of mass is left, and what is wrong with the pulses themselves. -/
 theorem exists_pairPrice_le (P₀ q : Space3) {κ ε : ℝ} (hκ : 0 < κ) (hε : 0 < ε) :
-    ∃ r > (0 : ℝ), ∀ P x : Space3, ‖x‖ < r → pairPrice M B κ P₀ q P x ≤ 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 +
-      17 * (mirrorMiss B.mirror₁ (M.centreShift P₀ q P) ^ 2 + mirrorMiss B.mirror₂ (M.centreShift P₀ q P) ^ 2) +
-        7 * (splitBias B.split₁ (M.centreShift P₀ q P) ^ 2 + splitBias B.split₂ (M.centreShift P₀ q P) ^ 2) + ε := by
-  obtain ⟨T, hT⟩ : ∃ T, T = B.split₁.duration := ⟨_, rfl⟩
-  obtain ⟨J₁, hJ₁⟩ : ∃ J, J = B.split₁.tipArea := ⟨_, rfl⟩
-  obtain ⟨J₂, hJ₂⟩ : ∃ J, J = B.split₂.tipArea := ⟨_, rfl⟩
-  obtain ⟨m₁, hm₁⟩ : ∃ m, m = B.mirror₁.missTime := ⟨_, rfl⟩
-  obtain ⟨m₂, hm₂⟩ : ∃ m, m = B.mirror₂.missTime := ⟨_, rfl⟩
-  have m0 : 0 ≤ m₁ := hm₁ ▸ B.mirror₁.missTime_nonneg
-  have m0' : 0 ≤ m₂ := hm₂ ▸ B.mirror₂.missTime_nonneg
-  have J0 : 0 ≤ J₁ := hJ₁ ▸ B.split₁.tipArea_nonneg
-  have J0' : 0 ≤ J₂ := hJ₂ ▸ B.split₂.tipArea_nonneg
+    ∃ r > (0 : ℝ), ∀ P x : Space3, ‖x‖ < r → ∀ B : BraggLasers, E.Covers B → pairPrice M B κ P₀ q P x ≤ 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
+      17 * ((E.miss₁ + |M.centreShift P₀ q P| * E.time₁) ^ 2 + (E.miss₂ + |M.centreShift P₀ q P| * E.time₂) ^ 2) +
+        7 * ((E.bias₁ + M.centreShift P₀ q P ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + M.centreShift P₀ q P ^ 2 * E.tip₂) ^ 2) + ε := by
+  have two : ∀ y z : ℝ, (y + z) ^ 2 ≤ 1.02 * z ^ 2 + 51 * y ^ 2 := fun y z => by nlinarith [sq_nonneg (0.02 * z - y)]
+  obtain ⟨⟨⟨T0, G0⟩, ⟨η0, η0'⟩, m0, m0'⟩, ⟨s0, s0'⟩, J0, J0'⟩ := E.nonneg
   obtain ⟨g, hg⟩ : ∃ g : Space3 → ℝ, g = fun x => Real.sqrt 2 * (1 + 1 / κ) * (51 *
-      (|M.ħ / M.m₁ * inner ℝ q x + M.ħ / M.m₂ * inner ℝ q x| * T) ^ 2) +
-        1000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 2 * m₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 2 * m₂ ^ 2) +
-          2000000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 4 * J₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 4 * J₂ ^ 2) := ⟨_, rfl⟩
+      (|M.ħ / M.m₁ * inner ℝ q x + M.ħ / M.m₂ * inner ℝ q x| * E.duration) ^ 2) +
+        1000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 2 * E.time₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 2 * E.time₂ ^ 2) +
+          2000000 * ((M.ħ / M.m₁ * inner ℝ q x) ^ 4 * E.tip₁ ^ 2 + (M.ħ / M.m₂ * inner ℝ q x) ^ 4 * E.tip₂ ^ 2) := ⟨_, rfl⟩
   have cg : Continuous g := by rw [hg]; fun_prop
   have g0 : g 0 = 0 := by rw [hg]; simp
   obtain ⟨r, hr, hb⟩ := Metric.continuousAt_iff.1 cg.continuousAt ε hε
-  refine ⟨r, hr, fun P x hx => ?_⟩
+  refine ⟨r, hr, fun P x hx B hB => ?_⟩
   have h1 := hb (show dist x 0 < r by rwa [dist_zero_right])
   rw [g0, dist_zero_right, Real.norm_eq_abs] at h1
   refine le_trans ?_ (add_le_add_right ((le_abs_self _).trans h1.le) _)
-  rw [pairPrice, pulsePrice, M.doppler₁_eq, M.doppler₂_eq, hg]
-  simp only [mirrorMiss, splitBias, ← hT, ← hJ₁, ← hJ₂, ← hm₁, ← hm₂]
+  -- the errors of the pulses at hand are at most those of the list
+  have big : pairPrice M B κ P₀ q P x ≤
+      Real.sqrt 2 * (1 + 1 / κ) * (|M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch) ^ 2 +
+        33 / 2 * ((E.miss₁ + |M.doppler₁ P₀ q P x| * E.time₁) ^ 2 + (E.miss₂ + |M.doppler₂ P₀ q P x| * E.time₂) ^ 2) +
+          13 / 2 * ((E.bias₁ + M.doppler₁ P₀ q P x ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + M.doppler₂ P₀ q P x ^ 2 * E.tip₂) ^ 2) := by
+    have a := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).1.1 2
+    have a' := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).1.2 2
+    have b := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).2.1 2
+    have b' := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).2.2 2
+    have f : |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * B.split₁.duration + B.mismatch ≤
+        |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch :=
+      add_le_add (mul_le_mul_of_nonneg_left hB.duration (abs_nonneg _)) hB.mismatch
+    have f' := pow_le_pow_left₀ (add_nonneg (mul_nonneg (abs_nonneg _) B.split₁.duration_nonneg) B.mismatch_nonneg) f 2
+    rw [pairPrice, pulsePrice]
+    gcongr
+  refine big.trans ?_
+  rw [M.doppler₁_eq, M.doppler₂_eq, hg]
+  dsimp only
   generalize M.centreShift P₀ q P = v
   generalize M.ħ / M.m₁ * inner ℝ q x = e₁
   generalize M.ħ / M.m₂ * inner ℝ q x = e₂
@@ -96,20 +105,19 @@ theorem exists_pairPrice_le (P₀ q : Space3) {κ ε : ℝ} (hκ : 0 < κ) (hε 
   have n2 : (-v - e₁) ^ 2 = (v + e₁) ^ 2 := by ring
   have n3 : |-v - e₁ + (v - e₂)| = |e₁ + e₂| := by rw [← abs_neg]; congr 1; ring
   rw [n1, n2, n3, sub_eq_add_neg v e₂]
-  have a1 := (shift_bounds (abs_nonneg (Real.cos (B.mirror₁.area / 2))) m0 v e₁).1
-  have a2 := (shift_bounds (abs_nonneg (Real.cos B.split₁.area)) J0 v e₁).2
-  have b1 := (shift_bounds (abs_nonneg (Real.cos (B.mirror₂.area / 2))) m0' v (-e₂)).1
-  have b2 := (shift_bounds (abs_nonneg (Real.cos B.split₂.area)) J0' v (-e₂)).2
-  have c : Real.sqrt 2 * (1 + 1 / κ) * (|e₁ + e₂| * T + B.mismatch) ^ 2 ≤
-      3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * T) ^ 2) := by
+  have a1 := (shift_bounds η0 m0 v e₁).1
+  have a2 := (shift_bounds s0 J0 v e₁).2
+  have b1 := (shift_bounds η0' m0' v (-e₂)).1
+  have b2 := (shift_bounds s0' J0' v (-e₂)).2
+  have c : Real.sqrt 2 * (1 + 1 / κ) * (|e₁ + e₂| * E.duration + E.mismatch) ^ 2 ≤
+      3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * E.duration) ^ 2) := by
     have hr2 : Real.sqrt 2 ≤ 1.415 := Real.sqrt_le_iff.2 (by norm_num)
     have k0 : 0 ≤ 1 + 1 / κ := by positivity
-    have h2 : (|e₁ + e₂| * T + B.mismatch) ^ 2 ≤ 1.02 * B.mismatch ^ 2 + 51 * (|e₁ + e₂| * T) ^ 2 := by
-      nlinarith [sq_nonneg (0.02 * B.mismatch - |e₁ + e₂| * T)]
-    calc _ ≤ Real.sqrt 2 * (1 + 1 / κ) * (1.02 * B.mismatch ^ 2 + 51 * (|e₁ + e₂| * T) ^ 2) := by gcongr
-      _ = Real.sqrt 2 * 1.02 * ((1 + 1 / κ) * B.mismatch ^ 2) + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * T) ^ 2) := by ring
-      _ ≤ 3 / 2 * ((1 + 1 / κ) * B.mismatch ^ 2) + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * T) ^ 2) := by
-          have : 0 ≤ (1 + 1 / κ) * B.mismatch ^ 2 := by positivity
+    have h2 := two (|e₁ + e₂| * E.duration) E.mismatch
+    calc _ ≤ Real.sqrt 2 * (1 + 1 / κ) * (1.02 * E.mismatch ^ 2 + 51 * (|e₁ + e₂| * E.duration) ^ 2) := by gcongr
+      _ = Real.sqrt 2 * 1.02 * ((1 + 1 / κ) * E.mismatch ^ 2) + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * E.duration) ^ 2) := by ring
+      _ ≤ 3 / 2 * ((1 + 1 / κ) * E.mismatch ^ 2) + Real.sqrt 2 * (1 + 1 / κ) * (51 * (|e₁ + e₂| * E.duration) ^ 2) := by
+          have : 0 ≤ (1 + 1 / κ) * E.mismatch ^ 2 := by positivity
           gcongr; linarith
       _ = _ := by ring
   have n4 : (-e₂) ^ 2 = e₂ ^ 2 := by ring
@@ -134,29 +142,22 @@ lemma exists_even_split {K d ε : ℝ} (hK : 0 ≤ K) (hd : 0 ≤ d) (hε : 0 < 
 
 /-- **The price as a sum of moments**: for the size `d` of the Doppler shift, it is at most `a v² + a' v⁴ + c`, and the mean of that is at most the
 cost of the pulses. -/
-theorem _root_.PhyslibColdAtoms.Scattering.BraggLasers.exists_moments {d : ℝ} (hd : 0 ≤ d) (κ : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ a a' c : ℝ, 0 ≤ a ∧ 0 ≤ a' ∧ 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 ≤ c ∧
-    (∀ v : ℝ, 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 + 17 * (mirrorMiss B.mirror₁ v ^ 2 + mirrorMiss B.mirror₂ v ^ 2) +
-      7 * (splitBias B.split₁ v ^ 2 + splitBias B.split₂ v ^ 2) ≤ a * v ^ 2 + a' * v ^ 4 + c) ∧
+theorem _root_.PhyslibColdAtoms.Scattering.PulseErrors.exists_moments {d : ℝ} (hd : 0 ≤ d) (κ : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ a a' c : ℝ, 0 ≤ a ∧ 0 ≤ a' ∧ 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 ≤ c ∧
+    (∀ v : ℝ, 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 + 17 * ((E.miss₁ + |v| * E.time₁) ^ 2 + (E.miss₂ + |v| * E.time₂) ^ 2) +
+      7 * ((E.bias₁ + v ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + v ^ 2 * E.tip₂) ^ 2) ≤ a * v ^ 2 + a' * v ^ 4 + c) ∧
     ∀ F F' : ℝ, 1 ≤ F → F' ≤ 22 / 21 * F → F' * (a * d ^ 2 + a' * (3 * (d ^ 2) ^ 2)) + c ≤
-      F * B.cost d + 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 + ε := by
-  obtain ⟨G, hG⟩ : ∃ G, G = 3 / 2 * (1 + 1 / κ) * B.mismatch ^ 2 := ⟨_, rfl⟩
-  simp only [BraggLasers.cost, mirrorMiss, splitBias, abs_of_nonneg hd, ← hG]
-  have m0 := B.mirror₁.missTime_nonneg
-  have m0' := B.mirror₂.missTime_nonneg
-  have J0 := B.split₁.tipArea_nonneg
-  have J0' := B.split₂.tipArea_nonneg
-  have η0 := abs_nonneg (Real.cos (B.mirror₁.area / 2))
-  have η0' := abs_nonneg (Real.cos (B.mirror₂.area / 2))
-  have s0 := abs_nonneg (Real.cos B.split₁.area)
-  have s0' := abs_nonneg (Real.cos B.split₂.area)
-  generalize B.mirror₁.missTime = m at *
-  generalize B.mirror₂.missTime = m' at *
-  generalize B.split₁.tipArea = J at *
-  generalize B.split₂.tipArea = J' at *
-  generalize |Real.cos (B.mirror₁.area / 2)| = η at *
-  generalize |Real.cos (B.mirror₂.area / 2)| = η' at *
-  generalize |Real.cos B.split₁.area| = s at *
-  generalize |Real.cos B.split₂.area| = s' at *
+      F * E.cost d + 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 + ε := by
+  obtain ⟨G, hG⟩ : ∃ G, G = 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 := ⟨_, rfl⟩
+  simp only [PulseErrors.cost, abs_of_nonneg hd, ← hG]
+  obtain ⟨⟨-, ⟨η0, η0'⟩, m0, m0'⟩, ⟨s0, s0'⟩, J0, J0'⟩ := E.nonneg
+  generalize E.time₁ = m at *
+  generalize E.time₂ = m' at *
+  generalize E.tip₁ = J at *
+  generalize E.tip₂ = J' at *
+  generalize E.miss₁ = η at *
+  generalize E.miss₂ = η' at *
+  generalize E.bias₁ = s at *
+  generalize E.bias₂ = s' at *
   obtain ⟨K, hK⟩ : ∃ K, K = 17 * (η * m + η' * m') := ⟨_, rfl⟩
   have K0 : 0 ≤ K := by rw [hK]; positivity
   obtain ⟨r, hr, split⟩ := exists_even_split K0 hd hε
@@ -293,8 +294,8 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
   have j2 := h4.total
   simp only [p4] at i2 j2 M2
   clear hmom hall hn hn' hb hA
-  obtain ⟨r, hr, hprice⟩ := exists_pairPrice_le M B P₀ (k • (n' : Space3) - k • (n : Space3)) hω (ε := δ / 8) (by positivity)
-  obtain ⟨a, a', c, a0, a0', hc, hpoly, hsum⟩ := B.exists_moments hd ω (ε := δ / 8) (by positivity)
+  obtain ⟨r, hr, hprice⟩ := exists_pairPrice_le M B.errors P₀ (k • (n' : Space3) - k • (n : Space3)) hω (ε := δ / 8) (by positivity)
+  obtain ⟨a, a', c, a0, a0', hc, hpoly, hsum⟩ := B.errors.exists_moments hd ω (ε := δ / 8) (by positivity)
   have c0 : 0 ≤ c := le_trans (by positivity) hc
   rw [← hv'] at hprice
   have qi : ∀ {f : Space3 → ℝ}, Integrable (fun P => v P ^ 2 * f P) ρ → Integrable (fun P => v P ^ 4 * f P) ρ → Integrable f ρ →
@@ -303,7 +304,7 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
     simp only [Pi.add_apply]; ring
   obtain ⟨η₀, hη₀, hη⟩ := LongTail.pulsed_pair_chsh H.core_lt H.tail_le M B h hb2 hφ P₀ hk.1 hω
     (q := fun P => a * v P ^ 2 + a' * v P ^ 4 + (c + δ / 8)) (by fun_prop) (fun P => by positivity) (qi h2.total j2 h.sq)
-    (qi h2.bound i2 hb2) hr (fun P x hx => (hprice P x hx).trans (by linarith [hpoly (v P)])) hw (δ := δ / 8) (by positivity)
+    (qi h2.bound i2 hb2) hr (fun P x hx => (hprice P x hx B B.covers_errors).trans (by linarith [hpoly (v P)])) hw (δ := δ / 8) (by positivity)
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm
   refine ⟨α, hα.mono fun t ht => lt_of_le_of_lt ?_ ht⟩

@@ -145,6 +145,7 @@ import PhyslibColdAtoms.Scattering.PairMomentum
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PlaneWave
 import PhyslibColdAtoms.Scattering.PolarFirst
+import PhyslibColdAtoms.Scattering.LaserBeams
 import PhyslibColdAtoms.Scattering.PulsedCollision
 import PhyslibColdAtoms.Scattering.PulsedGaussianBell
 import PhyslibColdAtoms.Scattering.PulsedLaw

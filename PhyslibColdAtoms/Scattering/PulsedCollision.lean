@@ -24,7 +24,6 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
   `BraggLasers.scale` has wrong strengths.
 * `BraggLasers.cost` : **what the pulses cost in `S`**, from their areas and the size of the Doppler shift.
 * `BraggLasers.cost_le_durations` : **only the errors of the areas and the mean square durations of the pulses count**, for every shape.
-* `BraggLasers.exists_cheap` : good enough pulses cost as little as one likes.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
@@ -325,9 +324,8 @@ lemma cost_square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ :
   rw [cost_of_exact _ a a b₁ b₂, show (square h h₁ h₂ χ₁ χ₂).split₂ = (square h h₁ h₂ χ₁ χ₂).split₁ from rfl, j, t₁, t₂]
   field_simp; ring
 
-/-- A mirror pulse with an area close to `π`: the missed amplitude from the error of the area and the rms duration. -/
-lemma mirrorMiss_le_duration {S : PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10) (D : ℝ) :
-    mirrorMiss S D ≤ |S.area - Real.pi| / 2 + 5 / 4 * |D| * Real.sqrt S.meanSquare := by
+/-- A mirror pulse with an area close to `π`: the part from the detuning comes from the rms duration. -/
+lemma missTime_le_duration {S : PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10) : S.missTime ≤ 5 / 4 * Real.sqrt S.meanSquare := by
   have h1 := abs_le.1 h
   have p3 := Real.pi_gt_three
   have p4 := Real.pi_lt_d2
@@ -343,23 +341,30 @@ lemma mirrorMiss_le_duration {S : PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10
     have h3 : S.area ≤ 3.45 := by linarith
     have h4 := mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ S.area)
     linarith
-  have t : S.missTime ≤ 5 / 4 * Real.sqrt S.meanSquare := by
-    refine (sq_le_sq₀ S.missTime_nonneg (by positivity)).1 ?_
-    rw [mul_pow, Real.sq_sqrt v]
-    exact k.trans (mul_le_mul_of_nonneg_right c v)
-  have := mul_le_mul_of_nonneg_left t (abs_nonneg D)
+  refine (sq_le_sq₀ S.missTime_nonneg (by positivity)).1 ?_
+  rw [mul_pow, Real.sq_sqrt v]
+  exact k.trans (mul_le_mul_of_nonneg_right c v)
+
+/-- The missed amplitude of such a pulse, from the error of the area and the rms duration. -/
+lemma mirrorMiss_le_duration {S : PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10) (D : ℝ) :
+    mirrorMiss S D ≤ |S.area - Real.pi| / 2 + 5 / 4 * |D| * Real.sqrt S.meanSquare := by
+  have := mul_le_mul_of_nonneg_left (missTime_le_duration h) (abs_nonneg D)
   rw [mirrorMiss]
   linarith [S.abs_cos_area_le.1]
 
-/-- A splitting pulse with an area close to `π/2`: the bias from the error of the area and the mean square duration. -/
-lemma splitBias_le_duration {S : PulseShape} (h : |S.area - Real.pi / 2| ≤ 3 / 20) (D : ℝ) :
-    splitBias S D ≤ |S.area - Real.pi / 2| + 3 / 2 * D ^ 2 * S.meanSquare := by
+/-- A splitting pulse with an area close to `π/2`: the part of the bias from the detuning comes from the mean square duration. -/
+lemma tipArea_le_duration {S : PulseShape} (h : |S.area - Real.pi / 2| ≤ 3 / 20) : S.tipArea ≤ 3 / 2 * S.meanSquare := by
   have h1 := abs_le.1 h
   have p3 := Real.pi_gt_three
   have p4 := Real.pi_lt_d2
   have k := S.tipArea_le (by linarith)
   have c : S.area ^ 2 / 2 ≤ 3 / 2 := by nlinarith
-  have := mul_le_mul_of_nonneg_left (k.trans (mul_le_mul_of_nonneg_right c S.meanSquare_nonneg)) (sq_nonneg D)
+  exact k.trans (mul_le_mul_of_nonneg_right c S.meanSquare_nonneg)
+
+/-- The bias of such a pulse, from the error of the area and the mean square duration. -/
+lemma splitBias_le_duration {S : PulseShape} (h : |S.area - Real.pi / 2| ≤ 3 / 20) (D : ℝ) :
+    splitBias S D ≤ |S.area - Real.pi / 2| + 3 / 2 * D ^ 2 * S.meanSquare := by
+  have := mul_le_mul_of_nonneg_left (tipArea_le_duration h) (sq_nonneg D)
   rw [splitBias]
   linarith [S.abs_cos_area_le.2]
 
@@ -418,48 +423,6 @@ theorem within_scale {ε e : ℝ} (h : B.split₁ = B.split₂) (h₁ : B.split�
     calc _ ≤ 2 * e * (Real.pi / 2) := mul_le_mul_of_nonneg_right h3 (by positivity)
       _ ≤ 2 * e * 2 := by gcongr; linarith
       _ < ε := by linarith
-
-/-- **Good enough pulses are cheap**, whatever their shapes. -/
-theorem exists_cheap {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0 ≤ D) :
-    ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.Within V₀ → F * B.cost D ≤ ε ∧ B.mismatch ^ 2 ≤ ε := by
-  obtain ⟨C, hC⟩ : ∃ C, C = 36 * (1 + 2 * D) ^ 2 + 44 * (1 + 2 * D ^ 2) ^ 2 := ⟨_, rfl⟩
-  have C0 : 0 ≤ C := by rw [hC]; positivity
-  obtain ⟨V, hV⟩ : ∃ V, V = min (1 / 10) (ε / (F * C + 1)) := ⟨_, rfl⟩
-  have V0 : 0 < V := by rw [hV]; positivity
-  have V1 : V ≤ 1 / 10 := by rw [hV]; exact min_le_left _ _
-  have V2 : V * (F * C + 1) ≤ ε := by rw [← le_div_iff₀ (by positivity), hV]; exact min_le_right _ _
-  have FC : 0 ≤ V * (F * C) := by positivity
-  refine ⟨V, V0, fun B h => ?_⟩
-  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt V := ⟨_, rfl⟩
-  have r0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
-  have r2 : r ^ 2 = V := by rw [hr, Real.sq_sqrt V0.le]
-  have Vr : V ≤ r := by nlinarith
-  have mir : ∀ S : PulseShape, S.meanSquare < V → |S.area - Real.pi| < V → mirrorMiss S D ^ 2 ≤ V * (1 + 2 * D) ^ 2 := fun S h1 h2 => by
-    have h3 := mirrorMiss_le_duration (S := S) (by linarith) D
-    rw [abs_of_nonneg D0] at h3
-    have h4 : Real.sqrt S.meanSquare ≤ r := by rw [hr]; exact Real.sqrt_le_sqrt h1.le
-    have h5 : mirrorMiss S D ≤ r * (1 + 2 * D) := by
-      have := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ 5 / 4 * D)
-      linarith [mul_nonneg r0 D0]
-    refine (pow_le_pow_left₀ (mirrorMiss_nonneg _ _) h5 2).trans (le_of_eq ?_)
-    rw [mul_pow, r2]
-  have spl : ∀ S : PulseShape, S.meanSquare < V → |S.area - Real.pi / 2| < V → splitBias S D ^ 2 ≤ V * (1 + 2 * D ^ 2) ^ 2 := fun S h1 h2 => by
-    have h3 := splitBias_le_duration (S := S) (by linarith) D
-    have h5 : splitBias S D ≤ r * (1 + 2 * D ^ 2) := by
-      have := mul_le_mul_of_nonneg_left (h1.le.trans Vr) (by positivity : 0 ≤ 3 / 2 * D ^ 2)
-      linarith [mul_nonneg r0 (sq_nonneg D)]
-    refine (pow_le_pow_left₀ (splitBias_nonneg _ _) h5 2).trans (le_of_eq ?_)
-    rw [mul_pow, r2]
-  constructor
-  · have h1 : B.cost D ≤ V * C := by
-      rw [cost, hC]
-      linarith [mir _ h.mirror₁_short h.mirror₁_area, mir _ h.mirror₂_short h.mirror₂_area, spl _ h.split₁_short h.split₁_area,
-        spl _ h.split₂_short h.split₂_area]
-    have := mul_le_mul_of_nonneg_left h1 F0
-    linarith
-  · have h1 := h.match_split
-    have h2 := pow_le_pow_left₀ B.mismatch_nonneg h1.le 2
-    nlinarith
 
 end BraggLasers
 
