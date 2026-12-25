@@ -18,7 +18,7 @@ does to it. Here these bounds are put into the words of `PacketBell`: the bias a
 * `wholePulse` : the matrix of a whole pulse.
 * `bias_wholePulse`, `turn_wholePulse` : its bias and turn. The laser phase enters as for the ideal splitter.
 * `one_sub_re_mul_le`, `abs_im_mul_le` : **two atoms with opposite detunings and splitting pulses of the same shape** lose only the square of
-  their biases, which is the fourth order of the detuning.
+  their biases, which is the fourth order of the detuning for exact areas. Two different pulses cost the square of their mismatch more.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -61,29 +61,29 @@ lemma turn_wholePulse (Δ φ : ℝ) : pulseTurn (wholePulse S Δ φ) = pulseTurn
   linear_combination (-(2 * ph (-φ) * conj (S.stay Δ S.duration) * conj (S.move Δ S.duration))) * Complex.I_sq
 
 /-- Two atoms: the common coherence loses at most half the squares of the biases, and half the square of the sum of the detunings times
-the duration. -/
-theorem one_sub_re_mul_le (a b : ℝ) : 0 ≤ 1 - (S.turn a * S.turn b).re ∧ 1 - (S.turn a * S.turn b).re ≤
-    (S.bias a ^ 2 + S.bias b ^ 2) / 2 + ((a + b) * S.duration) ^ 2 / 2 := by
+the duration and of the mismatch of the two pulses. -/
+theorem one_sub_re_mul_le {S S' : PulseShape} (h : S.duration = S'.duration) (a b : ℝ) : 0 ≤ 1 - (S.turn a * S'.turn b).re ∧
+    1 - (S.turn a * S'.turn b).re ≤ (S.bias a ^ 2 + S'.bias b ^ 2) / 2 + (|a + b| * S.duration + S.mismatch S') ^ 2 / 2 := by
   constructor
-  · have h1 := Complex.re_le_norm (S.turn a * S.turn b)
+  · have h1 := Complex.re_le_norm (S.turn a * S'.turn b)
     rw [norm_mul] at h1
-    have := (mul_le_of_le_one_right (norm_nonneg (S.turn a)) (S.norm_turn_le b)).trans (S.norm_turn_le a)
+    have := (mul_le_of_le_one_right (norm_nonneg (S.turn a)) (S'.norm_turn_le b)).trans (S.norm_turn_le a)
     linarith
-  · have h1 := S.norm_turn_sub_le a (-b)
-    rw [S.turn_neg, sub_neg_eq_add] at h1
+  · have h1 := PulseShape.norm_turn_sub_le_mismatch h a (-b)
+    rw [S'.turn_neg, sub_neg_eq_add] at h1
     have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-    rw [mul_pow, sq_abs, ← Complex.normSq_eq_norm_sq, Complex.normSq_sub, S.normSq_turn, Complex.normSq_conj, S.normSq_turn,
-      Complex.conj_conj] at h2
-    linarith [mul_pow (a + b) S.duration 2]
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_sub, S.normSq_turn, Complex.normSq_conj, S'.normSq_turn, Complex.conj_conj] at h2
+    linarith
 
-lemma abs_im_mul_le (a b : ℝ) : |(S.turn a * S.turn b).im| ≤ |(a + b) * S.duration| := by
-  have h1 := S.norm_turn_sub_le a (-b)
-  rw [S.turn_neg, sub_neg_eq_add] at h1
-  have e : (S.turn a * S.turn b).im = ((S.turn a - conj (S.turn b)) * S.turn b).im := by
+lemma abs_im_mul_le {S S' : PulseShape} (h : S.duration = S'.duration) (a b : ℝ) :
+    |(S.turn a * S'.turn b).im| ≤ |a + b| * S.duration + S.mismatch S' := by
+  have h1 := PulseShape.norm_turn_sub_le_mismatch h a (-b)
+  rw [S'.turn_neg, sub_neg_eq_add] at h1
+  have e : (S.turn a * S'.turn b).im = ((S.turn a - conj (S'.turn b)) * S'.turn b).im := by
     rw [sub_mul, Complex.sub_im, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_im, sub_zero]
-  rw [e, abs_mul, abs_of_nonneg S.duration_nonneg]
+  rw [e]
   refine (Complex.abs_im_le_norm _).trans ?_
   rw [norm_mul]
-  exact (mul_le_of_le_one_right (norm_nonneg _) (S.norm_turn_le b)).trans h1
+  exact (mul_le_of_le_one_right (norm_nonneg _) (S'.norm_turn_le b)).trans h1
 
 end PhyslibColdAtoms.Scattering

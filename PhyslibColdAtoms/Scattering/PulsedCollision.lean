@@ -20,15 +20,18 @@ the second. After the same time of flight a splitting pulse mixes them. The lase
 * `doppler₁_eq`, `doppler₂_eq` : **the motion of the centre of mass gives the two atoms opposite detunings of the same size**, for any masses.
 * `flightTurn_eq` : **two late splitting pulses turn the phase by the difference of their delays times the shift of the centre of mass.**
 * `turn_ge`, `pulses_point_delay` : what this costs one pair.
-* `BraggLasers` : the shapes of the four pulses, with `BraggLasers.square` and `BraggLasers.gaussian` as examples.
-* `BraggLasers.price_le_durations` : **only the mean square durations of the pulses count**, for every shape.
+* `BraggLasers` : the shapes of the four pulses, with any areas. `BraggLasers.square` and `BraggLasers.gaussian` are examples, and
+  `BraggLasers.scale` has wrong strengths.
+* `BraggLasers.cost` : **what the pulses cost in `S`**, from their areas and the size of the Doppler shift.
+* `BraggLasers.cost_le_durations` : **only the errors of the areas and the mean square durations of the pulses count**, for every shape.
+* `BraggLasers.exists_cheap` : good enough pulses cost as little as one likes.
 * `pulsedCHSH` : `S` for the whole sequence of real pulses.
 * `LongTail.pulsed_chsh_ge` : the bound at each time after the collision.
 * `LongTail.pulsed_pair_chsh` : **the bound long after the collision**, for any correlation of total and relative momentum.
 
 ## Hypotheses
 
-Pulses of any shape with exact areas, the two splitting pulses with the same shape, and mirror pulses that are the same forwards and backwards
+Pulses of any shape and area, two splitting pulses of the same duration, and mirror pulses that are the same forwards and backwards
 in time. One pair in each trial, and the same time of flight before and after the mirror pulse. A laser couples each momentum of
 an atom to one other momentum. The pair is found only in the two selected pairs of momenta.
 -/
@@ -229,83 +232,234 @@ theorem turn_ge {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) {z : ℂ} {N : ℝ} (hz : 2
 
 /-! ## B. The sequence of pulses -/
 
-/-- **The four pulses**, with their shapes, and the laser phases of the two mirror pulses. Both splitting pulses have the same shape. -/
+/-- **The four pulses**, with their shapes, and the laser phases of the two mirror pulses. The areas may have any value, and the two splitting pulses
+may differ. A mirror pulse is the same forwards and backwards in time. -/
 structure BraggLasers where
-  split : PulseShape
+  split₁ : PulseShape
+  split₂ : PulseShape
   mirror₁ : PulseShape
   mirror₂ : PulseShape
   phase₁ : ℝ
   phase₂ : ℝ
-  split_area : split.area = Real.pi / 2
-  mirror₁_area : mirror₁.area = Real.pi
-  mirror₂_area : mirror₂.area = Real.pi
+  split_duration : split₁.duration = split₂.duration
   mirror₁_symm : mirror₁.IsSymmetric
   mirror₂_symm : mirror₂.IsSymmetric
 
 namespace BraggLasers
 
-/-- Four square pulses with the Rabi frequencies `Ω` (both splitting pulses), `Ω₁` and `Ω₂`. -/
+/-- Four square pulses with the Rabi frequencies `Ω` (both splitting pulses), `Ω₁` and `Ω₂`, and the exact areas `π/2` and `π`. -/
 noncomputable def square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) : BraggLasers where
-  split := PulseShape.square h.le (T := Real.pi / (2 * Ω)) (by positivity)
+  split₁ := PulseShape.square h.le (T := Real.pi / (2 * Ω)) (by positivity)
+  split₂ := PulseShape.square h.le (T := Real.pi / (2 * Ω)) (by positivity)
   mirror₁ := PulseShape.square h₁.le (T := Real.pi / Ω₁) (by positivity)
   mirror₂ := PulseShape.square h₂.le (T := Real.pi / Ω₂) (by positivity)
   phase₁ := χ₁
   phase₂ := χ₂
-  split_area := by rw [PulseShape.area_square h]; field_simp
-  mirror₁_area := by rw [PulseShape.area_square h₁]; field_simp
-  mirror₂_area := by rw [PulseShape.area_square h₂]; field_simp
+  split_duration := rfl
   mirror₁_symm := fun _ _ => rfl
   mirror₂_symm := fun _ _ => rfl
 
-/-- The numbers of four square pulses. -/
-lemma square_numbers {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ : ℝ) :
-    (square h h₁ h₂ χ₁ χ₂).split.tipArea = (1 - Real.pi / 4) / Ω ^ 2 ∧ (square h h₁ h₂ χ₁ χ₂).mirror₁.missTime = 1 / Ω₁ ∧
-      (square h h₁ h₂ χ₁ χ₂).mirror₂.missTime = 1 / Ω₂ :=
-  ⟨PulseShape.tipArea_square h _ (by field_simp), PulseShape.missTime_square h₁ _ (by field_simp), PulseShape.missTime_square h₂ _ (by field_simp)⟩
-
-/-- **Four Gaussian pulses** of the widths `w` (both splitting pulses), `w₁` and `w₂`, each cut off after the time `T`, `T₁` or `T₂`. -/
+/-- **Four Gaussian pulses** of the widths `w` (both splitting pulses), `w₁` and `w₂`, each cut off after the time `T`, `T₁` or `T₂`, with the
+exact areas `π/2` and `π`. -/
 noncomputable def gaussian (w w₁ w₂ : ℝ) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂) (χ₁ χ₂ : ℝ) : BraggLasers where
-  split := PulseShape.gaussian w (A := Real.pi / 2) (by positivity) h
+  split₁ := PulseShape.gaussian w (A := Real.pi / 2) (by positivity) h
+  split₂ := PulseShape.gaussian w (A := Real.pi / 2) (by positivity) h
   mirror₁ := PulseShape.gaussian w₁ Real.pi_pos.le h₁
   mirror₂ := PulseShape.gaussian w₂ Real.pi_pos.le h₂
   phase₁ := χ₁
   phase₂ := χ₂
-  split_area := PulseShape.area_gaussian _ _ _
-  mirror₁_area := PulseShape.area_gaussian _ _ _
-  mirror₂_area := PulseShape.area_gaussian _ _ _
+  split_duration := rfl
   mirror₁_symm := PulseShape.isSymmetric_gaussian _ _ _
   mirror₂_symm := PulseShape.isSymmetric_gaussian _ _ _
 
 /-- The mean square durations of Gaussian pulses are at most the squares of their widths. -/
 lemma gaussian_durations {w w₁ w₂ : ℝ} (hw : 0 < w) (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) {T T₁ T₂ : ℝ} (h : 0 < T) (h₁ : 0 < T₁) (h₂ : 0 < T₂)
-    (χ₁ χ₂ : ℝ) : (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).split.meanSquare ≤ w ^ 2 ∧ (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₁.meanSquare ≤ w₁ ^ 2 ∧
-      (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₂.meanSquare ≤ w₂ ^ 2 :=
-  ⟨PulseShape.meanSquare_gaussian_le w (by positivity) h hw (by positivity), PulseShape.meanSquare_gaussian_le w₁ Real.pi_pos.le h₁ hw₁ Real.pi_pos,
-    PulseShape.meanSquare_gaussian_le w₂ Real.pi_pos.le h₂ hw₂ Real.pi_pos⟩
+    (χ₁ χ₂ : ℝ) : (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).split₁.meanSquare ≤ w ^ 2 ∧ (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).split₂.meanSquare ≤ w ^ 2 ∧
+      (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₁.meanSquare ≤ w₁ ^ 2 ∧ (gaussian w w₁ w₂ h h₁ h₂ χ₁ χ₂).mirror₂.meanSquare ≤ w₂ ^ 2 :=
+  ⟨PulseShape.meanSquare_gaussian_le w (by positivity) h hw (by positivity), PulseShape.meanSquare_gaussian_le w (by positivity) h hw (by positivity),
+    PulseShape.meanSquare_gaussian_le w₁ Real.pi_pos.le h₁ hw₁ Real.pi_pos, PulseShape.meanSquare_gaussian_le w₂ Real.pi_pos.le h₂ hw₂ Real.pi_pos⟩
 
-/-- **The price of the pulses in `S` from their mean square durations alone**, for every shape. -/
-theorem price_le_durations (B : BraggLasers) {X : ℝ} (hX : 0 ≤ X) :
-    18 * X * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) + 44 * X ^ 2 * B.split.tipArea ^ 2 ≤
-      23 * X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) + 68 * X ^ 2 * B.split.meanSquare ^ 2 := by
-  have h1 := B.mirror₁.missTime_sq_le B.mirror₁_area
-  have h2 := B.mirror₂.missTime_sq_le B.mirror₂_area
-  have h3 := pow_le_pow_left₀ (B.split.tipArea_nonneg B.split_area.le) (B.split.tipArea_le B.split_area) 2
-  have v1 := B.mirror₁.meanSquare_nonneg
-  have v2 := B.mirror₂.meanSquare_nonneg
-  have hπ : Real.pi ^ 2 / 8 ≤ 1.2345 := by
-    have := pow_le_pow_left₀ Real.pi_pos.le Real.pi_lt_d4.le 2
-    norm_num at this ⊢; linarith
-  have hπ0 : 0 ≤ Real.pi ^ 2 / 8 := by positivity
-  rw [mul_pow] at h3
-  have hπ2 := pow_le_pow_left₀ hπ0 hπ 2
-  calc _ ≤ 18 * X * (Real.pi ^ 2 / 8 * B.mirror₁.meanSquare + Real.pi ^ 2 / 8 * B.mirror₂.meanSquare) +
-        44 * X ^ 2 * ((Real.pi ^ 2 / 8) ^ 2 * B.split.meanSquare ^ 2) := by gcongr
-    _ ≤ 18 * X * (1.2345 * B.mirror₁.meanSquare + 1.2345 * B.mirror₂.meanSquare) +
-        44 * X ^ 2 * (1.2345 ^ 2 * B.split.meanSquare ^ 2) := by gcongr
-    _ ≤ _ := by
-      have : 0 ≤ X * (B.mirror₁.meanSquare + B.mirror₂.meanSquare) := by positivity
-      have : 0 ≤ X ^ 2 * B.split.meanSquare ^ 2 := by positivity
-      linarith
+/-- **The same lasers with the wrong strengths**: each pulse has its strength multiplied by its own factor, as when the power is off or the two kinds
+of atoms couple to the light differently. -/
+def scale (B : BraggLasers) {r₁ r₂ r₁' r₂' : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) (h₁' : 0 ≤ r₁') (h₂' : 0 ≤ r₂') : BraggLasers where
+  split₁ := B.split₁.scale h₁
+  split₂ := B.split₂.scale h₂
+  mirror₁ := B.mirror₁.scale h₁'
+  mirror₂ := B.mirror₂.scale h₂'
+  phase₁ := B.phase₁
+  phase₂ := B.phase₂
+  split_duration := B.split_duration
+  mirror₁_symm := B.mirror₁.isSymmetric_scale h₁' B.mirror₁_symm
+  mirror₂_symm := B.mirror₂.isSymmetric_scale h₂' B.mirror₂_symm
+
+variable (B : BraggLasers)
+
+/-- **What the four pulses cost in `S`** for the size `D` of the Doppler shift: `18` times the squares of the amplitudes that the mirror pulses miss,
+and `22` times the squares of the biases of the splitting pulses. A wrong area and the Doppler shift add up in each of them. -/
+noncomputable def cost (D : ℝ) : ℝ := 18 * (mirrorMiss B.mirror₁ D ^ 2 + mirrorMiss B.mirror₂ D ^ 2) +
+  22 * (splitBias B.split₁ D ^ 2 + splitBias B.split₂ D ^ 2)
+
+lemma cost_nonneg (D : ℝ) : 0 ≤ B.cost D := by unfold cost; positivity
+
+/-- How much the two splitting pulses differ. -/
+noncomputable def mismatch : ℝ := B.split₁.mismatch B.split₂
+
+lemma mismatch_nonneg : 0 ≤ B.mismatch := PulseShape.mismatch_nonneg _ _
+
+/-- **Exact areas**: only the Doppler shift costs something, the second order at the mirror pulses and the fourth at the splitting pulses. -/
+lemma cost_of_exact (h₁ : B.split₁.area = Real.pi / 2) (h₂ : B.split₂.area = Real.pi / 2) (h₁' : B.mirror₁.area = Real.pi)
+    (h₂' : B.mirror₂.area = Real.pi) (D : ℝ) : B.cost D = 18 * D ^ 2 * (B.mirror₁.missTime ^ 2 + B.mirror₂.missTime ^ 2) +
+      22 * D ^ 4 * (B.split₁.tipArea ^ 2 + B.split₂.tipArea ^ 2) := by
+  simp only [cost, mirrorMiss, splitBias, h₁, h₂, h₁', h₂', Real.cos_pi_div_two, abs_zero, zero_add, mul_pow, sq_abs]
+  ring
+
+/-- The cost of four square pulses with the exact areas. -/
+lemma cost_square {Ω Ω₁ Ω₂ : ℝ} (h : 0 < Ω) (h₁ : 0 < Ω₁) (h₂ : 0 < Ω₂) (χ₁ χ₂ D : ℝ) : (square h h₁ h₂ χ₁ χ₂).cost D =
+    18 * D ^ 2 * (1 / Ω₁ ^ 2 + 1 / Ω₂ ^ 2) + 44 * (1 - Real.pi / 4) ^ 2 * (D / Ω) ^ 4 := by
+  have a : (square h h₁ h₂ χ₁ χ₂).split₁.area = Real.pi / 2 := (PulseShape.area_square h _).trans (by field_simp)
+  have b₁ : (square h h₁ h₂ χ₁ χ₂).mirror₁.area = Real.pi := (PulseShape.area_square h₁ _).trans (by field_simp)
+  have b₂ : (square h h₁ h₂ χ₁ χ₂).mirror₂.area = Real.pi := (PulseShape.area_square h₂ _).trans (by field_simp)
+  have j : (square h h₁ h₂ χ₁ χ₂).split₁.tipArea = (1 - Real.pi / 4) / Ω ^ 2 := PulseShape.tipArea_square h _ (by field_simp)
+  have t₁ : (square h h₁ h₂ χ₁ χ₂).mirror₁.missTime = 1 / Ω₁ := PulseShape.missTime_square h₁ _ (by field_simp)
+  have t₂ : (square h h₁ h₂ χ₁ χ₂).mirror₂.missTime = 1 / Ω₂ := PulseShape.missTime_square h₂ _ (by field_simp)
+  rw [cost_of_exact _ a a b₁ b₂, show (square h h₁ h₂ χ₁ χ₂).split₂ = (square h h₁ h₂ χ₁ χ₂).split₁ from rfl, j, t₁, t₂]
+  field_simp; ring
+
+/-- A mirror pulse with an area close to `π`: the missed amplitude from the error of the area and the rms duration. -/
+lemma mirrorMiss_le_duration {S : PulseShape} (h : |S.area - Real.pi| ≤ 3 / 10) (D : ℝ) :
+    mirrorMiss S D ≤ |S.area - Real.pi| / 2 + 5 / 4 * |D| * Real.sqrt S.meanSquare := by
+  have h1 := abs_le.1 h
+  have p3 := Real.pi_gt_three
+  have p4 := Real.pi_lt_d2
+  have v := S.meanSquare_nonneg
+  have k := S.missTime_sq_le (by linarith) (by linarith)
+  have c : S.area * (S.area + Real.sin S.area) / 8 ≤ (5 / 4) ^ 2 := by
+    have h2 : S.area + Real.sin S.area ≤ 3.45 := by
+      rcases le_total S.area Real.pi with h3 | h3
+      · have := Real.sin_le (x := Real.pi - S.area) (by linarith)
+        rw [Real.sin_pi_sub] at this; linarith
+      · have := Real.sin_nonneg_of_nonneg_of_le_pi (x := S.area - Real.pi) (by linarith) (by linarith)
+        rw [Real.sin_sub_pi] at this; linarith
+    have h3 : S.area ≤ 3.45 := by linarith
+    have h4 := mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ S.area)
+    linarith
+  have t : S.missTime ≤ 5 / 4 * Real.sqrt S.meanSquare := by
+    refine (sq_le_sq₀ S.missTime_nonneg (by positivity)).1 ?_
+    rw [mul_pow, Real.sq_sqrt v]
+    exact k.trans (mul_le_mul_of_nonneg_right c v)
+  have := mul_le_mul_of_nonneg_left t (abs_nonneg D)
+  rw [mirrorMiss]
+  linarith [S.abs_cos_area_le.1]
+
+/-- A splitting pulse with an area close to `π/2`: the bias from the error of the area and the mean square duration. -/
+lemma splitBias_le_duration {S : PulseShape} (h : |S.area - Real.pi / 2| ≤ 3 / 20) (D : ℝ) :
+    splitBias S D ≤ |S.area - Real.pi / 2| + 3 / 2 * D ^ 2 * S.meanSquare := by
+  have h1 := abs_le.1 h
+  have p3 := Real.pi_gt_three
+  have p4 := Real.pi_lt_d2
+  have k := S.tipArea_le (by linarith)
+  have c : S.area ^ 2 / 2 ≤ 3 / 2 := by nlinarith
+  have := mul_le_mul_of_nonneg_left (k.trans (mul_le_mul_of_nonneg_right c S.meanSquare_nonneg)) (sq_nonneg D)
+  rw [splitBias]
+  linarith [S.abs_cos_area_le.2]
+
+/-- **The cost of the pulses from the errors of their areas and their mean square durations alone**, for every shape, if each area is right within
+a tenth. -/
+theorem cost_le_durations (h₁ : |B.split₁.area - Real.pi / 2| ≤ 3 / 20) (h₂ : |B.split₂.area - Real.pi / 2| ≤ 3 / 20)
+    (h₁' : |B.mirror₁.area - Real.pi| ≤ 3 / 10) (h₂' : |B.mirror₂.area - Real.pi| ≤ 3 / 10) (D : ℝ) : B.cost D ≤
+      18 * ((|B.mirror₁.area - Real.pi| / 2 + 5 / 4 * |D| * Real.sqrt B.mirror₁.meanSquare) ^ 2 +
+        (|B.mirror₂.area - Real.pi| / 2 + 5 / 4 * |D| * Real.sqrt B.mirror₂.meanSquare) ^ 2) +
+      22 * ((|B.split₁.area - Real.pi / 2| + 3 / 2 * D ^ 2 * B.split₁.meanSquare) ^ 2 +
+        (|B.split₂.area - Real.pi / 2| + 3 / 2 * D ^ 2 * B.split₂.meanSquare) ^ 2) := by
+  have a₁ := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (mirrorMiss_le_duration h₁' D) 2
+  have a₂ := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (mirrorMiss_le_duration h₂' D) 2
+  have b₁ := pow_le_pow_left₀ (splitBias_nonneg _ _) (splitBias_le_duration h₁ D) 2
+  have b₂ := pow_le_pow_left₀ (splitBias_nonneg _ _) (splitBias_le_duration h₂ D) 2
+  rw [cost]
+  linarith
+
+/-- **Good enough pulses**: the mean square durations, the errors of the four areas and the mismatch of the two splitting pulses are all below `ε`. -/
+structure Within (ε : ℝ) : Prop where
+  split₁_short : B.split₁.meanSquare < ε
+  split₂_short : B.split₂.meanSquare < ε
+  mirror₁_short : B.mirror₁.meanSquare < ε
+  mirror₂_short : B.mirror₂.meanSquare < ε
+  split₁_area : |B.split₁.area - Real.pi / 2| < ε
+  split₂_area : |B.split₂.area - Real.pi / 2| < ε
+  mirror₁_area : |B.mirror₁.area - Real.pi| < ε
+  mirror₂_area : |B.mirror₂.area - Real.pi| < ε
+  match_split : B.mismatch < ε
+
+/-- **Lasers that are right up to wrong strengths**: pulses with the exact areas and equal splitting pulses, each with a strength that is off by at
+most the part `e`. -/
+theorem within_scale {ε e : ℝ} (h : B.split₁ = B.split₂) (h₁ : B.split₁.area = Real.pi / 2) (h₁' : B.mirror₁.area = Real.pi)
+    (h₂' : B.mirror₂.area = Real.pi) (v : B.split₁.meanSquare < ε) (v₁ : B.mirror₁.meanSquare < ε) (v₂ : B.mirror₂.meanSquare < ε)
+    {r₁ r₂ r₁' r₂' : ℝ} (p₁ : 0 < r₁) (p₂ : 0 < r₂) (p₁' : 0 < r₁') (p₂' : 0 < r₂') (e₁ : |r₁ - 1| ≤ e) (e₂ : |r₂ - 1| ≤ e) (e₁' : |r₁' - 1| ≤ e)
+    (e₂' : |r₂' - 1| ≤ e) (he : 4 * e < ε) : (B.scale p₁.le p₂.le p₁'.le p₂'.le).Within ε := by
+  have p3 := Real.pi_pos
+  have p4 := Real.pi_lt_four
+  have e0 : 0 ≤ e := (abs_nonneg _).trans e₁
+  have m : ∀ {x y : ℝ}, 0 ≤ y → y ≤ 4 → |x| ≤ e → |x| * y < ε := fun {x y} hy hy' hx =>
+    lt_of_le_of_lt (by nlinarith [mul_le_mul hx hy' hy e0]) he
+  have err : ∀ {r y : ℝ}, 0 ≤ y → y ≤ 4 → |r - 1| ≤ e → |r * y - y| < ε := fun {r y} hy hy' hr => by
+    rw [show r * y - y = (r - 1) * y by ring, abs_mul, abs_of_nonneg hy]; exact m hy hy' hr
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (B.split₁.meanSquare_scale p₁).trans_lt v
+  · exact (B.split₂.meanSquare_scale p₂).trans_lt (h ▸ v)
+  · exact (B.mirror₁.meanSquare_scale p₁').trans_lt v₁
+  · exact (B.mirror₂.meanSquare_scale p₂').trans_lt v₂
+  · simp only [scale, PulseShape.area_scale, h₁]; exact err (by positivity) (by linarith) e₁
+  · simp only [scale, PulseShape.area_scale, ← h, h₁]; exact err (by positivity) (by linarith) e₂
+  · simp only [scale, PulseShape.area_scale, h₁']; exact err p3.le p4.le e₁'
+  · simp only [scale, PulseShape.area_scale, h₂']; exact err p3.le p4.le e₂'
+  · simp only [mismatch, scale, ← h, PulseShape.mismatch_scale, h₁]
+    have h3 : |r₁ - r₂| ≤ 2 * e := by
+      rw [show r₁ - r₂ = (r₁ - 1) - (r₂ - 1) by ring]; exact (abs_sub _ _).trans (by linarith)
+    calc _ ≤ 2 * e * (Real.pi / 2) := mul_le_mul_of_nonneg_right h3 (by positivity)
+      _ ≤ 2 * e * 2 := by gcongr; linarith
+      _ < ε := by linarith
+
+/-- **Good enough pulses are cheap**, whatever their shapes. -/
+theorem exists_cheap {ε F D : ℝ} (hε : 0 < ε) (F0 : 0 ≤ F) (D0 : 0 ≤ D) :
+    ∃ V₀ > (0 : ℝ), ∀ B : BraggLasers, B.Within V₀ → F * B.cost D ≤ ε ∧ B.mismatch ^ 2 ≤ ε := by
+  obtain ⟨C, hC⟩ : ∃ C, C = 36 * (1 + 2 * D) ^ 2 + 44 * (1 + 2 * D ^ 2) ^ 2 := ⟨_, rfl⟩
+  have C0 : 0 ≤ C := by rw [hC]; positivity
+  obtain ⟨V, hV⟩ : ∃ V, V = min (1 / 10) (ε / (F * C + 1)) := ⟨_, rfl⟩
+  have V0 : 0 < V := by rw [hV]; positivity
+  have V1 : V ≤ 1 / 10 := by rw [hV]; exact min_le_left _ _
+  have V2 : V * (F * C + 1) ≤ ε := by rw [← le_div_iff₀ (by positivity), hV]; exact min_le_right _ _
+  have FC : 0 ≤ V * (F * C) := by positivity
+  refine ⟨V, V0, fun B h => ?_⟩
+  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt V := ⟨_, rfl⟩
+  have r0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
+  have r2 : r ^ 2 = V := by rw [hr, Real.sq_sqrt V0.le]
+  have Vr : V ≤ r := by nlinarith
+  have mir : ∀ S : PulseShape, S.meanSquare < V → |S.area - Real.pi| < V → mirrorMiss S D ^ 2 ≤ V * (1 + 2 * D) ^ 2 := fun S h1 h2 => by
+    have h3 := mirrorMiss_le_duration (S := S) (by linarith) D
+    rw [abs_of_nonneg D0] at h3
+    have h4 : Real.sqrt S.meanSquare ≤ r := by rw [hr]; exact Real.sqrt_le_sqrt h1.le
+    have h5 : mirrorMiss S D ≤ r * (1 + 2 * D) := by
+      have := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ 5 / 4 * D)
+      linarith [mul_nonneg r0 D0]
+    refine (pow_le_pow_left₀ (mirrorMiss_nonneg _ _) h5 2).trans (le_of_eq ?_)
+    rw [mul_pow, r2]
+  have spl : ∀ S : PulseShape, S.meanSquare < V → |S.area - Real.pi / 2| < V → splitBias S D ^ 2 ≤ V * (1 + 2 * D ^ 2) ^ 2 := fun S h1 h2 => by
+    have h3 := splitBias_le_duration (S := S) (by linarith) D
+    have h5 : splitBias S D ≤ r * (1 + 2 * D ^ 2) := by
+      have := mul_le_mul_of_nonneg_left (h1.le.trans Vr) (by positivity : 0 ≤ 3 / 2 * D ^ 2)
+      linarith [mul_nonneg r0 (sq_nonneg D)]
+    refine (pow_le_pow_left₀ (splitBias_nonneg _ _) h5 2).trans (le_of_eq ?_)
+    rw [mul_pow, r2]
+  constructor
+  · have h1 : B.cost D ≤ V * C := by
+      rw [cost, hC]
+      linarith [mir _ h.mirror₁_short h.mirror₁_area, mir _ h.mirror₂_short h.mirror₂_area, spl _ h.split₁_short h.split₁_area,
+        spl _ h.split₂_short h.split₂_area]
+    have := mul_le_mul_of_nonneg_left h1 F0
+    linarith
+  · have h1 := h.match_split
+    have h2 := pow_le_pow_left₀ B.mismatch_nonneg h1.le 2
+    nlinarith
 
 end BraggLasers
 
@@ -317,12 +471,12 @@ variable (M : TwoMasses) (B : BraggLasers)
 
 /-- The pulses of the first atom, for the total momentum `P` and the offset `x`. -/
 noncomputable def pulses₁ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
+  atomPulses B.split₁ B.mirror₁ B.phase₁ (M.doppler₁ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₁)) t ‖M.μ₁ • P + (p' + x)‖) φ
 
 /-- The pulses of the second atom. -/
 noncomputable def pulses₂ (P₀ p p' : Space3) (t φ : ℝ) (P x : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  atomPulses B.split B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
+  atomPulses B.split₂ B.mirror₂ B.phase₂ (M.doppler₂ P₀ (p' - p) P x) (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p + x)‖)
     (energyPhase (M.ħ / (2 * M.m₂)) t ‖M.μ₂ • P - (p' + x)‖) φ
 
 /-- **The CHSH value with real pulses.** The pairs have the relative wave `Ψ P` when the mirror pulse comes, a time `t` after the
@@ -334,8 +488,8 @@ noncomputable def pulsedCHSH (ρ : Measure Space3) (P₀ : Space3) (t : ℝ) (Ψ
 
 /-- What the pulses cost for one total momentum `P` and one offset `x`. -/
 noncomputable def pairPrice (κ : ℝ) (P₀ q P x : Space3) : ℝ :=
-  pulsePrice κ ((M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x) * B.split.duration) (M.doppler₁ P₀ q P x ^ 2 * B.split.tipArea)
-    (M.doppler₂ P₀ q P x ^ 2 * B.split.tipArea) (M.doppler₁ P₀ q P x * B.mirror₁.missTime) (M.doppler₂ P₀ q P x * B.mirror₂.missTime)
+  pulsePrice κ (|M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * B.split₁.duration + B.mismatch) (splitBias B.split₁ (M.doppler₁ P₀ q P x))
+    (splitBias B.split₂ (M.doppler₂ P₀ q P x)) (mirrorMiss B.mirror₁ (M.doppler₁ P₀ q P x)) (mirrorMiss B.mirror₂ (M.doppler₂ P₀ q P x))
 
 section Pulses
 
@@ -371,16 +525,16 @@ variable (P₀ p p' : Space3) (t φ : ℝ)
 
 lemma pulses_mem (P x : Space3) : pulses₁ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
     pulses₂ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-  ⟨atomPulses_mem B.split B.mirror₁ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _,
-    atomPulses_mem B.split B.mirror₂ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _⟩
+  ⟨atomPulses_mem B.split₁ B.mirror₁ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _,
+    atomPulses_mem B.split₂ B.mirror₂ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _) _⟩
 
 lemma continuous_pulses {α : Type*} [TopologicalSpace α] {f g : α → Space3} (hf : Continuous f) (hg : Continuous g) (i j : Fin 2) :
     Continuous (fun a => pulses₁ M B P₀ p p' t φ (f a) (g a) i j) ∧ Continuous fun a => pulses₂ M B P₀ p p' t φ (f a) (g a) i j := by
   obtain ⟨c1, c2⟩ := continuous_doppler M hf hg P₀ (p' - p)
   constructor
-  · refine continuous_atomPulses c1 ?_ ?_ B.split B.mirror₁ _ _ i j <;>
+  · refine continuous_atomPulses c1 ?_ ?_ B.split₁ B.mirror₁ _ _ i j <;>
       exact (continuous_energyPhase _ _).comp (by fun_prop)
-  · refine continuous_atomPulses c2 ?_ ?_ B.split B.mirror₂ _ _ i j <;>
+  · refine continuous_atomPulses c2 ?_ ?_ B.split₂ B.mirror₂ _ _ i j <;>
       exact (continuous_energyPhase _ _).comp (by fun_prop)
 
 /-- The phase of a pair on the way through both mirrors. -/
@@ -424,13 +578,13 @@ lemma pulses_point_times (t₁ t₂ : ℝ) {κ : ℝ} (hκ : 0 < κ) (P x : Spac
         pairPrice M B κ P₀ (p' - p) P x * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
       bellS (fun φ₁ φ₂ => pointCorr (pulses₁ M B P₀ p p' t₁ φ₁ P x) (pulses₂ M B P₀ p p' t₂ φ₂ P x) u w) α (α + Real.pi / 2)
         (3 * Real.pi / 4) (5 * Real.pi / 4) := by
-  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_area B.mirror₁_symm (M.doppler₁ P₀ (p' - p) P x) B.phase₁
+  obtain ⟨ζA, zA, mA⟩ := mirror_facts B.mirror₁_symm (M.doppler₁ P₀ (p' - p) P x) B.phase₁
     (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₁)) t₁ ‖M.μ₁ • P + (p' + x)‖)
-  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_area B.mirror₂_symm (M.doppler₂ P₀ (p' - p) P x) B.phase₂
+  obtain ⟨ζB, zB, mB⟩ := mirror_facts B.mirror₂_symm (M.doppler₂ P₀ (p' - p) P x) B.phase₂
     (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p + x)‖) (norm_energyPhase (M.ħ / (2 * M.m₂)) t₂ ‖M.μ₂ • P - (p' + x)‖)
   have n : ∀ (c c' t k k' χ : ℝ), ‖conj (energyPhase c t k) * energyPhase c' t k' * ph (-(2 * χ))‖ = 1 := fun c c' t k k' χ => by
     rw [norm_mul, norm_mul, RCLike.norm_conj, norm_energyPhase, norm_energyPhase, norm_ph]; norm_num
-  exact chsh_point_ge B.split_area (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ
+  exact chsh_point_ge B.split_duration (ΔA := M.doppler₁ P₀ (p' - p) P x) (ΔB := M.doppler₂ P₀ (p' - p) P x) hκ
     (flight_mirror_mem _ _ _ (norm_energyPhase _ _ _) (norm_energyPhase _ _ _)) mA mB (n _ _ _ _ _ _) (n _ _ _ _ _ _) zA zB u w α
 
 /-- **One pair and two delays**: the CHSH sum with real pulses when the splitting pulses come `T₁` and `T₂` too late. -/
