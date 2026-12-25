@@ -44,6 +44,8 @@ import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Condensate.VortexCore
 import PhyslibColdAtoms.Condensate.WallProfile
+import PhyslibColdAtoms.Correlations.HaloPeaks
+import PhyslibColdAtoms.Correlations.TrappedGas
 import PhyslibColdAtoms.DiluteGas.BoxEnergy
 import PhyslibColdAtoms.DiluteGas.BoxGap
 import PhyslibColdAtoms.DiluteGas.BoxLimit
