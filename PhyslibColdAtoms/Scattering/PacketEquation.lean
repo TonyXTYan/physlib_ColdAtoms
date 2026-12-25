@@ -55,7 +55,8 @@ private lemma exists_wave_bound {a : ℝ} (ha : L.core < a) : ∃ B, 0 ≤ B ∧
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
     gcongr
 
-private lemma continuousOn_wave {x : Space3} (hx : L.core < ‖x‖) :
+/-- The exact waves at a place depend continuously on the wave vector. -/
+lemma continuousOn_waveInSpace_vector {x : Space3} (hx : L.core < ‖x‖) :
     ContinuousOn (fun K : Space3 => L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x) (shell k₁ k₂) := by
   have hx0 : x ≠ 0 := norm_ne_zero_iff.1 (L.core_nonneg.trans_lt hx).ne'
   have c1 : ContinuousOn (fun K : Space3 => Complex.exp (Complex.I * (inner ℝ K x : ℝ))) (shell k₁ k₂) :=
@@ -116,7 +117,7 @@ private lemma integral_packet {S : Set Space3} (hS : IsCompact S) (hcS : S ⊆ {
       have h1 : Measurable ((shell k₁ k₂).piecewise (u x) fun _ => 0) := by
         refine ContinuousOn.measurable_piecewise ?_ continuousOn_const (isClosed_shell k₁ k₂).measurableSet
         rw [funext (hu x)]
-        exact continuousOn_const.mul (h.continuous.continuousOn.mul (continuousOn_wave hR hD h (ha.trans hx)))
+        exact continuousOn_const.mul (h.continuous.continuousOn.mul (continuousOn_waveInSpace_vector hR hD h (ha.trans hx)))
       have h2 : (shell k₁ k₂).piecewise (u x) (fun _ => 0) = u x := funext fun K => by
         by_cases hK : K ∈ shell k₁ k₂
         · rw [piecewise_eq_of_mem _ _ _ hK]
@@ -277,7 +278,7 @@ theorem packet_core (t : ℝ) :
     refine tendsto_integral_filter_of_dominated_convergence (fun K => (L.core + 1 + 2 * H) * ‖φ K‖) ?_ ?_
       (h.integrable.norm.const_mul _) (ae_of_all _ fun K => ?_)
     · filter_upwards [hev] with x hx
-      exact (h.integrable_phase (continuousOn_const.mul (continuousOn_wave hR hD h hx.1))).aestronglyMeasurable
+      exact (h.integrable_phase (continuousOn_const.mul (continuousOn_waveInSpace_vector hR hD h hx.1))).aestronglyMeasurable
     · filter_upwards [hev] with x hx
       refine ae_of_all _ fun K => ?_
       rw [norm_mul, norm_energyPhase, one_mul, norm_mul]
