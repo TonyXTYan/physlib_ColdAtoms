@@ -52,6 +52,13 @@ import PhyslibColdAtoms.DiluteGas.GasLimit
 import PhyslibColdAtoms.DiluteGas.GasTrial
 import PhyslibColdAtoms.DiluteGas.PairTrial
 import PhyslibColdAtoms.DiluteGas.SoftAverage
+import PhyslibColdAtoms.DiluteGas.TrapCells
+import PhyslibColdAtoms.DiluteGas.TrapExample
+import PhyslibColdAtoms.DiluteGas.TrapLimit
+import PhyslibColdAtoms.DiluteGas.TrapLower
+import PhyslibColdAtoms.DiluteGas.TrapTrial
+import PhyslibColdAtoms.DiluteGas.TrapUpper
+import PhyslibColdAtoms.DiluteGas.TrapWave
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AmplitudeFlow

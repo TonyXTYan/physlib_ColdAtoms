@@ -1271,6 +1271,7 @@ PhyslibColdAtoms.DiluteGas.corner	def	docs/PhyslibColdAtoms/DiluteGas/GasCells.m
 PhyslibColdAtoms.DiluteGas.restrict_boxes	theorem	docs/PhyslibColdAtoms/DiluteGas/GasCells.md	PhyslibColdAtoms/DiluteGas/GasCells.lean	**The large cube is a union of cells**: an integral over the positions of all atoms is a sum over all ways to spread them over the cells.
 PhyslibColdAtoms.DiluteGas.integral_boxes_cells	theorem	docs/PhyslibColdAtoms/DiluteGas/GasCells.md	PhyslibColdAtoms/DiluteGas/GasCells.lean	
 PhyslibColdAtoms.DiluteGas.gas_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/GasCells.md	PhyslibColdAtoms/DiluteGas/GasCells.lean	**A gas in a large cube.** If `n ≤ p` atoms in a cell of side `ℓ` have at least the energy `κ n(n-1)`, then `N` atoms in `M³` cells have at least `κ N (N/M³ - 1)`, provided `p ≥ 2N/M³`.
+PhyslibColdAtoms.DiluteGas.small_group_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/GasEnergy.md	PhyslibColdAtoms/DiluteGas/GasEnergy.lean	**A group of at most `p` atoms in a cube**, with one factor for all sizes of the group.
 PhyslibColdAtoms.DiluteGas.gasEnergy_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/GasEnergy.md	PhyslibColdAtoms/DiluteGas/GasEnergy.lean	**The energy of a gas in `M³` cells of side `ℓ`.** With `k = N/M³` atoms per cell and `p ≥ 2k`, every wave of `N` atoms has at least the energy `(g/2) (N/ℓ³) (k - 1)` times the loss factor of `p` atoms in one cell.
 PhyslibColdAtoms.DiluteGas.exists_cells	theorem	docs/PhyslibColdAtoms/DiluteGas/GasEnergy.md	PhyslibColdAtoms/DiluteGas/GasEnergy.lean	A cube that holds between `K` and `8K` atoms per cell.
 PhyslibColdAtoms.DiluteGas.dilute_gas_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/GasEnergy.md	PhyslibColdAtoms/DiluteGas/GasEnergy.lean	**The energy of a dilute gas is at least that of the coupling `g = 4πħ²a/m`.** For every repulsive potential of short range, of any strength and with or without a hard core, and every `θ > 0`, there is a density `ρ₀` such that every wave of `N` atoms in a cube at a density `ρ = N/L³ ≤ ρ₀` has at least the energy `(1-θ) (g/2) ρ N`.
@@ -1403,6 +1404,113 @@ PhyslibColdAtoms.DiluteGas.nearest_le	theorem	docs/PhyslibColdAtoms/DiluteGas/So
 PhyslibColdAtoms.DiluteGas.nearest_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	
 PhyslibColdAtoms.DiluteGas.softAt_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	Every atom within `R` counts, unless a third one is within `R` as well.
 PhyslibColdAtoms.DiluteGas.integral_soft_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/SoftAverage.md	PhyslibColdAtoms/DiluteGas/SoftAverage.lean	**The average of the soft potential** of independent atoms in a cube.
+PhyslibColdAtoms.DiluteGas.tangent_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	If every group of `n ≤ p` atoms has at least `κ n(n-1)`, and groups only add energy to one another, then any number `n` of atoms has at least `κ ((2k-1)n - k²)`, for every `k` with `2k ≤ p`.
+PhyslibColdAtoms.DiluteGas.gradAt_others	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	The weight of the atoms outside of a group is a constant for the group.
+PhyslibColdAtoms.DiluteGas.weighted_group_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	**A group of atoms in one cell, with the weight `∏ Φ²` of all atoms.** The bound without the weight holds up to the largest ratio of the weights of the group.
+PhyslibColdAtoms.DiluteGas.weighted_cell_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	**Any number of atoms in one cell, with the weight.**
+PhyslibColdAtoms.DiluteGas.integral_shift_cells	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	An integral over all positions, for a function that vanishes unless all atoms are in a large cube with its corner at `-s₀`, is a sum over all ways to spread the atoms over the cells.
+PhyslibColdAtoms.DiluteGas.trapped_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapCells.md	PhyslibColdAtoms/DiluteGas/TrapCells.lean	**A lower bound for the energy of a trapped gas**, in units of `ħ²/2m`, for every wave with compact support and any number of atoms.
+PhyslibColdAtoms.DiluteGas.sqDist	def	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	`|x|²`.
+PhyslibColdAtoms.DiluteGas.gauss	def	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	The normalised Gaussian `π^{-3/4} e^{-|x|²/2}`.
+PhyslibColdAtoms.DiluteGas.sqDist_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.gauss_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.gauss_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.exp_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.integrable_exp_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.integral_gauss_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.fderiv_sqDist	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.fderiv_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.lapR_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.gradSq_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.dipTrap	def	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	A harmonic trap with a dip that makes up for the repulsion of the atoms.
+PhyslibColdAtoms.DiluteGas.continuous_dipTrap	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.gauss_gp	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	**The Gaussian solves the stationary Gross-Pitaevskii equation** in this trap.
+PhyslibColdAtoms.DiluteGas.finiteEnergy_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_trapGround_gauss	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapExample.md	PhyslibColdAtoms/DiluteGas/TrapExample.lean	**The energy of the gas in a trap for which nothing is assumed about the condensate.**
+PhyslibColdAtoms.DiluteGas.lap_ofReal	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	
+PhyslibColdAtoms.DiluteGas.gradSq_cutoff_mul_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The gradient of a wave with a cut-off.
+PhyslibColdAtoms.DiluteGas.tendsto_cutoff_kinetic	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The kinetic energy of a wave with a cut-off far out.
+PhyslibColdAtoms.DiluteGas.IsCondensate.oneBody_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	`∫|∇ψ|² + ∫w|ψ|²` for a wave of compact support, with the condensate taken out.
+PhyslibColdAtoms.DiluteGas.IsCondensate.le_energy	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	**The condensate has the lowest Gross-Pitaevskii energy**: every other wave of one atom, here of compact support, has at least the energy `ν - c∫φ⁴`.
+PhyslibColdAtoms.DiluteGas.IsCondensate.energy_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	**The energy of the condensate** is `ν - c∫φ⁴`.
+PhyslibColdAtoms.DiluteGas.trapEnergy	def	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The energy of atoms of mass `m` in the trap `V`: `∑ᵢ ((ħ²/2m) ∫|∇ᵢΨ|² + ∫V(xᵢ)|Ψ|²) + ½ ∑_{i≠j} ∫ V₂(xᵢ - xⱼ)|Ψ|²`, integrated over all space.
+PhyslibColdAtoms.DiluteGas.trapEnergy_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	
+PhyslibColdAtoms.DiluteGas.trapEnergy_const_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The energy of a wave of any norm.
+PhyslibColdAtoms.DiluteGas.trapEnergies	def	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The energies of `N` bosons of mass `m` in the trap `V`, in all waves of compact support that are symmetric under exchange and have the norm one.
+PhyslibColdAtoms.DiluteGas.trapGround	def	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	**The lowest energy of `N` bosons in the trap `V`**, as an infimum.
+PhyslibColdAtoms.DiluteGas.stretch	def	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The trap `V`, made larger by the factor `L`: `L⁻² V(x/L)`.
+PhyslibColdAtoms.DiluteGas.isCondensate_of_gp	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	A positive solution of the stationary Gross-Pitaevskii equation is a condensate, in units of `ħ²/2m`.
+PhyslibColdAtoms.DiluteGas.gpEnergy_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The Gross-Pitaevskii energy of a condensate.
+PhyslibColdAtoms.DiluteGas.tendsto_trapGround	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	**The energy of a dilute gas in a trap is the Gross-Pitaevskii energy with `g = 4πħ²a/m`.**
+PhyslibColdAtoms.DiluteGas.tendsto_trapGround_of_minimiser	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLimit.md	PhyslibColdAtoms/DiluteGas/TrapLimit.lean	The same for a state of lowest Gross-Pitaevskii energy, which solves the equation.
+PhyslibColdAtoms.DiluteGas.exists_group_bound	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	In a large enough cell, every group of at most `p` atoms has nearly the energy of its pairs.
+PhyslibColdAtoms.DiluteGas.sum_cells_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	A function that is constant on each cell and there below `f` has a smaller integral.
+PhyslibColdAtoms.DiluteGas.IsCondensate	structure	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	`φ` is the wave of a condensate in the potential `w`, with the coupling `c`, in units of `ħ²/2m`: a positive solution of `-Δφ + wφ + 2cφ³ = νφ` with `∫φ² = 1` that vanishes at infinity.
+PhyslibColdAtoms.DiluteGas.IsCondensate.eqn_div	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	
+PhyslibColdAtoms.DiluteGas.IsCondensate.exists_bound	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	
+PhyslibColdAtoms.DiluteGas.IsCondensate.integrable_sq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	
+PhyslibColdAtoms.DiluteGas.IsCondensate.integrable_four	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	
+PhyslibColdAtoms.DiluteGas.IsCondensate.exists_modulus	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	`φ²` is uniformly continuous.
+PhyslibColdAtoms.DiluteGas.fderiv_stretch	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The derivative of a stretched function.
+PhyslibColdAtoms.DiluteGas.lapR_stretch	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	`ΔΦ` of a stretched function.
+PhyslibColdAtoms.DiluteGas.IsCondensate.eqn_stretch	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The equation of the condensate, for the trap that is stretched by the factor `L`.
+PhyslibColdAtoms.DiluteGas.integral_stretch	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The integral of a stretched function.
+PhyslibColdAtoms.DiluteGas.ratio_pow_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The weights in a cell with a density well above its variation.
+PhyslibColdAtoms.DiluteGas.cell_potential_ge	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The potential that is left and the pairs, in a cell with a density `f` near `g`.
+PhyslibColdAtoms.DiluteGas.cell_potential_ge'	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The same in a cell with a low density.
+PhyslibColdAtoms.DiluteGas.trap_lower_step	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	The bound for cells of side `ℓ` with `t ℓ³ = L³/N`, before the limit.
+PhyslibColdAtoms.DiluteGas.trap_lower	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapLower.md	PhyslibColdAtoms/DiluteGas/TrapLower.lean	**The energy of a trapped gas from below.** The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
+PhyslibColdAtoms.DiluteGas.groupWave_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	
+PhyslibColdAtoms.DiluteGas.quot_gasWave	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	With the condensate taken out, the wave in the trap is a wave without a trap.
+PhyslibColdAtoms.DiluteGas.trapSq	abbrev	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	The square of the wave of the gas in the trap.
+PhyslibColdAtoms.DiluteGas.compactSupport_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	
+PhyslibColdAtoms.DiluteGas.integrable_sq_mul	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	
+PhyslibColdAtoms.DiluteGas.remove_atom_space	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	`remove_atom` in the whole space.
+PhyslibColdAtoms.DiluteGas.lintegral_groupWave_ne_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	The wave of a gas that has room is not zero.
+PhyslibColdAtoms.DiluteGas.lintegral_weighted_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	**The energy of one atom, with the weight `∏ Φ²`.**
+PhyslibColdAtoms.DiluteGas.lintegral_one_sub_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	**The condensate at the place of an atom.** The mean of `1 - Φ(xⱼ)²` is at most `(∫χ² - ∫Φ²χ²)/J`, with `χ = Φθ`.
+PhyslibColdAtoms.DiluteGas.trapLoss	def	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	The part of the energy per atom that vanishes in the limit: the price `D` of the cut-off, the change `ω` of `Φ²` over the size of a pair, and three atoms close together.
+PhyslibColdAtoms.DiluteGas.trapWave_energy_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapTrial.md	PhyslibColdAtoms/DiluteGas/TrapTrial.lean	**The energy of the wave in the trap**, in units of `ħ²/2m`, for any number `N` of atoms that leave room.
+PhyslibColdAtoms.DiluteGas.bump	def	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	A smooth function that is one in the unit ball and zero far out.
+PhyslibColdAtoms.DiluteGas.cutoff	def	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	The cut-off at the distance `R`.
+PhyslibColdAtoms.DiluteGas.contDiff_cutoff	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.cutoff_nonneg	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.cutoff_le_one	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.compactSupport_cutoff	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.cutoff_eq_one	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.tendsto_cutoff	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	Far out the cut-off does not matter.
+PhyslibColdAtoms.DiluteGas.exists_gradSq_cutoff_le	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	The gradient of the cut-off.
+PhyslibColdAtoms.DiluteGas.tendsto_cutoff_grad	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	The price of the cut-off.
+PhyslibColdAtoms.DiluteGas.trapBound	def	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	The bound for the energy per atom, in units of `ħ²/2mL²`, with `u = 1/L²`.
+PhyslibColdAtoms.DiluteGas.trap_upper_step	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	
+PhyslibColdAtoms.DiluteGas.trap_upper	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapUpper.md	PhyslibColdAtoms/DiluteGas/TrapUpper.lean	**The energy of a trapped gas from above.** The trap has the size `L = λN`.
+PhyslibColdAtoms.DiluteGas.weighted_dir	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	`P²|∂(Ψ/P)|² = |∂Ψ|² - ∂(h|Ψ|²) + (∂h + h²)|Ψ|²` where `∂P = hP`.
+PhyslibColdAtoms.DiluteGas.integral_fderiv_zero	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	A total derivative of a function with compact support has no integral.
+PhyslibColdAtoms.DiluteGas.logSlope	def	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	`∂ₐΦ/Φ`.
+PhyslibColdAtoms.DiluteGas.lapR	def	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	`ΔΦ` for a real function.
+PhyslibColdAtoms.DiluteGas.contDiff_slope	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.continuous_lapR	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_logSlope	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.sum_logSlope	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.integral_gradSq_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	**One atom**: `∫|∇ψ|² = ∫Φ²|∇(ψ/Φ)|² - ∫(ΔΦ/Φ)|ψ|²`.
+PhyslibColdAtoms.DiluteGas.allIn	def	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	All atoms in the state `Φ`.
+PhyslibColdAtoms.DiluteGas.allIn_pos	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.contDiff_allIn	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.fderiv_comp_apply	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.fderiv_allIn	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.quot	def	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	`Ψ` without the condensate.
+PhyslibColdAtoms.DiluteGas.contDiff_quot	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.allIn_sq_mul_norm_quot	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.isWave_quot	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.allIn_sq_mul_gradAt	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	One atom of many, up to a total derivative.
+PhyslibColdAtoms.DiluteGas.integrable_weight	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.integrable_gradAt	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.integral_gradAt_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	**The kinetic energy of an atom**, with the condensate taken out of the wave.
+PhyslibColdAtoms.DiluteGas.integrable_repulsion	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	
+PhyslibColdAtoms.DiluteGas.integral_trapped_eq	theorem	docs/PhyslibColdAtoms/DiluteGas/TrapWave.md	PhyslibColdAtoms/DiluteGas/TrapWave.lean	**The energy of the trapped gas**, with the condensate taken out of the wave: what is left is the energy of a gas without a trap, with the weight `∏ Φ²`, and a potential `q = W - ΔΦ/Φ`.
 PhyslibColdAtoms.Measurement.Record	structure	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	A quantity `x` and its noisy pictures `y`.
 PhyslibColdAtoms.Measurement.errorAfter	def	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	Mean square error after a picture with noise `R`, if it was `M` before.
 PhyslibColdAtoms.Measurement.Record.errorBefore	def	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	Mean square error `Mₘ` just before picture `m`.
