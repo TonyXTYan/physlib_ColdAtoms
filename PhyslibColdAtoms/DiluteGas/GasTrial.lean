@@ -151,9 +151,9 @@ variable {ℓ : ℝ}
 omit [DecidableEq ι] in
 include hU h0 h1 in
 /-- Whatever the atoms of `A` do, they take at most the volume `pairVolume` each from another atom. -/
-lemma room_le (hχ : Continuous χ) (A : Finset ι) (Y : ι → Pos 3) :
-    ENNReal.ofReal ((∫ x in cube ℓ, χ x ^ 2) - A.card * pairVolume S η) ≤
-      ∫⁻ x in cube ℓ, ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2) := by
+lemma room_le {Λ : Set (Pos 3)} (hχ : IntegrableOn (fun x => χ x ^ 2) Λ) (A : Finset ι) (Y : ι → Pos 3) :
+    ENNReal.ofReal ((∫ x in Λ, χ x ^ 2) - A.card * pairVolume S η) ≤
+      ∫⁻ x in Λ, ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2) := by
   have hR := trialRange_nonneg S (η := η)
   have hK := pairVolume_nonneg S (η := η)
   set B : ι → Set (Pos 3) := fun j => {x | eucl (Y j - x) < trialRange S η + 1} with hB
@@ -188,20 +188,18 @@ lemma room_le (hχ : Continuous χ) (A : Finset ι) (Y : ι → Pos 3) :
     rw [mul_pow, ← prod_pow]
     have h9 := mul_le_mul_of_nonneg_left (h4.trans' (sub_le_sub_left h5 1)) (sq_nonneg (χ x))
     nlinarith [mul_le_mul_of_nonneg_right h7 h8]
-  have hint : IntegrableOn (fun x => χ x ^ 2) (cube ℓ) :=
-    (hχ.pow 2).continuousOn.integrableOn_compact isCompact_cube
   rw [ENNReal.ofReal_sub _ (by positivity), tsub_le_iff_right,
-    ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x => sq_nonneg _)]
-  calc ∫⁻ x in cube ℓ, ENNReal.ofReal (χ x ^ 2)
-      ≤ ∫⁻ x in cube ℓ, (ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2) +
+    ofReal_integral_eq_lintegral_ofReal hχ (ae_of_all _ fun x => sq_nonneg _)]
+  calc ∫⁻ x in Λ, ENNReal.ofReal (χ x ^ 2)
+      ≤ ∫⁻ x in Λ, (ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2) +
           ∑ j ∈ A, (B j).indicator 1 x) := lintegral_mono hpt
-    _ = (∫⁻ x in cube ℓ, ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2)) +
-          ∑ j ∈ A, ∫⁻ x in cube ℓ, (B j).indicator 1 x := by
+    _ = (∫⁻ x in Λ, ENNReal.ofReal ((χ x * ∏ j ∈ A, pairTrial S η (eucl (x - Y j))) ^ 2)) +
+          ∑ j ∈ A, ∫⁻ x in Λ, (B j).indicator 1 x := by
         rw [lintegral_add_right _ (Finset.measurable_sum _ fun j _ => measurable_one.indicator (hBm j)),
           lintegral_finsetSum _ fun j _ => measurable_one.indicator (hBm j)]
     _ ≤ _ := by
         refine add_le_add_right ?_ _
-        have h2 : ∀ j ∈ A, ∫⁻ x in cube ℓ, (B j).indicator 1 x ≤ ENNReal.ofReal (pairVolume S η) :=
+        have h2 : ∀ j ∈ A, ∫⁻ x in Λ, (B j).indicator 1 x ≤ ENNReal.ofReal (pairVolume S η) :=
           fun j _ => by
             refine (setLIntegral_le_lintegral _ _).trans ?_
             rw [lintegral_indicator_one (hBm j), hB, volume_eucl_lt (by linarith), pairVolume]
@@ -227,15 +225,15 @@ variable [Fintype ι]
 include hU h0 h1 in
 /-- **One atom is taken out of the wave.** A function `H` of the position of atom `i`, weighted with the
 wave of the others, costs at most `K'/J` of the norm, where `K'` is its integral and `J` the room that the
-others leave for the atom. -/
-theorem remove_atom (hχ : Continuous χ) {A : Finset ι} {i : ι} (hi : i ∉ A) {J K' : ℝ} (hJ : 0 < J)
-    (hJA : J ≤ (∫ x in cube ℓ, χ x ^ 2) - A.card * pairVolume S η) (hK' : 0 ≤ K')
+others leave for the atom. All atoms are in `Λ`, which may be the whole space. -/
+theorem remove_atom {Λ : Set (Pos 3)} (hχ : Continuous χ) (hχi : IntegrableOn (fun x => χ x ^ 2) Λ) {A : Finset ι} {i : ι} (hi : i ∉ A) {J K' : ℝ} (hJ : 0 < J)
+    (hJA : J ≤ (∫ x in Λ, χ x ^ 2) - A.card * pairVolume S η) (hK' : 0 ≤ K')
     {F H : (ι → Pos 3) → ℝ≥0∞} (hF : Measurable F) (hH : Measurable H)
     (hFi : ∀ X y, F (update X i y) = F X)
-    (hHi : ∀ X, ∫⁻ x in cube ℓ, H (update X i x) ≤ ENNReal.ofReal K') :
-    ∫⁻ X, H X * (F X * ENNReal.ofReal (groupWave S η χ A X ^ 2)) ∂boxVolume ι ℓ ≤
+    (hHi : ∀ X, ∫⁻ x in Λ, H (update X i x) ≤ ENNReal.ofReal K') :
+    ∫⁻ X, H X * (F X * ENNReal.ofReal (groupWave S η χ A X ^ 2)) ∂(Measure.pi fun _ : ι => volume.restrict Λ) ≤
       ENNReal.ofReal (K' / J) *
-        ∫⁻ X, F X * ENNReal.ofReal (groupWave S η χ (insert i A) X ^ 2) ∂boxVolume ι ℓ := by
+        ∫⁻ X, F X * ENNReal.ofReal (groupWave S η χ (insert i A) X ^ 2) ∂(Measure.pi fun _ : ι => volume.restrict Λ) := by
   have hg : ∀ B : Finset ι, Measurable fun X => ENNReal.ofReal (groupWave S η χ B X ^ 2) := fun B =>
     ((measurable_groupWave S hχ.measurable B).pow_const 2).ennreal_ofReal
   have m0 : ∀ B : Finset ι, Measurable fun X => F X * ENNReal.ofReal (groupWave S η χ B X ^ 2) :=
@@ -258,11 +256,11 @@ theorem remove_atom (hχ : Continuous χ) {A : Finset ι} {i : ι} (hi : i ∉ A
   simp only [e1]
   have m2 : Measurable fun x => H (update X i x) := hH.comp (measurable_update X)
   rw [lintegral_const_mul _ m1, lintegral_mul_const _ m2]
-  calc (∫⁻ x in cube ℓ, H (update X i x)) * q ≤ ENNReal.ofReal K' * q := mul_le_mul_left (hHi X) q
+  calc (∫⁻ x in Λ, H (update X i x)) * q ≤ ENNReal.ofReal K' * q := mul_le_mul_left (hHi X) q
     _ = ENNReal.ofReal (K' / J) * q * ENNReal.ofReal J := by
         rw [mul_right_comm, ← ENNReal.ofReal_mul (by positivity), div_mul_cancel₀ _ hJ.ne']
     _ ≤ _ := mul_le_mul_right ((ENNReal.ofReal_le_ofReal hJA).trans
-        (room_le S hU hη hη4 h0 h1 hχ A X)) _
+        (room_le S hU hη hη4 h0 h1 hχi A X)) _
 
 end Signs
 
@@ -452,6 +450,8 @@ lemma lintegral_atomDensity_le {δ J : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
   have hJA : ∀ A : Finset ι, J ≤ (∫ x in cube ℓ, χ x ^ 2) - A.card * pairVolume S η := fun A => by
     refine hJN.trans (sub_le_sub_left (mul_le_mul_of_nonneg_right ?_ hV) _)
     exact Nat.cast_le.2 (card_le_univ A)
+  have hχi : IntegrableOn (fun x => χ x ^ 2) (cube ℓ) :=
+    (hχ.continuous.pow 2).continuousOn.integrableOn_compact isCompact_cube
   -- measurability
   set q : (ι → Pos 3) → ℝ≥0∞ := fun X => ENNReal.ofReal (groupWave S η χ (univ.erase i) X ^ 2) with hq
   have mq : Measurable q := ((measurable_groupWave S hχ.continuous.measurable _).pow_const 2).ennreal_ofReal
@@ -475,7 +475,7 @@ lemma lintegral_atomDensity_le {δ J : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
   have hins : insert i (univ.erase i) = (univ : Finset ι) := insert_erase (mem_univ i)
   -- the three kinds of terms
   have t1 : ∫⁻ X, W X * q X ∂boxVolume ι ℓ ≤ ENNReal.ofReal (D / J) * Z := by
-    have h := remove_atom S hU hη hη4 h0 h1 (ℓ := ℓ) hχ.continuous (notMem_erase i univ) hJ (hJA _) hD0
+    have h := remove_atom S hU hη hη4 h0 h1 (Λ := cube ℓ) hχ.continuous hχi (notMem_erase i univ) hJ (hJA _) hD0
       (F := fun _ => 1) (H := W) measurable_const mW (fun _ _ => rfl) fun X => by
         simp only [hW, update_self]
         rw [hD, ofReal_integral_eq_lintegral_ofReal
@@ -483,7 +483,7 @@ lemma lintegral_atomDensity_le {δ J : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
     simpa only [one_mul, hins] using h
   have t2 : ∀ j ∈ univ.erase i, ∫⁻ X, E j X * q X ∂boxVolume ι ℓ ≤ ENNReal.ofReal (P / J) * Z :=
     fun j hj => by
-      have h := remove_atom S hU hη hη4 h0 h1 (ℓ := ℓ) hχ.continuous (notMem_erase i univ) hJ (hJA _) hP0
+      have h := remove_atom S hU hη hη4 h0 h1 (Λ := cube ℓ) hχ.continuous hχi (notMem_erase i univ) hJ (hJA _) hP0
         (F := fun _ => 1) (H := E j) measurable_const (mE j) (fun _ _ => rfl) fun X => by
           simp only [hE, update_self, update_of_ne (ne_of_mem_erase hj)]
           exact hdist (pairDensity S η) P (lintegral_pairTrial_le S hU hη hη4) (X j)
@@ -502,14 +502,14 @@ lemma lintegral_atomDensity_le {δ J : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
       rw [h3, mul_pow]
       refine mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ (mul_nonneg (h0 _) h4.1) ?_)
       exact (mul_le_of_le_one_left h4.1 (h1 _)).trans h4.2
-    have h5 := remove_atom S hU hη hη4 h0 h1 (ℓ := ℓ) hχ.continuous
+    have h5 := remove_atom S hU hη hη4 h0 h1 (Λ := cube ℓ) hχ.continuous hχi
       (notMem_erase j (univ.erase i)) hJ (hJA _) hK0 (F := s k) (H := s j) (ms k) (ms j)
       (fun X y => by simp only [hs, update_of_ne hij.symm, update_of_ne hkj]) fun X => by
         simp only [hs, update_self, update_of_ne hij.symm]
         simp only [eucl_sub_comm (X i)]
         exact hdist (fun r => |pairTrialSlope S η r|) K (lintegral_slope_le S hU hη hη4) (X i)
     rw [insert_erase hj] at h5
-    have h6 := remove_atom S hU hη hη4 h0 h1 (ℓ := ℓ) hχ.continuous (notMem_erase i univ) hJ (hJA _) hK0
+    have h6 := remove_atom S hU hη hη4 h0 h1 (Λ := cube ℓ) hχ.continuous hχi (notMem_erase i univ) hJ (hJA _) hK0
       (F := fun _ => 1) (H := s k) measurable_const (ms k) (fun _ _ => rfl) fun X => by
         simp only [hs, update_self, update_of_ne hki]
         exact hdist (fun r => |pairTrialSlope S η r|) K (lintegral_slope_le S hU hη hη4) (X k)
@@ -595,6 +595,8 @@ theorem gasWave_norm_pos {J : ℝ} (hJ : 0 < J)
     (hJN : J ≤ (∫ x in cube ℓ, χ x ^ 2) - Fintype.card ι * pairVolume S η) (hℓ : 0 < ℓ) :
     0 < ∫ X in boxes ι ℓ, ‖gasWave S η χ X‖ ^ 2 := by
   have hV := pairVolume_nonneg S (η := η)
+  have hχi : IntegrableOn (fun x => χ x ^ 2) (cube ℓ) :=
+    (hχ.continuous.pow 2).continuousOn.integrableOn_compact isCompact_cube
   have hvol : ∫⁻ _ in cube ℓ, (1 : ℝ≥0∞) = ENNReal.ofReal (ℓ ^ 3) := by
     rw [lintegral_one, Measure.restrict_apply_univ, volume_cube ℓ hℓ.le]
   have h2 : ∀ A : Finset ι, ∫⁻ X, ENNReal.ofReal (groupWave S η χ A X ^ 2) ∂boxVolume ι ℓ ≠ 0 := fun A => by
@@ -607,7 +609,7 @@ theorem gasWave_norm_pos {J : ℝ} (hJ : 0 < J)
       simpa using pow_pos hℓ 3
     | insert i A hi ih =>
       intro h3
-      have h4 := remove_atom S hU hη hη4 h0 h1 (ℓ := ℓ) hχ.continuous hi hJ
+      have h4 := remove_atom S hU hη hη4 h0 h1 (Λ := cube ℓ) hχ.continuous hχi hi hJ
         (hJN.trans (sub_le_sub_left (mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_univ A) hV) _))
         (by positivity : 0 ≤ ℓ ^ 3) (F := fun _ => 1) (H := fun _ => 1) measurable_const measurable_const
         (fun _ _ => rfl) fun X => hvol.le

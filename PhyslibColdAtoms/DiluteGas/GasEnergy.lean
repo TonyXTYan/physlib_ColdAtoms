@@ -41,6 +41,39 @@ open scoped ENNReal Topology
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ShortRange} {ℓ : ℝ}
 
+omit [Fintype ι] in
+/-- **A group of at most `p` atoms in a cube**, with one factor for all sizes of the group. -/
+lemma small_group_ge (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {R : ℝ} (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {ε : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) {p : ℕ}
+    (hδ : 3 * S.scatteringLength * p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
+    (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - ((p : ℝ) - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) (A : Finset ι)
+    (hA : A.card ≤ p) (Φ : (A → Pos 3) → ℂ) (hΦ : IsWave S Φ) :
+    4 * Real.pi * S.scatteringLength / ℓ ^ 3 * lossFactor S ℓ R ε p * (A.card * (A.card - 1)) *
+      ∫ Y in boxes A ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ Y in boxes A ℓ, ∑ i, atomDensity S Φ i Y := by
+  have h0 : 0 ≤ S.range := S.core_nonneg.trans S.core_le
+  have hR0 : 0 < R := h0.trans_lt hR
+  have hℓ0 : 0 < ℓ := by linarith
+  have hd := cube_sub_pos h0 hR
+  have ha : 0 ≤ S.scatteringLength := S.core_nonneg.trans (S.core_le_scatteringLength hU)
+  have hdens : 0 ≤ ∫ Y in boxes A ℓ, ∑ i, atomDensity S Φ i Y :=
+    integral_nonneg fun Y => sum_nonneg fun i _ =>
+      (gradAt_nonneg Φ i Y).trans (atomDensity_ge hU hΦ i Y)
+  rcases Nat.eq_zero_or_pos A.card with hA0 | hA0
+  · simpa [hA0] using hdens
+  have hAp : (A.card : ℝ) ≤ p := by exact_mod_cast hA
+  have hA1 : (1 : ℝ) ≤ A.card := by exact_mod_cast hA0
+  have hδA : 3 * S.scatteringLength * A.card * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤
+      3 * S.scatteringLength * p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) := by gcongr
+  have h2 := boxDensity_ge (ι := A) hU hR hℓ hΦ hε hε1 (by
+    rw [Fintype.card_coe]; exact hδA.trans hδ)
+  rw [Fintype.card_coe] at h2
+  refine le_trans ?_ h2
+  refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_
+    (by positivity)) (mul_nonneg (by linarith) (by linarith))) (integral_nonneg fun Y => sq_nonneg _)
+  refine mul_le_mul (mul_le_mul_of_nonneg_left (sub_le_sub_left hδA 1) (sub_nonneg.2 hε1)) ?_ hq
+    (mul_nonneg (sub_nonneg.2 hε1) (sub_nonneg.2 (hδA.trans hδ)))
+  refine sub_le_sub_left (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) _
+
 /-- **The energy of a gas in `M³` cells of side `ℓ`.** With `k = N/M³` atoms per cell and `p ≥ 2k`, every
 wave of `N` atoms has at least the energy `(g/2) (N/ℓ³) (k - 1)` times the loss factor of `p` atoms in one
 cell. In terms of the density `ρ = k/ℓ³` this is `(g/2) ρ N (1 - 1/k)` times that factor. -/
@@ -59,25 +92,7 @@ theorem gasEnergy_ge {m : ℝ} (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ 
   have hF : 0 ≤ lossFactor S ℓ R ε p :=
     mul_nonneg (mul_nonneg (sub_nonneg.2 hε1) (sub_nonneg.2 hδ)) hq
   have hκ : 0 ≤ 4 * Real.pi * S.scatteringLength / ℓ ^ 3 * lossFactor S ℓ R ε p := by positivity
-  have h1 := gas_ge (ι := ι) hU hΨ hℓ0 hM hκ hp hkp fun A hA Φ hΦ => by
-    have hdens : 0 ≤ ∫ Y in boxes A ℓ, ∑ i, atomDensity S Φ i Y :=
-      integral_nonneg fun Y => sum_nonneg fun i _ =>
-        (gradAt_nonneg Φ i Y).trans (atomDensity_ge hU hΦ i Y)
-    rcases Nat.eq_zero_or_pos A.card with hA0 | hA0
-    · simpa [hA0] using hdens
-    have hAp : (A.card : ℝ) ≤ p := by exact_mod_cast hA
-    have hA1 : (1 : ℝ) ≤ A.card := by exact_mod_cast hA0
-    have hδA : 3 * S.scatteringLength * A.card * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤
-        3 * S.scatteringLength * p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) := by gcongr
-    have h2 := boxDensity_ge (ι := A) hU hR hℓ hΦ hε hε1 (by
-      rw [Fintype.card_coe]; exact hδA.trans hδ)
-    rw [Fintype.card_coe] at h2
-    refine le_trans ?_ h2
-    refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_
-      (by positivity)) (mul_nonneg (by linarith) (by linarith))) (integral_nonneg fun Y => sq_nonneg _)
-    refine mul_le_mul (mul_le_mul_of_nonneg_left (sub_le_sub_left hδA 1) (sub_nonneg.2 hε1)) ?_ hq
-      (mul_nonneg (sub_nonneg.2 hε1) (sub_nonneg.2 (hδA.trans hδ)))
-    refine sub_le_sub_left (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) _
+  have h1 := gas_ge (ι := ι) hU hΨ hℓ0 hM hκ hp hkp (small_group_ge hU hR hℓ hε hε1 hδ hq)
   rw [boxEnergy_eq m hΨ]
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ ℏ ^ 2 / (2 * m)))
   rw [pairCoupling]

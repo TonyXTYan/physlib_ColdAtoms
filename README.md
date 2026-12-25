@@ -30,7 +30,8 @@ plain text.
   low-energy limits, and the coupling `4πħ²a/m` for two atoms.
 - **[From two atoms to a gas](#from-two-atoms-to-a-gas).** The coupling `4πħ²a/m` in the energy of many
   atoms, for a repulsion of any strength: the lowest energy of a uniform dilute gas is `(g/2)ρN` (Lieb and
-  Yngvason 1998), with or without a condition at the walls.
+  Yngvason 1998), with or without a condition at the walls, and that of a gas in a trap is the
+  Gross-Pitaevskii energy (Lieb, Seiringer and Yngvason 2000).
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, and the Bell test on pairs
@@ -49,10 +50,11 @@ plain text.
 Lean checks that the conclusions follow. These steps go into the statements as hypotheses or as the model,
 and are **not** proved here:
 
-- **From two atoms to a gas.** For a repulsive potential, the lowest energy of a uniform dilute gas is proved
-  to be that of the coupling `4πħ²a/m`. **Not** proved: the same for a gas in a trap, that the atoms
-  condense, and anything of this for an attractive potential. The rows on the trapped
-  condensate and on Bogoliubov's theory therefore still take the coupling `4πħ²a/m` as a hypothesis. The
+- **From two atoms to a gas.** For a repulsive potential, the lowest energy of a dilute gas is proved to be
+  that of the coupling `4πħ²a/m`, for a uniform gas and in a trap. In a trap this takes the existence of a
+  positive, smooth solution of the Gross-Pitaevskii equation as a hypothesis. **Not** proved: that the atoms
+  condense, and anything of this for an attractive potential. The rows on the trapped condensate and on
+  Bogoliubov's theory start from one state for all atoms, with the coupling `4πħ²a/m` as a hypothesis. The
   mean-field limit there is a different one, for bounded interactions that get weaker with the number of
   atoms, with the Born value `∫w` as the coupling.
 - **One state for all atoms.** The time-dependent Gross-Pitaevskii equation assumes that atoms that start
@@ -212,7 +214,8 @@ Files in `Scattering/`.
 Files in `DiluteGas/`. The potential `V ≥ 0` depends on the distance alone and has a finite range; it may be
 as strong as one likes and have a hard core. `a` is its scattering length and `g = 4πħ²a/m`. Waves of many
 atoms are continuously differentiable and vanish where two cores overlap; nothing else is assumed about
-them, and there is no condition at the walls of the box unless a row says so.
+them, and there is no condition at the walls of the box unless a row says so. In a trap the waves have
+compact support, as large as one likes.
 
 <details>
 <summary><b>Show the results</b></summary>
@@ -229,6 +232,10 @@ them, and there is no condition at the walls of the box unless a row says so.
 | **From above**: the product over all pairs of the whole gas. One atom at a time is taken out of the wave, so its tiny norm drops out of the energy | `remove_atom`, `gasWave_energy_le` (`DiluteGas/GasTrial`), `boxGround_dilute_le` (`DiluteGas/GasLimit`) | proved for any number of atoms, after Dyson (1957) |
 | **The energy of a dilute Bose gas**: for every `ε > 0` there is a density `ρ₀` such that `\|E₀/(ρN) - g/2\| ≤ ε` for `N ≥ N₀` bosons at any density `ρ ≤ ρ₀`; `E₀/(ρN) → g/2` along any sequence of gases with `N → ∞` and `ρ → 0` | `dilute_gas_energy`, `tendsto_dilute_gas` (`DiluteGas/GasLimit`) | proved; the theorem of Lieb and Yngvason (1998), without a rate, and without the limit `N → ∞` at one fixed density as a number |
 | **The walls do not matter**: the same for waves that vanish at the walls, where `N₀` depends on the density | `dilute_gas_energy_walls` (`DiluteGas/GasLimit`) | proved |
+| **The trap taken out of the wave**: with a wave `Φ > 0` of one atom and `Ψ = ∏ Φ(xᵢ) F`, the energy of `Ψ` in the trap `W` is that of `F` without a trap, with the weight `∏ Φ²`, plus the potential `W - ΔΦ/Φ` | `integral_trapped_eq` (`DiluteGas/TrapWave`) | proved for every wave of compact support |
+| **A gas in a trap, from below**, in small cells where the density hardly changes, and **from above**, with one wave for the whole gas | `trapped_ge` (`DiluteGas/TrapCells`), `trap_lower` (`DiluteGas/TrapLower`), `trapWave_energy_le` (`DiluteGas/TrapTrial`), `trap_upper` (`DiluteGas/TrapUpper`) | proved; the two finite bounds hold for any number of atoms, the two limits as in the next row |
+| **The energy of a dilute gas in a trap is the Gross-Pitaevskii energy**: for `N` bosons in the trap `L⁻²V(x/L)` with `L = λN`, so that `Na/L` is fixed, `L²E₀/N → ∫((ħ²/2m)\|∇φ\|² + Vφ² + ½(g/λ)φ⁴)` with `g = 4πħ²a/m` | `tendsto_trapGround`, `tendsto_trapGround_of_minimiser` (`DiluteGas/TrapLimit`) | proved, the energy part of the theorem of Lieb, Seiringer and Yngvason (2000), without a rate; hypothesis: a positive solution `φ` of the Gross-Pitaevskii equation exists, twice continuously differentiable, normalised, of finite energy and zero at infinity |
+| **Such a `φ` has the lowest Gross-Pitaevskii energy** among waves of compact support; and **a trap where nothing is assumed**: a harmonic trap with a dip, in which `φ` is a Gaussian for every coupling | `IsCondensate.le_energy` (`DiluteGas/TrapLimit`), `gauss_gp`, `tendsto_trapGround_gauss` (`DiluteGas/TrapExample`) | proved |
 
 </details>
 
