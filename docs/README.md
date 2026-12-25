@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-3526 theorems and 749 definitions (with structures and instances) in
-203 files.
+3580 theorems and 763 definitions (with structures and instances) in
+209 files.
 
 **How to find something**
 
@@ -68,6 +68,7 @@ they are out of date.
 - [Bogoliubov excitations of a uniform condensate](PhyslibColdAtoms/Condensate/Bogoliubov.md): `PhyslibColdAtoms.Condensate.Bogoliubov`, 19 theorems, 6 definitions
 - [From a sum over the momenta of a box to an integral](PhyslibColdAtoms/Condensate/BoxSum.md): `PhyslibColdAtoms.Condensate.BoxSum`, 24 theorems, 5 definitions
 - [Weakly interacting atoms are in one state](PhyslibColdAtoms/Condensate/Condensation.md): `PhyslibColdAtoms.Condensate.Condensation`, 26 theorems, 4 definitions
+- [Sound in a condensate with phenomenological damping](PhyslibColdAtoms/Condensate/DampedSound.md): `PhyslibColdAtoms.Condensate.DampedSound`, 6 theorems, 3 definitions
 - [Quantum depletion: density, fraction and momentum tail](PhyslibColdAtoms/Condensate/DepletedDensity.md): `PhyslibColdAtoms.Condensate.DepletedDensity`, 50 theorems, 11 definitions
 - [Quantum depletion: atoms outside the condensate at zero temperature](PhyslibColdAtoms/Condensate/Depletion.md): `PhyslibColdAtoms.Condensate.Depletion`, 18 theorems, 6 definitions
 - [The Gross-Pitaevskii equation, from the energy](PhyslibColdAtoms/Condensate/GrossPitaevskii.md): `PhyslibColdAtoms.Condensate.GrossPitaevskii`, 37 theorems, 8 definitions
@@ -76,6 +77,7 @@ they are out of date.
 - [The Gross-Pitaevskii energy, from many atoms in one state](PhyslibColdAtoms/Condensate/ManyAtoms.md): `PhyslibColdAtoms.Condensate.ManyAtoms`, 26 theorems, 15 definitions
 - [The mean-field limit: no correlated state does better](PhyslibColdAtoms/Condensate/MeanField.md): `PhyslibColdAtoms.Condensate.MeanField`, 53 theorems, 8 definitions
 - [One state does at least as well as a mixture](PhyslibColdAtoms/Condensate/MixedStates.md): `PhyslibColdAtoms.Condensate.MixedStates`, 27 theorems, 4 definitions
+- [Waves of permanent form: the identity of Jones and Roberts](PhyslibColdAtoms/Condensate/MovingWave.md): `PhyslibColdAtoms.Condensate.MovingWave`, 9 theorems, 4 definitions
 - [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
@@ -83,6 +85,8 @@ they are out of date.
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
+- [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
+- [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 
 `DiluteGas/`
 
@@ -120,6 +124,8 @@ they are out of date.
 
 `Measurement/`
 
+- [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
+- [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
 
 `Scattering/`
