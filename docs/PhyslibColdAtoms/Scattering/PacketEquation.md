@@ -11,11 +11,33 @@ average over smooth functions `ζ`, because the potential may jump.
 ## Key results
 
 * `LongTail.packet_equation` : **the equation of motion**.
-* `LongTail.packet_core` : `|x| Ψ → 0` at the core.
+* `LongTail.packet_core_uniform`, `LongTail.packet_core` : `|x| Ψ → 0` at the core, at all times at once.
 
 ## Hypotheses
 
-Those of `PacketParts`. That there is no other solution with the same start is not proved here.
+Those of `PacketParts`. `OnlySolution` shows that there is no other solution with the same start.
+
+### `PhyslibColdAtoms.Scattering.LongTail.exists_wave_bound`
+
+The exact waves of a range have one bound away from the core.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.exists_wave_bound {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ)
+  {a : ℝ} (ha : L.core < a) :
+  ∃ B,
+    0 ≤ B ∧
+      ∀ K ∈ PhyslibColdAtoms.Scattering.shell k₁ k₂,
+        ∀ (x : PhyslibColdAtoms.Scattering.Space3), a ≤ ‖x‖ → ‖L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x‖ ≤ B
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `ha : L.core < a`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.continuousOn_waveInSpace_vector`
 
@@ -62,6 +84,27 @@ Hypotheses:
 - `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
 - `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
 - `hζ : PhyslibColdAtoms.Scattering.IsTestInSpace L.core ζ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.packet_core_uniform`
+
+The distance times the packet vanishes at the core, at all times at once.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.packet_core_uniform {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ)
+  {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (x : PhyslibColdAtoms.Scattering.Space3) in
+    Filter.comap norm (nhdsWithin L.core (Set.Ioi L.core)),
+    ∀ (c t : ℝ), ‖x‖ * ‖L.packet φ c t x‖ ≤ ε
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `hε : 0 < ε`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.packet_core`
 
