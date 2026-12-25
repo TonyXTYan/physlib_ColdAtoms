@@ -12,6 +12,7 @@ whose pulses reach only two states. The quiet lasers of `LadderBeam` are the ste
 * `FlyingAtom.Careful` : pulses that are gentle against the recoil frequency. `X` bounds the amplitude that one pulse sends astray, and `K` the largest strength times the duration.
 * `eventually_quiet_le` : how many atoms quiet lasers send astray, at all times of both pulses.
 * `eventually_ladder_close` : **the amplitudes in the two states change by at most the part `30 K X (1 + 2X)` of their size**, long after the collision and for any number of rungs.
+* `eventually_ladder_close_all` : on all rungs together they change by at most the part `(30 K + 20) X (1 + 2X)`.
 * `exists_ladderFlight`, `LadderFlight.unique` : every start has exactly one flight.
 
 ## Hypotheses
@@ -573,6 +574,139 @@ Hypotheses:
 - `h₂ : g₂ ≤ 2 * K`
 - `s1 : x₀ ≤ g₁ * (√2 * X * √(1 + 2 * X ^ 2) * (2 * F) + θ)`
 - `s2 : x₁ ≤ x₀ + g₂ * (4 * X * (√2 * √(1 + 2 * X ^ 2) + 2 * X) * (2 * F) + θ)`
+
+### `PhyslibColdAtoms.Scattering.astray_numbers`
+
+The numbers of the atoms astray.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.astray_numbers {X F θ : ℝ} (X0 : 0 ≤ X) (X1 : X ≤ 1) (F0 : 0 ≤ F)
+  (θ0 : 0 ≤ θ) :
+  √2 * (4 * X * (√2 * √(1 + 2 * X ^ 2) + 2 * X) * (2 * F) + θ) ≤ 20 * X * (1 + 2 * X) * F + 2 * θ
+```
+
+Hypotheses:
+
+- `X0 : 0 ≤ X`
+- `X1 : X ≤ 1`
+- `F0 : 0 ≤ F`
+- `θ0 : 0 ≤ θ`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_sub_extend_le`
+
+The rungs next to the two states of each atom.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_sub_extend_le.{u_1, u_2, u_3} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
+  [Fintype ρ₁] [Fintype ρ₂] {S : Type u_3} [NormedAddCommGroup S] [InnerProductSpace ℝ S]
+  [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S]
+  (y : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ↥(PhyslibColdAtoms.Scattering.Packet S)) {C : ℝ}
+  (h₁ : PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.fst y) ≤ C)
+  (h₂ :
+    PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.snd y) ≤ C) :
+  PhyslibColdAtoms.Scattering.sizeOf₂
+      (y - PhyslibColdAtoms.Scattering.extend fun i => y (PhyslibColdAtoms.Scattering.rung₂ i)) ≤
+    √2 * C
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `h₁ : PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.fst y) ≤ C`
+- `h₂ : PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.snd y) ≤ C`
+
+### `PhyslibColdAtoms.Scattering.eventually_ladder_close_all`
+
+**What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states. In the two states of each atom they differ by
+at most the part `30 K X (1 + 2X)` of the amplitudes, in the mean square, long after the collision and for any number of rungs. On all rungs together they differ by at most the part `(30 K + 20) X (1 + 2X)`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.eventually_ladder_close_all.{u_1, u_2} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
+  [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂]
+  {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K : ℝ}
+  (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil)
+  (X0 : 0 ≤ X) (X1 : X ≤ 1)
+  {D :
+    Set
+      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3)}
+  (hD :
+    ∀ κ ∈ D, |A₁.detuning (WithLp.fst κ)| ≤ A₁.recoil ∧ |A₂.detuning (WithLp.snd κ)| ≤ A₂.recoil)
+  {φ₁ φ₂ σ ρ₀ ρ' : ℝ} (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
+  (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
+  (k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ')
+  (k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ')
+  {f :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (hf :
+    ∀ (i : Fin 2 × Fin 2),
+      ∀ᵐ (κ :
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+          PhyslibColdAtoms.Scattering.Space3),
+        κ ∉ D → ↑↑(f i) κ = 0)
+  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+  {a b :
+    ℕ →
+      ℝ →
+        (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))}
+  (h :
+    ∀ (n : ℕ), PhyslibColdAtoms.Scattering.LadderFlight A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (b n))
+  {a₂ b₂ :
+    ℕ →
+      ℝ →
+        Fin 2 × Fin 2 →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))}
+  (h' : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n))
+  (same : ∀ (n : ℕ), a n 0 = PhyslibColdAtoms.Scattering.extend (a₂ n 0))
+  (start :
+    Filter.Tendsto
+      (fun n =>
+        ‖a₂ n 0 - fun i =>
+            (PhyslibColdAtoms.Scattering.mult fun κ =>
+                PhyslibQuantumMechanics.Bragg.ph
+                  (-(t n * (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy i κ)))
+              (f i)‖)
+      Filter.atTop (nhds 0))
+  {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    (PhyslibColdAtoms.Scattering.sizeOf₂ fun i =>
+          b n ρ' (PhyslibColdAtoms.Scattering.rung₂ i) - b₂ n ρ' i) ≤
+        30 * (K * X) * (1 + 2 * X) * PhyslibColdAtoms.Scattering.sizeOf₂ f + ε ∧
+      PhyslibColdAtoms.Scattering.sizeOf₂ (b n ρ' - PhyslibColdAtoms.Scattering.extend (b₂ n ρ')) ≤
+        (30 * K + 20) * X * (1 + 2 * X) * PhyslibColdAtoms.Scattering.sizeOf₂ f + ε
+```
+
+Hypotheses:
+
+- `c₁ : A₁.Careful r₁ B X K`
+- `c₂ : A₂.Careful r₂ B X K`
+- `R₁ : 0 < A₁.recoil`
+- `R₂ : 0 < A₂.recoil`
+- `X0 : 0 ≤ X`
+- `X1 : X ≤ 1`
+- `hD : ∀ κ ∈ D, |A₁.detuning (WithLp.fst κ)| ≤ A₁.recoil ∧ |A₂.detuning (WithLp.snd κ)| ≤ A₂.recoil`
+- `h₁ : A₁.mirror.duration ≤ σ`
+- `h₂ : A₂.mirror.duration ≤ σ`
+- `j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay`
+- `j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay`
+- `k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ'`
+- `k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ'`
+- `hf : ∀ (i : Fin 2 × Fin 2), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), κ ∉ D → ↑↑(f i) κ = 0`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `h : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.LadderFlight A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (b n)`
+- `h' : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n)`
+- `same : ∀ (n : ℕ), a n 0 = PhyslibColdAtoms.Scattering.extend (a₂ n 0)`
+- `start : Filter.Tendsto (fun n => ‖a₂ n 0 - fun i => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (-(t n * (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy i κ))) (f i)‖) Filter.atTop (nhds 0)`
+- `hε : 0 < ε`
 
 ### `PhyslibColdAtoms.Scattering.eventually_ladder_close`
 

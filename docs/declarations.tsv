@@ -2002,6 +2002,11 @@ PhyslibColdAtoms.Scattering.pairMirror	def	docs/PhyslibColdAtoms/Scattering/Atom
 PhyslibColdAtoms.Scattering.pairSplit	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The splitting pulses of both atoms, with their laser phases.
 PhyslibColdAtoms.Scattering.PairFlight	structure	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	**The two atoms of a pair fly through their pulses.** `a` are the four amplitudes, without their free phases, during the mirror pulses, which start at the time `t` after the collision and are over within `σ`.
 PhyslibColdAtoms.Scattering.tendsto_pair_counts	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	**The counts of the model follow from the equation of motion.** The amplitudes before the pulses are `e^{-itE}f` with fixed momenta `f`, as they are long after a collision.
+PhyslibColdAtoms.Scattering.placeSpread	def	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	How the places `p x` of a packet are spread.
+PhyslibColdAtoms.Scattering.isFinite_spread	theorem	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	
+PhyslibColdAtoms.Scattering.integral_placeSpread	theorem	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	
+PhyslibColdAtoms.Scattering.placeSpread_phase	theorem	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	**A phase that the shifts don't see leaves the spread of the places alone.** `q` is the transpose of `p`, so a shift of the momentum by `q η` belongs to the places `p x`.
+PhyslibColdAtoms.Scattering.atPlace_mult_comm	theorem	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	**The place of one atom commutes with the momentum of the other**, for phases of the momentum.
 PhyslibColdAtoms.Scattering.IsPacket.integrable_norm_sq	theorem	docs/PhyslibColdAtoms/Scattering/AtomsConserved.md	PhyslibColdAtoms/Scattering/AtomsConserved.lean	
 PhyslibColdAtoms.Scattering.LongTail.im_partialAmplitude	theorem	docs/PhyslibColdAtoms/Scattering/AtomsConserved.md	PhyslibColdAtoms/Scattering/AtomsConserved.lean	**The optical theorem of each wave**, with the core and the whole tail: `Im f_l = k|f_l|²`.
 PhyslibColdAtoms.Scattering.LongTail.optical_theorem	theorem	docs/PhyslibColdAtoms/Scattering/AtomsConserved.md	PhyslibColdAtoms/Scattering/AtomsConserved.lean	**The optical theorem in space**: a beam of the wavenumber `k` scatters into all directions together `σ = ∫ |f(e → n)|² dΩ(n) = (4π/k) Im f(e → e)`.
@@ -2373,6 +2378,20 @@ PhyslibColdAtoms.Scattering.tendsto_well_above	theorem	docs/PhyslibColdAtoms/Sca
 PhyslibColdAtoms.Scattering.barrier_wave	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	Inside a square barrier of height `ħ²κ²/m` the zero-energy wave is `sinh(κr)/κ`.
 PhyslibColdAtoms.Scattering.barrier_scatteringLength	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	**Scattering length of a square barrier** of height `ħ²κ²/m`: `a = R - tanh(κR)/κ`.
 PhyslibColdAtoms.Scattering.tendsto_barrier	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	A high barrier is a hard sphere: `R - 1/κ ≤ a ≤ R`, so `a → R` as `κ → ∞`.
+PhyslibColdAtoms.Scattering.Lasers.Moves.sizeOf₂_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**The number of atoms in all states together stays the same.**
+PhyslibColdAtoms.Scattering.sizeOf₂_sq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.asVector	def	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	The amplitudes of a pair as one vector, with the scalar product in the mean square.
+PhyslibColdAtoms.Scattering.norm_asVector	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.asVector_add	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.asVector_sub	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.inner_asVector	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	The scalar product from the sizes.
+PhyslibColdAtoms.Scattering.inner_asVector_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	The scalar product state by state.
+PhyslibColdAtoms.Scattering.PairPulses.smul	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.PairPulses.add	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**Flights add up.**
+PhyslibColdAtoms.Scattering.PairPulses.sub	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
+PhyslibColdAtoms.Scattering.PairPulses.size_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**A pair loses no atoms** in the pulses.
+PhyslibColdAtoms.Scattering.PairPulses.inner_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**A flight keeps the scalar product** of two pairs.
+PhyslibColdAtoms.Scattering.exists_pairPulses	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	Every start has a flight.
 PhyslibColdAtoms.Scattering.LongTail.probe	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	The test function `τ(r)/r P_l` about the axis `m`.
 PhyslibColdAtoms.Scattering.LongTail.filled	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A wave function, zero in the core.
 PhyslibColdAtoms.Scattering.LongTail.measurable_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
@@ -2710,6 +2729,9 @@ PhyslibColdAtoms.Scattering.quiet_energy	theorem	docs/PhyslibColdAtoms/Scatterin
 PhyslibColdAtoms.Scattering.exists_quiet_flight	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	**Every flight of the two states is part of a flight with quiet lasers.**
 PhyslibColdAtoms.Scattering.sizeOf₂_two_le	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	The two states of each atom are some of all states.
 PhyslibColdAtoms.Scattering.cost_numbers	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	The numbers of the two pulses together.
+PhyslibColdAtoms.Scattering.astray_numbers	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	The numbers of the atoms astray.
+PhyslibColdAtoms.Scattering.sizeOf₂_sub_extend_le	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	The rungs next to the two states of each atom.
+PhyslibColdAtoms.Scattering.eventually_ladder_close_all	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	**What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states.
 PhyslibColdAtoms.Scattering.eventually_ladder_close	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	**What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states.
 PhyslibColdAtoms.Scattering.exists_ladderFlight	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	**Every start has a flight through the pulses on the whole ladders.**
 PhyslibColdAtoms.Scattering.LadderFlight.unique	theorem	docs/PhyslibColdAtoms/Scattering/LadderCounts.md	PhyslibColdAtoms/Scattering/LadderCounts.lean	**It has only one.**
@@ -3094,6 +3116,27 @@ PhyslibColdAtoms.Scattering.ShortRange.growsAtEdge_of_nodes	theorem	docs/Physlib
 PhyslibColdAtoms.Scattering.LongTail.nodes	def	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	The zeros of the wave `l` between the core and `R`.
 PhyslibColdAtoms.Scattering.LongTail.nodes_eq_cut	theorem	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	
 PhyslibColdAtoms.Scattering.SixTail.of_nodes	theorem	docs/PhyslibColdAtoms/Scattering/NodeCount.md	PhyslibColdAtoms/Scattering/NodeCount.lean	**Finitely many waves at two energies.** The wave `m` has no zero up to `R` at the wave number `κ`.
+PhyslibColdAtoms.Scattering.Lasers.pushMap	def	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	The right side of the equation of motion as a linear map of the amplitudes.
+PhyslibColdAtoms.Scattering.Lasers.pushMap_apply	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.Sound	structure	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	Real lasers with bounds that are switched on and off.
+PhyslibColdAtoms.Scattering.Lasers.Moves.mono_right	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.Moves.mono_left	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.Moves.congr	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.Moves.map	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	A linear map that commutes with the push takes solutions to solutions.
+PhyslibColdAtoms.Scattering.Lasers.Moves.add	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.Moves.smul	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.norm_le_sizeOf₂'	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.sizeOf₂_le_card	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.endMap	def	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	**The amplitudes at the time `s` as a linear map of those at the time `s₀`.**
+PhyslibColdAtoms.Scattering.Lasers.Moves.eq_endMap	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	Every solution is given by this map.
+PhyslibColdAtoms.Scattering.Lasers.moves_endMap	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.endMap_start	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.norm_endMap_le	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.commute_endMap	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	It commutes with whatever commutes with the push.
+PhyslibColdAtoms.Scattering.Lasers.endMap_trans	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	
+PhyslibColdAtoms.Scattering.Lasers.endMap_surjective_short	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	For a short time the map is close to the identity, so it takes every value.
+PhyslibColdAtoms.Scattering.Lasers.endMap_surjective	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	**Every end has a start.**
+PhyslibColdAtoms.Scattering.Lasers.endMap_factor	theorem	docs/PhyslibColdAtoms/Scattering/OneAtomFlow.md	PhyslibColdAtoms/Scattering/OneAtomFlow.lean	**The motion in two lasers whose pushes commute is one motion after the other.**
 PhyslibColdAtoms.Scattering.EnergyOn.IsMotion	structure	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	**A motion** with the energy `T - β`, `i Φ' = c (T - β) Φ`: it is continuous in time, the equation holds on average over the nice functions, and its average over any stretch of time is a limit of nice functions in the energy norm.
 PhyslibColdAtoms.Scattering.EnergyOn.hasDerivAt_inner_left	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	
 PhyslibColdAtoms.Scattering.EnergyOn.mean_equation	theorem	docs/PhyslibColdAtoms/Scattering/OneMotion.md	PhyslibColdAtoms/Scattering/OneMotion.lean	The mean of a motion over a stretch of time solves the equation with its two ends as the source.
@@ -3202,6 +3245,49 @@ PhyslibColdAtoms.Scattering.LongTail.measurableSet_beyond	theorem	docs/PhyslibCo
 PhyslibColdAtoms.Scattering.LongTail.memLp_wholePacket	theorem	docs/PhyslibColdAtoms/Scattering/OutMomenta.md	PhyslibColdAtoms/Scattering/OutMomenta.lean	The exact packet is square integrable at every time.
 PhyslibColdAtoms.Scattering.LongTail.packet_out	theorem	docs/PhyslibColdAtoms/Scattering/OutMomenta.md	PhyslibColdAtoms/Scattering/OutMomenta.lean	**After the collision the exact packet is the free one with the momentum amplitudes `outMomenta`**, in the mean square over all space.
 PhyslibColdAtoms.Scattering.LongTail.packet_in_every_cone	theorem	docs/PhyslibColdAtoms/Scattering/OutMomenta.md	PhyslibColdAtoms/Scattering/OutMomenta.lean	**Where the atoms are found, in any direction**: the probability in a cone tends to that of the momenta `outMomenta` in it.
+PhyslibColdAtoms.Scattering.sign	def	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The outcome as a number.
+PhyslibColdAtoms.Scattering.sign_mul_self	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.inner_matFirst	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.inner_matSecond	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.matFirst_add	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.matFirst_sub	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.matSecond_add	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.matSecond_sub	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.mean_values	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The mean values of a symmetric map `Q`, for a sum and a difference with `Q f`.
+PhyslibColdAtoms.Scattering.sum_model_size	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The four counts of the model as mean values, and their sum.
+PhyslibColdAtoms.Scattering.InTime	structure	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The pulses are over in time, and the beams have at most the strength `B`.
+PhyslibColdAtoms.Scattering.freeStart	def	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The pair that starts as `f`, in the frame that turns with the lasers, after the free flight of the time `t`.
+PhyslibColdAtoms.Scattering.freeStart_add	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.freeStart_sub	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.PairFlight.pulses	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.PairPulses.flight₂	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.tendsto_all_counts	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.tendsto_outside	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	**No pairs leave the selected momenta.**
+PhyslibColdAtoms.Scattering.size_outcome	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The size of a difference from the sizes of sums and differences.
+PhyslibColdAtoms.Scattering.outcome_limit	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.tendsto_outcome	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	What two flights with the starts `f` and `Q f` have to do with each other, for mean values given by `Q`.
+PhyslibColdAtoms.Scattering.readout_symm	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	
+PhyslibColdAtoms.Scattering.tendsto_outcome_first	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	**The outcome of the first atom comes from a start that depends on its own laser phase only.**
+PhyslibColdAtoms.Scattering.tendsto_outcome_second	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	**The same for the second atom.**
+PhyslibColdAtoms.Scattering.model_corr_eq	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	The correlation of the model as a scalar product of two vectors, one for each atom.
+PhyslibColdAtoms.Scattering.model_chsh_eq	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeLimit.md	PhyslibColdAtoms/Scattering/OutcomeLimit.lean	**`S` of the model is that of four vectors**, two for each atom.
+PhyslibColdAtoms.Scattering.readout	def	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	**The outcome of one atom as a matrix**, for the number `s i` that is read off for the outcome `i`.
+PhyslibColdAtoms.Scattering.conj_readout	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.readout_one	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	No atom gets lost.
+PhyslibColdAtoms.Scattering.sum_branchProb_eq	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	**The counts of the model as mean values.**
+PhyslibColdAtoms.Scattering.matFirst	def	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	A matrix for each momentum of the first atom.
+PhyslibColdAtoms.Scattering.matSecond	def	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	A matrix for each momentum of the second atom.
+PhyslibColdAtoms.Scattering.matFirst_ae	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.matSecond_ae	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.matFirst_off	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	Where there are no pairs, a matrix makes none.
+PhyslibColdAtoms.Scattering.matSecond_off	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.sum_inner_eq	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.readout	def	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	The matrices of an atom in its two beams, for the laser phase `φ` of the splitting pulse.
+PhyslibColdAtoms.Scattering.FlyingAtom.tame_readout	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.sum_integral_modelCount	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	
+PhyslibColdAtoms.Scattering.sum_modelCount_first	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	**The outcome of the first atom** is a mean value.
+PhyslibColdAtoms.Scattering.sum_modelCount_second	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	**The outcome of the second atom.**
+PhyslibColdAtoms.Scattering.sum_modelCount_both	theorem	docs/PhyslibColdAtoms/Scattering/OutcomeOperators.md	PhyslibColdAtoms/Scattering/OutcomeOperators.lean	**The correlation of both outcomes** is the scalar product of what the two atoms make of the pair, each with its own laser phase.
 PhyslibColdAtoms.Scattering.ac_of_hasDerivAt_complex	theorem	docs/PhyslibColdAtoms/Scattering/OutgoingRate.md	PhyslibColdAtoms/Scattering/OutgoingRate.lean	A complex function with a continuous slope is absolutely continuous.
 PhyslibColdAtoms.Scattering.norm_sub_le_of_ac	theorem	docs/PhyslibColdAtoms/Scattering/OutgoingRate.md	PhyslibColdAtoms/Scattering/OutgoingRate.lean	A bound on the change of a complex function from a bound on its slope.
 PhyslibColdAtoms.Scattering.outgoing_rate	theorem	docs/PhyslibColdAtoms/Scattering/OutgoingRate.md	PhyslibColdAtoms/Scattering/OutgoingRate.lean	**The rate**: a wave with a source `|Q| ≤ M/r²` that ends as `f e^{ikr}` is that close to it from the distance `r` on.
@@ -3455,6 +3541,58 @@ PhyslibColdAtoms.Scattering.Lasers.Regular.mono	theorem	docs/PhyslibColdAtoms/Sc
 PhyslibColdAtoms.Scattering.pairLasers_regular	theorem	docs/PhyslibColdAtoms/Scattering/PairMotion.md	PhyslibColdAtoms/Scattering/PairMotion.lean	
 PhyslibColdAtoms.Scattering.pairLasers_flies	theorem	docs/PhyslibColdAtoms/Scattering/PairMotion.md	PhyslibColdAtoms/Scattering/PairMotion.lean	
 PhyslibColdAtoms.Scattering.pairLasers_turns	theorem	docs/PhyslibColdAtoms/Scattering/PairMotion.md	PhyslibColdAtoms/Scattering/PairMotion.lean	**Two atoms at known places turn one by one**: the matrix of the pair is the product of the two matrices.
+PhyslibColdAtoms.Scattering.onFirst	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	An operator that acts on the first index.
+PhyslibColdAtoms.Scattering.onSecond	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	An operator that acts on the second index.
+PhyslibColdAtoms.Scattering.onFirst_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.onSecond_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.onFirst_onSecond_comm	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**What is done to one atom commutes with what is done to the other.**
+PhyslibColdAtoms.Scattering.commute_smul_left	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.dark	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Lasers that are off, for an atom with the energies `E`.
+PhyslibColdAtoms.Scattering.phase₁	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	A phase that depends on the momentum of the first atom.
+PhyslibColdAtoms.Scattering.phase₂	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	A phase that depends on the momentum of the second atom.
+PhyslibColdAtoms.Scattering.measurable_phase₁	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.measurable_phase₂	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.mult_comm'	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Multiplications commute.
+PhyslibColdAtoms.Scattering.atPlace_comm	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Functions of the place commute.
+PhyslibColdAtoms.Scattering.place₁_phase₂	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The place of the first atom commutes with the momentum of the second one.
+PhyslibColdAtoms.Scattering.place₂_phase₁	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The place of the second atom commutes with the momentum of the first one.
+PhyslibColdAtoms.Scattering.step₁	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	What one step of the first atom does to a packet.
+PhyslibColdAtoms.Scattering.step₂	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	What one step of the second atom does to a packet.
+PhyslibColdAtoms.Scattering.step₁_phase₂	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	A step of one atom commutes with a phase of the other.
+PhyslibColdAtoms.Scattering.step₂_phase₁	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.step₁_step₂	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**Steps of the two atoms commute**, at any times.
+PhyslibColdAtoms.Scattering.step₁_eq	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The phases of the other atom drop out of a step.
+PhyslibColdAtoms.Scattering.step₂_eq	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.pushMap_first	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The push of the first atom alone.
+PhyslibColdAtoms.Scattering.pushMap_second	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The push of the second atom alone.
+PhyslibColdAtoms.Scattering.pushMap_pair	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**The push of a pair is a push of its first atom and one of its second atom.**
+PhyslibColdAtoms.Scattering.PairPulses	structure	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**A pair flies through a mirror pulse and a splitting pulse**, with the lasers `M₁`, `M₂` and then `N₁`, `N₂` for its two atoms.
+PhyslibColdAtoms.Scattering.Lasers.OneAtom	structure	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Lasers for one atom of a pair: real, bounded, and without a push that leaves the atom in its state.
+PhyslibColdAtoms.Scattering.sound_first	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.sound_second	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.sound_pair	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.weigh₁	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Numbers for the states of one atom.
+PhyslibColdAtoms.Scattering.weigh₂	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.weigh₁_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.weigh₂_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.free₁	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The free phases of the first atom.
+PhyslibColdAtoms.Scattering.free₂	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.free₁_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.free₂_apply	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.free₁_surjective	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.free₂_surjective	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.oneFlight₁	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	What the two pulses and the flight between them do to the first atom, when the lasers of the second one are off.
+PhyslibColdAtoms.Scattering.oneFlight₂	def	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The same for the second atom.
+PhyslibColdAtoms.Scattering.oneFlight₁_surjective	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.oneFlight₂_surjective	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.commute_oneFlight₁	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Whatever acts on the second atom alone commutes with the flight of the first one.
+PhyslibColdAtoms.Scattering.commute_three	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	Three steps of each of two atoms, in another order.
+PhyslibColdAtoms.Scattering.steps_commute	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	The three steps of the first atom commute with those of the second one.
+PhyslibColdAtoms.Scattering.endMap_pair	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	One pulse on both atoms is one on the first atom and one on the second one.
+PhyslibColdAtoms.Scattering.free_pair	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	
+PhyslibColdAtoms.Scattering.PairPulses.eq_flights	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**The flight of a pair is the flight of its first atom and then the flight of its second atom**, and the two commute.
+PhyslibColdAtoms.Scattering.PairPulses.exists_outcome₁	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**The outcome of the first atom comes from a state at the start that doesn't depend on the lasers of the second atom.** `c` are any numbers for the states of the first atom, such as `1` and `-1` for its two outcomes.
+PhyslibColdAtoms.Scattering.PairPulses.exists_outcome₂	theorem	docs/PhyslibColdAtoms/Scattering/PairSettings.md	PhyslibColdAtoms/Scattering/PairSettings.lean	**The same for the second atom.**
 PhyslibColdAtoms.Scattering.ShortRange.radial	def	docs/PhyslibColdAtoms/Scattering/PartialWaves.md	PhyslibColdAtoms/Scattering/PartialWaves.lean	The radial function `u_l = r^{l+1} v_l(r)` of the partial wave `l`.
 PhyslibColdAtoms.Scattering.ShortRange.radialSlope	def	docs/PhyslibColdAtoms/Scattering/PartialWaves.md	PhyslibColdAtoms/Scattering/PartialWaves.lean	Its slope.
 PhyslibColdAtoms.Scattering.ShortRange.continuous_radial	theorem	docs/PhyslibColdAtoms/Scattering/PartialWaves.md	PhyslibColdAtoms/Scattering/PartialWaves.lean	
@@ -4076,6 +4214,35 @@ PhyslibColdAtoms.Scattering.LongTail.lifted	def	docs/PhyslibColdAtoms/Scattering
 PhyslibColdAtoms.Scattering.LongTail.one_le_lifted	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
 PhyslibColdAtoms.Scattering.LongTail.lifted_boundedBy	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	
 PhyslibColdAtoms.Scattering.LongTail.energyOn	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	**The energy of the two atoms** on the test functions beyond the core, lifted by a constant.
+PhyslibColdAtoms.Scattering.model_best	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	When the pairs of ideal pulses have almost `S = 2√2` after long flights, so has the model.
+PhyslibColdAtoms.Scattering.eventually_square_of_two	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	The same as `eventually_square`, from flights of the two states alone that end with almost `S = 2√2`.
+PhyslibColdAtoms.Scattering.LongTail.exists_final	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	The part of the wave with the selected momenta, long after the collision.
+PhyslibColdAtoms.Scattering.LongTail.square_chsh	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	**`S` of a colliding pair with real pulses.** When all flights of the two states alone end with almost `S = 2√2` (`two`), the real pulses give `S > 2√2 - δ`, if they change the amplitudes by at most the part `offBy` and its square is at most `δ/50`.
+PhyslibColdAtoms.Scattering.SixTail.swept_two_gaussian_chsh_square	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	**Two Gaussian atoms reach `S > 2√2 - δ` with pulse errors of the order `√δ`.** The real pulses also reach any number of other rungs, and the laser phases wander, for each atom in a way of its own (`d₁`, `d₂`) that may differ from trial to trial (`ω`).
+PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_square	theorem	docs/PhyslibColdAtoms/Scattering/SquareBell.md	PhyslibColdAtoms/Scattering/SquareBell.lean	**Two Gaussian atoms on the whole ladders reach `S > 2√2 - δ` with pulse errors of the order `√δ`.** The same as `swept_two_gaussian_chsh_square` for lasers of constant frequency.
+PhyslibColdAtoms.Scattering.div_counts_ge	theorem	docs/PhyslibColdAtoms/Scattering/SquareCounts.md	PhyslibColdAtoms/Scattering/SquareCounts.lean	A correlation of the counts is at least the one for all pairs, when it has the right sign.
+PhyslibColdAtoms.Scattering.mean_chsh_gt	theorem	docs/PhyslibColdAtoms/Scattering/SquareCounts.md	PhyslibColdAtoms/Scattering/SquareCounts.lean	**`S` of the mean counts.** `N φ₁ φ₂ ω i j` are the counts for the laser phases `φ₁`, `φ₂` in the trial `ω`, at most `T'` in all, and `T'` is close to `T`.
+PhyslibColdAtoms.Scattering.Drift	structure	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	The wander of the lasers of one atom.
+PhyslibColdAtoms.Scattering.Drift.both	def	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	The wander of both atoms.
+PhyslibColdAtoms.Scattering.swept_oneAtom	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.SweptFlight.pulses	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.sizeOf₂_smul_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.sizeOf₂_sub_comm	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.tendsto_sizeOf₂	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	The size settles with the amplitudes.
+PhyslibColdAtoms.Scattering.sizeOf₂_freeStart	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.startVector	def	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	The start on the ladders, as a vector: it keeps the scalar product.
+PhyslibColdAtoms.Scattering.extend_add	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.extend_sub	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.norm_startVector	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.inner_startVector	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	
+PhyslibColdAtoms.Scattering.sum_two_ge	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	The atoms on other rungs, from how far all amplitudes are off.
+PhyslibColdAtoms.Scattering.size_part_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	What a map `P` that adds no atoms leaves of the two states.
+PhyslibColdAtoms.Scattering.size_ends_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	Two ends, compared by way of the two states `x` and `y`.
+PhyslibColdAtoms.Scattering.Sequence	structure	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	What the theorems below ask of the pulses.
+PhyslibColdAtoms.Scattering.offBy	def	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	**How far the amplitudes are off**, as a part of the whole: for other rungs and for a wander of the laser phases.
+PhyslibColdAtoms.Scattering.eventually_swept_close	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	**The amplitudes on all rungs**, for any wander of the laser phases: they differ from those of the ideal pulses by at most the part `offBy`.
+PhyslibColdAtoms.Scattering.eventually_few_lost	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	**Most pairs stay in the two states and keep the selected momenta.** The others are a part of the order `Z²`.
+PhyslibColdAtoms.Scattering.eventually_start_close	theorem	docs/PhyslibColdAtoms/Scattering/SquareFlight.md	PhyslibColdAtoms/Scattering/SquareFlight.lean	A start `u` that ends as the pair with the numbers `c` for its outcomes is near the start `q` that does so for ideal pulses.
 PhyslibColdAtoms.Scattering.SquareIntegrable	abbrev	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	The square-integrable functions of a wave vector, or of a place.
 PhyslibColdAtoms.Scattering.norm_toLp_sq	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	
 PhyslibColdAtoms.Scattering.norm_sq_eq_integral	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	
@@ -4098,6 +4265,26 @@ PhyslibColdAtoms.Scattering.IsPacketMap.extend_toLp	theorem	docs/PhyslibColdAtom
 PhyslibColdAtoms.Scattering.packets_induction	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	What holds for every packet and for limits holds for every square-integrable function.
 PhyslibColdAtoms.Scattering.IsPacketMap.norm_extend	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	**It multiplies the norm by `A`.**
 PhyslibColdAtoms.Scattering.tendsto_zero_of_packets	theorem	docs/PhyslibColdAtoms/Scattering/SquareIntegrable.md	PhyslibColdAtoms/Scattering/SquareIntegrable.lean	**Maps with one bound that vanish on every packet in a limit vanish on every function in that limit.**
+PhyslibColdAtoms.Scattering.vectorCHSH	def	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	`S` for four vectors, two for each atom.
+PhyslibColdAtoms.Scattering.vectorLoss	def	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	What the four vectors lack in length, and how far they are from the best directions.
+PhyslibColdAtoms.Scattering.vectorCHSH_identity	theorem	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	**`S` lacks a sum of squares** to its maximum.
+PhyslibColdAtoms.Scattering.inner_ge_of_vectorCHSH	theorem	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	When `S` is near its maximum, `⟪u₀, v₀⟫` is positive.
+PhyslibColdAtoms.Scattering.vectorCHSH_loss_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	**Vectors that are off by at most `d` lose at most of the order `d²`.** `g₀`, `g₁`, `h₀`, `h₁` reach almost the maximum, and `u₀`, `u₁`, `v₀`, `v₁` are near them, up to `2 Z √T` and what the first four lack in length.
+PhyslibColdAtoms.Scattering.signs_of_vectorCHSH	theorem	docs/PhyslibColdAtoms/Scattering/SquareLoss.md	PhyslibColdAtoms/Scattering/SquareLoss.lean	Near the maximum all four correlations have the right sign.
+PhyslibColdAtoms.Scattering.outcome	def	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	The outcome of an atom on its ladder: `1` and `-1` for its two states, and `0` for the other rungs.
+PhyslibColdAtoms.Scattering.norm_outcome_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	
+PhyslibColdAtoms.Scattering.inner_outcomes	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	The scalar product of the two outcomes is their correlation.
+PhyslibColdAtoms.Scattering.sum_two_le_first	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	
+PhyslibColdAtoms.Scattering.sum_two_le_second	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	
+PhyslibColdAtoms.Scattering.countIn_compl	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	
+PhyslibColdAtoms.Scattering.abs_corr_sub_inner_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	The correlation of the counts in `D` is almost the scalar product.
+PhyslibColdAtoms.Scattering.sum_counts_le	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	
+PhyslibColdAtoms.Scattering.exists_trial_vectors	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	**The vectors of one trial.** `u` stands for the outcome of the first atom and depends only on its own laser phase, and `v` stands for that of the second atom.
+PhyslibColdAtoms.Scattering.NearStart	def	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	A start that ends as the pair with the numbers `c` for its outcomes is near the start `q`, up to `E`, for any wander of the laser phases.
+PhyslibColdAtoms.Scattering.FewLost	def	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	Most pairs stay in the two states and keep the selected momenta, up to `E`.
+PhyslibColdAtoms.Scattering.trial_sizes	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	What the two vectors of a trial have to do with the pair after its pulses.
+PhyslibColdAtoms.Scattering.trial_best	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	**`S` of the vectors of one trial.**
+PhyslibColdAtoms.Scattering.eventually_square	theorem	docs/PhyslibColdAtoms/Scattering/SquareTrials.md	PhyslibColdAtoms/Scattering/SquareTrials.lean	**Pulse errors cost `S` only their square.** `f` is the pair long after the collision, with momenta in `D`, and ideal pulses give it almost `S = 2√2`.
 PhyslibColdAtoms.Scattering.exchange_iff	theorem	docs/PhyslibColdAtoms/Scattering/Statistics.md	PhyslibColdAtoms/Scattering/Statistics.lean	**Exchange is parity of the relative wave**: for equal masses the wave `χ(X)ψ(x₁ - x₂)` is multiplied by `s` under exchange of the atoms exactly when `ψ(-x) = sψ(x)`.
 PhyslibColdAtoms.Scattering.eq_zero_of_radial_of_odd	theorem	docs/PhyslibColdAtoms/Scattering/Statistics.md	PhyslibColdAtoms/Scattering/Statistics.lean	**No s-wave for identical fermions**: an odd wave that depends only on the distance is zero.
 PhyslibColdAtoms.Scattering.integral_odd_wave	theorem	docs/PhyslibColdAtoms/Scattering/Statistics.md	PhyslibColdAtoms/Scattering/Statistics.lean	An odd wave has no s-wave part: its mean over all directions is zero at every distance.

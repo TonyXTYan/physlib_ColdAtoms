@@ -17,6 +17,7 @@ whose pulses reach only two states. The quiet lasers of `LadderBeam` are the ste
 * `FlyingAtom.Careful` : pulses that are gentle against the recoil frequency. `X` bounds the amplitude that one pulse sends astray, and `K` the largest strength times the duration.
 * `eventually_quiet_le` : how many atoms quiet lasers send astray, at all times of both pulses.
 * `eventually_ladder_close` : **the amplitudes in the two states change by at most the part `30 K X (1 + 2X)` of their size**, long after the collision and for any number of rungs.
+* `eventually_ladder_close_all` : on all rungs together they change by at most the part `(30 K + 20) X (1 + 2X)`.
 * `exists_ladderFlight`, `LadderFlight.unique` : every start has exactly one flight.
 
 ## Hypotheses
@@ -385,9 +386,42 @@ lemma cost_numbers {K X F θ g₁ g₂ x₀ x₁ : ℝ} (K0 : 0 ≤ K) (X0 : 0 �
   have fin := mul_le_mul_of_nonneg_left num (show 0 ≤ 4 * (K * X) * F by positivity)
   linarith
 
+/-- The numbers of the atoms astray. -/
+lemma astray_numbers {X F θ : ℝ} (X0 : 0 ≤ X) (X1 : X ≤ 1) (F0 : 0 ≤ F) (θ0 : 0 ≤ θ) :
+    Real.sqrt 2 * (4 * X * (Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X) * (2 * F) + θ) ≤ 20 * X * (1 + 2 * X) * F + 2 * θ := by
+  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt 2 := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = Real.sqrt (1 + 2 * X ^ 2) := ⟨_, rfl⟩
+  have r0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
+  have r1 : r ≤ 1415 / 1000 := by rw [hr]; exact Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have r2 : r * r = 2 := by rw [hr]; exact Real.mul_self_sqrt (by norm_num)
+  have v1 : v ≤ 1 + X ^ 2 := by rw [hv]; exact Real.sqrt_le_iff.2 ⟨by positivity, by linarith [sq_nonneg (X ^ 2), add_sq 1 (X ^ 2)]⟩
+  have XX : X ^ 2 ≤ X := by rw [sq]; exact mul_le_of_le_one_left X0 X1
+  rw [← hr, ← hv]
+  have a1 := mul_le_mul_of_nonneg_right r1 X0
+  have num : 2 * v + 2 * (r * X) ≤ 5 / 2 * (1 + 2 * X) := by linarith
+  have fin := mul_le_mul_of_nonneg_left num (show 0 ≤ 8 * X * F by positivity)
+  have a2 := mul_le_mul_of_nonneg_right r1 θ0
+  have e : r * (4 * X * (r * v + 2 * X) * (2 * F) + θ) = 8 * X * F * (r * r * v + 2 * (r * X)) + r * θ := by ring
+  rw [e, r2]
+  linarith
+
+omit [DecidableEq ρ₁] [DecidableEq ρ₂] in
+/-- The rungs next to the two states of each atom. -/
+lemma sizeOf₂_sub_extend_le {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] (y : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet S) {C : ℝ}
+    (h₁ : sizeOf₂ (onlyAstray Prod.fst y) ≤ C) (h₂ : sizeOf₂ (onlyAstray Prod.snd y) ≤ C) : sizeOf₂ (y - extend fun i => y (rung₂ i)) ≤ Real.sqrt 2 * C := by
+  have C0 := (sizeOf₂_nonneg _).trans h₁
+  have sq : ∀ x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet S, sizeOf₂ x ^ 2 = ∑ j, ‖x j‖ ^ 2 := fun x => Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, Real.sq_sqrt (by norm_num)]
+  have k1 := pow_le_pow_left₀ (sizeOf₂_nonneg _) h₁ 2
+  have k2 := pow_le_pow_left₀ (sizeOf₂_nonneg _) h₂ 2
+  rw [sq] at k1 k2 ⊢
+  refine (Finset.sum_le_sum (g := fun j => ‖onlyAstray Prod.fst y j‖ ^ 2 + ‖onlyAstray Prod.snd y j‖ ^ 2) fun j _ => ?_).trans (by rw [Finset.sum_add_distrib]; linarith)
+  obtain ⟨a | q, b | q'⟩ := j <;> simp [onlyAstray, extend, astray, rung₂]
+
 /-- **What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states. In the two states of each atom they differ by
-at most the part `30 K X (1 + 2X)` of the amplitudes, in the mean square, long after the collision and for any number of rungs. -/
-theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil) (X0 : 0 ≤ X) (X1 : X ≤ 1) {D : Set (Both Space3 Space3)}
+at most the part `30 K X (1 + 2X)` of the amplitudes, in the mean square, long after the collision and for any number of rungs. On all rungs together they differ by at most the part `(30 K + 20) X (1 + 2X)`. -/
+theorem eventually_ladder_close_all (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil) (X0 : 0 ≤ X) (X1 : X ≤ 1) {D : Set (Both Space3 Space3)}
     (hD : ∀ κ ∈ D, |A₁.detuning κ.fst| ≤ A₁.recoil ∧ |A₂.detuning κ.snd| ≤ A₂.recoil) {φ₁ φ₂ σ ρ₀ ρ' : ℝ} (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
     (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
     (k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ') (k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ')
@@ -395,7 +429,8 @@ theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Ca
     {a b : ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (h : ∀ n, LadderFlight A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (b n))
     {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h' : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n)) (same : ∀ n, a n 0 = extend (a₂ n 0))
     (start : Tendsto (fun n => ‖a₂ n 0 - fun i => mult (fun κ => ph (-(t n * (pairMirror A₁ A₂).energy i κ))) (f i)‖) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ 30 * (K * X) * (1 + 2 * X) * sizeOf₂ f + ε := by
+    ∀ᶠ n in atTop, sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ 30 * (K * X) * (1 + 2 * X) * sizeOf₂ f + ε ∧
+      sizeOf₂ (b n ρ' - extend (b₂ n ρ')) ≤ (30 * K + 20) * X * (1 + 2 * X) * sizeOf₂ f + ε := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans h₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg]
   have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (c₁.mirror_le 0)
@@ -410,8 +445,8 @@ theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Ca
     squeeze_zero (fun n => norm_nonneg _) (fun n => by
       rw [a0]
       exact norm_extend_sub_le (a₂ n 0) f (fun i => by funext κ; rw [quiet_energy])) start
-  obtain ⟨θ, hθ, hθε⟩ : ∃ θ > 0, 4 * K * θ ≤ ε := ⟨ε / (4 * K + 1), by positivity, by
-    rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith⟩
+  obtain ⟨θ, hθ, hθε⟩ : ∃ θ > 0, (4 * K + 2) * θ ≤ ε := ⟨ε / (4 * K + 2), by positivity, by
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]; linarith⟩
   filter_upwards [eventually_quiet_le c₁ c₂ R₁ R₂ X0 hD h₁ h₂ j₁ j₂ k₁ k₂ hf ht ha' hb' b0 start' hθ] with n hn
   have F0 := sizeOf₂_nonneg f
   have i₁ := rungs_injective c₁.inj c₁.ne
@@ -431,10 +466,30 @@ theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Ca
     rw [Pi.sub_apply, Pi.sub_apply, map_sub, (h n).flight, b0]; rfl
   have few : sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ sizeOf₂ (b n ρ' - b' n ρ') := by
     simp only [← two n]; exact sizeOf₂_two_le (b n ρ' - b' n ρ')
-  refine few.trans ?_
   rw [z1, zero_add] at s1
   rw [z2] at s2
-  exact (cost_numbers K0 X0 X1 F0 hθ.le (by linarith) (by linarith) s1 s2).trans (add_le_add_right hθε _)
+  have num := cost_numbers K0 X0 X1 F0 hθ.le (by linarith) (by linarith) s1 s2
+  refine ⟨few.trans (num.trans (add_le_add_right (by linarith) _)), ?_⟩
+  -- the atoms astray
+  have aw := sizeOf₂_sub_extend_le (b' n ρ') (hn.2 ρ' ⟨R0, le_rfl⟩).1 (hn.2 ρ' ⟨R0, le_rfl⟩).2
+  rw [show (fun i => b' n ρ' (rung₂ i)) = b₂ n ρ' from funext (two n)] at aw
+  have e : b n ρ' - extend (b₂ n ρ') = (b n ρ' - b' n ρ') + (b' n ρ' - extend (b₂ n ρ')) := by abel
+  rw [e]
+  refine (sizeOf₂_add_le _ _).trans ((add_le_add num (aw.trans (astray_numbers X0 X1 F0 hθ.le))).trans ?_)
+  linarith
+
+/-- **What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states. In the two states of each atom they differ by
+at most the part `30 K X (1 + 2X)` of the amplitudes, in the mean square, long after the collision and for any number of rungs. -/
+theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil) (X0 : 0 ≤ X) (X1 : X ≤ 1) {D : Set (Both Space3 Space3)}
+    (hD : ∀ κ ∈ D, |A₁.detuning κ.fst| ≤ A₁.recoil ∧ |A₂.detuning κ.snd| ≤ A₂.recoil) {φ₁ φ₂ σ ρ₀ ρ' : ℝ} (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
+    (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
+    (k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ') (k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ')
+    {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    {a b : ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (h : ∀ n, LadderFlight A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (b n))
+    {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h' : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n)) (same : ∀ n, a n 0 = extend (a₂ n 0))
+    (start : Tendsto (fun n => ‖a₂ n 0 - fun i => mult (fun κ => ph (-(t n * (pairMirror A₁ A₂).energy i κ))) (f i)‖) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ 30 * (K * X) * (1 + 2 * X) * sizeOf₂ f + ε :=
+  (eventually_ladder_close_all c₁ c₂ R₁ R₂ X0 X1 hD h₁ h₂ j₁ j₂ k₁ k₂ hf ht h h' same start hε).mono fun _ h => h.1
 
 /-- **Every start has a flight through the pulses on the whole ladders.** -/
 theorem exists_ladderFlight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ)
