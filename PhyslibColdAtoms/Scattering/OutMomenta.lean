@@ -321,9 +321,9 @@ lemma freePacket_outMomenta {χ : Space3 → ℂ} (h' : IsPacket k₁ k₂ χ) (
   exact integral_congr_ae (ae_of_all _ fun K => by ring)
 
 omit hR hD in
-/-- A free packet leaves the core. -/
-lemma tendsto_freePacket_core (hc : c ≠ 0) (a : ℝ) :
-    Tendsto (fun t => ∫ x in {x : Space3 | a < ‖x‖}ᶜ, ‖freePacket φ c t x‖ ^ 2) atTop (𝓝 0) := by
+/-- A free packet is outside the core long before and long after. -/
+lemma tendsto_freePacket_core {T : Filter ℝ} [T.IsCountablyGenerated] (hT : T ≤ cocompact ℝ) (hc : c ≠ 0) (a : ℝ) :
+    Tendsto (fun t => ∫ x in {x : Space3 | a < ‖x‖}ᶜ, ‖freePacket φ c t x‖ ^ 2) T (𝓝 0) := by
   have hb : ({x : Space3 | a < ‖x‖}ᶜ : Set Space3) = Metric.closedBall 0 a := by
     ext x; simp
   have hfin : volume (Metric.closedBall (0 : Space3) a) < ⊤ := measure_closedBall_lt_top
@@ -337,7 +337,7 @@ lemma tendsto_freePacket_core (hc : c ≠ 0) (a : ℝ) :
     rw [mul_comm]; exact (Complex.norm_exp_ofReal_mul_I _).le
   · have h1 := h.tendsto_superpose (c := c) (w := fun K : Space3 => Complex.exp (Complex.I * (inner ℝ K x : ℝ)))
       (by fun_prop : Continuous fun K : Space3 => Complex.exp (Complex.I * (inner ℝ K x : ℝ))).continuousOn hc
-    have h2 := (h1.mono_left atTop_le_cocompact).norm.pow 2
+    have h2 := (h1.mono_left hT).norm.pow 2
     rw [norm_zero, zero_pow two_ne_zero] at h2
     exact h2
 
@@ -394,7 +394,7 @@ theorem packet_out (hc : 0 < c) :
   have a2 : Tendsto (fun t => ∫ x, ‖{x : Space3 | L.core < ‖x‖}ᶜ.indicator (fun x => -freePacket (L.outMomenta φ) c t x) x‖ ^ 2)
       atTop (𝓝 0) := by
     simp only [hS ho.compl, norm_neg]
-    exact tendsto_freePacket_core hθ hc.ne' L.core
+    exact tendsto_freePacket_core hθ atTop_le_cocompact hc.ne' L.core
   have a3 : Tendsto (fun t => ∫ x, ‖{x : Space3 | L.core < ‖x‖}.indicator (fun x => L.packet φ c t x -
       (freePacket φ c t x + L.scatteredPacket φ c t x)) x‖ ^ 2) atTop (𝓝 0) := by
     simp only [hS ho]

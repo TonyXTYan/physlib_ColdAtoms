@@ -71,6 +71,9 @@ import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NodeCount
 import PhyslibColdAtoms.Scattering.OnlyWave
 import PhyslibColdAtoms.Scattering.OutMomenta
+import PhyslibColdAtoms.Scattering.LegendreProjections
+import PhyslibColdAtoms.Scattering.OpticalTheorem
+import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.OutgoingRate
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
