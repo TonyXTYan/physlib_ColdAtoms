@@ -96,7 +96,7 @@ lemma weight_ge_of_common {Λ : Type*} [MeasurableSpace Λ] {ρ : Measure Λ} {u
 /-- The triangle inequality in the mean square. -/
 lemma integral_sq_le_of_le_add {Λ : Type*} [MeasurableSpace Λ] {ρ : Measure Λ} {f u v : Λ → ℝ}
     (hu : AEStronglyMeasurable u ρ) (hv : AEStronglyMeasurable v ρ) (iu : Integrable (fun x => u x ^ 2) ρ)
-    (iv : Integrable (fun x => v x ^ 2) ρ) (hf : ∀ x, |f x| ≤ |u x| + |v x|) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (iv : Integrable (fun x => v x ^ 2) ρ) (hf : ∀ᵐ x ∂ρ, |f x| ≤ |u x| + |v x|) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h1 : ∫ x, u x ^ 2 ∂ρ ≤ a ^ 2) (h2 : ∫ x, v x ^ 2 ∂ρ ≤ b ^ 2) : ∫ x, f x ^ 2 ∂ρ ≤ (a + b) ^ 2 := by
   have mk : ∀ {w : Λ → ℝ}, AEStronglyMeasurable w ρ → Integrable (fun x => w x ^ 2) ρ → MemLp (fun x => ((|w x| : ℝ) : ℂ)) 2 ρ :=
     fun hw iw => (memLp_two_iff_integrable_sq_norm (Complex.continuous_ofReal.comp_aestronglyMeasurable hw.norm)).2
@@ -112,10 +112,10 @@ lemma integral_sq_le_of_le_add {Λ : Type*} [MeasurableSpace Λ] {ρ : Measure �
   have n3 := pow_le_pow_left₀ (norm_nonneg _) ((norm_add_le (mu.toLp _) (mv.toLp _)).trans (add_le_add n1 n2)) 2
   rw [← MemLp.toLp_add, norm_sq_toLp (mu.add mv)] at n3
   refine le_trans (integral_mono_of_nonneg (ae_of_all _ fun x => sq_nonneg _) ((mu.add mv).integrable_norm_pow two_ne_zero)
-    (ae_of_all _ fun x => ?_)) n3
+    (hf.mono fun x hx => ?_)) n3
   dsimp only [Pi.add_apply]
   rw [← Complex.ofReal_add, Complex.norm_real, Real.norm_of_nonneg (by positivity), ← sq_abs (f x)]
-  exact pow_le_pow_left₀ (abs_nonneg _) (hf x) 2
+  exact pow_le_pow_left₀ (abs_nonneg _) hx 2
 
 /-- **The wave of a pair** in the momenta: `φ P K` for the total momentum `P` and the relative momentum `K`. It is
 continuous, square integrable, and bounded for each `P` by a square-integrable function of `P`. -/
@@ -387,7 +387,7 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
       ∀ {Λ : Type} [TopologicalSpace Λ] [FirstCountableTopology Λ] [LocallyCompactSpace Λ] [MeasurableSpace Λ]
       [OpensMeasurableSpace Λ] {ρ : Measure Λ} {φ : Λ → Space3 → ℂ} (_ : IsPairWave ρ φ), ∀ k ∈ Ioo 0 k₀,
       0 < ∫ P, ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖ ^ 2 ∂ρ →
-      (∀ P, ∫ e : Direction, ‖φ P (k • (e : Space3))‖ ∂solidAngle ≤
+      (∀ᵐ P ∂ρ, ∫ e : Direction, ‖φ P (k • (e : Space3))‖ ∂solidAngle ≤
         A * ‖∫ e : Direction, φ P (k • (e : Space3)) ∂solidAngle‖) →
       ∀ n n' : Direction,
         ∫ P, ‖φ P (k • (n : Space3))‖ ^ 2 ∂ρ ≤ (β * (k / (2 * Real.pi) * |L.scatteringLength|)) ^ 2 *
@@ -466,10 +466,10 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
     have n2 : ‖mo.toLp _ - mg.toLp g - mφ.toLp _‖ ≤ |A| * r * ‖mg.toLp g‖ := by
       refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
       filter_upwards [Lp.coeFn_sub (mo.toLp _ - mg.toLp g) (mφ.toLp _), Lp.coeFn_sub (mo.toLp _) (mg.toLp g), mo.coeFn_toLp,
-        mg.coeFn_toLp, mφ.coeFn_toLp] with P a1 a2 a3 a4 a5
+        mg.coeFn_toLp, mφ.coeFn_toLp, hA] with P a1 a2 a3 a4 a5 hP
       rw [a1, Pi.sub_apply, a2, Pi.sub_apply, a3, a4, a5]
       have h1 := LongTail.norm_scatteredMomenta_sub_le' H.core_lt H.tail_le (LongTail.continuous_slice h P) hk0 hr.le hf
-        ((hA P).trans (mul_le_mul_of_nonneg_right (le_abs_self A) (norm_nonneg _))) m
+        (hP.trans (mul_le_mul_of_nonneg_right (le_abs_self A) (norm_nonneg _))) m
       rw [← hg] at h1
       have e : L.outMomenta (φ P) (k • (m : Space3)) - g P - φ P (k • (m : Space3)) =
           L.scatteredMomenta (φ P) (k • (m : Space3)) - g P := by rw [LongTail.outMomenta]; ring
@@ -550,11 +550,11 @@ theorem exists_slow_pair (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 
         _ = _ := by field_simp
     have h5 := integral_sq_le_of_le_add (f := fun P => ω P * ‖L.outMomenta (φ P) (k • (m : Space3))‖)
       (u := fun P => ω P * ‖φ P (k • (m : Space3))‖) (v := fun P => ω P * ((1 + |A| * r) * ‖g P‖))
-      (cω.mul cφ.norm).aestronglyMeasurable (cω.mul (continuous_const.mul cg.norm)).aestronglyMeasurable iu ig (fun P => by
+      (cω.mul cφ.norm).aestronglyMeasurable (cω.mul (continuous_const.mul cg.norm)).aestronglyMeasurable iu ig (hA.mono fun P hP => by
         rw [abs_mul, abs_mul, abs_mul (ω P), abs_norm, abs_norm, ← mul_add, abs_of_nonneg (by positivity : 0 ≤ (1 + |A| * r) * ‖g P‖)]
         refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
         have h1 := LongTail.norm_scatteredMomenta_sub_le' H.core_lt H.tail_le (LongTail.continuous_slice h P) hk0 hr.le hf
-          ((hA P).trans (mul_le_mul_of_nonneg_right (le_abs_self A) (norm_nonneg _))) m
+          (hP.trans (mul_le_mul_of_nonneg_right (le_abs_self A) (norm_nonneg _))) m
         rw [← hg] at h1
         have h2 := norm_add₃_le (a := φ P (k • (m : Space3))) (b := L.scatteredMomenta (φ P) (k • (m : Space3)) - g P) (c := g P)
         rw [add_assoc, sub_add_cancel] at h2
@@ -607,7 +607,7 @@ theorem pair_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength �
             (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, ε, hε0, hε1, hv, -, hk₀, hall⟩ := H.exists_slow_pair h0 ha A hβ hβ1 hδ
   refine ⟨k₀, hk₀, fun {Λ _ _ _ _ _ ρ φ c} h hc k hk hb hA n n' hn hn' => ?_⟩
-  obtain ⟨hw, hV, -, -⟩ := hall h k hk hb hA n n' hn hn'
+  obtain ⟨hw, hV, -, -⟩ := hall h k hk hb (ae_of_all _ hA) n n' hn hn'
   obtain ⟨η₀, hη₀, hη⟩ := LongTail.pair_chsh_small H.core_lt H.tail_le h hc hk.1 hw (half_pos hδ)
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm

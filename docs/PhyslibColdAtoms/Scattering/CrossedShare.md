@@ -201,22 +201,22 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.integral_out_le`
 
 **The number of atoms at any relative momentum `K` after the collision**, summed over the total momentum, where the scattering
-amplitude is at most `A`.
+amplitude is at most `A`. Only the size of the wave counts, so the atoms may start anywhere.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.integral_out_le {s₁ s₂ μ₁ μ₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
   (hμ : μ₁ + μ₂ = 1) (q₁ q₂ : PhyslibColdAtoms.Scattering.Space3) {k : ℝ} (hk : 0 < k)
   {n₀ : ↑PhyslibColdAtoms.Scattering.Direction} (hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀)
-  {L : PhyslibColdAtoms.Scattering.LongTail} {K : PhyslibColdAtoms.Scattering.Space3} {A : ℝ}
-  (hA0 : 0 ≤ A)
+  {L : PhyslibColdAtoms.Scattering.LongTail}
+  {φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (e2 :
+    ∀ (P K : PhyslibColdAtoms.Scattering.Space3),
+      ‖φ P K‖ = PhyslibColdAtoms.Scattering.pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K)
+  {K : PhyslibColdAtoms.Scattering.Space3} {A : ℝ} (hA0 : 0 ≤ A)
   (hA : K ≠ 0 → ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude ‖K‖ (↑e) n‖ ≤ A)
-  (co :
-    Continuous fun P => L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K) :
-  MeasureTheory.Integrable
-      (fun P => ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖ ^ 2)
-      MeasureTheory.volume ∧
-    ∫ (P : PhyslibColdAtoms.Scattering.Space3),
-        ‖L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖ ^ 2 ≤
+  (co : Continuous fun P => L.outMomenta (φ P) K) :
+  MeasureTheory.Integrable (fun P => ‖L.outMomenta (φ P) K‖ ^ 2) MeasureTheory.volume ∧
+    ∫ (P : PhyslibColdAtoms.Scattering.Space3), ‖L.outMomenta (φ P) K‖ ^ 2 ≤
       PhyslibColdAtoms.Scattering.pairNumber s₁ s₂ μ₁ μ₂ *
         (Real.exp (-(PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖K - k • ↑n₀‖ ^ 2)) +
             A / (2 * PhyslibColdAtoms.Scattering.relativeWidthSq s₁ s₂ μ₁ μ₂ * k) *
@@ -232,9 +232,10 @@ Hypotheses:
 - `hμ : μ₁ + μ₂ = 1`
 - `hk : 0 < k`
 - `hq : μ₂ • q₁ - μ₁ • q₂ = k • ↑n₀`
+- `e2 : ∀ (P K : PhyslibColdAtoms.Scattering.Space3), ‖φ P K‖ = PhyslibColdAtoms.Scattering.pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K`
 - `hA0 : 0 ≤ A`
 - `hA : K ≠ 0 → ∀ (e n : ↑PhyslibColdAtoms.Scattering.Direction), ‖L.fullAmplitude ‖K‖ (↑e) n‖ ≤ A`
-- `co : Continuous fun P => L.outMomenta (PhyslibColdAtoms.Scattering.twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K`
+- `co : Continuous fun P => L.outMomenta (φ P) K`
 
 ### `PhyslibColdAtoms.Scattering.integral_window_ge`
 

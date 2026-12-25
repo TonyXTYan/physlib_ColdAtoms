@@ -154,18 +154,16 @@ lemma sphere_exp_le {r : ℝ} (hr : 0 < r) :
     _ = _ := mul_one _
 
 /-- **The number of atoms at any relative momentum `K` after the collision**, summed over the total momentum, where the scattering
-amplitude is at most `A`. -/
-theorem integral_out_le {L : LongTail} {K : Space3} {A : ℝ} (hA0 : 0 ≤ A) (hA : K ≠ 0 → ∀ e n : Direction, ‖L.fullAmplitude ‖K‖ e n‖ ≤ A)
-    (co : Continuous fun P => L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K) :
-    Integrable (fun P => ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖ ^ 2) ∧
-      ∫ P, ‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖ ^ 2 ≤ pairNumber s₁ s₂ μ₁ μ₂ *
+amplitude is at most `A`. Only the size of the wave counts, so the atoms may start anywhere. -/
+theorem integral_out_le {L : LongTail} {φ : Space3 → Space3 → ℂ} (e2 : ∀ P K, ‖φ P K‖ = pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K) {K : Space3} {A : ℝ} (hA0 : 0 ≤ A) (hA : K ≠ 0 → ∀ e n : Direction, ‖L.fullAmplitude ‖K‖ e n‖ ≤ A)
+    (co : Continuous fun P => L.outMomenta (φ P) K) :
+    Integrable (fun P => ‖L.outMomenta (φ P) K‖ ^ 2) ∧
+      ∫ P, ‖L.outMomenta (φ P) K‖ ^ 2 ≤ pairNumber s₁ s₂ μ₁ μ₂ *
         (Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * ‖K - k • (n₀ : Space3)‖ ^ 2)) +
           A / (2 * relativeWidthSq s₁ s₂ μ₁ μ₂ * k) * Real.exp (-(relativeWidthSq s₁ s₂ μ₁ μ₂ * (k - ‖K‖) ^ 2))) ^ 2 := by
   have hπ := Real.pi_pos
   have hN := pairNumber_pos h₁ h₂ hμ
   have hσ := relativeWidthSq_pos h₁ h₂ hμ
-  have e2 : ∀ P K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ = pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K := fun P K => by
-    rw [twoAtoms_eq hμ, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]; rfl
   obtain ⟨c, hc⟩ : ∃ c, c = ‖K‖ / (2 * Real.pi) * A := ⟨_, rfl⟩
   have c0 : 0 ≤ c := by rw [hc]; positivity
   obtain ⟨v, hv⟩ : ∃ v : Space3 → ℝ, v = fun P => c *
@@ -174,14 +172,14 @@ theorem integral_out_le {L : LongTail} {K : Space3} {A : ℝ} (hA0 : 0 ≤ A) (h
     rw [hv]; exact mul_nonneg c0 (integral_nonneg fun _ => (pairAmp_pos _ _ _ _).le)
   have cv : Continuous v := by rw [hv]; exact continuous_const.mul (continuous_sphereSum q₁ q₂ _)
   -- the scattered part
-  have hs : ∀ P, ‖L.scatteredMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖ ≤ v P := fun P => by
+  have hs : ∀ P, ‖L.scatteredMomenta (φ P) K‖ ≤ v P := fun P => by
     rcases eq_or_ne K 0 with h0 | h0
     · rw [h0, LongTail.scatteredMomenta, norm_zero]; simp only [Complex.ofReal_zero, mul_zero, zero_div, zero_mul, norm_zero]
       exact v0 P
     · have hK : 0 < ‖K‖ := norm_pos_iff.2 h0
       obtain ⟨n, hn⟩ : ∃ n : Direction, K = ‖K‖ • (n : Space3) :=
         ⟨⟨‖K‖⁻¹ • K, by simp [norm_smul, hK.ne']⟩, by simp [smul_smul, hK.ne']⟩
-      have e := LongTail.scatteredMomenta_smul (L := L) (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) n hK
+      have e := LongTail.scatteredMomenta_smul (L := L) (φ P) n hK
       rw [← hn] at e
       have e3 : ‖Complex.I * (‖K‖ : ℂ) / (2 * Real.pi)‖ = ‖K‖ / (2 * Real.pi) := by
         rw [norm_div, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, norm_norm]
@@ -196,7 +194,7 @@ theorem integral_out_le {L : LongTail} {K : Space3} {A : ℝ} (hA0 : 0 ≤ A) (h
         (continuous_subtype_val.const_smul ‖K‖))).const_mul A) (ae_of_all _ fun e => ?_)
       rw [norm_mul, e2, mul_comm]
       exact mul_le_mul_of_nonneg_right (hA h0 e n) (pairAmp_pos _ _ _ _).le
-  have hf : ∀ P, |‖L.outMomenta (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) K‖| ≤ |pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K| + |v P| := fun P => by
+  have hf : ∀ P, |‖L.outMomenta (φ P) K‖| ≤ |pairAmp s₁ s₂ μ₁ μ₂ q₁ q₂ P K| + |v P| := fun P => by
     rw [abs_norm, abs_of_nonneg (pairAmp_pos _ _ _ _).le, abs_of_nonneg (v0 P), LongTail.outMomenta]
     refine (norm_add_le _ _).trans (add_le_add (e2 P K).le (hs P))
   have iv : Integrable fun P => v P ^ 2 := by
@@ -229,7 +227,7 @@ theorem integral_out_le {L : LongTail} {K : Space3} {A : ℝ} (hA0 : 0 ≤ A) (h
       · have h4 := mul_le_mul_of_nonneg_left (sphere_exp_le h₁ h₂ hμ q₁ q₂ hk hq h0) (by positivity : 0 ≤ A / (2 * Real.pi))
         refine le_trans (le_of_eq (by ring)) (h4.trans (le_of_eq ?_))
         rw [hE']; field_simp
-    have h5 := integral_sq_le_of_le_add cp.aestronglyMeasurable cv.aestronglyMeasurable iu iv hf (by positivity) (by positivity) b1 b2
+    have h5 := integral_sq_le_of_le_add cp.aestronglyMeasurable cv.aestronglyMeasurable iu iv (ae_of_all _ hf) (by positivity) (by positivity) b1 b2
     refine h5.trans (le_of_eq ?_)
     rw [← mul_add, mul_pow, Real.sq_sqrt hN.le, hE, hE']
 

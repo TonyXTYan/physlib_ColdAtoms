@@ -91,7 +91,7 @@ The triangle inequality in the mean square.
 theorem PhyslibColdAtoms.Scattering.integral_sq_le_of_le_add.{u_1} {Λ : Type u_1} [MeasurableSpace Λ]
   {ρ : MeasureTheory.Measure Λ} {f u v : Λ → ℝ} (hu : MeasureTheory.AEStronglyMeasurable u ρ)
   (hv : MeasureTheory.AEStronglyMeasurable v ρ) (iu : MeasureTheory.Integrable (fun x => u x ^ 2) ρ)
-  (iv : MeasureTheory.Integrable (fun x => v x ^ 2) ρ) (hf : ∀ (x : Λ), |f x| ≤ |u x| + |v x|)
+  (iv : MeasureTheory.Integrable (fun x => v x ^ 2) ρ) (hf : ∀ᵐ (x : Λ) ∂ρ, |f x| ≤ |u x| + |v x|)
   {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h1 : ∫ (x : Λ), u x ^ 2 ∂ρ ≤ a ^ 2)
   (h2 : ∫ (x : Λ), v x ^ 2 ∂ρ ≤ b ^ 2) : ∫ (x : Λ), f x ^ 2 ∂ρ ≤ (a + b) ^ 2
 ```
@@ -102,7 +102,7 @@ Hypotheses:
 - `hv : MeasureTheory.AEStronglyMeasurable v ρ`
 - `iu : MeasureTheory.Integrable (fun x => u x ^ 2) ρ`
 - `iv : MeasureTheory.Integrable (fun x => v x ^ 2) ρ`
-- `hf : ∀ (x : Λ), |f x| ≤ |u x| + |v x|`
+- `hf : ∀ᵐ (x : Λ) ∂ρ, |f x| ≤ |u x| + |v x|`
 - `ha : 0 ≤ a`
 - `hb : 0 ≤ b`
 - `h1 : ∫ (x : Λ), u x ^ 2 ∂ρ ≤ a ^ 2`
@@ -329,7 +329,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow_pair {L : PhyslibColdAto
                           ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
                                 φ P (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
                             2 ∂ρ →
-                      (∀ (P : Λ),
+                      (∀ᵐ (P : Λ) ∂ρ,
                           ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
                               ‖φ P (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle ≤
                             A *

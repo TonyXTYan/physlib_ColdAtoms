@@ -23,7 +23,7 @@ the ground states of two traps with the same frequency.
 
 ## Hypotheses
 
-Both Gaussians are centred on the collision in space, at the time zero of the free flight.
+Both Gaussians are centred on the collision in space, at the time zero of the free flight. `MissedCollision` allows any two places.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -194,8 +194,9 @@ lemma norm_twoAtoms_le (P K : Space3) : ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q
   refine le_of_eq ?_
   congr 1; ring
 
-/-- **Two Gaussian atoms are a pair wave** in the sense of `IsPairWave`. -/
-theorem isPairWave_twoAtoms : IsPairWave (volume : Measure Space3) (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂) := by
+/-- A continuous wave below two Gaussian atoms is a pair wave, whatever its phase. -/
+theorem isPairWave_of_le {φ : Space3 → Space3 → ℂ} (cφ : Continuous fun y : Space3 × Space3 => φ y.1 y.2)
+    (hφ : ∀ P K, ‖φ P K‖ ≤ ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖) : IsPairWave (volume : Measure Space3) φ := by
   obtain ⟨S, hS⟩ : ∃ S, S = s₁ ^ 2 + s₂ ^ 2 := ⟨_, rfl⟩
   obtain ⟨r, hr⟩ : ∃ r, r = s₁ ^ 2 * s₂ ^ 2 / (s₁ ^ 2 + s₂ ^ 2) := ⟨_, rfl⟩
   have hS0 : 0 < S := by rw [hS]; positivity
@@ -203,24 +204,20 @@ theorem isPairWave_twoAtoms : IsPairWave (volume : Measure Space3) (twoAtoms s�
   obtain ⟨m, hm⟩ : ∃ m : Space3 → Space3, m = fun P => (μ₂ • q₁ - μ₁ • q₂) +
     ((s₂ ^ 2 * μ₂ - s₁ ^ 2 * μ₁) / (s₁ ^ 2 + s₂ ^ 2)) • (P - (q₁ + q₂)) := ⟨_, rfl⟩
   have cm : Continuous m := by rw [hm]; fun_prop
-  have cφ : Continuous fun y : Space3 × Space3 => twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ y.1 y.2 := by
-    unfold twoAtoms gaussianPacket; fun_prop
-  have cs : ∀ P, Continuous (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) := fun P => by
-    change Continuous fun K => twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K
-    unfold twoAtoms gaussianPacket; fun_prop
-  have hb : ∀ P K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ ≤ Real.exp (-(r * ‖P - (q₁ + q₂)‖ ^ 2)) * Real.exp (-(S * ‖K - m P‖ ^ 2)) :=
+  have cs : ∀ P, Continuous (φ P) := fun P => cφ.comp (Continuous.prodMk_right P)
+  have hb : ∀ P K, ‖φ P K‖ ≤ Real.exp (-(r * ‖P - (q₁ + q₂)‖ ^ 2)) * Real.exp (-(S * ‖K - m P‖ ^ 2)) :=
     fun P K => by
-      have h1 := norm_twoAtoms_le h₁ h₂ hμ q₁ q₂ P K
+      have h1 := (hφ P K).trans (norm_twoAtoms_le h₁ h₂ hμ q₁ q₂ P K)
       have h2 : K - (μ₂ • q₁ - μ₁ • q₂) - ((s₂ ^ 2 * μ₂ - s₁ ^ 2 * μ₁) / (s₁ ^ 2 + s₂ ^ 2)) • (P - (q₁ + q₂)) = K - m P := by
         rw [hm, sub_sub]
       rw [h2, ← hr, ← hS] at h1
       exact h1
-  have sqb : ∀ P K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ ^ 2 ≤
+  have sqb : ∀ P K, ‖φ P K‖ ^ 2 ≤
       Real.exp (-(2 * r * ‖P - (q₁ + q₂)‖ ^ 2)) * Real.exp (-(2 * S * ‖K - m P‖ ^ 2)) := fun P K => by
     refine (pow_le_pow_left₀ (norm_nonneg _) (hb P K) 2).trans (le_of_eq ?_)
     rw [mul_pow, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
     congr 2 <;> push_cast <;> ring
-  have mL : ∀ P, MemLp (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P) 2 volume := fun P =>
+  have mL : ∀ P, MemLp (φ P) 2 volume := fun P =>
     (memLp_two_iff_integrable_sq_norm (cs P).aestronglyMeasurable).2
       (((integrable_exp_sq (by positivity : 0 < 2 * S) (m P)).const_mul _).mono' ((cs P).norm.pow 2).aestronglyMeasurable
         (ae_of_all _ fun K => by rw [Real.norm_of_nonneg (by positivity)]; exact sqb P K))
@@ -228,7 +225,7 @@ theorem isPairWave_twoAtoms : IsPairWave (volume : Measure Space3) (twoAtoms s�
     (Real.exp_le_one_iff.2 (by have : 0 ≤ 2 * r * ‖P - (q₁ + q₂)‖ ^ 2 := by positivity
                                linarith)))) mL
   refine ⟨cφ, mL, cL, ?_, fun P => Real.exp (-(r * ‖P - (q₁ + q₂)‖ ^ 2)), ?_, fun P K => ?_⟩
-  · have e : ∀ P, ∫ K, ‖twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂ P K‖ ^ 2 = ‖(mL P).toLp _‖ ^ 2 := fun P => (norm_toLp_sq (mL P)).symm
+  · have e : ∀ P, ∫ K, ‖φ P K‖ ^ 2 = ‖(mL P).toLp _‖ ^ 2 := fun P => (norm_toLp_sq (mL P)).symm
     simp only [e]
     refine ((integrable_exp_sq (by positivity : 0 < 2 * r) (q₁ + q₂)).mul_const (∫ K : Space3, Real.exp (-(2 * S * ‖K‖ ^ 2)))).mono'
       (cL.norm.pow 2).aestronglyMeasurable (ae_of_all _ fun P => ?_)
@@ -242,6 +239,10 @@ theorem isPairWave_twoAtoms : IsPairWave (volume : Measure Space3) (twoAtoms s�
   · refine (hb P K).trans (mul_le_of_le_one_right (Real.exp_nonneg _) (Real.exp_le_one_iff.2 ?_))
     have : 0 ≤ S * ‖K - m P‖ ^ 2 := by positivity
     linarith
+
+/-- **Two Gaussian atoms are a pair wave** in the sense of `IsPairWave`. -/
+theorem isPairWave_twoAtoms : IsPairWave (volume : Measure Space3) (twoAtoms s₁ s₂ μ₁ μ₂ q₁ q₂) :=
+  isPairWave_of_le h₁ h₂ hμ q₁ q₂ (by unfold twoAtoms gaussianPacket; fun_prop) fun _ _ => le_rfl
 
 end Wave
 
