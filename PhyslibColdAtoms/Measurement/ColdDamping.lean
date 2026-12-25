@@ -89,7 +89,7 @@ theorem hasDerivAt_arctan (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hω : 0 < ω) :
       ((ω ^ 2 - ω₀ ^ 2) ^ 2 + 4 * Γ ^ 2 * ω ^ 2) / (4 * Γ ^ 2 * ω ^ 2) := by
     field_simp
     ring
-  have h4 : ((id : ℝ → ℝ) - fun y => ω₀ ^ 2 * y⁻¹) ω = ω - ω₀ ^ 2 * ω⁻¹ := rfl
+  have h4 : ((id : ℝ → ℝ) - (fun y : ℝ => ω₀ ^ 2 * y⁻¹) : ℝ → ℝ) ω = ω - ω₀ ^ 2 * ω⁻¹ := rfl
   rw [h4, h3, response]
   field_simp
 
