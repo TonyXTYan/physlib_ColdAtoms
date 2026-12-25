@@ -20,6 +20,7 @@ continuous function without a mean curvature is a straight line.
 
 * `IsTest` : the functions `τ`.
 * `exists_eq_line` : no mean curvature means a straight line.
+* `exists_slope_of_average` : a mean curvature `g` is the curvature.
 * `exists_radialSolution` : `a` solves the radial equation.
 -/
 
@@ -204,15 +205,14 @@ lemma exists_eq_line (hh : ContinuousOn h (Ioi c))
       rw [h3]; ring
   exact ⟨A, -κ, fun r hr => by have := hA r hr; linarith⟩
 
-/-- **A continuous function that solves the radial equation on average solves it.** -/
-theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
-    (hW : LocallyIntegrableOn W (Ioi c))
-    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * (deriv (deriv τ) x - W x * τ x) = 0) :
-    ∃ a', RadialSolution W c a a' := by
-  obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ, g = fun x => W x * a x := ⟨_, rfl⟩
-  have hgi : LocallyIntegrableOn g (Ioi c) := by
-    rw [hg]
-    exact hW.mul_continuousOn ha isOpen_Ioi.isLocallyClosed
+/-- **A continuous function with the mean curvature `g` has a slope whose changes are the integrals of
+`g`.** -/
+theorem exists_slope_of_average (ha : ContinuousOn a (Ioi c)) (hgi : LocallyIntegrableOn g (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * deriv (deriv τ) x = ∫ x, g x * τ x) :
+    ∃ a' : ℝ → ℝ, (∀ r, c < r → HasDerivAt a (a' r) r) ∧
+      (∀ x, c < x → ∀ y, c < y → AbsolutelyContinuousOnInterval a' x y) ∧
+      (∀ᵐ r, c < r → HasDerivAt a' (g r) r) ∧
+      ∀ x, c < x → ∀ y, c < y → a' y - a' x = ∫ t in x..y, g t := by
   have hii : ∀ x, c < x → ∀ y, c < y → IntervalIntegrable g volume x y := fun x hx y hy =>
     (hgi.integrableOn_compact_subset (t := uIcc x y)
       (fun z hz => (lt_min hx hy).trans_le hz.1) isCompact_uIcc).intervalIntegrable
@@ -309,15 +309,11 @@ theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
           rw [(hx (hsub x (uIoc_subset_uIcc hxm))).deriv])
       rw [e2]; ring
     have h1 := h0 τ hτ
-    have e3 : ∀ x, a x * (deriv (deriv τ) x - W x * τ x) = a x * deriv (deriv τ) x - g x * τ x :=
-      fun x => by rw [hg]; ring
     have hai := ha.locallyIntegrableOn (μ := volume) measurableSet_Ioi
     have hQi := hQc.locallyIntegrableOn (μ := volume) measurableSet_Ioi
-    simp only [e3] at h1
-    rw [integral_sub (hτ.derivative.derivative.integrable_mul hai) (hτ.integrable_mul hgi)] at h1
     simp only [sub_mul]
-    rw [integral_sub (hτ.derivative.derivative.integrable_mul hai) (hτ.derivative.derivative.integrable_mul hQi), i1, h1]
-  refine ⟨fun x => P x + B, ?_, ?_, ?_⟩
+    rw [integral_sub (hτ.derivative.derivative.integrable_mul hai) (hτ.derivative.derivative.integrable_mul hQi), i1, h1, sub_self]
+  refine ⟨fun x => P x + B, ?_, ?_, ?_, ?_⟩
   · intro r hr
     have h1 : HasDerivAt (fun x => Q x + (A + B * x)) (P r + B) r := by
       have h2 := (hQd r hr).add (((hasDerivAt_id' r).const_mul B).const_add A)
@@ -330,7 +326,26 @@ theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
   · exact fun x hx y hy => (hPac x hx y hy).add
       (absolutelyContinuous_of_hasDerivAt (fun z _ => hasDerivAt_const z B) continuousOn_const)
   · filter_upwards [hPd] with r hr hcr
-    have h1 := (hr hcr).add_const B
-    rwa [hg] at h1
+    exact (hr hcr).add_const B
+  · intro x hx y hy
+    rw [hP, ← intervalIntegral.integral_interval_sub_left (hii _ hb y hy) (hii _ hb x hx)]
+    ring
+
+/-- **A continuous function that solves the radial equation on average solves it.** -/
+theorem exists_radialSolution {W : ℝ → ℝ} (ha : ContinuousOn a (Ioi c))
+    (hW : LocallyIntegrableOn W (Ioi c))
+    (h0 : ∀ τ, IsTest c τ → ∫ x, a x * (deriv (deriv τ) x - W x * τ x) = 0) :
+    ∃ a', RadialSolution W c a a' := by
+  have hgi : LocallyIntegrableOn (fun x => W x * a x) (Ioi c) :=
+    hW.mul_continuousOn ha isOpen_Ioi.isLocallyClosed
+  obtain ⟨a', h1, h2, h3, -⟩ := exists_slope_of_average ha hgi fun τ hτ => by
+    have h1 := h0 τ hτ
+    have e3 : ∀ x, a x * (deriv (deriv τ) x - W x * τ x) = a x * deriv (deriv τ) x - W x * a x * τ x :=
+      fun x => by ring
+    simp only [e3] at h1
+    rw [integral_sub (hτ.derivative.derivative.integrable_mul
+      (ha.locallyIntegrableOn (μ := volume) measurableSet_Ioi)) (hτ.integrable_mul hgi)] at h1
+    exact sub_eq_zero.1 h1
+  exact ⟨a', h1, h2, h3⟩
 
 end PhyslibColdAtoms.Scattering

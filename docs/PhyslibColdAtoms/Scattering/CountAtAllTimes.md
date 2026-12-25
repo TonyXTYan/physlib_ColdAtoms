@@ -20,8 +20,8 @@ over the directions (`LegendreProjections`), and each of them keeps its atoms (`
 ## Hypotheses
 
 Those of `PacketParts`: packets of the exact scattering waves, with continuous amplitudes and momenta in a
-bounded range away from zero. The last two results compare such packets with each other. A solution of the
-equation of motion that is not known to be such a packet is not covered.
+bounded range away from zero. The last two results compare such packets with each other;
+`OnlySolution` compares any two solutions of the equation of motion.
 
 ## A. Partial waves over all directions
 

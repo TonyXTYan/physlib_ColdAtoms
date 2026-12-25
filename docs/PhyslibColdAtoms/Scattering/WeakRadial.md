@@ -13,6 +13,7 @@ continuous function without a mean curvature is a straight line.
 
 * `IsTest` : the functions `τ`.
 * `exists_eq_line` : no mean curvature means a straight line.
+* `exists_slope_of_average` : a mean curvature `g` is the curvature.
 * `exists_radialSolution` : `a` solves the radial equation.
 
 ### `PhyslibColdAtoms.Scattering.IsTest`
@@ -200,6 +201,32 @@ Hypotheses:
 
 - `hh : ContinuousOn h (Set.Ioi c)`
 - `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), h x * deriv (deriv τ) x = 0`
+
+### `PhyslibColdAtoms.Scattering.exists_slope_of_average`
+
+**A continuous function with the mean curvature `g` has a slope whose changes are the integrals of
+`g`.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_slope_of_average {c : ℝ} {g a : ℝ → ℝ}
+  (ha : ContinuousOn a (Set.Ioi c))
+  (hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume)
+  (h0 :
+    ∀ (τ : ℝ → ℝ),
+      PhyslibColdAtoms.Scattering.IsTest c τ →
+        ∫ (x : ℝ), a x * deriv (deriv τ) x = ∫ (x : ℝ), g x * τ x) :
+  ∃ a',
+    (∀ (r : ℝ), c < r → HasDerivAt a (a' r) r) ∧
+      (∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → AbsolutelyContinuousOnInterval a' x y) ∧
+        (∀ᵐ (r : ℝ), c < r → HasDerivAt a' (g r) r) ∧
+          ∀ (x : ℝ), c < x → ∀ (y : ℝ), c < y → a' y - a' x = ∫ (t : ℝ) in x..y, g t
+```
+
+Hypotheses:
+
+- `ha : ContinuousOn a (Set.Ioi c)`
+- `hgi : MeasureTheory.LocallyIntegrableOn g (Set.Ioi c) MeasureTheory.volume`
+- `h0 : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest c τ → ∫ (x : ℝ), a x * deriv (deriv τ) x = ∫ (x : ℝ), g x * τ x`
 
 ### `PhyslibColdAtoms.Scattering.exists_radialSolution`
 
