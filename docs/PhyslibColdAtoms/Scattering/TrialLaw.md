@@ -224,8 +224,8 @@ Counts that are close in all have a close correlation.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.corr_near {N N' : Fin 2 → Fin 2 → ℝ} {T r : ℝ} (hT : 0 < T)
-  (h : T ≤ N 0 0 + N 0 1 + N 1 0 + N 1 1) (n0 : ∀ (i j : Fin 2), 0 ≤ N' i j) {x : ℝ}
-  (hx : ∀ (i j : Fin 2), |N' i j - N i j| ≤ x) (hr : 4 * x ≤ r * T) :
+  (h : T ≤ N 0 0 + N 0 1 + N 1 0 + N 1 1) (n0 : ∀ (i j : Fin 2), 0 ≤ N' i j)
+  (hr : |N' 0 0 - N 0 0| + |N' 0 1 - N 0 1| + |N' 1 0 - N 1 0| + |N' 1 1 - N 1 1| ≤ r * T) :
   |PhyslibQuantumMechanics.Bell.corr N' / (N' 0 0 + N' 0 1 + N' 1 0 + N' 1 1) -
         PhyslibQuantumMechanics.Bell.corr N / (N 0 0 + N 0 1 + N 1 0 + N 1 1)| ≤
     2 * r
@@ -236,13 +236,12 @@ Hypotheses:
 - `hT : 0 < T`
 - `h : T ≤ N 0 0 + N 0 1 + N 1 0 + N 1 1`
 - `n0 : ∀ (i j : Fin 2), 0 ≤ N' i j`
-- `hx : ∀ (i j : Fin 2), |N' i j - N i j| ≤ x`
-- `hr : 4 * x ≤ r * T`
+- `hr : |N' 0 0 - N 0 0| + |N' 0 1 - N 0 1| + |N' 1 0 - N 1 0| + |N' 1 1 - N 1 1| ≤ r * T`
 
 ### `PhyslibColdAtoms.Scattering.countCorr_trial_near`
 
-**What the accidental coincidences and small errors of the counts change in a correlation.** `P` are the counts that the correlation is compared with, `q/Z` is the mean chance of a true coincidence, and at most `g` pairs of other pairs
-come for each pair.
+**What the accidental coincidences and small errors of the counts change in a correlation.** `P` are the counts that the correlation is compared with, `q/Z` is the mean chance of a true coincidence, at most `g` pairs of other pairs
+come for each pair, and two atoms of different pairs are counted with at most the chance `α`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.countCorr_trial_near.{u_1, u_2, u_3} {X : Type u_1} {Y : Type u_2}
@@ -260,7 +259,9 @@ theorem PhyslibColdAtoms.Scattering.countCorr_trial_near.{u_1, u_2, u_3} {X : Ty
   {Z : ℝ} (Z0 : 0 < Z) (q0 : ∀ (i j : Fin 2), 0 ≤ q i j)
   (hq : ∀ (i j : Fin 2), ∫⁻ (ω : Ω), (μ ω) (O i j) ∂ν = ENNReal.ofReal (q i j / Z)) {T r x : ℝ}
   (hT : 0 < T) (h : T ≤ P 0 0 + P 0 1 + P 1 0 + P 1 1) (hx : ∀ (i j : Fin 2), |q i j - P i j| ≤ x)
-  (hr : 4 * (x + g * Z) ≤ r * T) :
+  {α : ℝ} (α0 : 0 ≤ α)
+  (acc : ∀ (ω : Ω), ∑ i, ∑ j, ((μ ω).fst.prod (μ ω).snd) (O i j) ≤ ENNReal.ofReal α)
+  (hr : 4 * x + g * Z * α ≤ r * T) :
   |(PhyslibColdAtoms.Scattering.countCorr fun i j =>
           PhyslibColdAtoms.Scattering.trialCount ν ρ e₁ e₂ μ (O i j)) -
         PhyslibQuantumMechanics.Bell.corr P / (P 0 0 + P 0 1 + P 1 0 + P 1 1)| ≤
@@ -287,4 +288,6 @@ Hypotheses:
 - `hT : 0 < T`
 - `h : T ≤ P 0 0 + P 0 1 + P 1 0 + P 1 1`
 - `hx : ∀ (i j : Fin 2), |q i j - P i j| ≤ x`
-- `hr : 4 * (x + g * Z) ≤ r * T`
+- `α0 : 0 ≤ α`
+- `acc : ∀ (ω : Ω), ∑ i, ∑ j, ((μ ω).fst.prod (μ ω).snd) (O i j) ≤ ENNReal.ofReal α`
+- `hr : 4 * x + g * Z * α ≤ r * T`

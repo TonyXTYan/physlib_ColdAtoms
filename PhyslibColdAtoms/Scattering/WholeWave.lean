@@ -18,7 +18,7 @@ that after long flights they add nothing to the counts of the selected momenta, 
 * `UniformBeams` : the four beams are uniformly continuous. `BeamProfile.uniformContinuous_gaussian` : Gaussian beams are.
 * `eventually_rest_out` : **atoms that start outside a compact set of offsets give no counts in it**, up to any small number.
 * `eventually_counts_near` : the counts of the whole pair and of its selected part come as close as we like.
-* `eventually_counts_ge` : at least half of the selected part is counted.
+* `eventually_counts_ge` : at least nine tenths of the selected part are counted.
 
 ## Hypotheses
 
@@ -67,11 +67,10 @@ lemma uniform_profile {g : Space3 → ℝ} (h : UniformContinuous g) (c : ℝ) :
   Complex.ofRealCLM.uniformContinuous.comp (h.comp (uniformContinuous_const_smul c))
 
 /-- A smooth window during two pulses and the free flight between them. -/
-lemma window_two_le {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] (h : SchwartzMap S ℂ) {E : ι → S → ℝ} (mE : ∀ j, Measurable (E j))
+lemma window_two_le {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] {h : S → ℂ} (th : Tame h) {E : ι → S → ℝ} (mE : ∀ j, Measurable (E j))
     {x y x' y' : ι → Packet S} {ε : ℝ} (e0 : 0 ≤ ε) (k1 : sizeOf₂ (fun i => mult h (y i)) ≤ sizeOf₂ (fun i => mult h (x i)) + ε / 2 * sizeOf₂ x)
     (k2 : sizeOf₂ (fun i => mult h (y' i)) ≤ sizeOf₂ (fun i => mult h (x' i)) + ε / 2 * sizeOf₂ x') (s : sizeOf₂ y ≤ sizeOf₂ x) (free : ∀ j, x' j = mult (fun κ => ph (E j κ)) (y j)) :
     sizeOf₂ (fun i => mult h (y' i)) ≤ sizeOf₂ (fun i => mult h (x i)) + ε * sizeOf₂ x := by
-  have th := tame_schwartz h
   have f1 : sizeOf₂ (fun i => mult h (x' i)) = sizeOf₂ fun i => mult h (y i) := by
     refine Eq.trans ?_ (sizeOf₂_phase mE fun i => mult h (y i))
     congr 1; funext i
@@ -90,10 +89,10 @@ lemma split_profile_uniform (u : UniformBeams A₁ A₂) (φ₁ φ₂ : ℝ) (ϑ
   uniform_pair_profile (fun _ _ => uniform_profile u.split₁ _) fun _ _ => uniform_profile u.split₂ _
 
 /-- A family of lasers with the same beams and the same bounds. -/
-lemma eventually_window_family {S ι α : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] (h : SchwartzMap S ℂ) {F : α → Lasers ι S} (w₀ : α)
+lemma eventually_window_family {S ι α : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] {h : S → ℂ} (wh : Window h) {F : α → Lasers ι S} (w₀ : α)
     (e : ∀ w, (F w).profile = (F w₀).profile) (uG : ∀ i j, UniformContinuous ((F w₀).profile i j)) {M B : ℝ} (M0 : 0 ≤ M) (reg : ∀ w, (F w).Regular M B) (H : ∀ w, (F w).Hermitian) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ T in atTop, ∀ w a, (F w).Moves T s₀ s₁ a → sizeOf₂ (fun i => mult h (a s₁ i)) ≤ sizeOf₂ (fun i => mult h (a s₀ i)) + ε * sizeOf₂ (a s₀) := by
-  filter_upwards [Lasers.Moves.window_le h uG M0 (reg w₀).profile_le hs hε] with T k w a ha
+  filter_upwards [Lasers.Moves.window_le wh uG M0 (reg w₀).profile_le hs hε] with T k w a ha
   exact k (F w) (e w) (reg w) (H w) a ha
 
 omit [Fintype ρ₁] [Fintype ρ₂] in
@@ -102,38 +101,37 @@ lemma pair_profile_congr {L₁ L₁' : Lasers (Fin 2 ⊕ ρ₁) Space3} {L₂ L�
   funext i j v; simp only [pairLasers, h₁, h₂]
 
 /-- The mirror pulses, for all wanders at once. -/
-lemma eventually_window_mirror (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (h : SchwartzMap (Both Space3 Space3) ℂ) {ε : ℝ} (hε : 0 < ε) :
+lemma eventually_window_mirror (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) {h : Both Space3 Space3 → ℂ} (wh : Window h) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ T in atTop, ∀ (W : Wander) (a : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)), (pairLasers (A₁.mirrorSwept r₁ W.mirror₁) (A₂.mirrorSwept r₂ W.mirror₂)).Moves T 0 σ a →
       sizeOf₂ (fun i => mult h (a σ i)) ≤ sizeOf₂ (fun i => mult h (a 0 i)) + ε * sizeOf₂ (a 0) := by
   obtain ⟨M, M0, reg⟩ := sweeps_regular_all c₁ c₂ 0 0
-  exact eventually_window_family h (F := fun W : Wander => pairLasers (A₁.mirrorSwept r₁ W.mirror₁) (A₂.mirrorSwept r₂ W.mirror₂)) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
+  exact eventually_window_family wh (F := fun W : Wander => pairLasers (A₁.mirrorSwept r₁ W.mirror₁) (A₂.mirrorSwept r₂ W.mirror₂)) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
     (fun _ => pair_profile_congr rfl rfl) (mirror_profile_uniform u _ _) M0 (fun W => (reg W).1.1) (fun _ => pairLasers_hermitian swept_hermitian swept_hermitian) T0 hε
 
 /-- The splitting pulses, for all wanders at once. -/
-lemma eventually_window_split (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (R0 : ρ₀ ≤ ρ') (h : SchwartzMap (Both Space3 Space3) ℂ) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+lemma eventually_window_split (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (R0 : ρ₀ ≤ ρ') {h : Both Space3 Space3 → ℂ} (wh : Window h) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ T in atTop, ∀ (W : Wander) (b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)), (pairLasers (A₁.splitSwept r₁ φ₁ W.split₁) (A₂.splitSwept r₂ φ₂ W.split₂)).Moves T ρ₀ ρ' b →
       sizeOf₂ (fun i => mult h (b ρ' i)) ≤ sizeOf₂ (fun i => mult h (b ρ₀ i)) + ε * sizeOf₂ (b ρ₀) := by
   obtain ⟨M, M0, reg⟩ := sweeps_regular_all c₁ c₂ φ₁ φ₂
-  exact eventually_window_family h (F := fun W : Wander => pairLasers (A₁.splitSwept r₁ φ₁ W.split₁) (A₂.splitSwept r₂ φ₂ W.split₂)) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
+  exact eventually_window_family wh (F := fun W : Wander => pairLasers (A₁.splitSwept r₁ φ₁ W.split₁) (A₂.splitSwept r₂ φ₂ W.split₂)) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
     (fun _ => pair_profile_congr rfl rfl) (split_profile_uniform u φ₁ φ₂ _ _) M0 (fun W => (reg W).1.2) (fun _ => pairLasers_hermitian swept_hermitian swept_hermitian) R0 hε
 
 /-- A smooth window during a whole flight: the atoms in it don't become more, up to any small part of the whole. -/
-lemma eventually_window_flight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') (h : SchwartzMap (Both Space3 Space3) ℂ) {t : ℕ → ℝ}
+lemma eventually_window_flight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {h : Both Space3 Space3 → ℂ} (wh : Window h) {t : ℕ → ℝ}
     (ht : Tendsto t atTop atTop) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
       sizeOf₂ (fun i => mult h (b ρ' i)) ≤ sizeOf₂ (fun i => mult h (a 0 i)) + ε * sizeOf₂ (a 0) := by
-  have w1 := ht.eventually (eventually_window_mirror c₁ c₂ u T0 h (half_pos hε))
-  have w2 := (ht.const_mul_atTop two_pos).eventually (eventually_window_split c₁ c₂ u R0 h φ₁ φ₂ (half_pos hε))
+  have w1 := ht.eventually (eventually_window_mirror c₁ c₂ u T0 wh (half_pos hε))
+  have w2 := (ht.const_mul_atTop two_pos).eventually (eventually_window_split c₁ c₂ u R0 wh φ₁ φ₂ (half_pos hε))
   obtain ⟨M, M0, reg⟩ := sweeps_regular_all c₁ c₂ φ₁ φ₂
   filter_upwards [w1, w2] with n k1 k2 W a b fly
   obtain ⟨⟨Q1, Q2⟩, Q3, -⟩ := reg W
-  exact window_two_le h (fun j => ((Q3.energy j).measurable.const_mul (t n)).neg) hε.le (k1 W a fly.mirror) (k2 W b fly.split)
+  exact window_two_le wh.tame (fun j => ((Q3.energy j).measurable.const_mul (t n)).neg) hε.le (k1 W a fly.mirror) (k2 W b fly.split)
     (fly.mirror.sizeOf₂_le Q1 (pairLasers_hermitian swept_hermitian swept_hermitian) ⟨T0, le_rfl⟩) fly.flight
 
 /-- A start that is mostly the packets `R`, up to phases, in a smooth window that leaves little of `R`. -/
-lemma start_window_le {ι : Type*} [Fintype ι] {h : SchwartzMap (Both Space3 Space3) ℂ} (h2 : ∀ κ, ‖h κ‖ ≤ 1) {x R : ι → Packet (Both Space3 Space3)} {θ : ι → Both Space3 Space3 → ℝ} (mθ : ∀ j, Measurable (θ j)) {d e : ℝ}
+lemma start_window_le {ι : Type*} [Fintype ι] {h : Both Space3 Space3 → ℂ} (th : Tame h) (h2 : ∀ κ, ‖h κ‖ ≤ 1) {x R : ι → Packet (Both Space3 Space3)} {θ : ι → Both Space3 Space3 → ℝ} (mθ : ∀ j, Measurable (θ j)) {d e : ℝ}
     (hd : sizeOf₂ (x - fun j => mult (fun κ => ph (θ j κ)) (R j)) ≤ d) (he : sizeOf₂ (fun j => mult h (R j)) ≤ e) : sizeOf₂ x ≤ d + sizeOf₂ R ∧ sizeOf₂ (fun i => mult h (x i)) ≤ d + e := by
-  have th := tame_schwartz h
   obtain ⟨g, hg⟩ : ∃ g, g = fun j => mult (fun κ => ph (θ j κ)) (R j) := ⟨_, rfl⟩
   obtain ⟨y, hy⟩ : ∃ y, y = x - g := ⟨_, rfl⟩
   have er : x = y + g := by rw [hy, sub_add_cancel]
@@ -151,9 +149,8 @@ lemma start_window_le {ι : Type*} [Fintype ι] {h : SchwartzMap (Both Space3 Sp
   exact (sizeOf₂_add_le _ _).trans (add_le_add (hd1.trans hd) (hg1.le.trans he))
 
 /-- The counts in a set on which the window is 1. -/
-lemma sum_countIn_le_window {ι : Type*} [Fintype ι] {h : SchwartzMap (Both Space3 Space3) ℂ} (h2 : ∀ κ, ‖h κ‖ ≤ 1) (mD : MeasurableSet D) (h1 : ∀ κ ∈ D, h κ = 1) (x : ι → Packet (Both Space3 Space3)) :
+lemma sum_countIn_le_window {ι : Type*} [Fintype ι] {h : Both Space3 Space3 → ℂ} (th : Tame h) (h2 : ∀ κ, ‖h κ‖ ≤ 1) (mD : MeasurableSet D) (h1 : ∀ κ ∈ D, h κ = 1) (x : ι → Packet (Both Space3 Space3)) :
     ∑ j, countIn D (x j) ≤ sizeOf₂ (fun i => mult h (x i)) ^ 2 := by
-  have th := tame_schwartz h
   rw [sizeOf₂_sq]
   refine Finset.sum_le_sum fun j _ => ?_
   rw [norm_mult_sq th, countIn, ← integral_indicator mD]
@@ -171,17 +168,17 @@ theorem eventually_rest_out (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Carefu
     (settles : Tendsto (fun n => sizeOf₂ (rest n - fun j => mult (fun κ => ph (θ n j κ)) (R j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = rest n →
       ∑ j, countIn D (b ρ' j) ≤ ε ^ 2 := by
-  obtain ⟨h, h1, h2, h3⟩ := exists_window ck R hR (show 0 < ε / 4 by positivity)
+  obtain ⟨h, wh, h1, h2, h3⟩ := exists_window ck R hR (show 0 < ε / 4 by positivity)
   obtain ⟨N, hN⟩ : ∃ N, N = 1 + sizeOf₂ R := ⟨_, rfl⟩
   have N0 : 0 < N := by rw [hN]; linarith [sizeOf₂_nonneg R]
-  filter_upwards [eventually_window_flight c₁ c₂ u T0 R0 h ht φ₁ φ₂ (show 0 < ε / 4 / N by positivity), settles.eventually (gt_mem_nhds (show 0 < min 1 (ε / 4) by positivity))] with n k1 k3 W a b fly a0
-  obtain ⟨s0, s1⟩ := start_window_le h2 (mθ n) k3.le h3
+  filter_upwards [eventually_window_flight c₁ c₂ u T0 R0 wh ht φ₁ φ₂ (show 0 < ε / 4 / N by positivity), settles.eventually (gt_mem_nhds (show 0 < min 1 (ε / 4) by positivity))] with n k1 k3 W a b fly a0
+  obtain ⟨s0, s1⟩ := start_window_le wh.tame h2 (mθ n) k3.le h3
   have m := k1 fly
   rw [a0] at m
   have s0' : sizeOf₂ (rest n) ≤ N := s0.trans (by rw [hN]; linarith [min_le_left 1 (ε / 4)])
   have q : ε / 4 / N * sizeOf₂ (rest n) ≤ ε / 4 := (mul_le_mul_of_nonneg_left s0' (by positivity)).trans_eq (by field_simp)
   have fin : sizeOf₂ (fun i => mult h (b ρ' i)) ≤ ε := by linarith [min_le_right 1 (ε / 4)]
-  exact (sum_countIn_le_window h2 mD (fun κ hκ => h1 κ (hD hκ)) _).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
+  exact (sum_countIn_le_window wh.tame h2 mD (fun κ hκ => h1 κ (hD hκ)) _).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
 
 /-- Two packets that differ by one with few counts have close counts. -/
 lemma abs_countIn_add_sub_le {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {D : Set S} (mD : MeasurableSet D) (f g : Packet S)
@@ -233,16 +230,17 @@ theorem eventually_counts_near (Q : Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ�
   refine (norm_le_sizeOf₂ _ j).trans ?_
   rw [size, a0', sizeOf₂_extend]; exact h2
 
-/-- **At least half of the selected part is counted**, if the pulses change the amplitudes by less than a half. -/
+/-- **At least nine tenths of the selected part are counted**, if the pulses change the amplitudes by a part whose square is below a twentieth. -/
 theorem eventually_counts_ge (Q : Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ' D) (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f)
-    (off : offBy B X K Y < 1 / 2) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) :
+    (off : offBy B X K Y ^ 2 < 1 / 20) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) :
     ∀ᶠ n in atTop, ∀ {d₁ d₂ : Drift} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, (d₁.both d₂).Within A₁ A₂ Y → SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
-      a 0 = extend (ψ n) → sizeOf₂ f ^ 2 / 2 ≤ ∑ i, countIn D (b ρ' (rung₂ i)) := by
+      a 0 = extend (ψ n) → 9 / 10 * sizeOf₂ f ^ 2 ≤ ∑ i, countIn D (b ρ' (rung₂ i)) := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans Q.time.mirror₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, Q.time.before₁, Q.time.after₁]
   choose a₂ b₂ g g0 using fun n => exists_pairFlight A₁ A₂ Q.time.beam (t n) T0 R0 φ₁ φ₂ (ψ n)
-  filter_upwards [eventually_few_lost Q ht mD hf f0 off g (by simpa only [g0] using hψ)] with n h d₁ d₂ a b hW fly a0
+  filter_upwards [eventually_few_lost Q ht mD hf f0 (Real.lt_sqrt_of_sq_lt off) g (by simpa only [g0] using hψ)] with n h d₁ d₂ a b hW fly a0
   obtain ⟨h1, h2⟩ := h hW fly (by rw [a0, g0])
+  rw [Real.sq_sqrt (by norm_num)] at h1 h2
   have e : ∀ i, countIn D (b ρ' (rung₂ i)) = ‖b ρ' (rung₂ i)‖ ^ 2 - countIn Dᶜ (b ρ' (rung₂ i)) := fun i => by rw [← countIn_compl mD]; ring
   simp only [e, Finset.sum_sub_distrib]
   linarith
