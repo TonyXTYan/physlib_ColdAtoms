@@ -20,7 +20,7 @@ value `∫V d³x`. Here it is proved for any number of atoms, for the true many-
 assuming that the atoms share a state.
 
 The number `N` is fixed while the box grows. A gas of any number
-of atoms at a low density is in `GasEnergy`, where the bound from below is proved.
+of atoms at a low density is in `GasLimit`.
 
 ## Key results
 
