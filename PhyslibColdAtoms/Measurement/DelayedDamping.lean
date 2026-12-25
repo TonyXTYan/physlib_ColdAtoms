@@ -64,13 +64,13 @@ theorem isMode_iff : (∀ t : ℝ, HasDerivAt (fun t : ℝ => Complex.exp (z * t
     have h3 := (h 0).unique (h1 0)
     rw [h2] at h3
     simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_mul] at h3
-    rw [IsRate, ← h3]
-    ring
+    rw [IsRate]
+    linear_combination -h3
   · intro h t
     refine (h1 t).congr_deriv ?_
-    rw [h2, show z = -(Γ * Complex.exp (-(z * τ))) from eq_neg_of_add_eq_zero_left h]
-    rw [← show z = -(Γ * Complex.exp (-(z * τ))) from eq_neg_of_add_eq_zero_left h]
-    ring
+    rw [IsRate] at h
+    rw [h2]
+    linear_combination Complex.exp (z * t) * h
 
 /-- Real and imaginary part. -/
 theorem isRate_iff : IsRate Γ τ z ↔

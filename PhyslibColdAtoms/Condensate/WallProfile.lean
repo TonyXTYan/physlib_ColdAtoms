@@ -68,7 +68,7 @@ theorem hasDerivAt_slope (l z : ℝ) :
   simp only [id] at h2
   refine (h2.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)
   · push_cast
-    rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+    rw [pow_one]
     rcases eq_or_ne l 0 with rfl | hl
     · simp
     · field_simp
@@ -97,7 +97,7 @@ theorem wallWave_solves (hm : 0 < m) (hg : 0 < g) (hn : 0 < n) (z : ℝ) :
   rw [h5]
   have h6 : S / C / C ^ 2 = S / C - (S / C) ^ 3 := by
     field_simp
-    linear_combination -h3
+    linear_combination (-S) * h3
   rw [show -(g * n / 2 * healing m g n ^ 2) * (√n * (-(2 / healing m g n ^ 2) * (S / C) / C ^ 2)) =
       g * n * √n * (S / C / C ^ 2) * (healing m g n ^ 2 / healing m g n ^ 2) by ring,
     div_self (pow_ne_zero 2 hξ.ne'), mul_one, h6]
