@@ -97,11 +97,14 @@ omit [NormedAddCommGroup S₁] [BorelSpace S₁] [NormedAddCommGroup S₂] [Bore
 theorem pairLasers_turns {u₁ : S₁ → S₁} {u₂ : S₂ → S₂} {σ₀ σ₁ : ℝ} {W₁ : ℝ → S₁ → Matrix ι₁ ι₁ ℂ} {W₂ : ℝ → S₂ → Matrix ι₂ ι₂ ℂ} (h₁ : L₁.Turns u₁ σ₀ σ₁ W₁)
     (h₂ : L₂.Turns u₂ σ₀ σ₁ W₂) (z₁ : ∀ i s, L₁.strength i i s = 0) (z₂ : ∀ i s, L₂.strength i i s = 0) :
     (pairLasers L₁ L₂).Turns (fun κ => WithLp.toLp 2 (u₁ κ.fst, u₂ κ.snd)) σ₀ σ₁ fun s κ => Matrix.of fun i j => W₁ s κ.fst i.1 j.1 * W₂ s κ.snd i.2 j.2 := by
-  refine ⟨fun s i j => ?_, fun s hs κ i j => ?_, fun κ i j => ?_, fun s hs κ i j => ?_⟩
+  refine ⟨fun s i j => ?_, ?_, fun κ i j => ?_, fun s hs κ i j => ?_⟩
   · obtain ⟨m1, m2⟩ := measurable_both (S₁ := S₁) (S₂ := S₂)
     exact ((h₁.meas s i.1 j.1).comp m1).mul ((h₂.meas s i.2 j.2).comp m2)
-  · rw [Matrix.of_apply, norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (h₁.bdd s hs _ _ _)).trans (h₂.bdd s hs _ _ _)
+  · obtain ⟨C₁, hC₁⟩ := h₁.bdd
+    obtain ⟨C₂, hC₂⟩ := h₂.bdd
+    refine ⟨|C₁| * |C₂|, fun s hs κ i j => ?_⟩
+    rw [Matrix.of_apply, norm_mul]
+    exact mul_le_mul ((hC₁ s hs _ _ _).trans (le_abs_self _)) ((hC₂ s hs _ _ _).trans (le_abs_self _)) (norm_nonneg _) (abs_nonneg _)
   · exact (h₁.cont κ.fst i.1 j.1).mul (h₂.cont κ.snd i.2 j.2)
   · refine ((h₁.deriv s hs κ.fst i.1 j.1).mul (h₂.deriv s hs κ.snd i.2 j.2)).congr_deriv ?_
     obtain ⟨T₁, hT₁⟩ : ∃ T : ι₁ → ℂ, T = fun k => L₁.strength i.1 k s * (L₁.profile i.1 k (u₁ κ.fst) * ph (s * (L₁.energy i.1 κ.fst - L₁.energy k κ.fst))) * W₁ s κ.fst k j.1 := ⟨_, rfl⟩

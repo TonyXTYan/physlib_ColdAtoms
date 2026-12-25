@@ -114,7 +114,7 @@ Definition:
 ```lean
 structure Turns [DecidableEq ι] (u : S → S) (s₀ s₁ : ℝ) (W : ℝ → S → Matrix ι ι ℂ) : Prop where
   meas : ∀ s i j, Measurable fun κ => W s κ i j
-  bdd : ∀ s ∈ Icc s₀ s₁, ∀ κ i j, ‖W s κ i j‖ ≤ 1
+  bdd : ∃ C, ∀ s ∈ Icc s₀ s₁, ∀ κ i j, ‖W s κ i j‖ ≤ C
   cont : ∀ κ i j, ContinuousOn (fun s => W s κ i j) (Icc s₀ s₁)
   deriv : ∀ s ∈ Ico s₀ s₁, ∀ κ i j, HasDerivWithinAt (fun s => W s κ i j)
     (-Complex.I * ∑ k, L.strength i k s * (L.profile i k (u κ) * ph (s * (L.energy i κ - L.energy k κ))) * W s κ k j) (Ici s) s
@@ -270,9 +270,9 @@ The rate at which the matrix changes.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.Lasers.Turns.norm_rate_le.{u_1, u_2} {S : Type u_1}
-  [NormedAddCommGroup S] [MeasurableSpace S] {ι : Type u_2} [Fintype ι] [DecidableEq ι]
-  {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} {u : S → S} {s₀ s₁ : ℝ}
-  {W : ℝ → S → Matrix ι ι ℂ} (h : L.Turns u s₀ s₁ W) (hL : L.Regular A B) (hA : 0 ≤ A) {s : ℝ}
+  [NormedAddCommGroup S] {ι : Type u_2} [Fintype ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S}
+  {A B : ℝ} {u : S → S} {s₀ s₁ : ℝ} {W : ℝ → S → Matrix ι ι ℂ} (hL : L.Regular A B) (hA : 0 ≤ A)
+  {C : ℝ} (hC : ∀ s ∈ Set.Icc s₀ s₁, ∀ (κ : S) (i j : ι), ‖W s κ i j‖ ≤ C) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ s₁) (κ : S) (i j : ι) :
   ‖-Complex.I *
         ∑ k,
@@ -280,14 +280,14 @@ theorem PhyslibColdAtoms.Scattering.Lasers.Turns.norm_rate_le.{u_1, u_2} {S : Ty
               (L.profile i k (u κ) *
                 PhyslibQuantumMechanics.Bragg.ph (s * (L.energy i κ - L.energy k κ))) *
             W s κ k j‖ ≤
-    ↑(Fintype.card ι) * (A * B)
+    ↑(Fintype.card ι) * (A * B * C)
 ```
 
 Hypotheses:
 
-- `h : L.Turns u s₀ s₁ W`
 - `hL : L.Regular A B`
 - `hA : 0 ≤ A`
+- `hC : ∀ s ∈ Set.Icc s₀ s₁, ∀ (κ : S) (i j : ι), ‖W s κ i j‖ ≤ C`
 - `hs : s ∈ Set.Icc s₀ s₁`
 
 ### `PhyslibColdAtoms.Scattering.Lasers.Turns.hasDerivWithinAt_turned`
@@ -434,10 +434,60 @@ Hypotheses:
 - `me : Measurable e`
 - `me' : Measurable e'`
 
+### `PhyslibColdAtoms.Scattering.Lasers.Moves.eventually_branches`
+
+**What a pulse does to an atom after a long flight**, at all times of the pulse at once. The atom may be at several places `b`, with a packet `e^{-iΘ_b}F_b` at each. At the place `b` the pulse
+acts as the matrix `W b` for an atom that rests there. The packets of all places add up.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.Lasers.Moves.eventually_branches.{u_1, u_2, u_3} {S : Type u_1}
+  [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S]
+  [BorelSpace S] {ι : Type u_2} [Fintype ι] [DecidableEq ι] {β : Type u_3} [Fintype β]
+  {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A)
+  {T : ℕ → ℝ} (hT : Filter.Tendsto T Filter.atTop Filter.atTop) {Θ : β → ℕ → S → ℝ}
+  (cΘ : ∀ (b : β) (n : ℕ), Measurable (Θ b n)) {u : β → S → S} (cu : ∀ (b : β), Measurable (u b))
+  (h :
+    ∀ (b : β) (η κ : S),
+      Filter.Tendsto (fun n => Θ b n κ - Θ b n (κ - (T n)⁻¹ • η)) Filter.atTop
+        (nhds (inner ℝ η (u b κ))))
+  {s₀ s₁ : ℝ} {W : β → ℝ → S → Matrix ι ι ℂ} (hW : ∀ (b : β), L.Turns (u b) s₀ s₁ (W b))
+  (F : β → ι → ↥(PhyslibColdAtoms.Scattering.Packet S))
+  {a : ℕ → ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)}
+  (ha : ∀ (n : ℕ), L.Moves (T n) s₀ s₁ (a n))
+  (start :
+    Filter.Tendsto
+      (fun n =>
+        ‖a n s₀ -
+            PhyslibColdAtoms.Scattering.branchSum (fun b => Θ b n) fun b =>
+              PhyslibColdAtoms.Scattering.turned (W b s₀) (F b)‖)
+      Filter.atTop (nhds 0))
+  {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ s ∈ Set.Icc s₀ s₁,
+      ‖a n s -
+            PhyslibColdAtoms.Scattering.branchSum (fun b => Θ b n) fun b =>
+              PhyslibColdAtoms.Scattering.turned (W b s) (F b)‖ <
+        ε
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hL : L.Regular A B`
+- `hA : 0 ≤ A`
+- `hT : Filter.Tendsto T Filter.atTop Filter.atTop`
+- `cΘ : ∀ (b : β) (n : ℕ), Measurable (Θ b n)`
+- `cu : ∀ (b : β), Measurable (u b)`
+- `h : ∀ (b : β) (η κ : S), Filter.Tendsto (fun n => Θ b n κ - Θ b n (κ - (T n)⁻¹ • η)) Filter.atTop (nhds (inner ℝ η (u b κ)))`
+- `hW : ∀ (b : β), L.Turns (u b) s₀ s₁ (W b)`
+- `ha : ∀ (n : ℕ), L.Moves (T n) s₀ s₁ (a n)`
+- `start : Filter.Tendsto (fun n => ‖a n s₀ - PhyslibColdAtoms.Scattering.branchSum (fun b => Θ b n) fun b => PhyslibColdAtoms.Scattering.turned (W b s₀) (F b)‖) Filter.atTop (nhds 0)`
+- `hε : 0 < ε`
+
 ### `PhyslibColdAtoms.Scattering.Lasers.Moves.tendsto_branches`
 
-**What a pulse does to an atom after a long flight.** The atom may be at several places `b`, with a packet `e^{-iΘ_b}F_b` at each. At the place `b` the pulse
-acts as the matrix `W b` for an atom that rests there. The packets of all places add up.
+The same at one time of the pulse.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.Lasers.Moves.tendsto_branches.{u_1, u_2, u_3} {S : Type u_1}

@@ -21,7 +21,7 @@ file proves that the counts of a pair after both pulses settle to those of the m
 
 ## Hypotheses
 
-Two momentum states per atom, with kinetic energies `c‖κ + p‖²`. The lasers are resonant for one momentum `κ₀`, and their frequency is constant during a pulse. The splitting pulse comes at
+Two momentum states per atom, with kinetic energies `c‖κ + p‖²`. `LadderBell` drops this for pulses that are gentle against the recoil frequency. The lasers are resonant for one momentum `κ₀`, and their frequency is constant during a pulse. The splitting pulse comes at
 the time `2t`, plus the length of the mirror pulse and a fixed delay. A width of a beam in momentum is a width in space over the time of flight. The laser phase of the splitting pulse is
 counted in the frame of the lasers from the end of the mirror pulse, so a delay adds its own phase (`splitLaser`).
 -/

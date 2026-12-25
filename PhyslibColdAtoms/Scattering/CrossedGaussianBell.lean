@@ -656,19 +656,14 @@ lemma exists_wide_enough {s₁ s₂ k w : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s�
   calc _ ≤ _ := h6.trans h7
     _ = _ := by ring
 
-/-- **Two Gaussian atoms with real Bragg pulses reach `2√2` with every pair that the detectors see.** For any `δ > 0`, any masses, any
-beam direction away from two different selected directions, and total momenta in a window of any radius `w > 0`: a slow enough pair with
-narrow enough beams and good enough pulses gives `S > 2√2 - δ`, the crossed pairs included. Good enough pulses have any shapes, are short, and
-have areas close to `π/2` and `π`, and the two splitting pulses are nearly equal, for each pair in the window (`PulseErrors.small`). **The strengths may vary
-from atom to atom and between the two paths of an atom**, as in Gaussian beams that are much wider than the distance between the paths and the spread of the atoms
-(`BraggBeams.exists_wide_enough`). The splitting
-pulses may come late by any `T₁`, `T₂` whose difference is below some `D₀`. The atoms may start about any places `x₁`, `x₂`. If these
-differ, the window must be narrower than `k`. -/
-theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
+/-- **Two Gaussian atoms with pulses that cost little reach `2√2`**: the same as `window_two_gaussian_chsh_near_max` for any list `E` of errors. The bound `ε₀` for the cost depends only on `δ`, not on
+the atoms, their momenta or the window. -/
+theorem window_two_gaussian_chsh_cheap (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ ε₀ > (0 : ℝ), ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
       0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' →
-      (x₁ ≠ x₂ → w < k) → ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ ∈ Ioo (0 : ℝ) (3 / 20), ∀ (u χ : ℝ) {r₀ : ℝ}, 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, 0 < (∫ P in Metric.ball (q₁ + q₂) w, selWeight (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η)
-          (L.outMomenta (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) ∧ ∃ α : ℝ, ∀ᶠ t in atTop, ∀ B : PulseSequence M, B.Fits (.small u V₀) χ (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball (q₁ + q₂) w) r₀ → 2 * Real.sqrt 2 - δ <
+      (x₁ ≠ x₂ → w < k) → ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∀ E : PulseErrors,
+      E.cost (M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total) ≤ ε₀ → E.mismatch ^ 2 ≤ ε₀ → ∀ (χ : ℝ) {r₀ : ℝ}, 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, 0 < (∫ P in Metric.ball (q₁ + q₂) w, selWeight (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η)
+          (L.outMomenta (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) ∧ ∃ α : ℝ, ∀ᶠ t in atTop, ∀ B : PulseSequence M, B.Fits E χ (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball (q₁ + q₂) w) r₀ → 2 * Real.sqrt 2 - δ <
           windowCHSH M B (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂ (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
             (((isPairWave_twoAtomsAt (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂ x₁ x₂).memLp P).toLp
               (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
@@ -682,7 +677,9 @@ theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scat
   obtain ⟨k₀, hk₀, hmain⟩ := H.window_two_gaussian_chsh h0 ha (γ := γ) (θ := 1 / 2) (ν := 1 / 2) (σ := 1) (τ := 1) (ω := 1) hβ.le hβ1 (by norm_num)
     (by norm_num) (by norm_num)
     (δ := δ / 8) (by positivity) one_pos one_pos one_pos
-  refine ⟨k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hq hn hn' hnn hwk => ?_⟩
+  obtain ⟨F, hF⟩ : ∃ F, F = ((1 + β) / (1 - β)) ^ 2 := ⟨_, rfl⟩
+  have F0 : 0 ≤ F := by rw [hF]; positivity
+  refine ⟨δ / (64 * (F + 1)), by positivity, k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hq hn hn' hnn hwk => ?_⟩
   have hk0 := hk.1
   have ha' : 0 < |L.scatteringLength| := abs_pos.2 ha
   have np : ∀ m : Direction, ‖k • (m : Space3)‖ = k := fun m => LongTail.norm_ray hk0 m
@@ -706,16 +703,18 @@ theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scat
   have d0 : 0 ≤ d' := by have := M.ħ_pos; have := M.total_pos; rw [hd']; positivity
   obtain ⟨X, hX⟩ : ∃ X, X = d' ^ 2 := ⟨_, rfl⟩
   have X0 : 0 ≤ X := by rw [hX]; exact sq_nonneg _
-  obtain ⟨F, hF⟩ : ∃ F, F = ((1 + β) / (1 - β)) ^ 2 := ⟨_, rfl⟩
-  have F0 : 0 ≤ F := by rw [hF]; positivity
   have FX : 0 ≤ F * X := mul_nonneg F0 X0
-  refine ⟨min 1 (δ / (48 * (F * X + 1))), by positivity, max l₁ (max l₂ l₃), lt_max_of_lt_left hl₁, fun {l} hl hlt => ?_⟩
+  refine ⟨min 1 (δ / (48 * (F * X + 1))), by positivity, max l₁ (max l₂ l₃), lt_max_of_lt_left hl₁, fun {l} hl hlt E hE hE' χ r₀ hr₀ T₁ T₂ hT => ?_⟩
   obtain ⟨a, b⟩ := hshare l ((le_max_left _ _).trans_lt hlt)
   obtain ⟨c, d, e⟩ := hl₂ l (((le_max_left _ _).trans (le_max_right _ _)).trans hlt.le)
-  obtain ⟨V₀, hV₀, cheap⟩ := BraggLasers.exists_cheap_errors (ε := δ / 64) (by positivity) F0 d0
-  refine ⟨V₀, hV₀, fun u χ r₀ hr₀ T₁ T₂ hT => ?_⟩
-  obtain ⟨p, p''⟩ := cheap u
-  obtain ⟨η₀, hη₀, hη⟩ := hmain k hk M (.small u V₀) χ hr₀ (mul_pos hl h₁) (mul_pos hl h₂) q₁ q₂ x₁ x₂ n₀ n n' hw hq
+  have p : F * E.cost d' ≤ δ / 64 := by
+    rw [hd']
+    calc _ ≤ F * (δ / (64 * (F + 1))) := mul_le_mul_of_nonneg_left hE F0
+      _ = δ / 64 * (F / (F + 1)) := by field_simp
+      _ ≤ δ / 64 * 1 := by gcongr; rw [div_le_one (by positivity)]; linarith
+      _ = _ := mul_one _
+  have p'' : E.mismatch ^ 2 ≤ δ / 64 := hE'.trans (div_le_div_of_nonneg_left hδ.le (by norm_num) (by linarith))
+  obtain ⟨η₀, hη₀, hη⟩ := hmain k hk M E χ hr₀ (mul_pos hl h₁) (mul_pos hl h₂) q₁ q₂ x₁ x₂ n₀ n n' hw hq
     (hl₃ l (((le_max_right _ _).trans (le_max_right _ _)).trans hlt.le)) c
     (fun m hm => by rcases hm with rfl | hm; exacts [a, (Set.mem_singleton_iff.1 hm) ▸ b])
     (fun m hm => by rcases hm with rfl | hm; exacts [d, (Set.mem_singleton_iff.1 hm) ▸ e]) T₁ T₂
@@ -736,6 +735,32 @@ theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scat
       _ ≤ δ / 8 * 1 := by gcongr; rw [div_le_one (by positivity)]; linarith
       _ = _ := mul_one _
   linarith
+
+/-- **Two Gaussian atoms with real Bragg pulses reach `2√2` with every pair that the detectors see.** For any `δ > 0`, any masses, any
+beam direction away from two different selected directions, and total momenta in a window of any radius `w > 0`: a slow enough pair with
+narrow enough beams and good enough pulses gives `S > 2√2 - δ`, the crossed pairs included. Good enough pulses have any shapes, are short, and
+have areas close to `π/2` and `π`, and the two splitting pulses are nearly equal, for each pair in the window (`PulseErrors.small`). **The strengths may vary
+from atom to atom and between the two paths of an atom**, as in Gaussian beams that are much wider than the distance between the paths and the spread of the atoms
+(`BraggBeams.exists_wide_enough`). The splitting
+pulses may come late by any `T₁`, `T₂` whose difference is below some `D₀`. The atoms may start about any places `x₁`, `x₂`. If these
+differ, the window must be narrower than `k`. -/
+theorem window_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
+      0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' →
+      (x₁ ≠ x₂ → w < k) → ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ ∈ Ioo (0 : ℝ) (3 / 20), ∀ (u χ : ℝ) {r₀ : ℝ}, 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, 0 < (∫ P in Metric.ball (q₁ + q₂) w, selWeight (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η)
+          (L.outMomenta (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) ∧ ∃ α : ℝ, ∀ᶠ t in atTop, ∀ B : PulseSequence M, B.Fits (.small u V₀) χ (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball (q₁ + q₂) w) r₀ → 2 * Real.sqrt 2 - δ <
+          windowCHSH M B (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂ (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
+            (((isPairWave_twoAtomsAt (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂ x₁ x₂).memLp P).toLp
+              (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball 0 η) α
+            (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+  obtain ⟨ε₀, hε₀, k₀, hk₀, hmain⟩ := H.window_two_gaussian_chsh_cheap h0 ha hδ
+  refine ⟨k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hq hn hn' hnn hwk => ?_⟩
+  obtain ⟨D₀, hD₀, l₀, hl₀, h3⟩ := hmain k hk M h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' hw hq hn hn' hnn hwk
+  have d0 : 0 ≤ M.ħ * ‖k • (n' : Space3) - k • (n : Space3)‖ * w / M.total := by have := M.ħ_pos; have := M.total_pos; positivity
+  obtain ⟨V₀, hV₀, cheap⟩ := BraggLasers.exists_cheap_errors (F := 1) hε₀ zero_le_one d0
+  refine ⟨D₀, hD₀, l₀, hl₀, fun {l} hl hlt => ⟨V₀, hV₀, fun u χ r₀ hr₀ T₁ T₂ hT => ?_⟩⟩
+  obtain ⟨c, c'⟩ := cheap u
+  exact h3 hl hlt (.small u V₀) (by rwa [one_mul] at c) c' χ hr₀ T₁ T₂ hT
 
 /-- **The same with lasers that drift from trial to trial.** The trials have beams `B i` of finitely many kinds, `c i` trials of each kind, and `S` comes from
 all their counts together. Every kind is good enough, with the same laser phase. The strengths may differ from trial to trial, and in each

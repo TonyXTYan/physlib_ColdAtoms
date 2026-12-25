@@ -134,7 +134,7 @@ theorem beam_turns (cE : ∀ i, Continuous (energy i)) (cg : Continuous g) (g0 :
   have cT : Continuous (pulseTime P s₀) := by unfold pulseTime; fun_prop
   have cM : ∀ κ i j, ContinuousOn (fun τ => (P.scale (g0 (u κ))).matrix (energy 0 κ - energy 1 κ) φ τ i j) (Icc 0 P.duration) := fun κ i j τ hτ =>
     (hasDerivAt_entry (P.scale (g0 (u κ))) _ φ hτ i j).continuousAt.continuousWithinAt
-  refine ⟨fun s i j => ?_, fun s _ κ i j => ?_, fun κ i j => ?_, fun s hs κ i j => ?_⟩
+  refine ⟨fun s i j => ?_, ⟨1, fun s _ κ i j => ?_⟩, fun κ i j => ?_, fun s hs κ i j => ?_⟩
   · have h1 := continuous_matrix_scale P (cg.comp cu) (fun κ => g0 (u κ)) cΔ φ (pulseTime_mem P s₀ s) i j
     exact (((cp.comp ((cΔ.const_mul (halfSign i)).mul_const _)).mul h1).mul (cp.comp ((cΔ.const_mul (halfSign j)).mul_const _).neg)).measurable
   · rw [beamMatrix, Matrix.of_apply, norm_mul, norm_mul, norm_ph, norm_ph, one_mul, mul_one]

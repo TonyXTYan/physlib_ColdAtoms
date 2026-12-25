@@ -109,6 +109,7 @@ import PhyslibColdAtoms.Scattering.FreeWaves
 import PhyslibColdAtoms.Scattering.GaussianBeam
 import PhyslibColdAtoms.Scattering.GaussianBell
 import PhyslibColdAtoms.Scattering.GaussianPacket
+import PhyslibColdAtoms.Scattering.GentleBeams
 import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloPairs
@@ -116,6 +117,14 @@ import PhyslibColdAtoms.Scattering.HighWaveSeries
 import PhyslibColdAtoms.Scattering.HighWaveSizes
 import PhyslibColdAtoms.Scattering.HighWaves
 import PhyslibColdAtoms.Scattering.HigherWaves
+import PhyslibColdAtoms.Scattering.LadderAtom
+import PhyslibColdAtoms.Scattering.LadderBeam
+import PhyslibColdAtoms.Scattering.LadderBell
+import PhyslibColdAtoms.Scattering.LadderCounts
+import PhyslibColdAtoms.Scattering.LadderFlight
+import PhyslibColdAtoms.Scattering.LadderMotion
+import PhyslibColdAtoms.Scattering.LadderPair
+import PhyslibColdAtoms.Scattering.LadderPairBell
 import PhyslibColdAtoms.Scattering.LaserBeams
 import PhyslibColdAtoms.Scattering.Legendre
 import PhyslibColdAtoms.Scattering.LegendreProjections
@@ -180,6 +189,7 @@ import PhyslibColdAtoms.Scattering.ShapedPulses
 import PhyslibColdAtoms.Scattering.SpaceEnergy
 import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics
+import PhyslibColdAtoms.Scattering.StrayAtoms
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments

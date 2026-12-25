@@ -203,18 +203,18 @@ an atom that starts in a state, and `W'` the second pulse at the place of the pa
 noncomputable def pathPart (W : ι → S → Matrix ι ι ℂ) (W' : ι × ι → S → Matrix ι ι ℂ) (f : ι → Packet S) (i : ι) (c : ι × ι) : Packet S :=
   mult (fun κ => W' c κ i c.2) (mult (fun κ => W c.1 κ c.2 c.1) (f c.1))
 
-/-- **An atom after two pulses with a long flight before each of them.** The first pulse `L` comes at the time `t` after the collision, the second one `L'` at the time `2t`,
+/-- **An atom during the second of two pulses with a long flight before each of them**, at all times of the pulse at once. The first pulse `L` comes at the time `t` after the collision, the second one `L'` at the time `2t`,
 and both have a profile. The atom splits up into parts, one for each way through the states. The first pulse acts on a part with the strength at the place `v_j` of its start
 `j`, and the second one with the strength at the place `(v_j + v_k)/2` of its mean velocity. -/
-theorem tendsto_two_pulses {L L' : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (hL : L.Regular A B) (hL' : L'.Regular A B) {v : ι → S → S}
-    (fly : L.Flies v) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {s₀ s₁ r₀ r₁ : ℝ} (hs : s₀ ≤ s₁) (hr : r₀ ≤ r₁) {W : ι → ℝ → S → Matrix ι ι ℂ}
+theorem eventually_two_pulses {L L' : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (hL : L.Regular A B) (hL' : L'.Regular A B) {v : ι → S → S}
+    (fly : L.Flies v) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {s₀ s₁ r₀ r₁ : ℝ} (hs : s₀ ≤ s₁) {W : ι → ℝ → S → Matrix ι ι ℂ}
     (hW : ∀ j, L.Turns (v j) s₀ s₁ (W j)) (W0 : ∀ j κ, W j s₀ κ = 1) {W' : ι × ι → ℝ → S → Matrix ι ι ℂ}
     (hW' : ∀ c, L'.Turns (fun κ => (1 / 2 : ℝ) • (v c.1 κ + v c.2 κ)) r₀ r₁ (W' c)) (W0' : ∀ c κ, W' c r₀ κ = 1) (f : ι → Packet S)
     {a b : ℕ → ℝ → ι → Packet S} (ha : ∀ n, L.Moves (t n) s₀ s₁ (a n))
     (start : Tendsto (fun n => ‖a n s₀ - fun i => mult (fun κ => ph (-(t n * L.energy i κ))) (f i)‖) atTop (𝓝 0))
-    (hb : ∀ n, L'.Moves (2 * t n) r₀ r₁ (b n)) (flight : ∀ n i, b n r₀ i = mult (fun κ => ph (-(t n * L.energy i κ))) (a n s₁ i)) :
-    Tendsto (fun n => ‖b n r₁ - fun i => ∑ c : ι × ι, mult (fun κ => ph (-(t n * (L.energy c.1 κ + L.energy c.2 κ)))) (pathPart (fun j => W j s₁) (fun c => W' c r₁) f i c)‖)
-      atTop (𝓝 0) := by
+    (hb : ∀ n, L'.Moves (2 * t n) r₀ r₁ (b n)) (flight : ∀ n i, b n r₀ i = mult (fun κ => ph (-(t n * L.energy i κ))) (a n s₁ i)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ r ∈ Icc r₀ r₁, ‖b n r - fun i => ∑ c : ι × ι, mult (fun κ => ph (-(t n * (L.energy c.1 κ + L.energy c.2 κ))))
+      (pathPart (fun j => W j s₁) (fun c => W' c r) f i c)‖ < ε := by
   have mE := fun i => (hL.energy i).measurable
   have tp : ∀ i n, Tame fun κ => ph (-(t n * L.energy i κ)) := fun i n => tame_ph (θ := fun κ => -(t n * L.energy i κ)) ((mE i).const_mul _).neg
   have T0 : ∀ j F, turned (W j s₀) F = F := fun j F => by rw [show W j s₀ = fun _ => 1 from funext (W0 j)]; exact turned_one F
@@ -243,15 +243,32 @@ theorem tendsto_two_pulses {L L' : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (hL :
     funext κ
     rw [← ph_add]; congr 1; ring
   -- the second pulse
-  have k3 := Lasers.Moves.tendsto_branches hL' hA (ht.const_mul_atTop two_pos) (Θ := fun (c : ι × ι) n κ => t n * (L.energy c.1 κ + L.energy c.2 κ))
+  have k3 := Lasers.Moves.eventually_branches hL' hA (ht.const_mul_atTop two_pos) (Θ := fun (c : ι × ι) n κ => t n * (L.energy c.1 κ + L.energy c.2 κ))
     (fun c n => ((mE c.1).add (mE c.2)).const_mul _) (u := fun c κ => (1 / 2 : ℝ) • (v c.1 κ + v c.2 κ))
     (fun c => ((fly.meas c.1).add (fly.meas c.2)).const_smul _) (fun c η κ => by
       have k := (fly.tendsto ht c.1 η κ two_pos).add (fly.tendsto ht c.2 η κ two_pos)
       rw [inner_smul_right, inner_add_right, mul_add, one_div]
-      exact k.congr fun n => by ring) hW' (fun c => Pi.single c.2 (mult (fun κ => W c.1 s₁ κ c.2 c.1) (f c.1))) hb k2 (right_mem_Icc.2 hr)
-  refine k3.congr fun n => ?_
+      exact k.congr fun n => by ring) hW' (fun c => Pi.single c.2 (mult (fun κ => W c.1 s₁ κ c.2 c.1) (f c.1))) hb k2 hε
+  refine k3.mono fun n hn r hr => (le_of_eq ?_).trans_lt (hn r hr)
   congr 2; funext i
   simp only [branchSum, turned_single, pathPart]
+
+/-- **An atom after two pulses with a long flight before each of them.** The first pulse `L` comes at the time `t` after the collision, the second one `L'` at the time `2t`,
+and both have a profile. The atom splits up into parts, one for each way through the states. The first pulse acts on a part with the strength at the place `v_j` of its start
+`j`, and the second one with the strength at the place `(v_j + v_k)/2` of its mean velocity. -/
+theorem tendsto_two_pulses {L L' : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (hL : L.Regular A B) (hL' : L'.Regular A B) {v : ι → S → S}
+    (fly : L.Flies v) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {s₀ s₁ r₀ r₁ : ℝ} (hs : s₀ ≤ s₁) (hr : r₀ ≤ r₁) {W : ι → ℝ → S → Matrix ι ι ℂ}
+    (hW : ∀ j, L.Turns (v j) s₀ s₁ (W j)) (W0 : ∀ j κ, W j s₀ κ = 1) {W' : ι × ι → ℝ → S → Matrix ι ι ℂ}
+    (hW' : ∀ c, L'.Turns (fun κ => (1 / 2 : ℝ) • (v c.1 κ + v c.2 κ)) r₀ r₁ (W' c)) (W0' : ∀ c κ, W' c r₀ κ = 1) (f : ι → Packet S)
+    {a b : ℕ → ℝ → ι → Packet S} (ha : ∀ n, L.Moves (t n) s₀ s₁ (a n))
+    (start : Tendsto (fun n => ‖a n s₀ - fun i => mult (fun κ => ph (-(t n * L.energy i κ))) (f i)‖) atTop (𝓝 0))
+    (hb : ∀ n, L'.Moves (2 * t n) r₀ r₁ (b n)) (flight : ∀ n i, b n r₀ i = mult (fun κ => ph (-(t n * L.energy i κ))) (a n s₁ i)) :
+    Tendsto (fun n => ‖b n r₁ - fun i => ∑ c : ι × ι, mult (fun κ => ph (-(t n * (L.energy c.1 κ + L.energy c.2 κ)))) (pathPart (fun j => W j s₁) (fun c => W' c r₁) f i c)‖)
+      atTop (𝓝 0) := by
+  rw [NormedAddGroup.tendsto_nhds_zero]
+  intro ε hε
+  filter_upwards [eventually_two_pulses hA hL hL' fly ht hs hW W0 hW' W0' f ha start hb flight hε] with n hn
+  rw [norm_norm]; exact hn r₁ (right_mem_Icc.2 hr)
 
 /-- **What the pulses miss ends up apart from the rest, and is counted on its own.** `place c` says at which place a part `c` of the atom is in the end. Parts at the same place have
 the same phase and interfere, and parts at different places fly apart. Then the number of atoms in the state `i` with a momentum in `D` is the sum over the places. -/
