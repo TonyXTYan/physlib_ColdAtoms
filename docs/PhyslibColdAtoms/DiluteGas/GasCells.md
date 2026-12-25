@@ -68,19 +68,23 @@ theorem PhyslibColdAtoms.DiluteGas.measurableSet_region.{u_1} {ι : Type u_1} [F
 
 ### `PhyslibColdAtoms.DiluteGas.groupDensity`
 
-The energy density of the atoms in `A`: their kinetic energy and the repulsion among them.
+The energy density of the atoms in `A`: their kinetic energy and the repulsion among them. A share `d`
+of the kinetic energy is left out where an atom is farther than `R` from all others in `A`.
 
 ```lean
 def PhyslibColdAtoms.DiluteGas.groupDensity.{u_1} {ι : Type u_1} [DecidableEq ι]
-  (S : PhyslibColdAtoms.Scattering.ShortRange) (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ)
-  (A : Finset ι) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) : ℝ
+  (S : PhyslibColdAtoms.Scattering.ShortRange) (d R : ℝ)
+  (Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (A : Finset ι)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) : ℝ
 ```
 
 Definition:
 
 ```lean
-noncomputable def groupDensity (S : ShortRange) (Ψ : (ι → Pos 3) → ℂ) (A : Finset ι) (X : ι → Pos 3) : ℝ :=
-  ∑ i ∈ A, (gradAt i Ψ X + ∑ j ∈ A.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2)
+noncomputable def groupDensity (S : ShortRange) (d R : ℝ) (Ψ : (ι → Pos 3) → ℂ)
+    (A : Finset ι) (X : ι → Pos 3) : ℝ :=
+  ∑ i ∈ A, (share d R (A.erase i) X (X i) * gradAt i Ψ X +
+    ∑ j ∈ A.erase i, S.U (eucl (X i - X j)) * ‖Ψ X‖ ^ 2)
 ```
 
 ### `PhyslibColdAtoms.DiluteGas.groupDensity_nonneg`
@@ -89,14 +93,15 @@ noncomputable def groupDensity (S : ShortRange) (Ψ : (ι → Pos 3) → ℂ) (A
 theorem PhyslibColdAtoms.DiluteGas.groupDensity_nonneg.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  (A : Finset ι) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
-  0 ≤ PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A X
+  {d R : ℝ} (hd1 : d ≤ 1) (A : Finset ι) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  0 ≤ PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd1 : d ≤ 1`
 
 ### `PhyslibColdAtoms.DiluteGas.groupDensity_union`
 
@@ -106,16 +111,18 @@ Dropping the repulsion between two groups lowers the energy.
 theorem PhyslibColdAtoms.DiluteGas.groupDensity_union.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {A B : Finset ι} (hAB : Disjoint A B) (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
-  PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A X +
-      PhyslibColdAtoms.DiluteGas.groupDensity S Ψ B X ≤
-    PhyslibColdAtoms.DiluteGas.groupDensity S Ψ (A ∪ B) X
+  {d R : ℝ} (hd0 : 0 ≤ d) {A B : Finset ι} (hAB : Disjoint A B)
+  (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A X +
+      PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ B X ≤
+    PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ (A ∪ B) X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd0 : 0 ≤ d`
 - `hAB : Disjoint A B`
 
 ### `PhyslibColdAtoms.DiluteGas.sum_groupDensity_le`
@@ -126,24 +133,25 @@ Dropping the repulsion between atoms with different labels.
 theorem PhyslibColdAtoms.DiluteGas.sum_groupDensity_le.{u_1, u_2} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {Q : Type u_2} [Fintype Q] [DecidableEq Q] (c : ι → Q)
+  {d R : ℝ} (hd0 : 0 ≤ d) {Q : Type u_2} [Fintype Q] [DecidableEq Q] (c : ι → Q)
   (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
-  ∑ q, PhyslibColdAtoms.DiluteGas.groupDensity S Ψ {i | c i = q} X ≤
-    ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X
+  ∑ q, PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ {i | c i = q} X ≤
+    ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd0 : 0 ≤ d`
 
 ### `PhyslibColdAtoms.DiluteGas.measurable_groupDensity`
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.measurable_groupDensity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
-  (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) (A : Finset ι) :
-  Measurable (PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A)
+  (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) {d R : ℝ} (A : Finset ι) :
+  Measurable (PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A)
 ```
 
 Hypotheses:
@@ -156,13 +164,17 @@ Hypotheses:
 theorem PhyslibColdAtoms.DiluteGas.integrableOn_groupDensity.{u_1} {ι : Type u_1} [Fintype ι]
   [DecidableEq ι] {S : PhyslibColdAtoms.Scattering.ShortRange}
   {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {P : Set (ι → PhyslibColdAtoms.ManyAtoms.Pos 3)} (hP : IsCompact P) (A : Finset ι) :
-  MeasureTheory.IntegrableOn (PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A) P MeasureTheory.volume
+  {d R : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {P : Set (ι → PhyslibColdAtoms.ManyAtoms.Pos 3)}
+  (hP : IsCompact P) (A : Finset ι) :
+  MeasureTheory.IntegrableOn (PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A) P
+    MeasureTheory.volume
 ```
 
 Hypotheses:
 
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
+- `hd0 : 0 ≤ d`
+- `hd1 : d ≤ 1`
 - `hP : IsCompact P`
 
 ### `PhyslibColdAtoms.DiluteGas.gradSq_comp_add`
@@ -184,9 +196,9 @@ for the group as a part of the gas.
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.group_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
-  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {t : ι → PhyslibColdAtoms.ManyAtoms.Pos 3} {A : Finset ι} {s : PhyslibColdAtoms.ManyAtoms.Pos 3}
-  (hA : ∀ i ∈ A, t i = s) {κ : ℝ} (hκ : 0 ≤ κ)
+  {d R : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
+  (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) {t : ι → PhyslibColdAtoms.ManyAtoms.Pos 3}
+  {A : Finset ι} {s : PhyslibColdAtoms.ManyAtoms.Pos 3} (hA : ∀ i ∈ A, t i = s) {κ : ℝ} (hκ : 0 ≤ κ)
   (h :
     ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
       PhyslibColdAtoms.DiluteGas.IsWave S Φ →
@@ -194,21 +206,23 @@ theorem PhyslibColdAtoms.DiluteGas.group_ge.{u_1} {ι : Type u_1} [Fintype ι] [
             ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
               PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤
           ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-            ∑ k, PhyslibColdAtoms.DiluteGas.atomDensity S Φ k Y) :
+            ∑ k, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ k Y) :
   κ *
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.region t ℓ,
         ‖Ψ X‖ ^ 2 ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.region t ℓ,
-      PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A X
+      PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hd0 : 0 ≤ d`
+- `hd1 : d ≤ 1`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hA : ∀ i ∈ A, t i = s`
 - `hκ : 0 ≤ κ`
-- `h : ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ k, PhyslibColdAtoms.DiluteGas.atomDensity S Φ k Y`
+- `h : ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ k, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ k Y`
 
 ## B. One cell
 
@@ -220,9 +234,10 @@ atoms of any number have at least `κ ((2k-1)n - k²)`, for every `k` with `2k �
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.cell_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
-  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  {t : ι → PhyslibColdAtoms.ManyAtoms.Pos 3} {s : PhyslibColdAtoms.ManyAtoms.Pos 3} {κ k : ℝ}
-  (hκ : 0 ≤ κ) {p : ℕ} (hp : 0 < p) (hkp : 2 * k ≤ ↑p)
+  {d R : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
+  (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) {t : ι → PhyslibColdAtoms.ManyAtoms.Pos 3}
+  {s : PhyslibColdAtoms.ManyAtoms.Pos 3} {κ k : ℝ} (hκ : 0 ≤ κ) {p : ℕ} (hp : 0 < p)
+  (hkp : 2 * k ≤ ↑p)
   (h :
     ∀ (A : Finset ι),
       A.card ≤ p →
@@ -233,23 +248,25 @@ theorem PhyslibColdAtoms.DiluteGas.cell_ge.{u_1} {ι : Type u_1} [Fintype ι] [D
                   PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤
               ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
                 PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-                ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y)
+                ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ i Y)
   (A : Finset ι) (hA : ∀ i ∈ A, t i = s) :
   κ * ((2 * k - 1) * ↑A.card - k ^ 2) *
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.region t ℓ,
         ‖Ψ X‖ ^ 2 ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.region t ℓ,
-      PhyslibColdAtoms.DiluteGas.groupDensity S Ψ A X
+      PhyslibColdAtoms.DiluteGas.groupDensity S d R Ψ A X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hd0 : 0 ≤ d`
+- `hd1 : d ≤ 1`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hκ : 0 ≤ κ`
 - `hp : 0 < p`
 - `hkp : 2 * k ≤ ↑p`
-- `h : ∀ (A : Finset ι), A.card ≤ p → ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * (↑A.card * (↑A.card - 1)) * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y`
+- `h : ∀ (A : Finset ι), A.card ≤ p → ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * (↑A.card * (↑A.card - 1)) * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ i Y`
 - `hA : ∀ i ∈ A, t i = s`
 
 ## C. The large cube as a union of cells
@@ -318,9 +335,9 @@ then `N` atoms in `M³` cells have at least `κ N (N/M³ - 1)`, provided `p ≥ 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.gas_ge.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
-  {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ} (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ)
-  (hℓ : 0 < ℓ) {M : ℕ} (hM : 0 < M) {κ : ℝ} (hκ : 0 ≤ κ) {p : ℕ} (hp : 0 < p)
-  (hkp : 2 * (↑(Fintype.card ι) / ↑M ^ 3) ≤ ↑p)
+  {d R : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {Ψ : (ι → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ}
+  (hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ) (hℓ : 0 < ℓ) {M : ℕ} (hM : 0 < M) {κ : ℝ}
+  (hκ : 0 ≤ κ) {p : ℕ} (hp : 0 < p) (hkp : 2 * (↑(Fintype.card ι) / ↑M ^ 3) ≤ ↑p)
   (h :
     ∀ (A : Finset ι),
       A.card ≤ p →
@@ -331,21 +348,23 @@ theorem PhyslibColdAtoms.DiluteGas.gas_ge.{u_1} {ι : Type u_1} [Fintype ι] [De
                   PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤
               ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in
                 PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-                ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y) :
+                ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ i Y) :
   κ * (↑(Fintype.card ι) * (↑(Fintype.card ι) / ↑M ^ 3 - 1)) *
       ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι (↑M * ℓ),
         ‖Ψ X‖ ^ 2 ≤
     ∫ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes ι (↑M * ℓ),
-      ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X
+      ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Ψ i X
 ```
 
 Hypotheses:
 
 - `hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r`
+- `hd0 : 0 ≤ d`
+- `hd1 : d ≤ 1`
 - `hΨ : PhyslibColdAtoms.DiluteGas.IsWave S Ψ`
 - `hℓ : 0 < ℓ`
 - `hM : 0 < M`
 - `hκ : 0 ≤ κ`
 - `hp : 0 < p`
 - `hkp : 2 * (↑(Fintype.card ι) / ↑M ^ 3) ≤ ↑p`
-- `h : ∀ (A : Finset ι), A.card ≤ p → ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * (↑A.card * (↑A.card - 1)) * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y`
+- `h : ∀ (A : Finset ι), A.card ≤ p → ∀ (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ), PhyslibColdAtoms.DiluteGas.IsWave S Φ → κ * (↑A.card * (↑A.card - 1)) * ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ‖Φ Y‖ ^ 2 ≤ ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ, ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ i Y`

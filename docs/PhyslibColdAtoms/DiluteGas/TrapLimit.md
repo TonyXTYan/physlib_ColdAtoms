@@ -27,8 +27,8 @@ No assumption is made about the state of the atoms.
 The state `φ` is a hypothesis here: positive, twice continuously differentiable, normalised, of finite energy, and
 zero at infinity. `GroundLimit` proves that it exists in every continuously differentiable trap that grows at
 infinity, and `TrapExample` has a trap where it can be written down. The interaction is repulsive. The
-waves of the gas have compact support, as large as one likes. No rate is given, and it is not proved here that
-the atoms condense.
+waves of the gas have compact support, as large as one likes. No rate is given. That
+the atoms condense is proved in `Condensation`.
 
 ## References
 

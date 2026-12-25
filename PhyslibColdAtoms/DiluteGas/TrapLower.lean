@@ -28,8 +28,10 @@ number, while `ℓ/L → 0`, so that `φ` hardly changes in it. With `k = K φ²
 ## Key results
 
 * `exists_group_bound` : small groups in a large cell.
-* `IsCondensate` : the wave of the condensate. That there is one is assumed.
+* `IsCondensate` : the wave of the condensate. `GroundState` proves that there is one.
 * `trap_lower` : **the bound above.**
+* `trap_lower_far` : the same with half of the kinetic energy, relative to the condensate, of the atoms that are far
+  from all others on top.
 
 ## References
 
@@ -47,11 +49,12 @@ variable {S : ShortRange}
 
 /-! ## A. Small groups in a large cell -/
 
-/-- In a large enough cell, every group of at most `p` atoms has nearly the energy of its pairs. -/
-lemma exists_group_bound (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {θ : ℝ} (hθ : 0 < θ) :
-    ∃ ℓ₀ > 0, ∀ ℓ ≥ ℓ₀, ∀ (N : ℕ) (A : Finset (Fin N)), A.card ≤ p → ∀ Y : (A → Pos 3) → ℂ, IsWave S Y →
+/-- In a large enough cell, every group of at most `p` atoms has nearly the energy of its pairs. Half of the
+kinetic energy is not needed where an atom is farther from all others than a small share `r` of the side. -/
+lemma exists_group_bound (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {θ σ : ℝ} (hθ : 0 < θ)
+    (hσ : 0 < σ) : ∃ r > 0, r < σ ∧ ∃ ℓ₀ > 0, ∀ ℓ ≥ ℓ₀, ∀ (N : ℕ) (A : Finset (Fin N)), A.card ≤ p → ∀ Y : (A → Pos 3) → ℂ, IsWave S Y →
       4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - θ) * (A.card * (A.card - 1)) *
-        ∫ Z in boxes A ℓ, ‖Y Z‖ ^ 2 ≤ ∫ Z in boxes A ℓ, ∑ i, atomDensity S Y i Z := by
+        ∫ Z in boxes A ℓ, ‖Y Z‖ ^ 2 ≤ ∫ Z in boxes A ℓ, ∑ i, partDensity S (1 / 2) (r * ℓ) Y i Z := by
   have ha := scatteringLength_nonneg S hU
   have hc : Continuous fun t : ℝ => (1 - t) * 1 * ((1 - 2 * t) ^ 3 - ((p : ℝ) - 2) * (4 / 3 * Real.pi * t ^ 3)) := by
     fun_prop
@@ -60,9 +63,9 @@ lemma exists_group_bound (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {�
   have h1 := hc.tendsto 0
   have h1' := hc2.tendsto 0
   norm_num at h1 h1'
-  obtain ⟨t, ⟨⟨ht, ht3⟩, ht2⟩, ht0⟩ := ((((h1.eventually (lt_mem_nhds (by linarith : 1 - θ < 1))).and
+  obtain ⟨t, ⟨⟨⟨ht, ht3⟩, ht2⟩, htσ⟩, ht0⟩ := (((((h1.eventually (lt_mem_nhds (by linarith : 1 - θ < 1))).and
     (h1'.eventually (lt_mem_nhds one_pos))).and
-      (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).filter_mono nhdsWithin_le_nhds
+      (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).and (gt_mem_nhds hσ)).filter_mono nhdsWithin_le_nhds
         |>.and (self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ)))).exists
   have ht0 : 0 < t := ht0
   have ht : 1 - θ < (1 - t) * 1 * ((1 - 2 * t) ^ 3 - ((p : ℝ) - 2) * (4 / 3 * Real.pi * t ^ 3)) := by
@@ -78,13 +81,13 @@ lemma exists_group_bound (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) (p : ℕ) {�
     (tendsto_id.const_mul_atTop ht0).eventually (eventually_gt_atTop S.range)
   obtain ⟨ℓ₀, hℓ₀⟩ := eventually_atTop.1 ((h3.eventually (lt_mem_nhds ht)).and
     ((hδ.eventually (gt_mem_nhds one_pos)).and hR))
-  refine ⟨max ℓ₀ 1, by positivity, fun ℓ hℓ N A hA Y hY => ?_⟩
+  refine ⟨t, ht0, htσ, max ℓ₀ 1, by positivity, fun ℓ hℓ N A hA Y hY => ?_⟩
   have hℓ0 : 0 < ℓ := zero_lt_one.trans_le ((le_max_right _ _).trans hℓ)
   obtain ⟨h4, h5, h6⟩ := hℓ₀ ℓ ((le_max_left _ _).trans hℓ)
   have e1 : 2 * (t * ℓ) / ℓ = 2 * t := by field_simp
   have e2 : t * ℓ / ℓ = t := by field_simp
   have h8 := small_group_ge (p := p) hU h6 (by nlinarith : 2 * (t * ℓ) ≤ ℓ) ht0 (by linarith) h5.le
-    (by rw [e1, e2]; exact ht3.le) A hA Y hY
+    (by rw [e1, e2]; exact ht3.le) (d := 1 / 2) (by norm_num) (by linarith) A hA Y hY
   refine le_trans ?_ h8
   have hn : 0 ≤ (A.card : ℝ) * (A.card - 1) := by
     rcases Nat.eq_zero_or_pos A.card with h9 | h9
@@ -286,17 +289,18 @@ lemma cell_potential_ge' {t ω g f c ν G : ℝ} (ht : 0 < t) (ht1 : t ≤ 1 / 2
 
 /-- The bound for cells of side `ℓ` with `t ℓ³ = L³/N`, before the limit. -/
 lemma trap_lower_step (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 : 0 ≤ c) {w φ : Pos 3 → ℝ} {ν : ℝ}
-    (h : IsCondensate w c ν φ) {t ω B ℓ L : ℝ} (ht0 : 0 < t) (ht2 : t ≤ 1 / 2) (hω0 : 0 < ω)
+    (h : IsCondensate w c ν φ) {t ω B ℓ L R : ℝ} (ht0 : 0 < t) (ht2 : t ≤ 1 / 2) (hω0 : 0 < ω)
     (hφB2 : ∀ x, φ x ^ 2 ≤ B ^ 2) {p N : ℕ} (hp : 0 < p) (hωp : 2 * ω * p = t ^ 2)
     (hpB : 2 * (1 / t * B ^ 2) ≤ p) (hL0 : 0 < L) (hℓ0 : 0 < ℓ) (hℓN : t * ℓ ^ 3 * N = L ^ 3)
     (hβ1 : 4 * Real.pi * S.scatteringLength / ℓ ^ 3 = t * c * L⁻¹ ^ 2)
     (hmod : ∀ x y : Pos 3, ‖x - y‖ ≤ L⁻¹ * ℓ → |φ x ^ 2 - φ y ^ 2| ≤ ω)
     (hgroup : ∀ A : Finset (Fin N), A.card ≤ p → ∀ Y : (A → Pos 3) → ℂ, IsWave S Y →
       4 * Real.pi * S.scatteringLength / ℓ ^ 3 * (1 - t) * (A.card * (A.card - 1)) *
-        ∫ Z in boxes A ℓ, ‖Y Z‖ ^ 2 ≤ ∫ Z in boxes A ℓ, ∑ i, atomDensity S Y i Z)
+        ∫ Z in boxes A ℓ, ‖Y Z‖ ^ 2 ≤ ∫ Z in boxes A ℓ, ∑ i, partDensity S (1 / 2) R Y i Z)
     {Ψ : (Fin N → Pos 3) → ℂ} (hΨ : IsWave S Ψ) (hcs : HasCompactSupport Ψ) :
     N * (ν - c * (∫ x, φ x ^ 4) - (4 * c * (t * B ^ 2 + ω) + 2 * c * (t + 2 * ω) + c * t)) *
-        ∫ X, ‖Ψ X‖ ^ 2 ≤
+        (∫ X, ‖Ψ X‖ ^ 2) + L ^ 2 * (1 / 2 * ∫ X, allIn (fun x => φ (L⁻¹ • x)) X ^ 2 *
+          farDensity R (quot (fun x => φ (L⁻¹ • x)) Ψ) X) ≤
       L ^ 2 * ∫ X, ∑ i, (atomDensity S Ψ i X + (L⁻¹ ^ 2 * w (L⁻¹ • X i)) * ‖Ψ X‖ ^ 2) := by
   set Q := ∫ x, φ x ^ 4 with hQ
   have hN0 : (0 : ℝ) < N := by
@@ -305,14 +309,14 @@ lemma trap_lower_step (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 
       exact absurd hℓN.symm (pow_pos hL0 3).ne'
     · exact_mod_cast h1
   -- the cells
-  obtain ⟨R, hR⟩ := hcs.isCompact.isBounded.exists_norm_le
-  set M := ⌈2 * max R 0 / ℓ⌉₊ with hM
-  have hMR : 2 * max R 0 ≤ M * ℓ := (div_le_iff₀ hℓ0).1 (Nat.le_ceil _)
+  obtain ⟨R₁, hR⟩ := hcs.isCompact.isBounded.exists_norm_le
+  set M := ⌈2 * max R₁ 0 / ℓ⌉₊ with hM
+  have hMR : 2 * max R₁ 0 ≤ M * ℓ := (div_le_iff₀ hℓ0).1 (Nat.le_ceil _)
   set s₀ : Pos 3 := fun _ => M * ℓ / 2 with hs₀
   have hs : ∀ X, (∃ i, X i + s₀ ∉ cube (M * ℓ)) → Ψ X = 0 := fun X ⟨i, hi⟩ => by
     by_contra hX
     refine hi fun a _ => ?_
-    have h1 : ‖X‖ ≤ max R 0 := (hR X (subset_tsupport _ hX)).trans (le_max_left _ _)
+    have h1 : ‖X‖ ≤ max R₁ 0 := (hR X (subset_tsupport _ hX)).trans (le_max_left _ _)
     have h2 := abs_le.1 ((norm_le_pi_norm (X i) a).trans ((norm_le_pi_norm X i).trans h1))
     simp only [Pi.add_apply, hs₀, Set.mem_Icc]
     constructor <;> linarith [h2.1, h2.2]
@@ -331,6 +335,7 @@ lemma trap_lower_step (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 
   set β := 4 * Real.pi * S.scatteringLength / ℓ ^ 3 with hβ
   have hβ0 : 0 ≤ β := by rw [hβ1]; positivity
   have key := trapped_ge (W := fun x => L⁻¹ ^ 2 * w (L⁻¹ • x)) (Φ := fun x => 1 * φ (L⁻¹ • x)) hU
+    (d := 1 / 2) (R := R) (by norm_num) (by norm_num)
     (contDiff_const.mul (h.smooth.comp (contDiff_const_smul L⁻¹)))
     (fun x => mul_pos one_pos (h.pos _)) (continuous_const.mul (h.potential.comp (continuous_const_smul L⁻¹)))
     hΨ hcs hℓ0 (s₀ := s₀) hs (κ := β * (1 - t)) (τ := 1 - t) (p := p)
@@ -338,8 +343,9 @@ lemma trap_lower_step (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 
     (k := k) (mul_nonneg hβ0 (by linarith)) (by linarith) hp ?_ ?_ ?_ hgroup
   · refine le_trans ?_ (mul_le_mul_of_nonneg_left key (sq_nonneg L))
     have hn : 0 ≤ ∫ X, ‖Ψ X‖ ^ 2 := integral_nonneg fun X => sq_nonneg _
-    rw [← mul_assoc]
-    refine mul_le_mul_of_nonneg_right ?_ hn
+    simp only [one_mul]
+    rw [mul_add (L ^ 2) (_ * _) (1 / 2 * _), ← mul_assoc (L ^ 2) _ (∫ X, ‖Ψ X‖ ^ 2)]
+    refine add_le_add (mul_le_mul_of_nonneg_right ?_ hn) le_rfl
     -- the sum over the cells
     have h1 : ℓ ^ 3 * ∑ z, k z ^ 2 ≤ ∫ x, (1 / t) ^ 2 * φ (L⁻¹ • x) ^ 4 := by
       have hi : Integrable fun x => φ (L⁻¹ • x) ^ 4 :=
@@ -404,13 +410,30 @@ lemma trap_lower_step (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {c : ℝ} (hc0 
     · exact cell_potential_ge ht0 ht2 hω0 hc0 (hφB2 _) (by linarith) h3
     · exact cell_potential_ge' ht0 ht2 hω0 hc0 (sq_nonneg _) (by linarith) (not_le.1 h3)
 
-/-- **The energy of a trapped gas from below.** The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
+/-- The balls about all atoms with a radius that is a small share of the side of a cell fill a small part
+of the trap. -/
+lemma balls_le {r η t N lam ℓ : ℝ} (h0 : 0 < r) (h1 : r < 1) (h2 : r < η * t) (ht : 0 < t) (hN : 0 ≤ N)
+    (hlam : 0 ≤ lam) (hℓ : ℓ ^ 3 = 1 / t * lam ^ 3 * N ^ 2) : N * (r * ℓ) ^ 3 ≤ η * (lam * N) ^ 3 := by
+  have h3 : r ^ 3 ≤ η * t := by
+    have h4 : r ^ 3 ≤ r := by simpa using pow_le_pow_of_le_one h0.le h1.le (show 1 ≤ 3 by norm_num)
+    linarith
+  calc N * (r * ℓ) ^ 3 = r ^ 3 * (1 / t * (lam * N) ^ 3) := by rw [mul_pow, hℓ]; ring
+    _ ≤ η * t * (1 / t * (lam * N) ^ 3) := mul_le_mul_of_nonneg_right h3 (by positivity)
+    _ = _ := by field_simp
+
+/-- **The energy of a trapped gas from below, and what is left over.** Half of the kinetic energy that the
+atoms have, relative to the condensate, when they are farther than `R` from all others comes on top of the
+bound. The balls of radius `R` about all atoms fill as small a part `η` of the trap as one likes. The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
 Then every wave of the gas has at least the energy `N (ν - c∫φ⁴ - ε)`, in units of `ħ²/2mL²`, once there are
 enough atoms. -/
-theorem trap_lower (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam) {w φ : Pos 3 → ℝ} {ν : ℝ}
-    (h : IsCondensate w (4 * Real.pi * S.scatteringLength / lam) ν φ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ Ψ : (Fin N → Pos 3) → ℂ, IsWave S Ψ → HasCompactSupport Ψ →
-      N * (ν - 4 * Real.pi * S.scatteringLength / lam * (∫ x, φ x ^ 4) - ε) * ∫ X, ‖Ψ X‖ ^ 2 ≤
+theorem trap_lower_far (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam) {w φ : Pos 3 → ℝ} {ν : ℝ}
+    (h : IsCondensate w (4 * Real.pi * S.scatteringLength / lam) ν φ) {ε η : ℝ} (hε : 0 < ε)
+    (hη : 0 < η) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ R > 0, N * R ^ 3 ≤ η * (lam * N) ^ 3 ∧
+      ∀ Ψ : (Fin N → Pos 3) → ℂ, IsWave S Ψ → HasCompactSupport Ψ →
+      N * (ν - 4 * Real.pi * S.scatteringLength / lam * (∫ x, φ x ^ 4) - ε) * (∫ X, ‖Ψ X‖ ^ 2) +
+          (lam * N) ^ 2 * (1 / 2 * ∫ X, allIn (fun x => φ ((lam * N)⁻¹ • x)) X ^ 2 *
+            farDensity R (quot (fun x => φ ((lam * N)⁻¹ • x)) Ψ) X) ≤
         (lam * N) ^ 2 * ∫ X, ∑ i, (atomDensity S Ψ i X +
           ((lam * N)⁻¹ ^ 2 * w ((lam * N)⁻¹ • X i)) * ‖Ψ X‖ ^ 2) := by
   have ha := scatteringLength_nonneg S hU
@@ -437,8 +460,9 @@ theorem trap_lower (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam 
     rw [hω, div_le_iff₀ (by positivity)]
     nlinarith
   obtain ⟨ρ, hρ, hmod⟩ := h.exists_modulus hω0
-  obtain ⟨ℓ₀, hℓ₀, hgroup⟩ := exists_group_bound hU p ht0
-  refine ⟨⌈max 1 (max (1 / t / ρ ^ 3) (ℓ₀ ^ 3 / (1 / t * lam ^ 3)))⌉₊, fun N hN Ψ hΨ hcs => ?_⟩
+  obtain ⟨r, hr0, hr, ℓ₀, hℓ₀, hgroup⟩ := exists_group_bound hU p ht0
+    (lt_min one_pos (mul_pos hη ht0) : 0 < min 1 (η * t))
+  refine ⟨⌈max 1 (max (1 / t / ρ ^ 3) (ℓ₀ ^ 3 / (1 / t * lam ^ 3)))⌉₊, fun N hN => ?_⟩
   have hN' := Nat.ceil_le.1 hN
   have hN1 : (1 : ℝ) ≤ N := (le_max_left _ _).trans hN'
   have hN2 : 1 / t ≤ N * ρ ^ 3 := by
@@ -467,13 +491,32 @@ theorem trap_lower (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam 
     refine le_of_pow_le_pow_left₀ three_ne_zero (by positivity) ?_
     rw [hℓ3, hL]
     nlinarith [mul_le_mul_of_nonneg_left hN2 (by positivity : 0 ≤ lam ^ 3 * (N : ℝ) ^ 2)]
+  refine ⟨r * ℓ, by positivity, ?_, fun Ψ hΨ hcs => ?_⟩
+  · exact balls_le hr0 (hr.trans_le (min_le_left _ _)) (hr.trans_le (min_le_right _ _)) ht0 hN0.le hlam.le
+      (by rw [hℓ3])
   have hs := trap_lower_step hU hc0 h ht0 ht2 hω0 hφB2 (Nat.succ_pos _) hωp hpB hL0 hℓ0
     (by rw [hℓ3, hL]; field_simp) (by rw [hℓ3, hc, hL]; field_simp)
     (fun x y hxy => hmod x y (hxy.trans hℓ2)) (hgroup ℓ hℓ1 N) hΨ hcs
-  refine le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _) hN0.le)
-    (integral_nonneg fun X => sq_nonneg _)) hs
+  refine le_trans (add_le_add (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left ?_ _) hN0.le) (integral_nonneg fun X => sq_nonneg _)) le_rfl) hs
   refine le_trans ?_ htε
   have := mul_le_mul_of_nonneg_left hωt hc0
   linarith
+
+/-- **The energy of a trapped gas from below.** The trap has the size `L = λN`, so that `Na/L = a/λ` is fixed.
+Then every wave of the gas has at least the energy `N (ν - c∫φ⁴ - ε)`, in units of `ħ²/2mL²`, once there are
+enough atoms. -/
+theorem trap_lower (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam) {w φ : Pos 3 → ℝ} {ν : ℝ}
+    (h : IsCondensate w (4 * Real.pi * S.scatteringLength / lam) ν φ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ Ψ : (Fin N → Pos 3) → ℂ, IsWave S Ψ → HasCompactSupport Ψ →
+      N * (ν - 4 * Real.pi * S.scatteringLength / lam * (∫ x, φ x ^ 4) - ε) * ∫ X, ‖Ψ X‖ ^ 2 ≤
+        (lam * N) ^ 2 * ∫ X, ∑ i, (atomDensity S Ψ i X +
+          ((lam * N)⁻¹ ^ 2 * w ((lam * N)⁻¹ • X i)) * ‖Ψ X‖ ^ 2) := by
+  obtain ⟨N₀, h1⟩ := trap_lower_far hU hlam h hε one_pos
+  refine ⟨N₀, fun N hN Ψ hΨ hcs => ?_⟩
+  obtain ⟨R, -, -, h2⟩ := h1 N hN
+  refine le_trans (le_add_of_nonneg_right ?_) (h2 Ψ hΨ hcs)
+  exact mul_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (integral_nonneg fun X =>
+    mul_nonneg (sq_nonneg _) (farDensity_nonneg _ _ X)))
 
 end PhyslibColdAtoms.DiluteGas

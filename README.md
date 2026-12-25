@@ -31,7 +31,8 @@ plain text.
 - **[From two atoms to a gas](#from-two-atoms-to-a-gas).** The coupling `4πħ²a/m` in the energy of many
   atoms, for a repulsion of any strength: the lowest energy of a uniform dilute gas is `(g/2)ρN` (Lieb and
   Yngvason 1998), with or without a condition at the walls, and that of a gas in a trap is the
-  Gross-Pitaevskii energy (Lieb, Seiringer and Yngvason 2000).
+  Gross-Pitaevskii energy (Lieb, Seiringer and Yngvason 2000). The atoms in the trap condense: the share of
+  them in one state tends to one as their number grows (Lieb and Seiringer 2002).
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, and the Bell test on pairs
@@ -51,8 +52,9 @@ Lean checks that the conclusions follow. These steps go into the statements as h
 and are **not** proved here:
 
 - **From two atoms to a gas.** For a repulsive potential, the lowest energy of a dilute gas is proved to be
-  that of the coupling `4πħ²a/m`, for a uniform gas and in every smooth trap that grows at infinity.
-  **Not** proved: that the atoms condense, how fast the limit is reached, and anything of this for an attractive potential. The rows on the trapped condensate and on
+  that of the coupling `4πħ²a/m`, for a uniform gas and in every smooth trap that grows at infinity, and the
+  atoms in such a trap are proved to condense. **Not** proved: how fast the limits are reached, condensation in
+  a uniform gas of any size, and anything of this for an attractive potential. The rows on the trapped condensate and on
   Bogoliubov's theory start from one state for all atoms, with the coupling `4πħ²a/m` as a hypothesis. The
   mean-field limit there is a different one, for bounded interactions that get weaker with the number of
   atoms, with the Born value `∫w` as the coupling.
@@ -238,6 +240,9 @@ compact support, as large as one likes.
 | **Such a `φ` has the lowest Gross-Pitaevskii energy** among waves of compact support; and **a trap where nothing is assumed**: a harmonic trap with a dip, in which `φ` is a Gaussian for every coupling | `IsCondensate.le_energy` (`DiluteGas/TrapLimit`), `gauss_gp`, `tendsto_trapGround_gauss` (`DiluteGas/TrapExample`) | proved |
 | **The Gross-Pitaevskii ground state exists**: for `g ≥ 0`, in a continuously differentiable trap that grows at infinity, there is a `φ > 0` with two continuous derivatives that solves `-(ħ²/2m)Δφ + Vφ + gφ³ = μφ`, goes to zero far away, and has the lowest energy among all continuously differentiable states of finite energy | `exists_limit_wave` (`DiluteGas/GroundCompact`), `exists_weak_state` (`DiluteGas/GroundWeak`), `pos_of_equation` (`DiluteGas/GroundPositive`), `contDiff_field_one`, `contDiff_field_two` (`DiluteGas/SourceField`), `exists_condensate` (`DiluteGas/GroundState`), `exists_gp_state` (`DiluteGas/GroundLimit`) | proved, in three dimensions |
 | **The energy of a dilute gas in any such trap**: `L²E₀/N` tends to the lowest Gross-Pitaevskii energy with `g = 4πħ²a/m`, with no assumption on the state of the atoms or on `φ`; so also in a harmonic trap of any three frequencies | `tendsto_trapGround_lowestGP`, `tendsto_trapGround_harmonic` (`DiluteGas/GroundLimit`) | proved for a repulsion of finite range and any strength, without a rate |
+| **The rest of the energy bound**: half of the kinetic energy relative to the condensate, `∏φ² \|∇ᵢF\|²`, of the atoms that are farther than `R` from all others comes on top of the lower bound | `share`, `farDensity` (`DiluteGas/DysonLemma`), `trap_lower_far` (`DiluteGas/TrapLower`) | proved; the balls of radius `R` about all atoms fill as small a part of the trap as one likes |
+| **A wave in a cube with a hole** is close to its mean if its slope is small outside of a set of small volume and bounded in it | `cube_hole_le` (`DiluteGas/OneAtom`), `one_atom_stretched_le` (`DiluteGas/OneAtomTrap`) | proved, with constants that are far from the best ones |
+| **Bose-Einstein condensation in a trap**: in waves whose energy per atom, times `L²`, gets as close to the lowest one as one likes, the share of the atoms in the Gross-Pitaevskii ground state `φ(x/L)` tends to one as `N → ∞` with `Na/L` fixed | `occupation`, `outside_le` (`DiluteGas/Occupation`), `condensation`, `exists_condensed_wave`, `tendsto_condensate_fraction` (`DiluteGas/Condensation`) | proved for a repulsion of finite range and any strength, in every continuously differentiable trap that grows at infinity; the theorem of Lieb and Seiringer (2002), without a rate |
 
 </details>
 

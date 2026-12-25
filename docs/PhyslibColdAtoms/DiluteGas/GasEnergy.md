@@ -35,15 +35,15 @@ theorem PhyslibColdAtoms.DiluteGas.small_group_ge.{u_1} {ι : Type u_1} [Decidab
   {S : PhyslibColdAtoms.Scattering.ShortRange} {ℓ : ℝ} (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r)
   {R : ℝ} (hR : S.range < R) (hℓ : 2 * R ≤ ℓ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {p : ℕ}
   (hδ : 3 * S.scatteringLength * ↑p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1)
-  (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - (↑p - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) (A : Finset ι)
-  (hA : A.card ≤ p) (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ)
-  (hΦ : PhyslibColdAtoms.DiluteGas.IsWave S Φ) :
+  (hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - (↑p - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)) {d : ℝ} (hd0 : 0 ≤ d)
+  (hdε : d ≤ 1 - ε) (A : Finset ι) (hA : A.card ≤ p)
+  (Φ : (↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ) (hΦ : PhyslibColdAtoms.DiluteGas.IsWave S Φ) :
   4 * Real.pi * S.scatteringLength / ℓ ^ 3 * PhyslibColdAtoms.DiluteGas.lossFactor S ℓ R ε ↑p *
         (↑A.card * (↑A.card - 1)) *
       ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
         ‖Φ Y‖ ^ 2 ≤
     ∫ (Y : ↥A → PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.boxes (↥A) ℓ,
-      ∑ i, PhyslibColdAtoms.DiluteGas.atomDensity S Φ i Y
+      ∑ i, PhyslibColdAtoms.DiluteGas.partDensity S d R Φ i Y
 ```
 
 Hypotheses:
@@ -55,6 +55,8 @@ Hypotheses:
 - `hε1 : ε ≤ 1`
 - `hδ : 3 * S.scatteringLength * ↑p * ℓ ^ 2 / (ε * (R ^ 3 - S.range ^ 3)) ≤ 1`
 - `hq : 0 ≤ (1 - 2 * R / ℓ) ^ 3 - (↑p - 2) * (4 / 3 * Real.pi * (R / ℓ) ^ 3)`
+- `hd0 : 0 ≤ d`
+- `hdε : d ≤ 1 - ε`
 - `hA : A.card ≤ p`
 - `hΦ : PhyslibColdAtoms.DiluteGas.IsWave S Φ`
 
