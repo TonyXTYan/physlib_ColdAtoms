@@ -25,7 +25,8 @@ plain text.
   integral; the shift of `T_c` for a finite number of atoms.
 - **[Condensate](#condensate).** The Thomas-Fermi profile and its error; for a weak interaction, that no
   state of many atoms does better than one state shared by all (the mean-field limit), and condensation in a
-  trap; the Bogoliubov spectrum, the quantum depletion and the energy of Lee, Huang and Yang.
+  trap; the Bogoliubov spectrum, the quantum depletion and the energy of Lee, Huang and Yang;
+  the core of a vortex and the energy of moving vortex pairs, rings and solitons.
 - **[Two-atom scattering](#two-atom-scattering-and-the-coupling).** The scattering length, the
   low-energy limits, and the coupling `4πħ²a/m` for two atoms.
 - **[From two atoms to a gas](#from-two-atoms-to-a-gas).** The coupling `4πħ²a/m` in the energy of many
@@ -37,7 +38,8 @@ plain text.
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, that every start of a
   collision has exactly one solution, and the Bell test on pairs from a halo and on the atoms of such a packet.
-- **[Measurement](#measurement).** The Kalman filter as the best linear estimate from noisy pictures.
+- **[Measurement](#measurement).** The Kalman filter as the best linear estimate from noisy pictures, the
+  limits of feedback cooling with a noisy detector, and of feedback with a delay.
 - **[Time of flight](#time-of-flight).** Free expansion, the far field, the expansion of a condensate and
   the inversion of its aspect ratio.
 - **[Simulation methods](#simulation-methods).** What the standard numerical methods keep exactly, and how
@@ -187,6 +189,10 @@ Files in `Condensate/`.
 | **Quantum depletion**: the density outside the condensate has a finite value for all momenta of a box, and tends to `(m gn₀)^{3/2}/(3π²ħ³)` in a large box; with `g = 4πħ²a/m` the depleted fraction is `x` up to a factor between `1 - 2x` and `1`, where `x = (8/3√π) √(na³)` and `n` counts all atoms | `tendsto_partialDepletion`, `tendsto_boxDepletion`, `depletedDensity_eq`, `depletedFraction_le`, `le_depletedFraction`, `tendsto_depletedFraction` (`Condensate/DepletedDensity`) | proved within Bogoliubov's approximation; hypothesis: the two-atom coupling `4πħ²a/m` holds in the gas |
 | **Tail of the momentum distribution**: `k⁴v² → (m gn₀/ħ²)² = (4πn₀a)²`, with `(κ/k)⁴(1 - 4(κ/k)²) ≤ v² ≤ (κ/k)⁴` at every `k`, `κ = √(m gn₀)/ħ`; for long waves `kv² → κ/2` | `tendsto_tail`, `vAmp_sq_le`, `vAmp_sq_ge`, `tendsto_tail_scatteringLength`, `tendsto_small` (`Condensate/DepletedDensity`) | proved; same hypotheses; for a contact interaction, so for `k` well below the inverse range of the real one |
 | **Energy beyond the mean field**: `(gn²/2)(1 + (128/15√π) √(na³))` per volume (Lee, Huang, Yang) | `energy_renormalised`, `tendsto_boxCorrection`, `correctionDensity_eq` (`Condensate/GroundEnergy`) | sum and limit proved; hypotheses: as above, and the relation `g₀ = g + (g²/Ω)∑1/(2ε)` between the bare and the true coupling is put in by hand; in the sum over pairs `g₀` is replaced by `g` |
+| **Core of a vortex** with `d` quanta: `∫ (1 - f²)² d²r = πd²` in units of `ξ² = ħ²/(m g n₀)`, for every solution `f` of the radial equation, which has no closed form; so its interaction energy is `d²πn₀ħ²/(2m)` (Brezis, Merle and Rivière 1994) | `IsVortexProfile.integral_core_plane`, `IsVortexProfile.interaction_energy` (`Condensate/VortexCore`) | proved; that a profile exists and approaches the uniform gas is assumed |
+| **Waves of permanent form**, such as a vortex pair, a ring or a grey soliton, that move along the axis `a`: their energy is `(ħ²/m)∫\|∂ₐφ\|²`, with the derivative along the motion alone (Jones and Roberts 1982) | `divergence_stress`, `energy_eq` (`Condensate/MovingWave`) | proved in any dimension; that the wave exists and the integrals converge is assumed |
+| Sound with phenomenological damping, `iħ∂ₜψ = (1 - iγ)(H - μ)ψ`: with `G = gn` the amplitude decays at `γ(ε + G)/ħ` and oscillates at `√(E² - γ²G²)/ħ`; waves with `E < γG` do not oscillate, and one of their two rates vanishes like `k²` | `isDampedWave_iff`, `isRate_iff`, `rate_of_oscillating`, `rate_of_overdamped`, `slow_rate_le` (`Condensate/DampedSound`) | proved for weak standing waves; the damped equation is phenomenological |
+| At a hard wall `√n tanh(z/ξ)` solves the Gross-Pitaevskii equation, and the wall pushes away the atoms of a layer of thickness `ξ` | `wallWave_solves`, `integral_missing` (`Condensate/WallProfile`) | proved |
 
 </details>
 
@@ -314,8 +320,8 @@ every row of the last table holds for two different atoms with `m` read as `2m_r
 
 ### Measurement
 
-Following a fluctuating quantity, such as the amplitude of a density wave, through noisy pictures
-(`Measurement/`).
+Following a fluctuating quantity, such as the amplitude of a density wave, through noisy pictures, and
+feedback that uses what the pictures show (`Measurement/`).
 
 <details>
 <summary><b>Show the results</b></summary>
@@ -325,6 +331,8 @@ Following a fluctuating quantity, such as the amplitude of a density wave, throu
 | **Kalman filter**: for `xₘ₊₁ = aₘxₘ + ξₘ` seen as `yₘ = xₘ + wₘ`, the filter's estimate is the best of all linear combinations of the pictures so far; any other one has a mean square error larger by exactly its mean square distance from the estimate | `Record.estimate_optimal`, `Record.estimate_le` (`KalmanFilter`) | proved for any noise that is uncorrelated with the quantity and with the earlier pictures; that nothing nonlinear does better, true for Gaussian noise, is not proved |
 | The filter's own numbers are the true mean square errors, before and after each picture | `Record.norm_sub_prediction`, `Record.norm_sub_estimate` (same file) | proved; hypothesis: the coefficients and noise variances are known |
 | With constant coefficients, `\|a\| < 1` and `Q > 0`, the error settles to the positive root of `M² + ((1 - a²)R - Q)M - QR = 0`, at least as fast as `a²ᵐ` from any start | `settled_iff`, `Record.abs_errorBefore_sub_settled` (same file) | proved |
+| **Feedback cooling of one mode**: a loop that damps at the rate `Γ` with a detector of white noise `S_ζ` leaves `⟨x²⟩ = ΓS_ζ + S_F/(4Γω₀²M²)`, from the integrals `∫ω²dω/((ω²-ω₀²)²+4Γ²ω²) = π/(2Γ)` and `∫dω/((ω²-ω₀²)²+4Γ²ω²) = π/(2Γω₀²)`; no gain takes `Mω₀²⟨x²⟩` below `ω₀√(S_ζS_F)`, so with `S_ζS_F ≥ ħ²/4` not below `ħω₀/2` | `integral_sq_mul_response`, `integral_response`, `variance_eq`, `two_mul_sqrt_le_energy`, `ground_state_le`, `energy_at_best_gain` (`ColdDamping`) | proved for every damping; the mean square is defined as the integral over the spectrum, the loop has no delay |
+| **Damping that comes too late**: `a'(t) = -Γa(t - τ)` has only decaying exponential solutions exactly when `Γτ < π/2` (Hayes 1950) | `isMode_iff`, `re_neg`, `exists_growing`, `stable_iff` (`DelayedDamping`) | proved for the exponential solutions |
 
 </details>
 

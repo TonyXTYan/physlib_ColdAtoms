@@ -25,6 +25,7 @@ import PhyslibColdAtoms.Condensate.AxisVirial
 import PhyslibColdAtoms.Condensate.Bogoliubov
 import PhyslibColdAtoms.Condensate.BoxSum
 import PhyslibColdAtoms.Condensate.Condensation
+import PhyslibColdAtoms.Condensate.DampedSound
 import PhyslibColdAtoms.Condensate.DepletedDensity
 import PhyslibColdAtoms.Condensate.Depletion
 import PhyslibColdAtoms.Condensate.GrossPitaevskii
@@ -33,6 +34,7 @@ import PhyslibColdAtoms.Condensate.Linearised
 import PhyslibColdAtoms.Condensate.ManyAtoms
 import PhyslibColdAtoms.Condensate.MeanField
 import PhyslibColdAtoms.Condensate.MixedStates
+import PhyslibColdAtoms.Condensate.MovingWave
 import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.PositiveType
@@ -40,6 +42,8 @@ import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
+import PhyslibColdAtoms.Condensate.VortexCore
+import PhyslibColdAtoms.Condensate.WallProfile
 import PhyslibColdAtoms.DiluteGas.BoxEnergy
 import PhyslibColdAtoms.DiluteGas.BoxGap
 import PhyslibColdAtoms.DiluteGas.BoxLimit
@@ -71,6 +75,8 @@ import PhyslibColdAtoms.DiluteGas.TrapLower
 import PhyslibColdAtoms.DiluteGas.TrapTrial
 import PhyslibColdAtoms.DiluteGas.TrapUpper
 import PhyslibColdAtoms.DiluteGas.TrapWave
+import PhyslibColdAtoms.Measurement.ColdDamping
+import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
