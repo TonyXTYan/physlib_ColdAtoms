@@ -2,7 +2,6 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.SweptLasers
 
 /-!
@@ -17,12 +16,11 @@ lasers without a wander.
 
 * `Wander` : how far the laser phases of the four pulses are off, as functions of time.
 * `SweptFlight` : the flight of the pair. `exists_sweptFlight` and `SweptFlight.unique` : every start has exactly one.
-* `SweptFlight.sizeOf₂_sub_le` : **a wander of at most `θ` moves at most the part `4 K θ` of the amplitude**, with the largest strength times the duration `K` of a pulse.
-* `SweptFlight.abs_count_sub_le` : **each count changes by at most the part `8 K θ` of the pairs.**
+* `SweptFlight.sizeOf₂_sub_le` : **the wander moves at most the part `4 B Y` of the amplitude**, for beams of the relative strength `B` and pulses with `∫ Ω|ϑ| ≤ Y`.
 
 ## Hypotheses
 
-Those of `LadderFlight`, without the constant laser phase. The bounds hold at every flight time and for any number of further rungs. They are of first order in `θ`.
+Those of `LadderFlight`, without the constant laser phase. The bounds hold at every flight time and for any number of further rungs. They are of first order in the wander.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -48,13 +46,13 @@ structure Wander where
   split₁ : ℝ → ℝ
   split₂ : ℝ → ℝ
 
-/-- The phases change continuously, and are off by at most `θ` during the pulses. -/
-structure Wander.Within (W : Wander) (A₁ A₂ : FlyingAtom) (θ : ℝ) : Prop where
+/-- The phases change continuously, and the area `∫ Ω|ϑ|` of each pulse with its wander is at most `Y`. -/
+structure Wander.Within (W : Wander) (A₁ A₂ : FlyingAtom) (Y : ℝ) : Prop where
   cont : Continuous W.mirror₁ ∧ Continuous W.mirror₂ ∧ Continuous W.split₁ ∧ Continuous W.split₂
-  mirror₁_le : ∀ s ∈ Ico (0 : ℝ) (0 + A₁.mirror.duration), |W.mirror₁ s| ≤ θ
-  mirror₂_le : ∀ s ∈ Ico (0 : ℝ) (0 + A₂.mirror.duration), |W.mirror₂ s| ≤ θ
-  split₁_le : ∀ s ∈ Ico (A₁.mirror.duration + A₁.delay) (A₁.mirror.duration + A₁.delay + A₁.split.duration), |W.split₁ s| ≤ θ
-  split₂_le : ∀ s ∈ Ico (A₂.mirror.duration + A₂.delay) (A₂.mirror.duration + A₂.delay + A₂.split.duration), |W.split₂ s| ≤ θ
+  mirror₁_le : wanderArea A₁.mirror 0 W.mirror₁ ≤ Y
+  mirror₂_le : wanderArea A₂.mirror 0 W.mirror₂ ≤ Y
+  split₁_le : wanderArea A₁.split (A₁.mirror.duration + A₁.delay) W.split₁ ≤ Y
+  split₂_le : wanderArea A₂.split (A₂.mirror.duration + A₂.delay) W.split₂ ≤ Y
 
 /-- **Laser frequencies that are off** by the functions `ν` of time, one for each pulse. Each laser has its right phase in the middle of its pulse. -/
 noncomputable def Wander.ofFrequency (A₁ A₂ : FlyingAtom) (ν : Fin 4 → ℝ → ℝ) : Wander where
@@ -63,12 +61,17 @@ noncomputable def Wander.ofFrequency (A₁ A₂ : FlyingAtom) (ν : Fin 4 → �
   split₁ := driftPhase (ν 2) (A₁.mirror.duration + A₁.delay + A₁.split.duration / 2)
   split₂ := driftPhase (ν 3) (A₂.mirror.duration + A₂.delay + A₂.split.duration / 2)
 
-/-- **Frequencies that are off by at most `N`** in pulses that last at most `d` keep the phases within `N d/2`. -/
-lemma Wander.ofFrequency_within {A₁ A₂ : FlyingAtom} {ν : Fin 4 → ℝ → ℝ} (cν : ∀ i, Continuous (ν i)) {N d : ℝ} (N0 : 0 ≤ N) (hν : ∀ i s, |ν i s| ≤ N) (d₁ : A₁.mirror.duration ≤ d)
-    (d₂ : A₂.mirror.duration ≤ d) (d₃ : A₁.split.duration ≤ d) (d₄ : A₂.split.duration ≤ d) : (Wander.ofFrequency A₁ A₂ ν).Within A₁ A₂ (N * (d / 2)) := by
-  have one : ∀ i (s₀ : ℝ) {T : ℝ}, T ≤ d → ∀ s ∈ Ico s₀ (s₀ + T), |driftPhase (ν i) (s₀ + T / 2) s| ≤ N * (d / 2) := fun i s₀ T hT s hs =>
-    (abs_driftPhase_le (fun s _ => hν i s) ⟨hs.1, hs.2.le⟩).trans (mul_le_mul_of_nonneg_left (by linarith) N0)
-  exact ⟨⟨continuous_driftPhase (cν 0) _, continuous_driftPhase (cν 1) _, continuous_driftPhase (cν 2) _, continuous_driftPhase (cν 3) _⟩, one 0 _ d₁, one 1 _ d₂, one 2 _ d₃, one 3 _ d₄⟩
+/-- **Frequencies that are off by at most `N`** in pulses that last at most `d` and have at most the Rabi frequency `m`. -/
+lemma Wander.ofFrequency_within {A₁ A₂ : FlyingAtom} {ν : Fin 4 → ℝ → ℝ} (cν : ∀ i, Continuous (ν i)) {N d m m' : ℝ} (N0 : 0 ≤ N) (hν : ∀ i s, |ν i s| ≤ N)
+    (h₁ : Gentle A₁.mirror m m') (h₂ : Gentle A₂.mirror m m') (h₃ : Gentle A₁.split m m') (h₄ : Gentle A₂.split m m')
+    (d₁ : A₁.mirror.duration ≤ d) (d₂ : A₂.mirror.duration ≤ d) (d₃ : A₁.split.duration ≤ d) (d₄ : A₂.split.duration ≤ d) : (Wander.ofFrequency A₁ A₂ ν).Within A₁ A₂ (m * d * (N * d / 4)) := by
+  have one : ∀ i (s₀ : ℝ) {P : PulseShape}, Gentle P m m' → P.duration ≤ d → wanderArea P s₀ (driftPhase (ν i) (s₀ + P.duration / 2)) ≤ m * d * (N * d / 4) := fun i s₀ P hP hd => by
+    have m0 := hP.nonneg
+    have d0 := P.duration_nonneg
+    have d0' := d0.trans hd
+    refine (wanderArea_drift_le hP (cν i) fun s _ => hν i s).trans ?_
+    gcongr
+  exact ⟨⟨continuous_driftPhase (cν 0) _, continuous_driftPhase (cν 1) _, continuous_driftPhase (cν 2) _, continuous_driftPhase (cν 3) _⟩, one 0 _ h₁ d₁, one 1 _ h₂ d₂, one 2 _ h₃ d₃, one 3 _ h₄ d₄⟩
 
 /-! ## B. The flight -/
 
@@ -96,46 +99,41 @@ lemma pair_symm {S₁ S₂ : Type*} {L₁ L₁' : Lasers (Fin 2 ⊕ ρ₁) S₁}
     · simp only [ite_eq_right h, ite_eq_right (Ne.symm h), ite_eq_left h', ite_eq_left h'.symm]; exact h₂ _ _
     · simp only [ite_eq_right h, ite_eq_right (Ne.symm h), ite_eq_right h', ite_eq_right (Ne.symm h')]
 
-/-- **Two lasers that are nearly alike in a pulse** from the time `s₀` on: at each rung their strengths differ by at most `θ m`. -/
-structure Lasers.Near {S ι : Type*} [Fintype ι] (L L' : Lasers ι S) (P : PulseShape) (s₀ θ m : ℝ) : Prop where
+/-- **Two lasers that are nearly alike**: at each rung their strengths differ by at most `w` at each time, and by at most `Y` in all. -/
+structure Lasers.Near {S ι : Type*} [Fintype ι] (L L' : Lasers ι S) (w : ℝ → ℝ) (Y : ℝ) : Prop where
   energy : L'.energy = L.energy
   profile : L'.profile = L.profile
   hermitian : L.Hermitian
   hermitian' : L'.Hermitian
-  nonneg : 0 ≤ m
-  col : ∀ j s, ∑ i, ‖L.strength i j s - L'.strength i j s‖ ≤ θ * (m * if s ∈ Ico s₀ (s₀ + P.duration) then 1 else 0)
+  nonneg : ∀ s, 0 ≤ w s
+  col : ∀ j s, ∑ i, ‖L.strength i j s - L'.strength i j s‖ ≤ w s
   symm : ∀ i j s, ‖L.strength i j s - L'.strength i j s‖ = ‖L.strength j i s - L'.strength j i s‖
+  area : ∃ H : ℝ → ℝ, Continuous H ∧ (∀ s, HasDerivWithinAt H (w s) (Ici s) s) ∧ ∀ u₀ u₁, H u₁ - H u₀ ≤ Y
 
 omit [DecidableEq ρ₁] in
-lemma swept_near {S : Type*} (energy : Fin 2 ⊕ ρ₁ → S → ℝ) (hr : Function.Injective (rungs r₁)) {P : PulseShape} {m m' θ s₀ : ℝ} (G : Gentle P m m') (g : S → ℝ) (φ : ℝ) {ϑ : ℝ → ℝ}
-    (hϑ : ∀ s ∈ Ico s₀ (s₀ + P.duration), |ϑ s| ≤ θ) : (swept energy r₁ P s₀ g φ ϑ).Near (ladder energy r₁ P s₀ g φ) P s₀ θ m :=
-  ⟨rfl, rfl, swept_hermitian, ladder_hermitian, G.nonneg, sum_swept_le hr G hϑ, swept_symm⟩
+lemma swept_near {S : Type*} (energy : Fin 2 ⊕ ρ₁ → S → ℝ) (hr : Function.Injective (rungs r₁)) {P : PulseShape} {s₀ Y : ℝ} (g : S → ℝ) (φ : ℝ) {ϑ : ℝ → ℝ} (cϑ : Continuous ϑ)
+    (hϑ : wanderArea P s₀ ϑ ≤ Y) : (swept energy r₁ P s₀ g φ ϑ).Near (ladder energy r₁ P s₀ g φ) (fun s => if s ∈ Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) * |ϑ s| else 0) Y := by
+  obtain ⟨H, h1, h2, h3⟩ := exists_partial_area (P := P) (s₀ := s₀) cϑ
+  exact ⟨rfl, rfl, swept_hermitian, ladder_hermitian, fun s => by have := P.nonneg (s - s₀); positivity, sum_swept_le hr, swept_symm, H, h1, h2, fun u₀ u₁ => (h3 u₀ u₁).trans hϑ⟩
 
 /-- One pulse on each atom of a pair, for two choices of the lasers that are nearly alike. -/
 lemma pair_pulse_sub_le {S₁ S₂ : Type*} [NormedAddCommGroup S₁] [InnerProductSpace ℝ S₁] [FiniteDimensional ℝ S₁] [MeasurableSpace S₁] [BorelSpace S₁]
     [NormedAddCommGroup S₂] [InnerProductSpace ℝ S₂] [FiniteDimensional ℝ S₂] [MeasurableSpace S₂] [BorelSpace S₂] {L₁ L₁' : Lasers (Fin 2 ⊕ ρ₁) S₁} {L₂ L₂' : Lasers (Fin 2 ⊕ ρ₂) S₂}
-    {P₁ P₂ : PulseShape} {m₁ m₂ s₁ s₂ θ : ℝ} (n₁ : L₁.Near L₁' P₁ s₁ θ m₁) (n₂ : L₂.Near L₂' P₂ s₂ θ m₂) (θ0 : 0 ≤ θ)
+    {w₁ w₂ : ℝ → ℝ} {Y : ℝ} (n₁ : L₁.Near L₁' w₁ Y) (n₂ : L₂.Near L₂' w₂ Y)
     {A : ℝ} (B0 : 0 ≤ B) (hR : (pairLasers L₁ L₂).Regular A B) (hR' : (pairLasers L₁' L₂').Regular A B) {T u₀ u₁ : ℝ} (hu : u₀ ≤ u₁)
-    {a a' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both S₁ S₂)} (ha : (pairLasers L₁ L₂).Moves T u₀ u₁ a) (ha' : (pairLasers L₁' L₂').Moves T u₀ u₁ a')
-    (k₁ : B * (m₁ * P₁.duration) ≤ K) (k₂ : B * (m₂ * P₂.duration) ≤ K) : sizeOf₂ (a u₁ - a' u₁) ≤ sizeOf₂ (a u₀ - a' u₀) + 2 * K * θ * sizeOf₂ (a' u₀) := by
-  have m0 := n₁.nonneg
-  have m0' := n₂.nonneg
-  have cT : ∀ P s, Continuous (pulseTime P s) := fun P s => by unfold pulseTime; fun_prop
-  have col : ∀ s (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), ∑ i, ‖(pairLasers L₁ L₂).strength i j s - (pairLasers L₁' L₂').strength i j s‖ ≤
-      θ * (m₁ * if s ∈ Ico s₁ (s₁ + P₁.duration) then 1 else 0) + θ * (m₂ * if s ∈ Ico s₂ (s₂ + P₂.duration) then 1 else 0) := fun s j =>
+    {a a' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both S₁ S₂)} (ha : (pairLasers L₁ L₂).Moves T u₀ u₁ a) (ha' : (pairLasers L₁' L₂').Moves T u₀ u₁ a') :
+    sizeOf₂ (a u₁ - a' u₁) ≤ sizeOf₂ (a u₀ - a' u₀) + 2 * (B * Y) * sizeOf₂ (a' u₀) := by
+  obtain ⟨H₁, c₁, d₁, e₁⟩ := n₁.area
+  obtain ⟨H₂, c₂, d₂, e₂⟩ := n₂.area
+  have col : ∀ s (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), ∑ i, ‖(pairLasers L₁ L₂).strength i j s - (pairLasers L₁' L₂').strength i j s‖ ≤ w₁ s + w₂ s := fun s j =>
     (sum_pair_strength_le j s).trans (add_le_add (n₁.col j.1 s) (n₂.col j.2 s))
-  have k := sizeOf₂_lasers_le (H := fun s => θ * (m₁ * pulseTime P₁ s₁ s) + θ * (m₂ * pulseTime P₂ s₂ s)) B0 hR (pairLasers_hermitian n₁.hermitian n₂.hermitian) hR'
-    (pairLasers_hermitian n₁.hermitian' n₂.hermitian') (by unfold pairLasers; simp only [n₁.energy, n₂.energy]) (by unfold pairLasers; simp only [n₁.profile, n₂.profile]) hu ha ha' (fun s => by positivity)
-    ((((cT P₁ s₁).const_mul _).const_mul _).add (((cT P₂ s₂).const_mul _).const_mul _)).continuousOn
-    (fun s _ => (((hasDerivWithinAt_pulseTime P₁ s₁ s).const_mul m₁).const_mul θ).add (((hasDerivWithinAt_pulseTime P₂ s₂ s).const_mul m₂).const_mul θ))
+  have k := sizeOf₂_lasers_le (H := fun s => H₁ s + H₂ s) B0 hR (pairLasers_hermitian n₁.hermitian n₂.hermitian) hR'
+    (pairLasers_hermitian n₁.hermitian' n₂.hermitian') (by unfold pairLasers; simp only [n₁.energy, n₂.energy]) (by unfold pairLasers; simp only [n₁.profile, n₂.profile]) hu ha ha'
+    (fun s => add_nonneg (n₁.nonneg s) (n₂.nonneg s)) (c₁.add c₂).continuousOn (fun s _ => (d₁ s).add (d₂ s))
     (fun s i => (le_of_eq (Finset.sum_congr rfl fun j _ => pair_symm (fun i j => n₁.symm i j s) (fun i j => n₂.symm i j s) i j)).trans (col s i)) col
-  refine k.trans (add_le_add_right (mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)) _)
-  have t1 := (pulseTime_mem P₁ s₁ u₁).2; have t1' := (pulseTime_mem P₁ s₁ u₀).1
-  have t2 := (pulseTime_mem P₂ s₂ u₁).2; have t2' := (pulseTime_mem P₂ s₂ u₀).1
-  calc _ = θ * (B * (m₁ * (pulseTime P₁ s₁ u₁ - pulseTime P₁ s₁ u₀)) + B * (m₂ * (pulseTime P₂ s₂ u₁ - pulseTime P₂ s₂ u₀))) := by ring
-    _ ≤ θ * (B * (m₁ * P₁.duration) + B * (m₂ * P₂.duration)) := by gcongr <;> linarith
-    _ ≤ θ * (K + K) := by gcongr
-    _ = _ := by ring
+  refine k.trans (add_le_add_right (mul_le_mul_of_nonneg_right ?_ (sizeOf₂_nonneg _)) _)
+  have := mul_le_mul_of_nonneg_left (add_le_add (e₁ u₀ u₁) (e₂ u₀ u₁)) B0
+  linarith
 
 omit [Fintype ρ₁] [Fintype ρ₂] in
 /-- The lasers with a wander are regular, with the bounds of those without one. -/
@@ -159,7 +157,7 @@ lemma sweeps_regular (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ 
     pairLasers_regular M0 r1 r2, pairLasers_regular M0 r3 r4⟩
 
 /-- **Every start has a flight through lasers whose phase wanders.** -/
-theorem exists_sweptFlight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) {W : Wander} {θ : ℝ} (hW : W.Within A₁ A₂ θ) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ)
+theorem exists_sweptFlight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) {W : Wander} {Y : ℝ} (hW : W.Within A₁ A₂ Y) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ)
     (x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) : ∃ a b, SweptFlight A₁ A₂ r₁ r₂ W t σ ρ₀ ρ' φ₁ φ₂ a b ∧ a 0 = x := by
   obtain ⟨_, _, ⟨P1, P2⟩, -⟩ := sweeps_regular c₁ c₂ φ₁ φ₂ W
   obtain ⟨a, ha, a0⟩ := Lasers.solvable P1 (switched_pair (switched_swept hW.cont.1) (switched_swept hW.cont.2.1)) t hσ x
@@ -178,19 +176,15 @@ theorem SweptFlight.unique (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful
 
 section Compare
 
-variable {W : Wander} {θ t σ ρ₀ ρ' φ₁ φ₂ : ℝ} {a b a' b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
+variable {W : Wander} {Y t σ ρ₀ ρ' φ₁ φ₂ : ℝ} {a b a' b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
 
-/-- **What a wander of the laser phases does to a pair.** The pair with the wander `W`, at most `θ` during the pulses, and the one without a wander start alike. After both pulses their amplitudes differ by
-at most the part `4 K θ` of the whole. -/
-theorem SweptFlight.sizeOf₂_sub_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (θ0 : 0 ≤ θ) (hW : W.Within A₁ A₂ θ) (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ')
+/-- **What a wander of the laser phases does to a pair.** The pair with the wander `W`, with at most the area `∫ Ω|ϑ| ≤ Y` for each pulse, and the one without a wander start alike. After both
+pulses their amplitudes differ by at most the part `4 B Y` of the whole, with the largest relative strength `B` of the beams. -/
+theorem SweptFlight.sizeOf₂_sub_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (hW : W.Within A₁ A₂ Y) (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ')
     (h : SweptFlight A₁ A₂ r₁ r₂ W t σ ρ₀ ρ' φ₁ φ₂ a b) (h' : LadderFlight A₁ A₂ r₁ r₂ t σ ρ₀ ρ' φ₁ φ₂ a' b') (same : a 0 = a' 0) :
-    sizeOf₂ (b ρ' - b' ρ') ≤ 4 * K * θ * sizeOf₂ (a' 0) ∧ sizeOf₂ (b ρ') ≤ sizeOf₂ (a' 0) ∧ sizeOf₂ (b' ρ') ≤ sizeOf₂ (a' 0) := by
+    sizeOf₂ (b ρ' - b' ρ') ≤ 4 * (B * Y) * sizeOf₂ (a' 0) := by
   have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (c₁.mirror_le 0)
-  obtain ⟨m₁, m₁', gm₁, -, em₁⟩ := c₁.mirror
-  obtain ⟨m₂, m₂', gm₂, -, em₂⟩ := c₂.mirror
-  obtain ⟨n₁, n₁', gn₁, -, en₁⟩ := c₁.split
-  obtain ⟨n₂, n₂', gn₂, -, en₂⟩ := c₂.split
-  have K0 : 0 ≤ K := le_trans (mul_nonneg B0 (mul_nonneg gm₁.nonneg A₁.mirror.duration_nonneg)) em₁
+  have Y0 : 0 ≤ Y := le_trans (intervalIntegral.integral_nonneg (by linarith [A₁.mirror.duration_nonneg]) fun s _ => mul_nonneg (A₁.mirror.nonneg _) (abs_nonneg _)) hW.mirror₁_le
   obtain ⟨M, M0, ⟨P1, P2⟩, P3, P4⟩ := sweeps_regular c₁ c₂ φ₁ φ₂ W
   have i₁ := rungs_injective c₁.inj c₁.ne
   have i₂ := rungs_injective c₂.inj c₂.ne
@@ -198,41 +192,21 @@ theorem SweptFlight.sizeOf₂_sub_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A�
       sizeOf₂ y = sizeOf₂ x := fun x y e => by
     rw [show y = _ from funext e]
     exact sizeOf₂_phase (θ := fun j κ => -(t * (pairLasers (A₁.mirrorLadder r₁) (A₂.mirrorLadder r₂)).energy j κ)) (fun j => ((P3.energy j).measurable.const_mul _).neg) _
-  have q₁ : (A₁.mirrorSwept r₁ W.mirror₁).Near (A₁.mirrorLadder r₁) A₁.mirror 0 θ m₁ := swept_near _ i₁ gm₁ _ _ hW.mirror₁_le
-  have q₂ : (A₂.mirrorSwept r₂ W.mirror₂).Near (A₂.mirrorLadder r₂) A₂.mirror 0 θ m₂ := swept_near _ i₂ gm₂ _ _ hW.mirror₂_le
-  have q₃ : (A₁.splitSwept r₁ φ₁ W.split₁).Near (A₁.splitLadder r₁ φ₁) A₁.split (A₁.mirror.duration + A₁.delay) θ n₁ := swept_near _ i₁ gn₁ _ _ hW.split₁_le
-  have q₄ : (A₂.splitSwept r₂ φ₂ W.split₂).Near (A₂.splitLadder r₂ φ₂) A₂.split (A₂.mirror.duration + A₂.delay) θ n₂ := swept_near _ i₂ gn₂ _ _ hW.split₂_le
-  have s1 := pair_pulse_sub_le q₁ q₂ θ0 B0 P1 P3 hσ h.mirror h'.mirror em₁ em₂
-  have s2 := pair_pulse_sub_le q₃ q₄ θ0 B0 P2 P4 hρ h.split h'.split en₁ en₂
-  have H1 := pairLasers_hermitian q₁.hermitian q₂.hermitian
-  have H2 := pairLasers_hermitian q₃.hermitian q₄.hermitian
+  have q₁ := swept_near (A₁.rungEnergy r₁) i₁ A₁.mirrorProfile A₁.χ hW.cont.1 hW.mirror₁_le
+  have q₂ := swept_near (A₂.rungEnergy r₂) i₂ A₂.mirrorProfile A₂.χ hW.cont.2.1 hW.mirror₂_le
+  have q₃ := swept_near (A₁.rungEnergy r₁) i₁ A₁.splitProfile (φ₁ + A₁.freq * A₁.delay) hW.cont.2.2.1 hW.split₁_le
+  have q₄ := swept_near (A₂.rungEnergy r₂) i₂ A₂.splitProfile (φ₂ + A₂.freq * A₂.delay) hW.cont.2.2.2 hW.split₂_le
+  have s1 := pair_pulse_sub_le q₁ q₂ B0 P1 P3 hσ h.mirror h'.mirror
+  have s2 := pair_pulse_sub_le q₃ q₄ B0 P2 P4 hρ h.split h'.split
   have H3 := pairLasers_hermitian q₁.hermitian' q₂.hermitian'
-  have H4 := pairLasers_hermitian q₃.hermitian' q₄.hermitian'
   have z1 : sizeOf₂ (a 0 - a' 0) = 0 := by rw [same, sub_self]; simp [sizeOf₂]
   have z2 : sizeOf₂ (b ρ₀ - b' ρ₀) = sizeOf₂ (a σ - a' σ) := turn _ _ fun n => by rw [Pi.sub_apply, Pi.sub_apply, map_sub, h.flight, h'.flight]
   have n1 := h'.mirror.sizeOf₂_le P3 H3 (right_mem_Icc.2 hσ)
-  have n2 := h'.split.sizeOf₂_le P4 H4 (right_mem_Icc.2 hρ)
-  have n3 := h.mirror.sizeOf₂_le P1 H1 (right_mem_Icc.2 hσ)
-  have n4 := h.split.sizeOf₂_le P2 H2 (right_mem_Icc.2 hρ)
-  rw [turn _ _ h'.flight] at n2 s2
-  rw [turn _ _ h.flight] at n4
-  rw [same] at n3
+  rw [turn _ _ h'.flight] at s2
   rw [z1, zero_add] at s1
   rw [z2] at s2
-  refine ⟨?_, n4.trans n3, n2.trans n1⟩
-  have := mul_le_mul_of_nonneg_left n1 (show 0 ≤ 2 * K * θ by positivity)
+  have := mul_le_mul_of_nonneg_left n1 (show 0 ≤ 2 * (B * Y) by positivity)
   linarith
-
-/-- **Each count changes by at most the part `8 K θ`** of the pairs that start. -/
-theorem SweptFlight.abs_count_sub_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (θ0 : 0 ≤ θ) (hW : W.Within A₁ A₂ θ) (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ')
-    (h : SweptFlight A₁ A₂ r₁ r₂ W t σ ρ₀ ρ' φ₁ φ₂ a b) (h' : LadderFlight A₁ A₂ r₁ r₂ t σ ρ₀ ρ' φ₁ φ₂ a' b') (same : a 0 = a' 0) {D : Set (Both Space3 Space3)} (mD : MeasurableSet D)
-    (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) : |countIn D (b ρ' j) - countIn D (b' ρ' j)| ≤ 2 * (4 * K * θ) * sizeOf₂ (a' 0) ^ 2 := by
-  obtain ⟨l1, l2, l3⟩ := h.sizeOf₂_sub_le c₁ c₂ θ0 hW hσ hρ h' same
-  have A0 : 0 ≤ sizeOf₂ (a' 0) := Real.sqrt_nonneg _
-  have g1 : ‖b ρ' j - b' ρ' j‖ ≤ 4 * K * θ * sizeOf₂ (a' 0) := (norm_le_sizeOf₂ (b ρ' - b' ρ') j).trans l1
-  have g2 : ‖b ρ' j‖ + ‖b' ρ' j‖ ≤ sizeOf₂ (a' 0) + sizeOf₂ (a' 0) := add_le_add ((norm_le_sizeOf₂ _ j).trans l2) ((norm_le_sizeOf₂ _ j).trans l3)
-  refine (abs_countIn_sub_le mD _ _).trans ((mul_le_mul g1 g2 (by positivity) ((norm_nonneg _).trans g1)).trans_eq ?_)
-  ring
 
 end Compare
 

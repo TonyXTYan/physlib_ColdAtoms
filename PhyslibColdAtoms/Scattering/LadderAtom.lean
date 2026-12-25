@@ -17,7 +17,8 @@ atom and the recoil frequency `ω_r = c‖p' - p‖²`. So the two rungs `0` and
 * `FlyingAtom.rungEnergy_eq` : the energies on the ladder.
 * `FlyingAtom.recoil_le_gap` : **a wrong step from one of the two states is detuned by at least `ω_r`**, for an atom with a Doppler shift of at most `ω_r`.
 * `FlyingAtom.mirrorLadder`, `FlyingAtom.splitLadder` : the two pulses on the ladder. On the two states they are `mirrorLaser` and `splitLaser`.
-* `norm_spread_le` : the entries of the matrix of a quiet pulse.
+* `spread_quiet` : what a quiet pulse does to an atom at one momentum.
+* `weighs_astray`, `weighs_all` : **how many atoms are astray after one pulse and after two**, and how many there are in all.
 
 ## Hypotheses
 
@@ -161,72 +162,98 @@ section Weights
 
 variable [DecidableEq ρ] {rung : ρ → ℤ} {X : ℝ}
 
-/-- The bounds for the entries of a quiet pulse: `X` for the atoms that go astray, which only reach the next state. -/
-def entry (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → Fin 2 ⊕ ρ → ℝ
-  | .inl _, .inl _ => 1
-  | .inr q, .inl _ => X * nextTo rung q
-  | .inl _, .inr _ => 0
-  | .inr q, .inr q' => if q = q' then 1 else 0
+omit [Fintype ρ] [DecidableEq ρ] in
+/-- The columns of a unitary matrix have the length one. -/
+lemma sum_norm_sq_column {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) (b : ι) : ∑ a, ‖U a b‖ ^ 2 = 1 := by
+  have h := congrFun (congrFun (Matrix.mem_unitaryGroup_iff'.1 hU) b) b
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
+  have e : ∀ a, star U b a * U a b = ((‖U a b‖ ^ 2 : ℝ) : ℂ) := fun a => by
+    rw [Matrix.star_apply, mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  simp only [e] at h
+  exact_mod_cast h
 
-/-- The bound after one pulse. -/
-def firstWeight (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ := Sum.elim (fun _ => 1) fun q => X * nextTo rung q
-
-/-- The bound after two pulses. -/
-def secondWeight (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ := Sum.elim (fun _ => 2) fun q => 3 * (X * nextTo rung q)
-
-omit [Fintype ρ] in
-lemma entry_nonneg (hX : 0 ≤ X) (i j : Fin 2 ⊕ ρ) : 0 ≤ entry rung X i j := by
-  rcases i with a | q <;> rcases j with b | q'
-  · exact zero_le_one
-  · exact le_rfl
-  · exact mul_nonneg hX (nextTo_nonneg _ _)
-  · simp only [entry]; positivity
+/-- **What a quiet pulse does to one atom at one momentum**: a lossless beam splitter for the two states, at most the amplitude `X` for each of the two rungs next to them, and nothing for the atoms that are
+already astray. -/
+structure QuietMatrix (rung : ρ → ℤ) (X : ℝ) (U : Matrix (Fin 2 ⊕ ρ) (Fin 2 ⊕ ρ) ℂ) : Prop where
+  two : ∀ b, ∑ a, ‖U (.inl a) (.inl b)‖ ^ 2 ≤ 1
+  stray : ∀ q b, ‖U (.inr q) (.inl b)‖ ≤ X * nextTo rung q
+  back : ∀ a q, U (.inl a) (.inr q) = 0
+  stay : ∀ q q', U (.inr q) (.inr q') = if q = q' then 1 else 0
 
 omit [Fintype ρ] [DecidableEq ρ] in
-lemma firstWeight_nonneg (hX : 0 ≤ X) (i : Fin 2 ⊕ ρ) : 0 ≤ firstWeight rung X i := by
-  rcases i with a | q
-  · exact zero_le_one
-  · exact mul_nonneg hX (nextTo_nonneg _ _)
+lemma nextTo_sq (rung : ρ → ℤ) (q : ρ) : nextTo rung q ^ 2 = nextTo rung q := by
+  unfold nextTo
+  by_cases h : rung q = 2
+  · simp [h]
+  · by_cases h' : rung q = -1 <;> simp [h, h']
 
-omit [Fintype ρ] [DecidableEq ρ] in
-lemma secondWeight_nonneg (hX : 0 ≤ X) (i : Fin 2 ⊕ ρ) : 0 ≤ secondWeight rung X i := by
-  rcases i with a | q
-  · exact zero_le_two
-  · exact mul_nonneg zero_le_three (mul_nonneg hX (nextTo_nonneg _ _))
-
-omit [Fintype ρ] in
-lemma entry_inl (i : Fin 2 ⊕ ρ) (a : Fin 2) : entry rung X i (.inl a) = firstWeight rung X i := by rcases i with b | q <;> rfl
-
-/-- All ways through two pulses. -/
-lemma sum_entry (i : Fin 2 ⊕ ρ) (a : Fin 2) : ∑ k, entry rung X i k * entry rung X k (.inl a) = secondWeight rung X i := by
-  rw [Fintype.sum_sum_type]
-  rcases i with b | q
-  · simp [entry, secondWeight]
-  · simp [entry, secondWeight]; ring
+/-- **Weights that a quiet pulse keeps in bounds.** `χ` weighs the states after the pulse, and `w` is what this makes of an atom in each state before it. From one of the two states that is `α` after one pulse
+and at most `β` after two. -/
+structure Weighs (rung : ρ → ℤ) (X : ℝ) (χ w : Fin 2 ⊕ ρ → ℝ) (α β : ℝ) : Prop where
+  weight_nonneg : ∀ j, 0 ≤ χ j
+  nonneg : ∀ j, 0 ≤ w j
+  one : ∀ {U}, QuietMatrix rung X U → ∀ b, ∑ j, χ j ^ 2 * ‖U j b‖ ^ 2 ≤ w b ^ 2
+  start : ∀ b, w (.inl b) = α
+  two : ∀ {U}, QuietMatrix rung X U → ∀ b, ∑ k, ‖U k (.inl b)‖ * w k ≤ β
 
 omit [DecidableEq ρ] in
-lemma sum_weights (hX : 0 ≤ X) (hX1 : X ≤ 1) (hr : Function.Injective rung) : ∑ j, astray j * firstWeight rung X j ≤ 2 * X ∧ ∑ j, firstWeight rung X j ≤ 4 ∧
-    ∑ j, astray j * secondWeight rung X j ≤ 6 * X ∧ ∑ j, secondWeight rung X j ≤ 10 := by
-  have h := sum_nextTo_le hr
-  have h2 : X * ∑ q, nextTo rung q ≤ X * 2 := mul_le_mul_of_nonneg_left h hX
-  simp only [Fintype.sum_sum_type, astray, firstWeight, secondWeight, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, Pi.one_apply, zero_mul, one_mul, Finset.sum_const_zero, zero_add,
-    ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  refine ⟨by linarith, ?_, by linarith, ?_⟩ <;> push_cast <;> linarith
+lemma sum_stray_sq_le (hr : Function.Injective rung) {y : ρ → ℝ} (y0 : ∀ q, 0 ≤ y q) (h : ∀ q, y q ≤ X * nextTo rung q) : ∑ q, y q ^ 2 ≤ 2 * X ^ 2 := by
+  calc _ ≤ ∑ q, X ^ 2 * nextTo rung q := Finset.sum_le_sum fun q _ => (pow_le_pow_left₀ (y0 q) (h q) 2).trans_eq (by rw [mul_pow, nextTo_sq])
+    _ ≤ _ := by rw [← Finset.mul_sum, mul_comm]; exact mul_le_mul_of_nonneg_right (sum_nextTo_le hr) (sq_nonneg X)
+
+lemma sum_two_le {y : Fin 2 → ℝ} (h : ∑ a, y a ^ 2 ≤ 1) : ∑ a, y a ≤ Real.sqrt 2 := by
+  refine Real.le_sqrt_of_sq_le ?_
+  rw [Fin.sum_univ_two] at h ⊢
+  linarith [sq_nonneg (y 0 - y 1), sub_sq (y 0) (y 1), add_sq (y 0) (y 1)]
+
+/-- **The atoms that are astray**: at most `√2 X` after one pulse, and at most `4X` after two. -/
+lemma weighs_astray (hr : Function.Injective rung) (X0 : 0 ≤ X) : Weighs rung X astray (Sum.elim (fun _ => Real.sqrt 2 * X) fun _ => 1) (Real.sqrt 2 * X) (4 * X) := by
+  have r2 := Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  refine ⟨fun j => (astray_mem j).1, fun j => ?_, fun {U} hU b => ?_, fun b => rfl, fun {U} hU b => ?_⟩
+  · rcases j with j | j
+    · exact mul_nonneg (Real.sqrt_nonneg _) X0
+    · exact zero_le_one
+  · simp only [Fintype.sum_sum_type, astray, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, Pi.one_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, Finset.sum_const_zero, zero_add,
+      one_pow, one_mul]
+    rcases b with b | q'
+    · refine (sum_stray_sq_le hr (fun _ => norm_nonneg _) fun q => hU.stray q b).trans_eq ?_
+      rw [Sum.elim_inl, mul_pow, sq (Real.sqrt 2), r2]
+    · simp [hU.stay, apply_ite norm]
+  · simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, mul_one, ← Finset.sum_mul]
+    have h1 := sum_two_le (hU.two b)
+    have h2 : ∑ q, ‖U (.inr q) (.inl b)‖ ≤ X * 2 := (Finset.sum_le_sum fun q _ => hU.stray q b).trans (by rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (sum_nextTo_le hr) X0)
+    have h3 := mul_le_mul_of_nonneg_right h1 (show 0 ≤ Real.sqrt 2 * X from mul_nonneg (Real.sqrt_nonneg _) X0)
+    have h4 : Real.sqrt 2 * (Real.sqrt 2 * X) = 2 * X := by rw [← mul_assoc, r2]
+    linarith
+
+/-- **All atoms**: at most `√(1 + 2X²)` after one pulse. Quiet lasers don't keep the number of atoms, because they feed the wrong rungs and take nothing from the two states. -/
+lemma weighs_all (hr : Function.Injective rung) (X0 : 0 ≤ X) :
+    Weighs rung X 1 (Sum.elim (fun _ => Real.sqrt (1 + 2 * X ^ 2)) fun _ => 1) (Real.sqrt (1 + 2 * X ^ 2)) (Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X) := by
+  refine ⟨fun j => zero_le_one, fun j => ?_, fun {U} hU b => ?_, fun b => rfl, fun {U} hU b => ?_⟩
+  · rcases j with j | j
+    · exact Real.sqrt_nonneg _
+    · exact zero_le_one
+  · simp only [Fintype.sum_sum_type, Pi.one_apply, one_pow, one_mul]
+    rcases b with b | q'
+    · rw [Sum.elim_inl, Real.sq_sqrt (by positivity)]
+      exact add_le_add (hU.two b) (sum_stray_sq_le hr (fun _ => norm_nonneg _) fun q => hU.stray q b)
+    · simp [hU.stay, hU.back, apply_ite norm]
+  · simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, mul_one, ← Finset.sum_mul]
+    have h2 : ∑ q, ‖U (.inr q) (.inl b)‖ ≤ X * 2 := (Finset.sum_le_sum fun q _ => hU.stray q b).trans (by rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (sum_nextTo_le hr) X0)
+    have h3 := mul_le_mul_of_nonneg_right (sum_two_le (hU.two b)) (Real.sqrt_nonneg (1 + 2 * X ^ 2))
+    linarith
 
 omit [Fintype ρ] in
-/-- **The entries of a quiet pulse on a ladder**, for an atom whose Doppler shift is smaller than the recoil frequency. -/
-lemma norm_spread_le {energy : Fin 2 ⊕ ρ → Space3 → ℝ} {P : PulseShape} {s₀ : ℝ} {g : Space3 → ℝ} {φ : ℝ} {u : Space3 → Space3} {m m' : ℝ} (hP : Gentle P m m')
+/-- **A quiet pulse on a ladder**, for an atom whose Doppler shift is smaller than the recoil frequency. -/
+lemma spread_quiet {energy : Fin 2 ⊕ ρ → Space3 → ℝ} {P : PulseShape} {s₀ : ℝ} {g : Space3 → ℝ} {φ : ℝ} {u : Space3 → Space3} {m m' : ℝ} (hP : Gentle P m m')
     (cE : ∀ i, Continuous (energy i)) (cg : Continuous g) (g0 : ∀ v, 0 ≤ g v) {B : ℝ} (hB : ∀ v, g v ≤ B)
     (cu : Continuous u) {σ₀ σ₁ : ℝ} (h0 : σ₀ ≤ s₀) (h1 : s₀ + P.duration ≤ σ₁) {ν : ℝ} (hν : 0 < ν) {κ : Space3} (h01 : ∀ q, rung q ≠ 0 ∧ rung q ≠ 1)
     (gap : ∀ q, ∀ a : Fin 2, hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) ≠ 0 → ν ≤ |energy (.inr q) κ - energy (.inl a) κ|) (hX : spill P B ν m m' ≤ X) (X0 : 0 ≤ X) {s : ℝ}
-    (hs : s ∈ Icc σ₀ σ₁) (i j : Fin 2 ⊕ ρ) :
-    ‖(ladder energy rung P s₀ g φ).spread u σ₀ σ₁ (beamMatrix (fun a => energy (.inl a)) P s₀ g0 φ u) s κ i j‖ ≤ entry rung X i j := by
-  rcases i with a | q <;> rcases j with b | q'
-  · rw [Lasers.spread, Matrix.fromBlocks_apply₁₁, entry]
-    rw [beamMatrix, Matrix.of_apply, norm_mul, norm_mul, norm_ph, norm_ph, one_mul, mul_one]
-    exact entry_norm_bound_of_unitary ((P.scale (g0 (u κ))).matrix_mem_unitaryGroup _ φ (pulseTime_mem P s₀ s)) a b
-  · rw [Lasers.spread, Matrix.fromBlocks_apply₁₂, entry, Matrix.zero_apply, norm_zero]
-  · rw [Lasers.spread, Matrix.fromBlocks_apply₂₁, Matrix.of_apply, entry]
+    (hs : s ∈ Icc σ₀ σ₁) : QuietMatrix rung X ((ladder energy rung P s₀ g φ).spread u σ₀ σ₁ (beamMatrix (fun a => energy (.inl a)) P s₀ g0 φ u) s κ) := by
+  refine ⟨fun b => le_of_eq ?_, fun q b => ?_, fun a q => ?_, fun q q' => ?_⟩
+  · simp only [Lasers.spread, Matrix.fromBlocks_apply₁₁, beamMatrix, Matrix.of_apply, norm_mul, norm_ph, one_mul, mul_one]
+    exact sum_norm_sq_column ((P.scale (g0 (u κ))).matrix_mem_unitaryGroup _ φ (pulseTime_mem P s₀ s)) b
+  · rw [Lasers.spread, Matrix.fromBlocks_apply₂₁, Matrix.of_apply]
     by_cases c2 : rung q = 2
     · refine (norm_stray_le hP cE cg g0 hB cu h0 h1 hν (gap q) b hs).trans (hX.trans ?_)
       simp [nextTo, c2]
@@ -234,10 +261,8 @@ lemma norm_spread_le {energy : Fin 2 ⊕ ρ → Space3 → ℝ} {P : PulseShape}
       · refine (norm_stray_le hP cE cg g0 hB cu h0 h1 hν (gap q) b hs).trans (hX.trans ?_)
         simp [nextTo, c1]
       · rw [stray_eq_zero c2 c1 (h01 q), norm_zero]; exact mul_nonneg X0 (nextTo_nonneg _ _)
-  · rw [Lasers.spread, Matrix.fromBlocks_apply₂₂, entry]
-    by_cases c : q = q'
-    · subst c; simp
-    · simp [Matrix.one_apply_ne c, c]
+  · rw [Lasers.spread, Matrix.fromBlocks_apply₁₂, Matrix.zero_apply]
+  · rw [Lasers.spread, Matrix.fromBlocks_apply₂₂, Matrix.one_apply]
 
 end Weights
 

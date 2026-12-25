@@ -9,7 +9,7 @@ the difference. Only the few stray atoms feel it, and real lasers keep the numbe
 
 ## Key results
 
-* `sizeOf₂_sub_le` : how far two solutions with different strengths move apart.
+* `sizeOf₂_loud_le` : the push that quiet lasers leave out, in the mean square. It doesn't grow with the number of rungs.
 * `ladder_pulse_le` : **what the wrong rungs cost a pair in one pulse**, for any number of rungs.
 
 ## Hypotheses
@@ -17,61 +17,6 @@ the difference. Only the few stray atoms feel it, and real lasers keep the numbe
 No force between the atoms during the pulses.
 
 ## A. Real lasers and quiet ones
-
-### `PhyslibColdAtoms.Scattering.sum_push_sub_le`
-
-How differently two lasers push the same atom.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sum_push_sub_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
-  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
-  [Fintype ι] {L L' : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
-  (e1 : L'.energy = L.energy) (e2 : L'.profile = L.profile) (T s : ℝ)
-  (x : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
-  ∑ i, ‖L.push T s x i - L'.push T s x i‖ ≤
-    B * ∑ j, (∑ i, ‖L.strength i j s - L'.strength i j s‖) * ‖x j‖
-```
-
-Hypotheses:
-
-- `[FiniteDimensional ℝ S]`
-- `[BorelSpace S]`
-- `hL : L.Regular A B`
-- `e1 : L'.energy = L.energy`
-- `e2 : L'.profile = L.profile`
-
-### `PhyslibColdAtoms.Scattering.sizeOf₂_sub_le`
-
-**How far the atoms of real lasers get away from those of quiet ones** in one pulse.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sizeOf₂_sub_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
-  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
-  [Fintype ι] {L L' : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
-  (hH : L.Hermitian) (e1 : L'.energy = L.energy) (e2 : L'.profile = L.profile) {T s₀ s₁ : ℝ}
-  (hs : s₀ ≤ s₁) {a a' : ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)} (ha : L.Moves T s₀ s₁ a)
-  (ha' : L'.Moves T s₀ s₁ a') {H H' : ℝ → ℝ} (cH : ContinuousOn H (Set.Icc s₀ s₁))
-  (dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s)
-  (he :
-    ∀ s ∈ Set.Ico s₀ s₁, B * ∑ j, (∑ i, ‖L.strength i j s - L'.strength i j s‖) * ‖a' s j‖ ≤ H' s) :
-  PhyslibColdAtoms.Scattering.sizeOf₂ (a s₁ - a' s₁) ≤
-    PhyslibColdAtoms.Scattering.sizeOf₂ (a s₀ - a' s₀) + (H s₁ - H s₀)
-```
-
-Hypotheses:
-
-- `[FiniteDimensional ℝ S]`
-- `[BorelSpace S]`
-- `hL : L.Regular A B`
-- `hH : L.Hermitian`
-- `e1 : L'.energy = L.energy`
-- `e2 : L'.profile = L.profile`
-- `hs : s₀ ≤ s₁`
-- `ha : L.Moves T s₀ s₁ a`
-- `ha' : L'.Moves T s₀ s₁ a'`
-- `cH : ContinuousOn H (Set.Icc s₀ s₁)`
-- `dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s`
-- `he : ∀ s ∈ Set.Ico s₀ s₁, B * ∑ j, (∑ i, ‖L.strength i j s - L'.strength i j s‖) * ‖a' s j‖ ≤ H' s`
 
 ### `PhyslibColdAtoms.Scattering.sizeOf₂_phase`
 
@@ -250,10 +195,111 @@ Hypotheses:
 - `hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung)`
 - `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
 
+### `PhyslibColdAtoms.Scattering.onlyAstray`
+
+The atoms of a pair in states where one of the two, `one`, is astray.
+
+```lean
+def PhyslibColdAtoms.Scattering.onlyAstray.{u_5, u_6, u_7} {S : Type u_5} {ι : Type u_6} {ρ : Type u_7}
+  [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S]
+  [BorelSpace S] (one : ι → Fin 2 ⊕ ρ) (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) (j : ι) :
+  ↥(PhyslibColdAtoms.Scattering.Packet S)
+```
+
+Definition:
+
+```lean
+noncomputable def onlyAstray {S ι ρ : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] (one : ι → Fin 2 ⊕ ρ) (a : ι → Packet S) (j : ι) :
+    Packet S := ((astray (one j) : ℝ) : ℂ) • a j
+```
+
+### `PhyslibColdAtoms.Scattering.norm_onlyAstray`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.norm_onlyAstray.{u_5, u_6, u_7} {S : Type u_5} {ι : Type u_6}
+  {ρ : Type u_7} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S]
+  [MeasurableSpace S] [BorelSpace S] (one : ι → Fin 2 ⊕ ρ)
+  (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) (j : ι) :
+  ‖PhyslibColdAtoms.Scattering.onlyAstray one a j‖ =
+    PhyslibColdAtoms.Scattering.astray (one j) * ‖a j‖
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
+### `PhyslibColdAtoms.Scattering.sum_quiet_le'`
+
+The same for the ways into one state.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sum_quiet_le'.{u_1, u_3} {S₁ : Type u_1} {ρ₁ : Type u_3} [Fintype ρ₁]
+  {energy : Fin 2 ⊕ ρ₁ → S₁ → ℝ} {rung : ρ₁ → ℤ}
+  (hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung))
+  {P : PhyslibQuantumMechanics.Bragg.PulseShape} {m m' : ℝ}
+  (hP : PhyslibColdAtoms.Scattering.Gentle P m m') (s₀ : ℝ) (g : S₁ → ℝ) (φ : ℝ) (i : Fin 2 ⊕ ρ₁)
+  (s : ℝ) :
+  ∑ j,
+      ‖(PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).strength i j s -
+          (PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).quiet.strength i j s‖ ≤
+    m * if s ∈ Set.Ico s₀ (s₀ + P.duration) then 1 else 0
+```
+
+Hypotheses:
+
+- `hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung)`
+- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_loud_le`
+
+The push that quiet lasers leave out, in the mean square. It acts only on the atoms that are astray.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_loud_le.{u_1, u_2, u_3, u_4} {S₁ : Type u_1} {S₂ : Type u_2}
+  [NormedAddCommGroup S₁] [InnerProductSpace ℝ S₁] [FiniteDimensional ℝ S₁] [MeasurableSpace S₁]
+  [BorelSpace S₁] [NormedAddCommGroup S₂] [InnerProductSpace ℝ S₂] [FiniteDimensional ℝ S₂]
+  [MeasurableSpace S₂] [BorelSpace S₂] {ρ₁ : Type u_3} {ρ₂ : Type u_4} [Fintype ρ₁] [Fintype ρ₂]
+  [DecidableEq ρ₁] [DecidableEq ρ₂] {L₁ : PhyslibColdAtoms.Scattering.Lasers (Fin 2 ⊕ ρ₁) S₁}
+  {L₂ : PhyslibColdAtoms.Scattering.Lasers (Fin 2 ⊕ ρ₂) S₂} {A B : ℝ} (B0 : 0 ≤ B)
+  (hL : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Regular A B) (T : ℝ) {s c₁ c₂ : ℝ}
+  (c10 : 0 ≤ c₁) (c20 : 0 ≤ c₂)
+  (col₁ : ∀ (j : Fin 2 ⊕ ρ₁), ∑ i, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ c₁)
+  (row₁ : ∀ (i : Fin 2 ⊕ ρ₁), ∑ j, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ c₁)
+  (col₂ : ∀ (j : Fin 2 ⊕ ρ₂), ∑ i, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ c₂)
+  (row₂ : ∀ (i : Fin 2 ⊕ ρ₂), ∑ j, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ c₂)
+  (x :
+    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both S₁ S₂))) :
+  PhyslibColdAtoms.Scattering.sizeOf₂
+      ((PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).push T s x -
+        (PhyslibColdAtoms.Scattering.pairLasers L₁.quiet L₂.quiet).push T s x) ≤
+    B *
+      (c₁ *
+          PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.fst x) +
+        c₂ *
+          PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.snd x))
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S₁]`
+- `[BorelSpace S₁]`
+- `[FiniteDimensional ℝ S₂]`
+- `[BorelSpace S₂]`
+- `B0 : 0 ≤ B`
+- `hL : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Regular A B`
+- `c10 : 0 ≤ c₁`
+- `c20 : 0 ≤ c₂`
+- `col₁ : ∀ (j : Fin 2 ⊕ ρ₁), ∑ i, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ c₁`
+- `row₁ : ∀ (i : Fin 2 ⊕ ρ₁), ∑ j, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ c₁`
+- `col₂ : ∀ (j : Fin 2 ⊕ ρ₂), ∑ i, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ c₂`
+- `row₂ : ∀ (i : Fin 2 ⊕ ρ₂), ∑ j, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ c₂`
+
 ### `PhyslibColdAtoms.Scattering.ladder_pulse_le`
 
-**What the wrong states cost in one pulse.** `a` solves the equation of motion with the real lasers and `a'` with the quiet ones. The amplitudes of `a'` in the states `j` are at most
-`N w₁(j₁) w₂(j₂)` in size, up to some small `θ`.
+**What the wrong states cost in one pulse.** `a` solves the equation of motion with the real lasers and `a'` with the quiet ones. The part of `a'` with the first atom astray, and the part with the second
+atom astray, are at most `Z` in size.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.ladder_pulse_le.{u_1, u_2, u_3, u_4} {S₁ : Type u_1} {S₂ : Type u_2}
@@ -263,16 +309,24 @@ theorem PhyslibColdAtoms.Scattering.ladder_pulse_le.{u_1, u_2, u_3, u_4} {S₁ :
   [DecidableEq ρ₁] [DecidableEq ρ₂] {L₁ : PhyslibColdAtoms.Scattering.Lasers (Fin 2 ⊕ ρ₁) S₁}
   {L₂ : PhyslibColdAtoms.Scattering.Lasers (Fin 2 ⊕ ρ₂) S₂} (H₁ : L₁.Hermitian) (H₂ : L₂.Hermitian)
   {P₁ P₂ : PhyslibQuantumMechanics.Bragg.PulseShape} {m₁ m₂ r₁ r₂ : ℝ} (m10 : 0 ≤ m₁) (m20 : 0 ≤ m₂)
-  (q₁ :
+  (col₁ :
     ∀ (j : Fin 2 ⊕ ρ₁) (s : ℝ),
       ∑ i, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤
         PhyslibColdAtoms.Scattering.astray j *
           (m₁ * if s ∈ Set.Ico r₁ (r₁ + P₁.duration) then 1 else 0))
-  (q₂ :
+  (row₁ :
+    ∀ (i : Fin 2 ⊕ ρ₁) (s : ℝ),
+      ∑ j, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤
+        m₁ * if s ∈ Set.Ico r₁ (r₁ + P₁.duration) then 1 else 0)
+  (col₂ :
     ∀ (j : Fin 2 ⊕ ρ₂) (s : ℝ),
       ∑ i, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤
         PhyslibColdAtoms.Scattering.astray j *
           (m₂ * if s ∈ Set.Ico r₂ (r₂ + P₂.duration) then 1 else 0))
+  (row₂ :
+    ∀ (i : Fin 2 ⊕ ρ₂) (s : ℝ),
+      ∑ j, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤
+        m₂ * if s ∈ Set.Ico r₂ (r₂ + P₂.duration) then 1 else 0)
   {A B : ℝ} (B0 : 0 ≤ B) (hL : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Regular A B)
   {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
   {a a' :
@@ -280,18 +334,19 @@ theorem PhyslibColdAtoms.Scattering.ladder_pulse_le.{u_1, u_2, u_3, u_4} {S₁ :
       (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
         ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both S₁ S₂))}
   (ha : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Moves T s₀ s₁ a)
-  (ha' : (PhyslibColdAtoms.Scattering.pairLasers L₁.quiet L₂.quiet).Moves T s₀ s₁ a')
-  {w₁ : Fin 2 ⊕ ρ₁ → ℝ} {w₂ : Fin 2 ⊕ ρ₂ → ℝ} {N θ α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hN : 0 ≤ N)
-  (b1 : ∑ j, PhyslibColdAtoms.Scattering.astray j * w₁ j ≤ α)
-  (b2 : ∑ j, PhyslibColdAtoms.Scattering.astray j * w₂ j ≤ α) (b3 : ∑ j, w₁ j ≤ β)
-  (b4 : ∑ j, w₂ j ≤ β) (w20 : ∀ (j : Fin 2 ⊕ ρ₂), 0 ≤ w₂ j)
-  (hw :
-    ∀ s ∈ Set.Icc s₀ s₁, ∀ (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), ‖a' s j‖ ≤ N * (w₁ j.1 * w₂ j.2) + θ)
-  (θ0 : 0 ≤ θ) :
+  (ha' : (PhyslibColdAtoms.Scattering.pairLasers L₁.quiet L₂.quiet).Moves T s₀ s₁ a') {Z : ℝ}
+  (Z0 : 0 ≤ Z)
+  (z₁ :
+    ∀ s ∈ Set.Icc s₀ s₁,
+      PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.fst (a' s)) ≤
+        Z)
+  (z₂ :
+    ∀ s ∈ Set.Icc s₀ s₁,
+      PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.snd (a' s)) ≤
+        Z) :
   PhyslibColdAtoms.Scattering.sizeOf₂ (a s₁ - a' s₁) ≤
     PhyslibColdAtoms.Scattering.sizeOf₂ (a s₀ - a' s₀) +
-      B * (m₁ * P₁.duration + m₂ * P₂.duration) *
-        (N * (α * β) + ↑(Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) * θ)
+      B * (m₁ * P₁.duration + m₂ * P₂.duration) * Z
 ```
 
 Hypotheses:
@@ -304,20 +359,15 @@ Hypotheses:
 - `H₂ : L₂.Hermitian`
 - `m10 : 0 ≤ m₁`
 - `m20 : 0 ≤ m₂`
-- `q₁ : ∀ (j : Fin 2 ⊕ ρ₁) (s : ℝ), ∑ i, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ PhyslibColdAtoms.Scattering.astray j * (m₁ * if s ∈ Set.Ico r₁ (r₁ + P₁.duration) then 1 else 0)`
-- `q₂ : ∀ (j : Fin 2 ⊕ ρ₂) (s : ℝ), ∑ i, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ PhyslibColdAtoms.Scattering.astray j * (m₂ * if s ∈ Set.Ico r₂ (r₂ + P₂.duration) then 1 else 0)`
+- `col₁ : ∀ (j : Fin 2 ⊕ ρ₁) (s : ℝ), ∑ i, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ PhyslibColdAtoms.Scattering.astray j * (m₁ * if s ∈ Set.Ico r₁ (r₁ + P₁.duration) then 1 else 0)`
+- `row₁ : ∀ (i : Fin 2 ⊕ ρ₁) (s : ℝ), ∑ j, ‖L₁.strength i j s - L₁.quiet.strength i j s‖ ≤ m₁ * if s ∈ Set.Ico r₁ (r₁ + P₁.duration) then 1 else 0`
+- `col₂ : ∀ (j : Fin 2 ⊕ ρ₂) (s : ℝ), ∑ i, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ PhyslibColdAtoms.Scattering.astray j * (m₂ * if s ∈ Set.Ico r₂ (r₂ + P₂.duration) then 1 else 0)`
+- `row₂ : ∀ (i : Fin 2 ⊕ ρ₂) (s : ℝ), ∑ j, ‖L₂.strength i j s - L₂.quiet.strength i j s‖ ≤ m₂ * if s ∈ Set.Ico r₂ (r₂ + P₂.duration) then 1 else 0`
 - `B0 : 0 ≤ B`
 - `hL : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Regular A B`
 - `hs : s₀ ≤ s₁`
 - `ha : (PhyslibColdAtoms.Scattering.pairLasers L₁ L₂).Moves T s₀ s₁ a`
 - `ha' : (PhyslibColdAtoms.Scattering.pairLasers L₁.quiet L₂.quiet).Moves T s₀ s₁ a'`
-- `hα : 0 ≤ α`
-- `hβ : 0 ≤ β`
-- `hN : 0 ≤ N`
-- `b1 : ∑ j, PhyslibColdAtoms.Scattering.astray j * w₁ j ≤ α`
-- `b2 : ∑ j, PhyslibColdAtoms.Scattering.astray j * w₂ j ≤ α`
-- `b3 : ∑ j, w₁ j ≤ β`
-- `b4 : ∑ j, w₂ j ≤ β`
-- `w20 : ∀ (j : Fin 2 ⊕ ρ₂), 0 ≤ w₂ j`
-- `hw : ∀ s ∈ Set.Icc s₀ s₁, ∀ (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), ‖a' s j‖ ≤ N * (w₁ j.1 * w₂ j.2) + θ`
-- `θ0 : 0 ≤ θ`
+- `Z0 : 0 ≤ Z`
+- `z₁ : ∀ s ∈ Set.Icc s₀ s₁, PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.fst (a' s)) ≤ Z`
+- `z₂ : ∀ s ∈ Set.Icc s₀ s₁, PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.onlyAstray Prod.snd (a' s)) ≤ Z`

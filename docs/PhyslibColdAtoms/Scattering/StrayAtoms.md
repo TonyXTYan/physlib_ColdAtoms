@@ -11,8 +11,8 @@ that goes astray falls like one over the detuning.
 
 * `norm_integral_fast_le` : a push that turns fast does little.
 * `Gentle` : a pulse with a bounded strength and a bounded slope. It may start and end with a jump.
-* `norm_stray_le` : **the stray amplitude is at most `B(2m + d(m' + m²B))/ν`** for a pulse of the duration `d`, the largest strength `m` and the largest slope `m'`, a beam with the largest relative
-  strength `B`, and a wrong step that is detuned by `ν`.
+* `norm_stray_le` : **the stray amplitude is at most `B(m + d(m'/2 + m²B/4))/ν`** for a pulse of the duration `d`, the largest strength `m` and the largest slope `m'`, a beam with the largest
+  relative strength `B`, and a wrong step that is detuned by `ν`.
 * `stray_eq_zero` : one pulse reaches only the rungs `-1` and `2`.
 
 ## Hypotheses
@@ -88,7 +88,7 @@ def PhyslibColdAtoms.Scattering.spill (P : PhyslibQuantumMechanics.Bragg.PulseSh
 Definition:
 
 ```lean
-noncomputable def spill (P : PulseShape) (B ν m m' : ℝ) : ℝ := B * (2 * m + P.duration * (m' + m ^ 2 * B)) / ν
+noncomputable def spill (P : PulseShape) (B ν m m' : ℝ) : ℝ := B * (m + P.duration * (m' / 2 + m ^ 2 * B / 4)) / ν
 ```
 
 ### `PhyslibColdAtoms.Scattering.stray_eq_zero`

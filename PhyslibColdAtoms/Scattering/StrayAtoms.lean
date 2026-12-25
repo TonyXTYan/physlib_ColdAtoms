@@ -16,8 +16,8 @@ that goes astray falls like one over the detuning.
 
 * `norm_integral_fast_le` : a push that turns fast does little.
 * `Gentle` : a pulse with a bounded strength and a bounded slope. It may start and end with a jump.
-* `norm_stray_le` : **the stray amplitude is at most `B(2m + d(m' + m²B))/ν`** for a pulse of the duration `d`, the largest strength `m` and the largest slope `m'`, a beam with the largest relative
-  strength `B`, and a wrong step that is detuned by `ν`.
+* `norm_stray_le` : **the stray amplitude is at most `B(m + d(m'/2 + m²B/4))/ν`** for a pulse of the duration `d`, the largest strength `m` and the largest slope `m'`, a beam with the largest
+  relative strength `B`, and a wrong step that is detuned by `ν`.
 * `stray_eq_zero` : one pulse reaches only the rungs `-1` and `2`.
 
 ## Hypotheses
@@ -93,7 +93,7 @@ structure Gentle (P : PulseShape) (m m' : ℝ) : Prop where
   le : ∀ t ∈ Icc 0 P.duration, P.strength t ≤ m
 
 /-- The bound for the amplitude of the atoms that a gentle pulse sends astray. `B` is the largest strength of the beam, and `ν` the smallest detuning of a wrong step. -/
-noncomputable def spill (P : PulseShape) (B ν m m' : ℝ) : ℝ := B * (2 * m + P.duration * (m' + m ^ 2 * B)) / ν
+noncomputable def spill (P : PulseShape) (B ν m m' : ℝ) : ℝ := B * (m + P.duration * (m' / 2 + m ^ 2 * B / 4)) / ν
 
 variable {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S]
   [MeasurableSpace S] [BorelSpace S] {ρ : Type*} [Fintype ρ]
@@ -155,9 +155,9 @@ theorem norm_stray_le {m m' : ℝ} (hP : Gentle P m m') (cE : ∀ i, Continuous 
       linarith [hm (r - s₀) ⟨by linarith [hr.1], by linarith [hr.2]⟩]
     · simpa using by linarith
   have off : ∀ a r, r ∉ Ico s₀ (s₀ + P.duration) → I a r = 0 := fun a r hr => by rw [hI]; simp only [ite_eq_right hr, Complex.ofReal_zero, zero_mul]
-  have one : ∀ a, hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) ≠ 0 → ‖∫ r in σ₀..s, I a r‖ ≤ (m + P.duration * (m' + m ^ 2 * B) / 2) / ν := fun a ha => by
+  have one : ∀ a, hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) ≠ 0 → ‖∫ r in σ₀..s, I a r‖ ≤ (m + P.duration * (m' / 2 + m ^ 2 * B / 4)) / ν := fun a ha => by
     have hg := gap a ha
-    have Y0 : 0 ≤ (m + P.duration * (m' + m ^ 2 * B) / 2) / ν := by positivity
+    have Y0 : 0 ≤ (m + P.duration * (m' / 2 + m ^ 2 * B / 4)) / ν := by positivity
     rcases lt_or_ge s s₀ with h | h
     · have z : ∀ r ∈ Ioo σ₀ s, I a r = 0 := fun r hr => off a r fun h' => by linarith [h'.1, hr.2]
       rw [integral_congr_between (f' := fun _ => 0) hs.1 z]
@@ -185,13 +185,13 @@ theorem norm_stray_le {m m' : ℝ} (hP : Gentle P m m') (cE : ∀ i, Continuous 
       have k := norm_integral_fast_le (p := fun r => P.strength (r - s₀) / 2) (p' := fun r => p' (r - s₀) / 2) (w := fun r => W (c r) κ a b)
         (w' := fun r => -Complex.I * ∑ k, (beam (fun a => energy (.inl a)) P s₀ g φ).strength a k r * ((beam (fun a => energy (.inl a)) P s₀ g φ).profile a k (u κ) *
           ph (r * ((beam (fun a => energy (.inl a)) P s₀ g φ).energy a κ - (beam (fun a => energy (.inl a)) P s₀ g φ).energy k κ))) * W r κ k b)
-        (ν := energy (.inr q) κ - energy (.inl a) κ) (m := m / 2) (m' := m' / 2) (D := m * B) (α := s₀) (β := e) (hν.trans_le hg) e1
+        (ν := energy (.inr q) κ - energy (.inl a) κ) (m := m / 2) (m' := m' / 2) (D := m / 2 * B) (α := s₀) (β := e) (hν.trans_le hg) e1
         (fun r => by
           have := ((dp (r - s₀)).comp r ((hasDerivAt_id r).sub_const s₀)).div_const 2
           simpa using this) (cW a) (fun r hr => ?_) (fun r hr => ?_) (fun r hr => ?_) (fun r _ => nW _ _ _ _) (fun r hr => ?_)
       · refine k.trans ?_
-        have : (2 * (m / 2) + (e - s₀) * (m' / 2 + m / 2 * (m * B))) ≤ m + P.duration * (m' + m ^ 2 * B) / 2 := by
-          have : (e - s₀) * (m' / 2 + m / 2 * (m * B)) ≤ P.duration * (m' / 2 + m / 2 * (m * B)) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+        have : (2 * (m / 2) + (e - s₀) * (m' / 2 + m / 2 * (m / 2 * B))) ≤ m + P.duration * (m' / 2 + m ^ 2 * B / 4) := by
+          have : (e - s₀) * (m' / 2 + m / 2 * (m / 2 * B)) ≤ P.duration * (m' / 2 + m / 2 * (m / 2 * B)) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
           linarith
         exact div_le_div₀ (by positivity) this hν hg
       · have hr' : r ∈ Ico σ₀ σ₁ := ⟨h0.trans hr.1, by linarith [hr.2]⟩
@@ -203,18 +203,24 @@ theorem norm_stray_le {m m' : ℝ} (hP : Gentle P m m') (cE : ∀ i, Continuous 
       · rw [abs_div, abs_two]
         linarith [hp' (r - s₀) ⟨by linarith [hr.1], by linarith [hr.2]⟩]
       · rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
-        refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (m / 2 * B) fun k _ => ?_).trans_eq (by simp; ring))
-        have t1 : ‖(beam (fun a => energy (.inl a)) P s₀ g φ).strength a k r‖ ≤ m / 2 := by
-          have h1 : ‖(!![0, ph (-φ); ph φ, 0] : Matrix (Fin 2) (Fin 2) ℂ) a k‖ ≤ 1 := by fin_cases a <;> fin_cases k <;> simp [norm_ph]
-          rw [beam, norm_mul]
-          refine (mul_le_of_le_one_left (norm_nonneg _) h1).trans ?_
-          rw [Complex.norm_real, ite_eq_left ⟨hr.1, hr.2.trans_le e3⟩, Real.norm_of_nonneg (div_nonneg (P.nonneg _) two_pos.le)]
-          linarith [hm (r - s₀) ⟨by linarith [hr.1], by linarith [hr.2]⟩]
-        have t2 : ‖(beam (fun a => energy (.inl a)) P s₀ g φ).profile a k (u κ)‖ ≤ B := by
+        have only : ∀ k, k = a → (beam (fun a => energy (.inl a)) P s₀ g φ).strength a k r = 0 := fun k hk => by
+          subst hk
+          fin_cases k <;> simp [beam]
+        have t1 : ∀ k, ‖(beam (fun a => energy (.inl a)) P s₀ g φ).strength a k r‖ ≤ if k = a then 0 else m / 2 := fun k => by
+          split_ifs with hk
+          · rw [only k hk, norm_zero]
+          · have h1 : ‖(!![0, ph (-φ); ph φ, 0] : Matrix (Fin 2) (Fin 2) ℂ) a k‖ ≤ 1 := by fin_cases a <;> fin_cases k <;> simp [norm_ph]
+            rw [beam, norm_mul]
+            refine (mul_le_of_le_one_left (norm_nonneg _) h1).trans ?_
+            rw [Complex.norm_real, ite_eq_left ⟨hr.1, hr.2.trans_le e3⟩, Real.norm_of_nonneg (div_nonneg (P.nonneg _) two_pos.le)]
+            linarith [hm (r - s₀) ⟨by linarith [hr.1], by linarith [hr.2]⟩]
+        have t2 : ∀ k, ‖(beam (fun a => energy (.inl a)) P s₀ g φ).profile a k (u κ)‖ ≤ B := fun k => by
           change ‖((g (u κ) : ℝ) : ℂ)‖ ≤ B
           rw [Complex.norm_real, Real.norm_of_nonneg (g0 _)]; exact hB _
+        refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun k => (if k = a then 0 else m / 2) * B) fun k _ => ?_).trans_eq (by fin_cases a <;> simp [Fin.sum_univ_two]))
         rw [norm_mul, norm_mul, norm_mul, norm_ph, mul_one]
-        exact (mul_le_of_le_one_right (by positivity) (nW _ _ _ _)).trans (mul_le_mul t1 t2 (norm_nonneg _) (by positivity))
+        have p1 : 0 ≤ (if k = a then 0 else m / 2 : ℝ) := by positivity
+        exact (mul_le_of_le_one_right (by positivity) (nW _ _ _ _)).trans (mul_le_mul (t1 k) (t2 k) (norm_nonneg _) p1)
   -- both states
   have eS : (ladder energy rung P s₀ g φ).stray u σ₀ σ₁ W q b s κ = -Complex.I * ∑ a, hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) * g (u κ) * ∫ r in σ₀..s, I a r := by
     rw [Lasers.stray]
@@ -225,12 +231,25 @@ theorem norm_stray_le {m m' : ℝ} (hP : Gentle P m m') (cE : ∀ i, Continuous 
     simp only [Lasers.strayRate, ladder, hI, hc]
     exact Finset.sum_congr rfl fun a _ => by ring
   rw [← hW, eS, norm_mul, norm_neg, Complex.norm_I, one_mul]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (B * ((m + P.duration * (m' + m ^ 2 * B) / 2) / ν)) fun a _ => ?_).trans_eq (by simp [spill]; ring))
-  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (g0 _)]
-  by_cases ha : hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) = 0
-  · rw [ha, norm_zero, zero_mul, zero_mul]; positivity
-  · refine mul_le_mul ?_ (one a ha) (norm_nonneg _) B0
-    exact (mul_le_of_le_one_left (g0 _) (norm_hop_le _ _ _)).trans (hB _)
+  have each : ∀ a, ‖hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) * g (u κ) * ∫ r in σ₀..s, I a r‖ ≤ if hop φ (rungs rung (.inr q)) (rungs rung (.inl a)) = 0 then 0 else spill P B ν m m' := fun a => by
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (g0 _)]
+    split_ifs with ha
+    · rw [ha, norm_zero, zero_mul, zero_mul]
+    · rw [spill, mul_div_assoc]
+      refine mul_le_mul ?_ (one a ha) (norm_nonneg _) B0
+      exact (mul_le_of_le_one_left (g0 _) (norm_hop_le _ _ _)).trans (hB _)
+  -- a wrong rung is next to only one of the two states
+  have single : hop φ (rungs rung (.inr q)) (rungs rung (.inl 0)) = 0 ∨ hop φ (rungs rung (.inr q)) (rungs rung (.inl 1)) = 0 := by
+    have e0 : rungs rung (.inl 0) = 0 := rfl
+    have e1 : rungs rung (.inl 1) = 1 := rfl
+    by_cases h : rungs rung (.inr q) = 1 ∨ rungs rung (.inr q) = -1
+    · right; rw [e1]; exact hop_eq_zero (by omega) (by omega)
+    · left; rw [e0]; exact hop_eq_zero (by omega) (by omega)
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun a _ => each a).trans ?_)
+  rw [Fin.sum_univ_two]
+  rcases single with h | h
+  · rw [ite_eq_left h, zero_add]; split_ifs <;> first | exact X0 | exact le_rfl
+  · rw [ite_eq_left h, add_zero]; split_ifs <;> first | exact X0 | exact le_rfl
 
 end Stray
 

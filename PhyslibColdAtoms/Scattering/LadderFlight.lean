@@ -48,28 +48,37 @@ lemma extend_cases (f : Fin 2 × Fin 2 → Packet S) (j : (Fin 2 ⊕ ρ₁) × (
   · exact .inr ⟨fun i h => by simp [rung₂] at h, rfl⟩
   · exact .inr ⟨fun i h => by simp [rung₂] at h, rfl⟩
 
-/-- A sum over all states of the amplitudes of two states. -/
-lemma sum_extend_le {f : Fin 2 × Fin 2 → Packet S} {w : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℝ} {W : ℝ} (hw : ∀ i, w (rung₂ i) ≤ W) (hW : 0 ≤ W) : ∑ j, w j * ‖extend f j‖ ≤ 4 * ‖f‖ * W := by
-  have e : ∑ j, w j * ‖extend f j‖ = ∑ i, w (rung₂ i) * ‖f i‖ := by
+/-- The sizes of four amplitudes add up to at most twice their size in the mean square. -/
+lemma sum_norm_extend_le (f : Fin 2 × Fin 2 → Packet S) : ∑ j, ‖extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) f j‖ ≤ 2 * sizeOf₂ f := by
+  have e : ∑ j, ‖extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) f j‖ = ∑ i, ‖f i‖ := by
     rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
     simp only [Fintype.sum_sum_type]
-    simp [extend, rung₂]
-  rw [e]
-  calc _ ≤ ∑ _i : Fin 2 × Fin 2, W * ‖f‖ := Finset.sum_le_sum fun i _ => mul_le_mul (hw i) (norm_le_pi_norm f i) (norm_nonneg _) hW
-    _ = _ := by simp; ring
+    simp [extend]
+  rw [e, sizeOf₂]
+  have h : (∑ i, ‖f i‖) ^ 2 ≤ 4 * ∑ i, ‖f i‖ ^ 2 := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : Fin 2 × Fin 2 => (1 : ℝ)) fun i => ‖f i‖
+    simp only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] at h
+    exact h.trans_eq (by norm_num [Fintype.card_prod])
+  refine (Real.le_sqrt_of_sq_le h).trans_eq ?_
+  rw [Real.sqrt_mul (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
 
-/-- A multiplication that is small wherever there are atoms. -/
-lemma norm_mult_le_on {m : S → ℂ} (hm : Tame m) {D : Set S} {C : ℝ} (hC : ∀ κ ∈ D, ‖m κ‖ ≤ C) {f : Packet S} (hf : ∀ᵐ κ, κ ∉ D → f κ = 0) : ‖mult m f‖ ≤ C * ‖f‖ := by
-  refine norm_packet_le_of_ae ?_
-  filter_upwards [coeFn_mult hm f, hf] with κ h1 h2
-  rw [h1, norm_mul]
+/-- The amplitudes with a weight for each state. -/
+noncomputable def weighed {ι : Type*} (χ : ι → ℝ) (a : ι → Packet S) (j : ι) : Packet S := ((χ j : ℝ) : ℂ) • a j
+
+/-- **One packet sent into several states**, by functions of the momentum. The size in the mean square is at most that of the functions, wherever there are atoms. -/
+lemma sizeOf₂_mult_le {ι : Type*} [Fintype ι] {χ : ι → ℝ} {m : ι → S → ℂ} (hm : ∀ j, Tame (m j)) {D : Set S} {C : ℝ} (C0 : 0 ≤ C) (hC : ∀ κ ∈ D, ∑ j, χ j ^ 2 * ‖m j κ‖ ^ 2 ≤ C ^ 2) {f : Packet S}
+    (hf : ∀ᵐ κ, κ ∉ D → f κ = 0) : sizeOf₂ (weighed χ fun j => mult (m j) f) ≤ C * ‖f‖ := by
+  refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  have e : ∀ j, ‖weighed χ (fun j => mult (m j) f) j‖ ^ 2 = χ j ^ 2 * ∫ κ, ‖mult (m j) f κ‖ ^ 2 := fun j => by
+    rw [weighed, norm_smul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, norm_sq_packet]
+  simp only [e, ← integral_const_mul]
+  rw [← integral_finsetSum _ fun j _ => (integrable_norm_sq_packet (mult (m j) f)).const_mul _, mul_pow, norm_sq_packet, ← integral_const_mul]
+  refine integral_mono_ae (integrable_finsetSum _ fun j _ => (integrable_norm_sq_packet (mult (m j) f)).const_mul _) ((integrable_norm_sq_packet f).const_mul _) ?_
+  filter_upwards [ae_all_iff.2 fun j => coeFn_mult (hm j) f, hf] with κ h1 h2
+  simp only [h1, norm_mul, mul_pow, ← mul_assoc, ← Finset.sum_mul]
   by_cases h : κ ∈ D
-  · exact mul_le_mul_of_nonneg_right (hC κ h) (norm_nonneg _)
+  · exact mul_le_mul_of_nonneg_right (hC κ h) (sq_nonneg _)
   · rw [h2 h]; simp
-
-lemma mult_off {m : S → ℂ} (hm : Tame m) {D : Set S} {f : Packet S} (hf : ∀ᵐ κ, κ ∉ D → f κ = 0) : ∀ᵐ κ, κ ∉ D → mult m f κ = 0 := by
-  filter_upwards [coeFn_mult hm f, hf] with κ h1 h2 h
-  rw [h1, h2 h, mul_zero]
 
 end Extend
 

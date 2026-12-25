@@ -5,13 +5,13 @@ Module `PhyslibColdAtoms.Scattering.LadderBell`, source [`PhyslibColdAtoms/Scatt
 ## Overview
 
 `MotionBell` derives `S > 2√2 - δ` for two Gaussian atoms from the equation of motion in the laser beams, with two momentum states for each atom and pulse. Here each pulse reaches any finite number of rungs of
-the ladder of momentum states. What the atoms that go astray cost in `S` is a number times `K` times the stray amplitude, with the largest strength times the duration `K` of a pulse.
+the ladder of momentum states. What the atoms that go astray cost in `S` is at most `240 K X (1 + 2X)`, with the stray amplitude `X` of one pulse and its largest strength times its duration `K`.
 
 ## Key results
 
 * `window_detuning` : the Doppler shifts are below the recoil frequencies for a window of the total momentum that is narrower than half of `‖p' - p‖`.
 * `LongTail.exists_two_states` : **`S` on the ladders is close to the `S` of a flight with two states** and the same start.
-* `SixTail.ladder_two_gaussian_chsh_stable` : the next result for all mean counts that are a little off from those on the ladders. `SweptBell` uses it for lasers with a phase that wanders.
+* `SixTail.ladder_two_gaussian_chsh_stable` : the next result for all trials whose amplitudes are a little off from those on the ladders. `SweptBell` uses it for lasers with a phase that wanders.
 * `SixTail.ladder_two_gaussian_chsh_near_max` : **two Gaussian atoms reach `S > 2√2 - δ` also when the pulses drive every rung**, if they cost little and are gentle. `GentleBeams` shows that such
   pulses exist.
 
@@ -80,8 +80,8 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_two_states`
 
 **`S` changes little when the pulses reach all rungs.** The amplitudes `a`, `b` on the ladders start in the two states of each atom, as the wave of the colliding pair. Then there is a flight `b₂` with
-the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 32 x (2 + x)` with `x = 544 K X`. The same holds for all mean counts
-`N` that are off from those on the ladders by at most the part `2y` of the pairs that start, with `ζ > 32 (x (2 + x) + 2y)`.
+the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 8x` with `x = 30 K X (1 + 2X)`. The same holds with `ζ > 8(x + y)` for the
+mean counts of trials `ω` with other amplitudes `g`, each off by at most the part `y` from those on the ladders.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.exists_two_states.{u_1, u_2}
@@ -150,24 +150,44 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_two_states.{u_1, u_2}
                 (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ n) i κ) ∧
         ∀ (a₀ a₁ b₀ b₁ ζ y : ℝ),
           0 ≤ y →
-            32 * (544 * (K * X) * (2 + 544 * (K * X)) + 2 * y) < ζ →
+            8 * (30 * (K * X) * (1 + 2 * X) + y) < ζ →
               ∀ᶠ (n : ℕ) in Filter.atTop,
-                ∀ (N : ℝ → ℝ → Fin 2 → Fin 2 → ℝ),
-                  (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2), 0 ≤ N φ₁ φ₂ i j) →
+                ∀ {Ω : Type} [inst : MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+                  [MeasureTheory.IsProbabilityMeasure ν]
+                  (g :
+                    ℝ →
+                      ℝ →
+                        Ω →
+                          Fin 2 × Fin 2 →
+                            ↥(PhyslibColdAtoms.Scattering.Packet
+                                (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                                  PhyslibColdAtoms.Scattering.Space3))),
+                  (∀ (φ₁ φ₂ : ℝ) (ω : Ω),
+                      (PhyslibColdAtoms.Scattering.sizeOf₂ fun i =>
+                          g φ₁ φ₂ ω i - b φ₁ φ₂ n ρ' (PhyslibColdAtoms.Scattering.rung₂ i)) ≤
+                        y * PhyslibColdAtoms.Scattering.sizeOf₂ (a φ₁ φ₂ n 0)) →
                     (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2),
-                        |N φ₁ φ₂ i j -
-                              PhyslibColdAtoms.Scattering.countIn
-                                (PhyslibColdAtoms.Scattering.bothIn
-                                  (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                                (b φ₁ φ₂ n ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j)))| ≤
-                          2 * y * PhyslibColdAtoms.Scattering.sizeOf₂ (a φ₁ φ₂ n 0) ^ 2) →
-                      |PhyslibColdAtoms.Scattering.countCHSH N a₀ a₁ b₀ b₁ -
-                            PhyslibColdAtoms.Scattering.countCHSH
+                        MeasureTheory.AEStronglyMeasurable
+                          (fun ω =>
+                            PhyslibColdAtoms.Scattering.counts
+                              (PhyslibColdAtoms.Scattering.bothIn
+                                (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                              (g φ₁ φ₂ ω) i j)
+                          ν) →
+                      |PhyslibColdAtoms.Scattering.countCHSH
                               (fun φ₁ φ₂ i j =>
-                                PhyslibColdAtoms.Scattering.countIn
+                                ∫ (ω : Ω),
+                                  PhyslibColdAtoms.Scattering.counts
+                                    (PhyslibColdAtoms.Scattering.bothIn
+                                      (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                                    (g φ₁ φ₂ ω) i j ∂ν)
+                              a₀ a₁ b₀ b₁ -
+                            PhyslibColdAtoms.Scattering.countCHSH
+                              (fun φ₁ φ₂ =>
+                                PhyslibColdAtoms.Scattering.counts
                                   (PhyslibColdAtoms.Scattering.bothIn
                                     (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                                  (b₂ φ₁ φ₂ n ρ' (i, j)))
+                                  (b₂ φ₁ φ₂ n ρ'))
                               a₀ a₁ b₀ b₁| <
                         ζ
 ```
@@ -203,8 +223,8 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_stable`
 
 **Two Gaussian atoms reach `2√2` also when the pulses drive every rung of the ladder, and small further errors cost little.** For any `δ > 0` there is a bound `ε₀` that depends only on `δ`. The pulses must
-cost at most `ε₀` (`E.cost`, `E.mismatch`), and the product of `K`, their largest strength times their duration, and the amplitude `X` that one pulse sends astray must be at most `ε₀`. The mean counts `N`
-may be off from those on the ladders by the part `2y` of the pairs that start, with `y ≤ ε₀`. The window for the total momentum is narrower than half of the momentum that the lasers give. The number of
+cost at most `ε₀` (`E.cost`, `E.mismatch`), and the product of `K`, their largest strength times their duration, and the amplitude `X` that one pulse sends astray must be at most `ε₀`. The amplitudes `g` of
+the trials `ω` may be off from those on the ladders by the part `y ≤ ε₀`, and `S` comes from the mean counts. The window for the total momentum is narrower than half of the momentum that the lasers give. The number of
 further rungs is any finite number, and doesn't enter the bounds.
 
 ```lean

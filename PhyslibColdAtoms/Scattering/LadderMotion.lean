@@ -16,7 +16,7 @@ difference of the pushes, however many states there are. `LadderPair` uses this 
 
 * `Lasers.Hermitian` : the way from `i` to `j` is the way back run backwards.
 * `re_inner_push` : such lasers make no atoms and lose none.
-* `sizeOf₂_le_of_sizeOf₂`, `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
 * `Lasers.Moves.sizeOf₂_le` : the number of atoms in all states together doesn't grow.
 
 ## Hypotheses
@@ -76,7 +76,7 @@ lemma re_inner_push (L : Lasers ι S) {A B : ℝ} (hL : L.Regular A B) (hH : L.H
 /-! ## B. A second push -/
 
 /-- **How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size, in the mean square. Then `d` grows by at most the change of `H`. -/
-theorem sizeOf₂_le_of_sizeOf₂ {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
+theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
     (dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Ici s) s) {H H' : ℝ → ℝ} (cH : ContinuousOn H (Icc s₀ s₁))
     (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (H' s) (Ici s) s) (he : ∀ s ∈ Ico s₀ s₁, sizeOf₂ (e s) ≤ H' s) :
     sizeOf₂ (d s₁) ≤ sizeOf₂ (d s₀) + (H s₁ - H s₀) := by
@@ -134,19 +134,47 @@ theorem sizeOf₂_le_of_sizeOf₂ {L : Lasers ι S} {A B : ℝ} (hL : L.Regular 
 lemma sizeOf₂_le_sum (a : ι → Packet S) : sizeOf₂ a ≤ ∑ i, ‖a i‖ :=
   Real.sqrt_le_iff.2 ⟨Finset.sum_nonneg fun _ _ => norm_nonneg _, Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ => norm_nonneg _⟩
 
-/-- The same for a second push that is at most `H'` in all states together. -/
-theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
-    (dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Ici s) s) {H H' : ℝ → ℝ} (cH : ContinuousOn H (Icc s₀ s₁))
-    (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (H' s) (Ici s) s) (he : ∀ s ∈ Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s) :
-    sizeOf₂ (d s₁) ≤ sizeOf₂ (d s₀) + (H s₁ - H s₀) :=
-  sizeOf₂_le_of_sizeOf₂ hL hH hs cd dd cH dH fun s hs => (sizeOf₂_le_sum _).trans (he s hs)
-
 /-- **The number of atoms in all states together doesn't grow.** -/
 theorem Lasers.Moves.sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} {a : ℝ → ι → Packet S} (ha : L.Moves T s₀ s₁ a) {s : ℝ}
     (hs : s ∈ Icc s₀ s₁) : sizeOf₂ (a s) ≤ sizeOf₂ (a s₀) := by
-  have k := sizeOf₂_le_of_sizeOf₂ (e := fun _ => 0) (H := fun _ => 0) (H' := fun _ => 0) (T := T) hL hH hs.1 (ha.cont.mono (Icc_subset_Icc_right hs.2))
+  have k := _root_.PhyslibColdAtoms.Scattering.sizeOf₂_le (e := fun _ => 0) (H := fun _ => 0) (H' := fun _ => 0) (T := T) hL hH hs.1 (ha.cont.mono (Icc_subset_Icc_right hs.2))
     (fun r hr => by rw [add_zero]; exact ha.deriv r ⟨hr.1, hr.2.trans_le hs.2⟩) continuousOn_const (fun r _ => hasDerivWithinAt_const r _ _) fun r _ => by simp [sizeOf₂]
   simpa using k
+
+/-- The size in the mean square is a norm. -/
+lemma sizeOf₂_eq_norm (a : ι → Packet S) : sizeOf₂ a = ‖WithLp.toLp 2 a‖ := by rw [PiLp.norm_eq_of_L2]; rfl
+
+lemma sizeOf₂_nonneg (a : ι → Packet S) : 0 ≤ sizeOf₂ a := Real.sqrt_nonneg _
+
+lemma sizeOf₂_add_le (a b : ι → Packet S) : sizeOf₂ (a + b) ≤ sizeOf₂ a + sizeOf₂ b := by
+  simp only [sizeOf₂_eq_norm, WithLp.toLp_add]; exact norm_add_le _ _
+
+lemma sizeOf₂_sum_le {β : Type*} (u : Finset β) (a : β → ι → Packet S) : sizeOf₂ (∑ b ∈ u, a b) ≤ ∑ b ∈ u, sizeOf₂ (a b) := by
+  simp only [sizeOf₂_eq_norm, WithLp.toLp_sum]; exact norm_sum_le _ _
+
+omit [MeasurableSpace S] [BorelSpace S] [FiniteDimensional ℝ S] [InnerProductSpace ℝ S] [NormedAddCommGroup S] in
+/-- The triangle inequality for finitely many numbers in the mean square. -/
+lemma sqrt_sum_add_sq_le {α β : ι → ℝ} : Real.sqrt (∑ i, (α i + β i) ^ 2) ≤ Real.sqrt (∑ i, α i ^ 2) + Real.sqrt (∑ i, β i ^ 2) := by
+  have k := norm_add_le (WithLp.toLp 2 α : EuclideanSpace ℝ ι) (WithLp.toLp 2 β)
+  simpa [EuclideanSpace.norm_eq] using k
+
+omit [MeasurableSpace S] [BorelSpace S] [FiniteDimensional ℝ S] [InnerProductSpace ℝ S] [NormedAddCommGroup S] in
+/-- A sum over the ways into each state, in the mean square. -/
+lemma sqrt_sum_sq_le {c : ι → ι → ℝ} (c0 : ∀ i j, 0 ≤ c i j) {C : ℝ} (row : ∀ i, ∑ j, c i j ≤ C) (col : ∀ j, ∑ i, c i j ≤ C) (C0 : 0 ≤ C) (x : ι → ℝ) :
+    Real.sqrt (∑ i, (∑ j, c i j * x j) ^ 2) ≤ C * Real.sqrt (∑ j, x j ^ 2) := by
+  rw [← Real.sqrt_sq C0, ← Real.sqrt_mul (sq_nonneg C)]
+  refine Real.sqrt_le_sqrt ?_
+  have one : ∀ i, (∑ j, c i j * x j) ^ 2 ≤ C * ∑ j, c i j * x j ^ 2 := fun i => by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => Real.sqrt (c i j)) fun j => Real.sqrt (c i j) * x j
+    have e1 : ∀ j, Real.sqrt (c i j) * (Real.sqrt (c i j) * x j) = c i j * x j := fun j => by rw [← mul_assoc, Real.mul_self_sqrt (c0 i j)]
+    have e2 : ∀ j, Real.sqrt (c i j) ^ 2 = c i j := fun j => Real.sq_sqrt (c0 i j)
+    simp only [e1, mul_pow, e2] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (row i) (Finset.sum_nonneg fun j _ => mul_nonneg (c0 i j) (sq_nonneg _)))
+  calc _ ≤ ∑ i, C * ∑ j, c i j * x j ^ 2 := Finset.sum_le_sum fun i _ => one i
+    _ = C * ∑ j, (∑ i, c i j) * x j ^ 2 := by
+        rw [← Finset.mul_sum, Finset.sum_comm]; simp only [Finset.sum_mul]
+    _ ≤ C * ∑ j, C * x j ^ 2 := mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (col j) (sq_nonneg _)) C0
+    _ = _ := by rw [← Finset.mul_sum]; ring
 
 lemma norm_le_sizeOf₂ (a : ι → Packet S) (i : ι) : ‖a i‖ ≤ sizeOf₂ a :=
   Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun i => ‖a i‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i))

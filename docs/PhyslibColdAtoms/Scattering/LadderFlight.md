@@ -66,62 +66,62 @@ Hypotheses:
 - `[FiniteDimensional ℝ S]`
 - `[BorelSpace S]`
 
-### `PhyslibColdAtoms.Scattering.sum_extend_le`
+### `PhyslibColdAtoms.Scattering.sum_norm_extend_le`
 
-A sum over all states of the amplitudes of two states.
+The sizes of four amplitudes add up to at most twice their size in the mean square.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.sum_extend_le.{u_1, u_2, u_3} {S : Type u_1} [NormedAddCommGroup S]
+theorem PhyslibColdAtoms.Scattering.sum_norm_extend_le.{u_1, u_2, u_3} {S : Type u_1} [NormedAddCommGroup S]
   [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ρ₁ : Type u_2}
   {ρ₂ : Type u_3} [Fintype ρ₁] [Fintype ρ₂]
-  {f : Fin 2 × Fin 2 → ↥(PhyslibColdAtoms.Scattering.Packet S)}
-  {w : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℝ} {W : ℝ}
-  (hw : ∀ (i : Fin 2 × Fin 2), w (PhyslibColdAtoms.Scattering.rung₂ i) ≤ W) (hW : 0 ≤ W) :
-  ∑ j, w j * ‖PhyslibColdAtoms.Scattering.extend f j‖ ≤ 4 * ‖f‖ * W
+  (f : Fin 2 × Fin 2 → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  ∑ j, ‖PhyslibColdAtoms.Scattering.extend f j‖ ≤ 2 * PhyslibColdAtoms.Scattering.sizeOf₂ f
 ```
 
 Hypotheses:
 
 - `[FiniteDimensional ℝ S]`
 - `[BorelSpace S]`
-- `hw : ∀ (i : Fin 2 × Fin 2), w (PhyslibColdAtoms.Scattering.rung₂ i) ≤ W`
-- `hW : 0 ≤ W`
 
-### `PhyslibColdAtoms.Scattering.norm_mult_le_on`
+### `PhyslibColdAtoms.Scattering.weighed`
 
-A multiplication that is small wherever there are atoms.
+The amplitudes with a weight for each state.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_mult_le_on.{u_1} {S : Type u_1} [NormedAddCommGroup S]
-  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {m : S → ℂ}
-  (hm : PhyslibColdAtoms.Scattering.Tame m) {D : Set S} {C : ℝ} (hC : ∀ κ ∈ D, ‖m κ‖ ≤ C)
-  {f : ↥(PhyslibColdAtoms.Scattering.Packet S)} (hf : ∀ᵐ (κ : S), κ ∉ D → ↑↑f κ = 0) :
-  ‖(PhyslibColdAtoms.Scattering.mult m) f‖ ≤ C * ‖f‖
+def PhyslibColdAtoms.Scattering.weighed.{u_1, u_4} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_4}
+  (χ : ι → ℝ) (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) (j : ι) :
+  ↥(PhyslibColdAtoms.Scattering.Packet S)
 ```
 
-Hypotheses:
-
-- `[FiniteDimensional ℝ S]`
-- `[BorelSpace S]`
-- `hm : PhyslibColdAtoms.Scattering.Tame m`
-- `hC : ∀ κ ∈ D, ‖m κ‖ ≤ C`
-- `hf : ∀ᵐ (κ : S), κ ∉ D → ↑↑f κ = 0`
-
-### `PhyslibColdAtoms.Scattering.mult_off`
+Definition:
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.mult_off.{u_1} {S : Type u_1} [NormedAddCommGroup S]
-  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {m : S → ℂ}
-  (hm : PhyslibColdAtoms.Scattering.Tame m) {D : Set S}
+noncomputable def weighed {ι : Type*} (χ : ι → ℝ) (a : ι → Packet S) (j : ι) : Packet S := ((χ j : ℝ) : ℂ) • a j
+```
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_mult_le`
+
+**One packet sent into several states**, by functions of the momentum. The size in the mean square is at most that of the functions, wherever there are atoms.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_mult_le.{u_1, u_4} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_4}
+  [Fintype ι] {χ : ι → ℝ} {m : ι → S → ℂ} (hm : ∀ (j : ι), PhyslibColdAtoms.Scattering.Tame (m j))
+  {D : Set S} {C : ℝ} (C0 : 0 ≤ C) (hC : ∀ κ ∈ D, ∑ j, χ j ^ 2 * ‖m j κ‖ ^ 2 ≤ C ^ 2)
   {f : ↥(PhyslibColdAtoms.Scattering.Packet S)} (hf : ∀ᵐ (κ : S), κ ∉ D → ↑↑f κ = 0) :
-  ∀ᵐ (κ : S), κ ∉ D → ↑↑((PhyslibColdAtoms.Scattering.mult m) f) κ = 0
+  PhyslibColdAtoms.Scattering.sizeOf₂
+      (PhyslibColdAtoms.Scattering.weighed χ fun j => (PhyslibColdAtoms.Scattering.mult (m j)) f) ≤
+    C * ‖f‖
 ```
 
 Hypotheses:
 
 - `[FiniteDimensional ℝ S]`
 - `[BorelSpace S]`
-- `hm : PhyslibColdAtoms.Scattering.Tame m`
+- `hm : ∀ (j : ι), PhyslibColdAtoms.Scattering.Tame (m j)`
+- `C0 : 0 ≤ C`
+- `hC : ∀ κ ∈ D, ∑ j, χ j ^ 2 * ‖m j κ‖ ^ 2 ≤ C ^ 2`
 - `hf : ∀ᵐ (κ : S), κ ∉ D → ↑↑f κ = 0`
 
 ## B. The flight

@@ -12,7 +12,8 @@ atom and the recoil frequency `ω_r = c‖p' - p‖²`. So the two rungs `0` and
 * `FlyingAtom.rungEnergy_eq` : the energies on the ladder.
 * `FlyingAtom.recoil_le_gap` : **a wrong step from one of the two states is detuned by at least `ω_r`**, for an atom with a Doppler shift of at most `ω_r`.
 * `FlyingAtom.mirrorLadder`, `FlyingAtom.splitLadder` : the two pulses on the ladder. On the two states they are `mirrorLaser` and `splitLaser`.
-* `norm_spread_le` : the entries of the matrix of a quiet pulse.
+* `spread_quiet` : what a quiet pulse does to an atom at one momentum.
+* `weighs_astray`, `weighs_all` : **how many atoms are astray after one pulse and after two**, and how many there are in all.
 
 ## Hypotheses
 
@@ -289,136 +290,130 @@ Hypotheses:
 
 ## C. How many atoms go astray
 
-### `PhyslibColdAtoms.Scattering.entry`
+### `PhyslibColdAtoms.Scattering.sum_norm_sq_column`
 
-The bounds for the entries of a quiet pulse: `X` for the atoms that go astray, which only reach the next state.
+The columns of a unitary matrix have the length one.
 
 ```lean
-def PhyslibColdAtoms.Scattering.entry.{u_1} {ρ : Type u_1} [DecidableEq ρ] (rung : ρ → ℤ) (X : ℝ) :
-  Fin 2 ⊕ ρ → Fin 2 ⊕ ρ → ℝ
+theorem PhyslibColdAtoms.Scattering.sum_norm_sq_column.{u_2} {ι : Type u_2} [Fintype ι] [DecidableEq ι]
+  {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) (b : ι) : ∑ a, ‖U a b‖ ^ 2 = 1
+```
+
+Hypotheses:
+
+- `hU : U ∈ Matrix.unitaryGroup ι ℂ`
+
+### `PhyslibColdAtoms.Scattering.QuietMatrix`
+
+**What a quiet pulse does to one atom at one momentum**: a lossless beam splitter for the two states, at most the amplitude `X` for each of the two rungs next to them, and nothing for the atoms that are
+already astray.
+
+```lean
+structure PhyslibColdAtoms.Scattering.QuietMatrix.{u_1} {ρ : Type u_1} [DecidableEq ρ] (rung : ρ → ℤ) (X : ℝ)
+  (U : Matrix (Fin 2 ⊕ ρ) (Fin 2 ⊕ ρ) ℂ) : Prop
 ```
 
 Definition:
 
 ```lean
-def entry (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → Fin 2 ⊕ ρ → ℝ
-  | .inl _, .inl _ => 1
-  | .inr q, .inl _ => X * nextTo rung q
-  | .inl _, .inr _ => 0
-  | .inr q, .inr q' => if q = q' then 1 else 0
+structure QuietMatrix (rung : ρ → ℤ) (X : ℝ) (U : Matrix (Fin 2 ⊕ ρ) (Fin 2 ⊕ ρ) ℂ) : Prop where
+  two : ∀ b, ∑ a, ‖U (.inl a) (.inl b)‖ ^ 2 ≤ 1
+  stray : ∀ q b, ‖U (.inr q) (.inl b)‖ ≤ X * nextTo rung q
+  back : ∀ a q, U (.inl a) (.inr q) = 0
+  stay : ∀ q q', U (.inr q) (.inr q') = if q = q' then 1 else 0
 ```
 
-### `PhyslibColdAtoms.Scattering.firstWeight`
-
-The bound after one pulse.
+### `PhyslibColdAtoms.Scattering.nextTo_sq`
 
 ```lean
-def PhyslibColdAtoms.Scattering.firstWeight.{u_1} {ρ : Type u_1} (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ
+theorem PhyslibColdAtoms.Scattering.nextTo_sq.{u_1} {ρ : Type u_1} (rung : ρ → ℤ) (q : ρ) :
+  PhyslibColdAtoms.Scattering.nextTo rung q ^ 2 = PhyslibColdAtoms.Scattering.nextTo rung q
+```
+
+### `PhyslibColdAtoms.Scattering.Weighs`
+
+**Weights that a quiet pulse keeps in bounds.** `χ` weighs the states after the pulse, and `w` is what this makes of an atom in each state before it. From one of the two states that is `α` after one pulse
+and at most `β` after two.
+
+```lean
+structure PhyslibColdAtoms.Scattering.Weighs.{u_1} {ρ : Type u_1} [Fintype ρ] [DecidableEq ρ] (rung : ρ → ℤ)
+  (X : ℝ) (χ w : Fin 2 ⊕ ρ → ℝ) (α β : ℝ) : Prop
 ```
 
 Definition:
 
 ```lean
-def firstWeight (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ := Sum.elim (fun _ => 1) fun q => X * nextTo rung q
+structure Weighs (rung : ρ → ℤ) (X : ℝ) (χ w : Fin 2 ⊕ ρ → ℝ) (α β : ℝ) : Prop where
+  weight_nonneg : ∀ j, 0 ≤ χ j
+  nonneg : ∀ j, 0 ≤ w j
+  one : ∀ {U}, QuietMatrix rung X U → ∀ b, ∑ j, χ j ^ 2 * ‖U j b‖ ^ 2 ≤ w b ^ 2
+  start : ∀ b, w (.inl b) = α
+  two : ∀ {U}, QuietMatrix rung X U → ∀ b, ∑ k, ‖U k (.inl b)‖ * w k ≤ β
 ```
 
-### `PhyslibColdAtoms.Scattering.secondWeight`
-
-The bound after two pulses.
+### `PhyslibColdAtoms.Scattering.sum_stray_sq_le`
 
 ```lean
-def PhyslibColdAtoms.Scattering.secondWeight.{u_1} {ρ : Type u_1} (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ
-```
-
-Definition:
-
-```lean
-def secondWeight (rung : ρ → ℤ) (X : ℝ) : Fin 2 ⊕ ρ → ℝ := Sum.elim (fun _ => 2) fun q => 3 * (X * nextTo rung q)
-```
-
-### `PhyslibColdAtoms.Scattering.entry_nonneg`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.entry_nonneg.{u_1} {ρ : Type u_1} [DecidableEq ρ] {rung : ρ → ℤ} {X : ℝ}
-  (hX : 0 ≤ X) (i j : Fin 2 ⊕ ρ) : 0 ≤ PhyslibColdAtoms.Scattering.entry rung X i j
+theorem PhyslibColdAtoms.Scattering.sum_stray_sq_le.{u_1} {ρ : Type u_1} [Fintype ρ] {rung : ρ → ℤ} {X : ℝ}
+  (hr : Function.Injective rung) {y : ρ → ℝ} (y0 : ∀ (q : ρ), 0 ≤ y q)
+  (h : ∀ (q : ρ), y q ≤ X * PhyslibColdAtoms.Scattering.nextTo rung q) : ∑ q, y q ^ 2 ≤ 2 * X ^ 2
 ```
 
 Hypotheses:
 
-- `hX : 0 ≤ X`
-
-### `PhyslibColdAtoms.Scattering.firstWeight_nonneg`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.firstWeight_nonneg.{u_1} {ρ : Type u_1} {rung : ρ → ℤ} {X : ℝ}
-  (hX : 0 ≤ X) (i : Fin 2 ⊕ ρ) : 0 ≤ PhyslibColdAtoms.Scattering.firstWeight rung X i
-```
-
-Hypotheses:
-
-- `hX : 0 ≤ X`
-
-### `PhyslibColdAtoms.Scattering.secondWeight_nonneg`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.secondWeight_nonneg.{u_1} {ρ : Type u_1} {rung : ρ → ℤ} {X : ℝ}
-  (hX : 0 ≤ X) (i : Fin 2 ⊕ ρ) : 0 ≤ PhyslibColdAtoms.Scattering.secondWeight rung X i
-```
-
-Hypotheses:
-
-- `hX : 0 ≤ X`
-
-### `PhyslibColdAtoms.Scattering.entry_inl`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.entry_inl.{u_1} {ρ : Type u_1} [DecidableEq ρ] {rung : ρ → ℤ} {X : ℝ}
-  (i : Fin 2 ⊕ ρ) (a : Fin 2) :
-  PhyslibColdAtoms.Scattering.entry rung X i (Sum.inl a) =
-    PhyslibColdAtoms.Scattering.firstWeight rung X i
-```
-
-### `PhyslibColdAtoms.Scattering.sum_entry`
-
-All ways through two pulses.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sum_entry.{u_1} {ρ : Type u_1} [Fintype ρ] [DecidableEq ρ]
-  {rung : ρ → ℤ} {X : ℝ} (i : Fin 2 ⊕ ρ) (a : Fin 2) :
-  ∑ k,
-      PhyslibColdAtoms.Scattering.entry rung X i k *
-        PhyslibColdAtoms.Scattering.entry rung X k (Sum.inl a) =
-    PhyslibColdAtoms.Scattering.secondWeight rung X i
-```
-
-### `PhyslibColdAtoms.Scattering.sum_weights`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sum_weights.{u_1} {ρ : Type u_1} [Fintype ρ] {rung : ρ → ℤ} {X : ℝ}
-  (hX : 0 ≤ X) (hX1 : X ≤ 1) (hr : Function.Injective rung) :
-  ∑ j, PhyslibColdAtoms.Scattering.astray j * PhyslibColdAtoms.Scattering.firstWeight rung X j ≤
-      2 * X ∧
-    ∑ j, PhyslibColdAtoms.Scattering.firstWeight rung X j ≤ 4 ∧
-      ∑ j,
-            PhyslibColdAtoms.Scattering.astray j *
-              PhyslibColdAtoms.Scattering.secondWeight rung X j ≤
-          6 * X ∧
-        ∑ j, PhyslibColdAtoms.Scattering.secondWeight rung X j ≤ 10
-```
-
-Hypotheses:
-
-- `hX : 0 ≤ X`
-- `hX1 : X ≤ 1`
 - `hr : Function.Injective rung`
+- `y0 : ∀ (q : ρ), 0 ≤ y q`
+- `h : ∀ (q : ρ), y q ≤ X * PhyslibColdAtoms.Scattering.nextTo rung q`
 
-### `PhyslibColdAtoms.Scattering.norm_spread_le`
-
-**The entries of a quiet pulse on a ladder**, for an atom whose Doppler shift is smaller than the recoil frequency.
+### `PhyslibColdAtoms.Scattering.sum_two_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_spread_le.{u_1} {ρ : Type u_1} [DecidableEq ρ] {rung : ρ → ℤ}
-  {X : ℝ} {energy : Fin 2 ⊕ ρ → PhyslibColdAtoms.Scattering.Space3 → ℝ}
+theorem PhyslibColdAtoms.Scattering.sum_two_le {y : Fin 2 → ℝ} (h : ∑ a, y a ^ 2 ≤ 1) : ∑ a, y a ≤ √2
+```
+
+Hypotheses:
+
+- `h : ∑ a, y a ^ 2 ≤ 1`
+
+### `PhyslibColdAtoms.Scattering.weighs_astray`
+
+**The atoms that are astray**: at most `√2 X` after one pulse, and at most `4X` after two.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.weighs_astray.{u_1} {ρ : Type u_1} [Fintype ρ] [DecidableEq ρ]
+  {rung : ρ → ℤ} {X : ℝ} (hr : Function.Injective rung) (X0 : 0 ≤ X) :
+  PhyslibColdAtoms.Scattering.Weighs rung X PhyslibColdAtoms.Scattering.astray
+    (Sum.elim (fun x => √2 * X) fun x => 1) (√2 * X) (4 * X)
+```
+
+Hypotheses:
+
+- `hr : Function.Injective rung`
+- `X0 : 0 ≤ X`
+
+### `PhyslibColdAtoms.Scattering.weighs_all`
+
+**All atoms**: at most `√(1 + 2X²)` after one pulse. Quiet lasers don't keep the number of atoms, because they feed the wrong rungs and take nothing from the two states.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.weighs_all.{u_1} {ρ : Type u_1} [Fintype ρ] [DecidableEq ρ]
+  {rung : ρ → ℤ} {X : ℝ} (hr : Function.Injective rung) (X0 : 0 ≤ X) :
+  PhyslibColdAtoms.Scattering.Weighs rung X 1 (Sum.elim (fun x => √(1 + 2 * X ^ 2)) fun x => 1)
+    (√(1 + 2 * X ^ 2)) (√2 * √(1 + 2 * X ^ 2) + 2 * X)
+```
+
+Hypotheses:
+
+- `hr : Function.Injective rung`
+- `X0 : 0 ≤ X`
+
+### `PhyslibColdAtoms.Scattering.spread_quiet`
+
+**A quiet pulse on a ladder**, for an atom whose Doppler shift is smaller than the recoil frequency.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.spread_quiet.{u_1} {ρ : Type u_1} [DecidableEq ρ] {rung : ρ → ℤ} {X : ℝ}
+  {energy : Fin 2 ⊕ ρ → PhyslibColdAtoms.Scattering.Space3 → ℝ}
   {P : PhyslibQuantumMechanics.Bragg.PulseShape} {s₀ : ℝ}
   {g : PhyslibColdAtoms.Scattering.Space3 → ℝ} {φ : ℝ}
   {u : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3} {m m' : ℝ}
@@ -434,11 +429,10 @@ theorem PhyslibColdAtoms.Scattering.norm_spread_le.{u_1} {ρ : Type u_1} [Decida
           0 →
         ν ≤ |energy (Sum.inr q) κ - energy (Sum.inl a) κ|)
   (hX : PhyslibColdAtoms.Scattering.spill P B ν m m' ≤ X) (X0 : 0 ≤ X) {s : ℝ}
-  (hs : s ∈ Set.Icc σ₀ σ₁) (i j : Fin 2 ⊕ ρ) :
-  ‖(PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).spread u σ₀ σ₁
-        (PhyslibColdAtoms.Scattering.beamMatrix (fun a => energy (Sum.inl a)) P s₀ g0 φ u) s κ i
-        j‖ ≤
-    PhyslibColdAtoms.Scattering.entry rung X i j
+  (hs : s ∈ Set.Icc σ₀ σ₁) :
+  PhyslibColdAtoms.Scattering.QuietMatrix rung X
+    ((PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).spread u σ₀ σ₁
+      (PhyslibColdAtoms.Scattering.beamMatrix (fun a => energy (Sum.inl a)) P s₀ g0 φ u) s κ)
 ```
 
 Hypotheses:
