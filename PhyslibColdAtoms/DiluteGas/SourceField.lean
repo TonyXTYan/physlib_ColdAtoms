@@ -230,13 +230,10 @@ lemma field_eq_cutoff (g : Pos 3 → ℝ) (x₀ : Pos 3) :
       linarith [norm_add_le x₀ (x - x₀)]
     rw [cutoff_eq_one (by positivity) h1, one_mul]
 
-/-- Sources that are bounded on every bounded set make a `C¹` field. -/
-lemma contDiff_field_one_of_local {g : Pos 3 → ℝ} (hg : AEStronglyMeasurable g volume)
-    (hb : ∀ R, ∃ A, ∀ t, ‖t‖ ≤ R → |g t| ≤ A) : ContDiff ℝ 1 (field g) := by
-  rw [contDiff_iff_contDiffAt]
-  intro x₀
-  set R := ‖x₀‖ + 3 with hR
-  have hR0 : 0 < R := by positivity
+/-- Cut off, sources that are bounded on every bounded set are bounded and integrable. -/
+lemma cutoff_sources {g : Pos 3 → ℝ} (hg : AEStronglyMeasurable g volume)
+    (hb : ∀ R, ∃ A, ∀ t, ‖t‖ ≤ R → |g t| ≤ A) {R : ℝ} (hR0 : 0 < R) :
+    ∃ A, (∀ t, |cutoff R t * g t| ≤ A) ∧ Integrable fun t => cutoff R t * g t := by
   have hs := compactSupport_cutoff hR0
   obtain ⟨R', hR'⟩ := hs.isBounded.subset_closedBall 0
   obtain ⟨A, hA⟩ := hb R'
@@ -247,14 +244,47 @@ lemma contDiff_field_one_of_local {g : Pos 3 → ℝ} (hg : AEStronglyMeasurable
         (hA t (mem_closedBall_zero_iff.1 (hR' ht)))).trans (le_max_left _ _)
     · rw [image_eq_zero_of_notMem_tsupport ht, zero_mul, abs_zero]
       exact le_max_right _ _
-  have h2 : Integrable fun t => cutoff R t * g t := by
-    have h3 : Integrable fun t => (tsupport (cutoff R)).indicator (fun _ => max A 0) t :=
-      (integrableOn_const hs.isCompact.measure_lt_top.ne).integrable_indicator hs.isCompact.isClosed.measurableSet
-    refine h3.mono' ((contDiff_cutoff R).continuous.aestronglyMeasurable.mul hg) (ae_of_all _ fun t => ?_)
-    by_cases ht : t ∈ tsupport (cutoff R)
-    · rw [Set.indicator_of_mem ht]; exact h1 t
-    · rw [Set.indicator_of_notMem ht, image_eq_zero_of_notMem_tsupport ht, zero_mul, norm_zero]
+  refine ⟨_, h1, ?_⟩
+  have h3 : Integrable fun t => (tsupport (cutoff R)).indicator (fun _ => max A 0) t :=
+    (integrableOn_const hs.isCompact.measure_lt_top.ne).integrable_indicator hs.isCompact.isClosed.measurableSet
+  refine h3.mono' ((contDiff_cutoff R).continuous.aestronglyMeasurable.mul hg) (ae_of_all _ fun t => ?_)
+  by_cases ht : t ∈ tsupport (cutoff R)
+  · rw [Set.indicator_of_mem ht]; exact h1 t
+  · rw [Set.indicator_of_notMem ht, image_eq_zero_of_notMem_tsupport ht, zero_mul, norm_zero]
+
+/-- Sources that are bounded on every bounded set make a `C¹` field. -/
+lemma contDiff_field_one_of_local {g : Pos 3 → ℝ} (hg : AEStronglyMeasurable g volume)
+    (hb : ∀ R, ∃ A, ∀ t, ‖t‖ ≤ R → |g t| ≤ A) : ContDiff ℝ 1 (field g) := by
+  rw [contDiff_iff_contDiffAt]
+  intro x₀
+  obtain ⟨A, h1, h2⟩ := cutoff_sources hg hb (by positivity : 0 < ‖x₀‖ + 3)
   exact (contDiff_field_one h2 h1).contDiffAt.congr_of_eventuallyEq (field_eq_cutoff g x₀)
+
+/-- The field of the rounded sources goes to the field of the sources. -/
+lemma tendsto_field_of_local {g : Pos 3 → ℝ} (hg : AEStronglyMeasurable g volume)
+    (hb : ∀ R, ∃ A, ∀ t, ‖t‖ ≤ R → |g t| ≤ A) (x : Pos 3) :
+    Tendsto (fun n => ∫ t, g t * source (tiny n) (x - t)) atTop (𝓝 (field g x)) := by
+  obtain ⟨A, h1, h2⟩ := cutoff_sources hg hb (by positivity : 0 < ‖x‖ + 3)
+  have e : ∀ n, ∫ t, g t * source (tiny n) (x - t) =
+      ∫ t, (cutoff (‖x‖ + 3) t * g t) * source (tiny n) (x - t) := fun n => by
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    simp only
+    by_cases h : 2 < ‖x - t‖
+    · have h3 : 2 ≤ sqDist (x - t) := by nlinarith [norm_sq_le_sqDist (x - t)]
+      rw [source, cutAt_zero h3, zero_mul, mul_zero, mul_zero, mul_zero]
+    · push Not at h
+      have h4 : ‖t‖ ≤ ‖x‖ + 3 := by
+        have h3 : t = x - (x - t) := by abel
+        rw [h3]
+        exact (norm_sub_le _ _).trans (by linarith)
+      rw [cutoff_eq_one (by positivity) h4, one_mul]
+  rw [(field_eq_cutoff g x).self_of_nhds, ← tendsto_sub_nhds_zero_iff]
+  simp only [e]
+  have t2 : Tendsto (fun n => A * ∫ z, |source (tiny n) z - source₀ z|) atTop (𝓝 0) := by
+    simpa using source_limit.2.const_mul A
+  refine squeeze_zero_norm (fun n => ?_) t2
+  have hs := isTest_source (tiny_pos n)
+  exact field_sub_le h2.1 h1 (hs.smooth.continuous.integrable_of_hasCompactSupport hs.support) source_limit.1 x
 
 /-- `C¹` sources make a `C²` field. -/
 lemma contDiff_field_two_of_local {g : Pos 3 → ℝ} (hg : ContDiff ℝ 1 g) : ContDiff ℝ 2 (field g) := by
