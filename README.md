@@ -28,6 +28,9 @@ plain text.
   trap; the Bogoliubov spectrum, the quantum depletion and the energy of Lee, Huang and Yang.
 - **[Two-atom scattering](#two-atom-scattering-and-the-coupling).** The scattering length, the
   low-energy limits, and the coupling `4πħ²a/m` for two atoms.
+- **[From two atoms to a gas](#from-two-atoms-to-a-gas).** The coupling `4πħ²a/m` in the energy of many
+  atoms, for a repulsion of any strength: the exact limit for `N` atoms in a large box, and a lower bound
+  for a dilute gas of any number of atoms.
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, and the Bell test on pairs
@@ -46,10 +49,13 @@ plain text.
 Lean checks that the conclusions follow. These steps go into the statements as hypotheses or as the model,
 and are **not** proved here:
 
-- **From two atoms to a gas.** The coupling `4πħ²a/m` is proved for two atoms. That a gas of many atoms may
-  be described by it is a hypothesis. The mean-field limit is proved for bounded interactions that get
-  weaker with the number of atoms, with the Born value `∫w` as the coupling. It is not the dilute-gas
-  theorem of Lieb, Seiringer and Yngvason.
+- **From two atoms to a gas.** For a repulsive potential, the energy of `N` atoms in a large box is proved to
+  be that of the coupling `4πħ²a/m`, and a uniform dilute gas of any number of atoms is proved to have at
+  least that energy. **Not** proved: that a gas at a fixed density comes down to it, the same for a gas in a
+  trap, that the atoms condense, and anything of this for an attractive potential. The rows on the trapped
+  condensate and on Bogoliubov's theory therefore still take the coupling `4πħ²a/m` as a hypothesis. The
+  mean-field limit there is a different one, for bounded interactions that get weaker with the number of
+  atoms, with the Born value `∫w` as the coupling.
 - **One state for all atoms.** The time-dependent Gross-Pitaevskii equation assumes that atoms that start
   in one state stay in one state. That its solutions and minimisers exist and are smooth is assumed where a
   row says so.
@@ -198,7 +204,29 @@ Files in `Scattering/`.
 | **Low energy**: `k cot δ → -1/a`, `f → -a`, `σ → 4πa²` (`8πa²` for identical bosons); at a resonance `k²σ → 4π` | `tendsto_k_cot`, `tendsto_amplitude`, `tendsto_crossSection`, `tendsto_crossSection_bosons`, `tendsto_crossSection_resonance` (same file) | proved; away from a zero-energy resonance, except the last statement |
 | Hard sphere `a = R`; square well `a = R - tan(qR)/q` with resonances at `qR = (n + 1/2)π`, `a → ∓∞` on the two sides of the first; square barrier `a = R - tanh(κR)/κ`, a hard sphere as `κ → ∞` | `hardSphere_scatteringLength`, `well_scatteringLength`, `well_resonance_iff`, `tendsto_well_below`, `tendsto_well_above`, `barrier_scatteringLength`, `tendsto_barrier` (`Scattering/Examples`) | proved |
 | **The coupling, first way**: `∫ V ψ₀ d³x = 4πħ²a/m` exactly, `ψ₀` the zero-energy pair wave that is `1` far away; with a hard core, the same number from the flux of `∇ψ₀`; `g ≤ ∫ V d³x` for repulsion, equal to first order in `V` | `integral_potential_mul_pairWave`, `coupling_eq_integral`, `flux_pairWave`, `coupling_le_integral`, `tendsto_coupling_born` (`Scattering/Coupling`) | proved for two atoms, away from a zero-energy resonance |
-| **The coupling, second way**: when the two atoms stay within a distance `L` of each other, the s-wave levels of a pair shift by `g\|φₙ(0)\|²` up to terms smaller than `1/L³`, for `g = 4πħ²a/m` and no other `g`, hard core or not | `exists_levels`, `tendsto_level_shift`, `tendsto_energy_sub_contact`, `eq_coupling_of_tendsto` (`Scattering/PairLevels`) | proved for two atoms, away from a zero-energy resonance; **that a gas of many atoms may be described by the same contact term stays a hypothesis** |
+| **The coupling, second way**: when the two atoms stay within a distance `L` of each other, the s-wave levels of a pair shift by `g\|φₙ(0)\|²` up to terms smaller than `1/L³`, for `g = 4πħ²a/m` and no other `g`, hard core or not | `exists_levels`, `tendsto_level_shift`, `tendsto_energy_sub_contact`, `eq_coupling_of_tendsto` (`Scattering/PairLevels`) | proved for two atoms, away from a zero-energy resonance; for many atoms see [the next section](#from-two-atoms-to-a-gas) |
+
+</details>
+
+### From two atoms to a gas
+
+Files in `DiluteGas/`. The potential `V ≥ 0` depends on the distance alone and has a finite range; it may be
+as strong as one likes and have a hard core. `a` is its scattering length and `g = 4πħ²a/m`. Waves of many
+atoms are continuously differentiable and vanish where two cores overlap; nothing else is assumed about
+them, and there is no condition at the walls of the box.
+
+<details>
+<summary><b>Show the results</b></summary>
+
+| Result | Lean | Status |
+|---|---|---|
+| **Dyson's lemma**: `a\|f(R)\|² ≤ ∫₀ᴿ r²(\|f'\|² + (mV/ħ²)\|f\|²) dr` for every wave `f` along a ray and every `R` beyond the range | `dyson_ray` (`DiluteGas/DysonRay`) | proved |
+| **A strong potential traded for a weak one**: in a convex region, `N` atoms have at least the energy of a soft potential between each atom and its nearest neighbour, of longer range and with a strength given by `a` alone | `dyson_star`, `dyson_among`, `dyson_atom` (`DiluteGas/DysonLemma`), `dyson_many` (`DiluteGas/BoxEnergy`) | proved for every wave of `N` atoms, however correlated |
+| **Gap of the kinetic energy in a cube of side `ℓ`**: `⟨\|Ψ\|²⟩ - \|⟨Ψ⟩\|² ≤ (ℓ²/2)∑ᵢ⟨\|∇ᵢΨ\|²⟩`, with a factor that does not depend on `N` | `integral_norm_sq_le_sum`, `box_gap` (`DiluteGas/BoxGap`) | proved; the best factor is `ℓ²/π²` |
+| **`N` atoms in a box, from below**: energy at least `(g/2)N(N-1)/ℓ³` times an explicit factor | `integral_soft_ge` (`DiluteGas/SoftAverage`), `mean_energy_ge`, `boxEnergy_ge` (`DiluteGas/BoxEnergy`) | proved for every wave of `N` atoms |
+| **From above**: the product over all pairs of a wave near `ψ₀ = 1 - a/r` has the energy `(g/2)N(N-1)/ℓ³` up to a factor near one and terms of order `1/ℓ⁶`; it does not change when atoms are exchanged | `pairTrial`, `lintegral_pairTrial_le` (`DiluteGas/PairTrial`), `jastrow_symm`, `mean_jastrow_energy_le`, `mean_jastrow_norm_ge` (`DiluteGas/BoxUpper`) | proved |
+| **The coupling `4πħ²a/m` for `N` atoms**: the lowest energy of `N` bosons in a cube of side `ℓ` has `ℓ³E₀(N, ℓ) → (g/2)N(N-1)` as `ℓ → ∞` | `tendsto_boxGround` (`DiluteGas/BoxLimit`) | proved for every fixed `N`; no assumption about the state of the atoms |
+| **A dilute gas of any number of atoms, from below**: for every `θ > 0` there is a density `ρ₀` such that every wave of `N ≥ N₀` atoms in a cube at a density `ρ ≤ ρ₀` has at least the energy `(1-θ)(g/2)ρN`; `ρ₀` does not depend on `N` | `gas_ge` (`DiluteGas/GasCells`), `gasEnergy_ge`, `dilute_gas_ge` (`DiluteGas/GasEnergy`) | proved; the lower half of the theorem of Lieb and Yngvason (1998). The upper half at a fixed density is **not** proved |
 
 </details>
 
