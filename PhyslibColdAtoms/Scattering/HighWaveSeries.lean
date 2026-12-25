@@ -107,26 +107,17 @@ section High
 variable {L} {D k : ℝ} (hD : ∀ r, L.core < r → |L.U r| ≤ D / r ^ 6) (hk : 0 < k)
 include hD hk
 
-omit hk in
-/-- **From some `l` on every wave is a high wave**, for any potential of this kind and all wave
-numbers up to `K` at once. -/
-theorem eventually_highWave_le (K : ℝ) : ∀ᶠ l : ℕ in atTop, ∀ k, 0 < k → k ≤ K →
+/-- A wave with a large enough `l` is a high wave. -/
+theorem highWave_of_large {l : ℕ} (hl : 10 + 2 * (90 + (L.bound + D)) + 64 * D * k ^ 4 + 2 * k * L.core ≤ l) :
     HighWave L.U l k L.core D (L.bound + D) (rootL l) (L.radial l k) (L.radialSlope l k) := by
-  rcases le_or_gt K 0 with hK | hK
-  · exact Eventually.of_forall fun l k h1 h2 => absurd (h1.trans_le h2) (not_lt.2 hK)
   have h0 := L.core_nonneg
   have hD0 : 0 ≤ D := by
     have h1 := (abs_nonneg _).trans (hD (L.core + 1) (by linarith))
     have h2 : 0 < (L.core + 1) ^ 6 := by positivity
     exact (div_nonneg_iff.1 h1).elim (·.1) fun h => absurd h.2 (not_le.2 h2)
   have hb := L.boundedBy.nonneg
-  obtain ⟨N, hN⟩ := exists_nat_gt (10 + 2 * (90 + (L.bound + D)) + 64 * D * K ^ 4 + 2 * K * L.core)
-  filter_upwards [eventually_ge_atTop N] with l hl k hk hkK
-  have hl' : (N : ℝ) ≤ l := by exact_mod_cast hl
   have h3 : 0 ≤ 64 * D * k ^ 4 := by positivity
   have h4 : 0 ≤ 2 * k * L.core := by positivity
-  have h3' : 64 * D * k ^ 4 ≤ 64 * D * K ^ 4 := by gcongr
-  have h4' : 2 * k * L.core ≤ 2 * K * L.core := by gcongr
   have h10 : (10 : ℝ) ≤ l := by linarith
   have hl1 : 1 ≤ l := by have : (1 : ℝ) ≤ l := by linarith
                          exact_mod_cast this
@@ -151,6 +142,23 @@ theorem eventually_highWave_le (K : ℝ) : ∀ᶠ l : ℕ in atTop, ∀ k, 0 < k
     linarith
   · rw [lt_div_iff₀ (by positivity)]
     linarith
+
+omit hk in
+/-- **From some `l` on every wave is a high wave**, for any potential of this kind and all wave
+numbers up to `K` at once. -/
+theorem eventually_highWave_le (K : ℝ) : ∀ᶠ l : ℕ in atTop, ∀ k, 0 < k → k ≤ K →
+    HighWave L.U l k L.core D (L.bound + D) (rootL l) (L.radial l k) (L.radialSlope l k) := by
+  have h0 := L.core_nonneg
+  have hD0 : 0 ≤ D := by
+    have h1 := (abs_nonneg _).trans (hD (L.core + 1) (by linarith))
+    have h2 : 0 < (L.core + 1) ^ 6 := by positivity
+    exact (div_nonneg_iff.1 h1).elim (·.1) fun h => absurd h.2 (not_le.2 h2)
+  obtain ⟨N, hN⟩ := exists_nat_gt (10 + 2 * (90 + (L.bound + D)) + 64 * D * K ^ 4 + 2 * K * L.core)
+  filter_upwards [eventually_ge_atTop N] with l hl k hk hkK
+  have hl' : (N : ℝ) ≤ l := by exact_mod_cast hl
+  have h3 : 64 * D * k ^ 4 ≤ 64 * D * K ^ 4 := by gcongr
+  have h4 : 2 * k * L.core ≤ 2 * K * L.core := by gcongr
+  exact highWave_of_large hD hk (by linarith)
 
 /-- **From some `l` on every wave is a high wave**, for any potential of this kind and any energy. -/
 theorem eventually_highWave : ∀ᶠ l : ℕ in atTop,
@@ -265,21 +273,16 @@ theorem exists_value_bound {a b : ℝ} (ha : L.core < a) (hab : a ≤ b) : ∃ K
       _ ≤ _ := by rw [mul_add, mul_one, mul_one_div]; linarith
 
 omit hD hk in
-/-- The free waves up to a given distance fall faster than `1/(l+1)⁹`, and so do their slopes. -/
-lemma exists_freeS_bound {X : ℝ} (hX : 0 < X) : ∃ E, 0 ≤ E ∧ ∀ x, 0 < x → x ≤ X → ∀ l : ℕ,
-    |freeS l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ ∧ |freeS' l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ := by
-  obtain ⟨C, hC⟩ := (summable_pow_div_doubleFactorial 10 X).tendsto_atTop_zero.bddAbove_range
-  have hCX : ∀ l : ℕ, X ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹ := fun l => by
-    have := hC ⟨l, rfl⟩
-    simp only at this
-    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-    linarith
+/-- The free waves up to the distance `X`, from a bound for one series. -/
+lemma freeS_bound_of {X C : ℝ} (hX : 0 < X) (hCX : ∀ l : ℕ, X ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹) :
+    0 ≤ (1 + X + X ^ 2) * C ∧ ∀ x, 0 < x → x ≤ X → ∀ l : ℕ,
+    |freeS l x| ≤ (1 + X + X ^ 2) * C * (((l : ℝ) + 1) ^ 9)⁻¹ ∧ |freeS' l x| ≤ (1 + X + X ^ 2) * C * (((l : ℝ) + 1) ^ 9)⁻¹ := by
   have hC0 : 0 ≤ C := by
     have h1 := hCX 0
     simp only [pow_zero, zero_add, Nat.doubleFactorial, Nat.cast_one, Nat.cast_zero] at h1
     norm_num at h1
     linarith
-  refine ⟨(1 + X + X ^ 2) * C, by positivity, fun x hx hxX => ?_⟩
+  refine ⟨by positivity, fun x hx hxX => ?_⟩
   have hC' : ∀ l : ℕ, x ^ l / ((2 * l + 1).doubleFactorial : ℕ) ≤ C * (((l : ℝ) + 1) ^ 10)⁻¹ := fun l =>
     le_trans (by gcongr) (hCX l)
   have hXX : (1 + x + x ^ 2) * C ≤ (1 + X + X ^ 2) * C := by gcongr
@@ -329,6 +332,17 @@ lemma exists_freeS_bound {X : ℝ} (hX : 0 < X) : ∃ E, 0 ≤ E ∧ ∀ x, 0 < 
       _ ≤ _ := by
           have : 0 ≤ x * (C * (((l : ℝ) + 1) ^ 9)⁻¹) := by positivity
           linarith
+
+omit hD hk in
+/-- The free waves up to a given distance fall faster than `1/(l+1)⁹`, and so do their slopes. -/
+lemma exists_freeS_bound {X : ℝ} (hX : 0 < X) : ∃ E, 0 ≤ E ∧ ∀ x, 0 < x → x ≤ X → ∀ l : ℕ,
+    |freeS l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ ∧ |freeS' l x| ≤ E * (((l : ℝ) + 1) ^ 9)⁻¹ := by
+  obtain ⟨C, hC⟩ := (summable_pow_div_doubleFactorial 10 X).tendsto_atTop_zero.bddAbove_range
+  exact ⟨_, freeS_bound_of (C := C) hX fun l => by
+    have := hC ⟨l, rfl⟩
+    simp only at this
+    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+    linarith⟩
 
 omit hk in
 /-- **The distance of the high waves to the free ones**, at every radius from `r₁` on and for a range

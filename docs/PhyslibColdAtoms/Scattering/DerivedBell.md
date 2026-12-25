@@ -571,8 +571,11 @@ theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_near {L : PhyslibColdAtoms.
   {G : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
   (hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G)
   (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (T₁ T₂ : ℝ) {E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
-  (mE : MeasurableSet E) {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+  (T₁ T₂ : ℝ)
+  {E :
+    Fin 2 × Fin 2 → Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (mE : ∀ (i : Fin 2 × Fin 2), MeasurableSet (E i)) {t : ℕ → ℝ}
+  (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
   {Φ : ℕ → PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
   (hΦ :
     ∀ (n : ℕ),
@@ -586,14 +589,15 @@ theorem PhyslibColdAtoms.Scattering.LongTail.tendsto_near {L : PhyslibColdAtoms.
               PhyslibColdAtoms.Scattering.Space3))}
   (hψ :
     ∀ (n : ℕ) (i : Fin 2 × Fin 2),
-      ↑↑(ψ n i) =ᵐ[MeasureTheory.volume] PhyslibColdAtoms.Scattering.nearSelected p p' E (Φ n) i) :
+      ↑↑(ψ n i) =ᵐ[MeasureTheory.volume]
+        PhyslibColdAtoms.Scattering.nearSelected p p' (E i) (Φ n) i) :
   Filter.Tendsto
     (fun n =>
       ‖ψ n - fun i =>
           (PhyslibColdAtoms.Scattering.mult
               (PhyslibColdAtoms.Scattering.pairPhase (B.flying₁ M P₀ p p' T₁)
                 (B.flying₂ M P₀ p p' T₂) (t n) i))
-            (MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' E G i) ⋯)‖)
+            (MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' (E i) G i) ⋯)‖)
     Filter.atTop (nhds 0)
 ```
 
@@ -604,10 +608,10 @@ Hypotheses:
 - `hF : Continuous F`
 - `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
 - `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
-- `mE : MeasurableSet E`
+- `mE : ∀ (i : Fin 2 × Fin 2), MeasurableSet (E i)`
 - `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
 - `hΦ : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n) (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n)`
-- `hψ : ∀ (n : ℕ) (i : Fin 2 × Fin 2), ↑↑(ψ n i) =ᵐ[MeasureTheory.volume] PhyslibColdAtoms.Scattering.nearSelected p p' E (Φ n) i`
+- `hψ : ∀ (n : ℕ) (i : Fin 2 × Fin 2), ↑↑(ψ n i) =ᵐ[MeasureTheory.volume] PhyslibColdAtoms.Scattering.nearSelected p p' (E i) (Φ n) i`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.near_final_ne_zero`
 

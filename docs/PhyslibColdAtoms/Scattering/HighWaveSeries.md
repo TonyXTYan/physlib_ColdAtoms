@@ -77,6 +77,24 @@ Hypotheses:
 
 - `hl : 1 ≤ l`
 
+### `PhyslibColdAtoms.Scattering.LongTail.highWave_of_large`
+
+A wave with a large enough `l` is a high wave.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.highWave_of_large {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D k : ℝ} (hD : ∀ (r : ℝ), L.core < r → |L.U r| ≤ D / r ^ 6) (hk : 0 < k) {l : ℕ}
+  (hl : 10 + 2 * (90 + (L.bound + D)) + 64 * D * k ^ 4 + 2 * k * L.core ≤ ↑l) :
+  PhyslibColdAtoms.Scattering.HighWave L.U l k L.core D (L.bound + D)
+    (PhyslibColdAtoms.Scattering.LongTail.rootL l) (L.radial l k) (L.radialSlope l k)
+```
+
+Hypotheses:
+
+- `hD : ∀ (r : ℝ), L.core < r → |L.U r| ≤ D / r ^ 6`
+- `hk : 0 < k`
+- `hl : 10 + 2 * (90 + (L.bound + D)) + 64 * D * k ^ 4 + 2 * k * L.core ≤ ↑l`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.eventually_highWave_le`
 
 **From some `l` on every wave is a high wave**, for any potential of this kind and all wave
@@ -211,6 +229,27 @@ Hypotheses:
 - `hk : 0 < k`
 - `ha : L.core < a`
 - `hab : a ≤ b`
+
+### `PhyslibColdAtoms.Scattering.LongTail.freeS_bound_of`
+
+The free waves up to the distance `X`, from a bound for one series.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.freeS_bound_of {X C : ℝ} (hX : 0 < X)
+  (hCX : ∀ (l : ℕ), X ^ l / ↑(2 * l + 1).doubleFactorial ≤ C * ((↑l + 1) ^ 10)⁻¹) :
+  0 ≤ (1 + X + X ^ 2) * C ∧
+    ∀ (x : ℝ),
+      0 < x →
+        x ≤ X →
+          ∀ (l : ℕ),
+            |PhyslibColdAtoms.Scattering.freeS l x| ≤ (1 + X + X ^ 2) * C * ((↑l + 1) ^ 9)⁻¹ ∧
+              |PhyslibColdAtoms.Scattering.freeS' l x| ≤ (1 + X + X ^ 2) * C * ((↑l + 1) ^ 9)⁻¹
+```
+
+Hypotheses:
+
+- `hX : 0 < X`
+- `hCX : ∀ (l : ℕ), X ^ l / ↑(2 * l + 1).doubleFactorial ≤ C * ((↑l + 1) ^ 10)⁻¹`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_freeS_bound`
 

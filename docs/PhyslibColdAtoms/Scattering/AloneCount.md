@@ -4,16 +4,19 @@ Module `PhyslibColdAtoms.Scattering.AloneCount`, source [`PhyslibColdAtoms/Scatt
 
 ## Overview
 
-An accidental coincidence joins two atoms of different pairs. These two know nothing of each other, so the chance of an accidental coincidence is at most the chance that the first atom alone has a momentum near the selected ones, times
-the same chance for the second. Only a few atoms of a pair have such momenta, and this product is small.
+An accidental coincidence joins two atoms of different pairs. These two know nothing of each other, so its chance follows from how the momenta of each atom alone are distributed. Only a few atoms of a pair have momenta near the selected
+ones, and two of them rarely fit together.
 
-The pulses move the atoms between the rungs of momentum but leave their offsets nearly alone. So both chances can be read off before the pulses.
+The pulses move the atoms between the rungs of momentum but leave their offsets nearly alone. So the chance of an accidental coincidence can be read off before the pulses.
 
 ## Key results
 
 * `alone₁`, `alone₂` : the part of a pair whose first, or second, atom has its offset in a given set, on any rung.
 * `eventually_alone₁_le`, `eventually_alone₂_le` : **the pulses don't make these parts larger**, up to as little as we like after long flights, for all wanders of the laser phases at once.
-* `sum_accidental_le` : **the chance of an accidental coincidence is at most the product of the two chances.**
+* `accidental` : how often the offsets of two atoms from different pairs are in a given set.
+* `sum_accidental_le` : it bounds the accidental coincidences on the selected rungs.
+* `eventually_accidental_le` : **the pulses don't make the accidental coincidences more**, up to as little as we like.
+* `accidental_le` : they are at most the product of the two parts of one atom alone.
 * `exists_whole_phases` : the whole pair settles to fixed momenta, up to phases, when its selected part and its rest do.
 
 ## A. One atom of the pair
@@ -86,111 +89,7 @@ theorem PhyslibColdAtoms.Scattering.alone₂_nonneg.{u_1} {ι : Type u_1} [Finty
   0 ≤ PhyslibColdAtoms.Scattering.alone₂ K b
 ```
 
-### `PhyslibColdAtoms.Scattering.sum_counts_le_alone`
-
-The selected counts are part of both.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sum_counts_le_alone {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
-  {E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
-  {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3} (sub : E ⊆ K₁ ×ˢ K₂)
-  (b :
-    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-      ↥(PhyslibColdAtoms.Scattering.Packet
-          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-            PhyslibColdAtoms.Scattering.Space3))) :
-  ∑ i,
-        PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn E)
-          (b (PhyslibColdAtoms.Scattering.rung₂ i)) ≤
-      PhyslibColdAtoms.Scattering.alone₁ K₁ b ∧
-    ∑ i,
-        PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn E)
-          (b (PhyslibColdAtoms.Scattering.rung₂ i)) ≤
-      PhyslibColdAtoms.Scattering.alone₂ K₂ b
-```
-
-Hypotheses:
-
-- `sub : E ⊆ K₁ ×ˢ K₂`
-
 ## B. The pulses keep it
-
-### `PhyslibColdAtoms.Scattering.abs_sizeOf₂_sq_sub_le`
-
-What an error in the amplitudes changes in the size of a part of them.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.abs_sizeOf₂_sq_sub_le.{u_1, u_2} {S : Type u_1} {ι : Type u_2}
-  [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S]
-  [BorelSpace S] [Fintype ι]
-  (P : ↥(PhyslibColdAtoms.Scattering.Packet S) →L[ℂ] ↥(PhyslibColdAtoms.Scattering.Packet S))
-  (hP : ∀ (g : ↥(PhyslibColdAtoms.Scattering.Packet S)), ‖P g‖ ≤ ‖g‖)
-  (x y : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
-  |(PhyslibColdAtoms.Scattering.sizeOf₂ fun j => P (x j)) ^ 2 -
-        (PhyslibColdAtoms.Scattering.sizeOf₂ fun j => P (y j)) ^ 2| ≤
-    PhyslibColdAtoms.Scattering.sizeOf₂ (x - y) *
-      (2 * PhyslibColdAtoms.Scattering.sizeOf₂ y + PhyslibColdAtoms.Scattering.sizeOf₂ (x - y))
-```
-
-Hypotheses:
-
-- `[FiniteDimensional ℝ S]`
-- `[BorelSpace S]`
-- `hP : ∀ (g : ↥(PhyslibColdAtoms.Scattering.Packet S)), ‖P g‖ ≤ ‖g‖`
-
-### `PhyslibColdAtoms.Scattering.abs_countIn_sum_sub_le`
-
-The counts in a set, with an error in the amplitudes of the whole.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.abs_countIn_sum_sub_le.{u_1} {ι : Type u_1} [Fintype ι]
-  {D :
-    Set
-      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-        PhyslibColdAtoms.Scattering.Space3)}
-  (mD : MeasurableSet D)
-  (x y :
-    ι →
-      ↥(PhyslibColdAtoms.Scattering.Packet
-          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-            PhyslibColdAtoms.Scattering.Space3))) :
-  |∑ j, PhyslibColdAtoms.Scattering.countIn D (x j) -
-        ∑ j, PhyslibColdAtoms.Scattering.countIn D (y j)| ≤
-    PhyslibColdAtoms.Scattering.sizeOf₂ (x - y) *
-      (2 * PhyslibColdAtoms.Scattering.sizeOf₂ y + PhyslibColdAtoms.Scattering.sizeOf₂ (x - y))
-```
-
-Hypotheses:
-
-- `mD : MeasurableSet D`
-
-### `PhyslibColdAtoms.Scattering.countIn_phase`
-
-Phases don't change the counts.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.countIn_phase
-  {D :
-    Set
-      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-        PhyslibColdAtoms.Scattering.Space3)}
-  {θ :
-    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-        PhyslibColdAtoms.Scattering.Space3 →
-      ℝ}
-  (mθ : Measurable θ)
-  (f :
-    ↥(PhyslibColdAtoms.Scattering.Packet
-        (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-          PhyslibColdAtoms.Scattering.Space3))) :
-  PhyslibColdAtoms.Scattering.countIn D
-      ((PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ κ)) f) =
-    PhyslibColdAtoms.Scattering.countIn D f
-```
-
-Hypotheses:
-
-- `mθ : Measurable θ`
 
 ### `PhyslibColdAtoms.Scattering.eventually_part_le`
 
@@ -257,7 +156,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_part_le {ρ₁ ρ₂ : Type} [Fin
       PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
         a 0 = start n →
           ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (b ρ' j) ≤
-            ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (start n j) + ε
+            ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (G j) + ε
 ```
 
 Hypotheses:
@@ -324,8 +223,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_alone₁_le {ρ₁ ρ₂ : Type} 
                   PhyslibColdAtoms.Scattering.Space3))},
       PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
         a 0 = start n →
-          PhyslibColdAtoms.Scattering.alone₁ k (b ρ') ≤
-            PhyslibColdAtoms.Scattering.alone₁ k (start n) + ε
+          PhyslibColdAtoms.Scattering.alone₁ k (b ρ') ≤ PhyslibColdAtoms.Scattering.alone₁ k G + ε
 ```
 
 Hypotheses:
@@ -389,8 +287,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_alone₂_le {ρ₁ ρ₂ : Type} 
                   PhyslibColdAtoms.Scattering.Space3))},
       PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
         a 0 = start n →
-          PhyslibColdAtoms.Scattering.alone₂ k (b ρ') ≤
-            PhyslibColdAtoms.Scattering.alone₂ k (start n) + ε
+          PhyslibColdAtoms.Scattering.alone₂ k (b ρ') ≤ PhyslibColdAtoms.Scattering.alone₂ k G + ε
 ```
 
 Hypotheses:
@@ -440,57 +337,207 @@ Hypotheses:
 - `mC : MeasurableSet C`
 - `h : ∀ (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), PhyslibColdAtoms.Scattering.place₂ r₁ r₂ j ⁻¹' A = C`
 
-### `PhyslibColdAtoms.Scattering.pairLaw_fst`
+### `PhyslibColdAtoms.Scattering.offsets₁`
 
-The chance to find the first atom with its offset in `K`.
+**How the offsets of the first atom are distributed**, on all rungs together and for any place of the second atom.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.pairLaw_fst {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] {r₁ : ρ₁ → ℤ}
+def PhyslibColdAtoms.Scattering.offsets₁.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))) :
+  MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def offsets₁ {ι : Type*} [Fintype ι] (b : ι → Packet (Both Space3 Space3)) : Measure Space3 :=
+  (∑ j, (volume : Measure (Both Space3 Space3)).withDensity fun κ => ENNReal.ofReal (‖b j κ‖ ^ 2)).map fun κ => κ.fst
+```
+
+### `PhyslibColdAtoms.Scattering.offsets₂`
+
+The same for the second atom.
+
+```lean
+def PhyslibColdAtoms.Scattering.offsets₂.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))) :
+  MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def offsets₂ {ι : Type*} [Fintype ι] (b : ι → Packet (Both Space3 Space3)) : Measure Space3 :=
+  (∑ j, (volume : Measure (Both Space3 Space3)).withDensity fun κ => ENNReal.ofReal (‖b j κ‖ ^ 2)).map fun κ => κ.snd
+```
+
+### `PhyslibColdAtoms.Scattering.offsets₁_apply`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.offsets₁_apply.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  {K : Set PhyslibColdAtoms.Scattering.Space3} (mK : MeasurableSet K) :
+  (PhyslibColdAtoms.Scattering.offsets₁ b) K =
+    ENNReal.ofReal (PhyslibColdAtoms.Scattering.alone₁ K b)
+```
+
+Hypotheses:
+
+- `mK : MeasurableSet K`
+
+### `PhyslibColdAtoms.Scattering.offsets₂_apply`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.offsets₂_apply.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  {K : Set PhyslibColdAtoms.Scattering.Space3} (mK : MeasurableSet K) :
+  (PhyslibColdAtoms.Scattering.offsets₂ b) K =
+    ENNReal.ofReal (PhyslibColdAtoms.Scattering.alone₂ K b)
+```
+
+Hypotheses:
+
+- `mK : MeasurableSet K`
+
+### `PhyslibColdAtoms.Scattering.instIsFiniteMeasureSpace3Offsets₁`
+
+```lean
+instance PhyslibColdAtoms.Scattering.instIsFiniteMeasureSpace3Offsets₁.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))) :
+  MeasureTheory.IsFiniteMeasure (PhyslibColdAtoms.Scattering.offsets₁ b)
+```
+
+### `PhyslibColdAtoms.Scattering.instIsFiniteMeasureSpace3Offsets₂`
+
+```lean
+instance PhyslibColdAtoms.Scattering.instIsFiniteMeasureSpace3Offsets₂.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))) :
+  MeasureTheory.IsFiniteMeasure (PhyslibColdAtoms.Scattering.offsets₂ b)
+```
+
+### `PhyslibColdAtoms.Scattering.accidental`
+
+**How often the offsets of two atoms of different pairs are in `E`**, on all rungs together. The two pairs are independent. Over the square of the size of a pair it is a chance.
+
+```lean
+def PhyslibColdAtoms.Scattering.accidental.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  (E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def accidental (E : Set (Space3 × Space3)) : ℝ := (((offsets₁ b).prod (offsets₂ b)) E).toReal
+```
+
+### `PhyslibColdAtoms.Scattering.ofReal_accidental`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.ofReal_accidental.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  (E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)) :
+  ENNReal.ofReal (PhyslibColdAtoms.Scattering.accidental b E) =
+    ((PhyslibColdAtoms.Scattering.offsets₁ b).prod (PhyslibColdAtoms.Scattering.offsets₂ b)) E
+```
+
+### `PhyslibColdAtoms.Scattering.accidental_nonneg`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.accidental_nonneg.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  (E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)) :
+  0 ≤ PhyslibColdAtoms.Scattering.accidental b E
+```
+
+### `PhyslibColdAtoms.Scattering.accidental_le`
+
+At most the product of the parts of one atom alone.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.accidental_le.{u_1} {ι : Type u_1} [Fintype ι]
+  (b :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  {E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3} (mK₁ : MeasurableSet K₁) (mK₂ : MeasurableSet K₂)
+  (sub : E ⊆ K₁ ×ˢ K₂) :
+  PhyslibColdAtoms.Scattering.accidental b E ≤
+    PhyslibColdAtoms.Scattering.alone₁ K₁ b * PhyslibColdAtoms.Scattering.alone₂ K₂ b
+```
+
+Hypotheses:
+
+- `mK₁ : MeasurableSet K₁`
+- `mK₂ : MeasurableSet K₂`
+- `sub : E ⊆ K₁ ×ˢ K₂`
+
+### `PhyslibColdAtoms.Scattering.pairLaw_offsets`
+
+The law of one atom of a pair is that of its offsets, over the size of the pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pairLaw_offsets {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] {r₁ : ρ₁ → ℤ}
   {r₂ : ρ₂ → ℤ}
   {b :
     (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
       ↥(PhyslibColdAtoms.Scattering.Packet
           (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3))}
-  (hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b) {K : Set PhyslibColdAtoms.Scattering.Space3}
-  (mK : MeasurableSet K) :
-  (PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).fst {y | y.2 ∈ K} =
-    ENNReal.ofReal
-      (PhyslibColdAtoms.Scattering.alone₁ K b / PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2)
+  (hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b) :
+  MeasureTheory.Measure.map Prod.snd (PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).fst =
+      (ENNReal.ofReal (PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2))⁻¹ •
+        PhyslibColdAtoms.Scattering.offsets₁ b ∧
+    MeasureTheory.Measure.map Prod.snd (PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).snd =
+      (ENNReal.ofReal (PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2))⁻¹ •
+        PhyslibColdAtoms.Scattering.offsets₂ b
 ```
 
 Hypotheses:
 
 - `hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b`
-- `mK : MeasurableSet K`
-
-### `PhyslibColdAtoms.Scattering.pairLaw_snd`
-
-The chance to find the second atom with its offset in `K`.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.pairLaw_snd {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ}
-  {b :
-    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-      ↥(PhyslibColdAtoms.Scattering.Packet
-          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-            PhyslibColdAtoms.Scattering.Space3))}
-  (hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b) {K : Set PhyslibColdAtoms.Scattering.Space3}
-  (mK : MeasurableSet K) :
-  (PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).snd {y | y.2 ∈ K} =
-    ENNReal.ofReal
-      (PhyslibColdAtoms.Scattering.alone₂ K b / PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2)
-```
-
-Hypotheses:
-
-- `hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b`
-- `mK : MeasurableSet K`
 
 ### `PhyslibColdAtoms.Scattering.sum_accidental_le`
 
-**An accidental coincidence needs two atoms that both have a selected offset by themselves**, and they are independent. The four outcomes together have at most the product of the two chances.
+**An accidental coincidence needs two offsets that fit together.** The four outcomes together have at most the chance for this.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.sum_accidental_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] {r₁ : ρ₁ → ℤ}
@@ -502,26 +549,131 @@ theorem PhyslibColdAtoms.Scattering.sum_accidental_le {ρ₁ ρ₂ : Type} [Fint
             PhyslibColdAtoms.Scattering.Space3))}
   (hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b)
   {E : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
-  {K₁ K₂ : Set PhyslibColdAtoms.Scattering.Space3} (mK₁ : MeasurableSet K₁) (mK₂ : MeasurableSet K₂)
-  (sub : E ⊆ K₁ ×ˢ K₂) :
+  (mE : MeasurableSet E) :
   ∑ i,
       ∑ j,
         ((PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).fst.prod
             (PhyslibColdAtoms.Scattering.pairLaw r₁ r₂ b).snd)
           (PhyslibColdAtoms.Scattering.rungSet E i j) ≤
     ENNReal.ofReal
-      (PhyslibColdAtoms.Scattering.alone₁ K₁ b / PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2 *
-        (PhyslibColdAtoms.Scattering.alone₂ K₂ b / PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2))
+      (PhyslibColdAtoms.Scattering.accidental b E / (PhyslibColdAtoms.Scattering.sizeOf₂ b ^ 2) ^ 2)
 ```
 
 Hypotheses:
 
 - `hb : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ b`
-- `mK₁ : MeasurableSet K₁`
-- `mK₂ : MeasurableSet K₂`
-- `sub : E ⊆ K₁ ×ˢ K₂`
+- `mE : MeasurableSet E`
 
-## D. The start of the whole pair
+## D. The pulses don't make them more
+
+### `PhyslibColdAtoms.Scattering.exists_compact_boxes`
+
+**A compact set under finitely many compact boxes** that hold only a little more, for two independent measures.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_compact_boxes {S₁ S₂ : Type} [MetricSpace S₁] [ProperSpace S₁]
+  [SecondCountableTopology S₁] [MeasurableSpace S₁] [BorelSpace S₁] [MetricSpace S₂]
+  [ProperSpace S₂] [SecondCountableTopology S₂] [MeasurableSpace S₂] [BorelSpace S₂]
+  (m₁ : MeasureTheory.Measure S₁) (m₂ : MeasureTheory.Measure S₂) [MeasureTheory.IsFiniteMeasure m₁]
+  [MeasureTheory.IsFiniteMeasure m₂] {k : Set (S₁ × S₂)} (ck : IsCompact k) {ε : ENNReal}
+  (hε : ε ≠ 0) :
+  ∃ ι x K₁ K₂,
+    (∀ (c : ι), IsCompact (K₁ c) ∧ IsCompact (K₂ c)) ∧
+      k ⊆ ⋃ c, K₁ c ×ˢ K₂ c ∧ ∑ c, m₁ (K₁ c) * m₂ (K₂ c) ≤ (m₁.prod m₂) k + ε
+```
+
+Hypotheses:
+
+- `[ProperSpace S₁]`
+- `[SecondCountableTopology S₁]`
+- `[BorelSpace S₁]`
+- `[ProperSpace S₂]`
+- `[SecondCountableTopology S₂]`
+- `[BorelSpace S₂]`
+- `[MeasureTheory.IsFiniteMeasure m₁]`
+- `[MeasureTheory.IsFiniteMeasure m₂]`
+- `ck : IsCompact k`
+- `hε : ε ≠ 0`
+
+### `PhyslibColdAtoms.Scattering.eventually_accidental_le`
+
+**The pulses don't make the accidental coincidences more**, up to as little as we like after long flights and for all wanders of the laser phases at once.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.eventually_accidental_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
+  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
+  {r₂ : ρ₂ → ℤ} {B X K σ ρ₀ ρ' : ℝ} (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K)
+  (u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ')
+  {k : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (ck : IsCompact k)
+  {G :
+    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+  {start :
+    ℕ →
+      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {θ :
+    ℕ →
+      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3 →
+          ℝ}
+  (mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j))
+  (settles :
+    Filter.Tendsto
+      (fun n =>
+        PhyslibColdAtoms.Scattering.sizeOf₂
+          (start n - fun j =>
+            (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
+              (G j)))
+      Filter.atTop (nhds 0))
+  (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {W : PhyslibColdAtoms.Scattering.Wander}
+      {a b :
+        ℝ →
+          (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+            ↥(PhyslibColdAtoms.Scattering.Packet
+                (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                  PhyslibColdAtoms.Scattering.Space3))},
+      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
+        a 0 = start n →
+          PhyslibColdAtoms.Scattering.accidental (b ρ') k ≤
+            PhyslibColdAtoms.Scattering.accidental G k + ε
+```
+
+Hypotheses:
+
+- `c₁ : A₁.Careful r₁ B X K`
+- `c₂ : A₂.Careful r₂ B X K`
+- `u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂`
+- `T0 : 0 ≤ σ`
+- `R0 : ρ₀ ≤ ρ'`
+- `ck : IsCompact k`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j)`
+- `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (G j))) Filter.atTop (nhds 0)`
+- `hε : 0 < ε`
+
+### `PhyslibColdAtoms.Scattering.isCompact_bothIn`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.isCompact_bothIn
+  {k : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (ck : IsCompact k) : IsCompact (PhyslibColdAtoms.Scattering.bothIn k)
+```
+
+Hypotheses:
+
+- `ck : IsCompact k`
+
+## E. The start of the whole pair
 
 ### `PhyslibColdAtoms.Scattering.exists_whole_phases`
 
