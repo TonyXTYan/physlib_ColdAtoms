@@ -105,6 +105,8 @@ import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
+import PhyslibColdAtoms.Scattering.GaussianBeam
+import PhyslibColdAtoms.Scattering.GaussianBell
 import PhyslibColdAtoms.Scattering.GaussianPacket
 import PhyslibColdAtoms.Scattering.NoFlow
 import PhyslibColdAtoms.Scattering.OnlyFlight
