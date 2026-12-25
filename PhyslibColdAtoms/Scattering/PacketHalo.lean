@@ -50,10 +50,10 @@ noncomputable def haloAmplitude (L : LongTail) (φ : Space3 → ℂ) (n : Direct
 variable {L : LongTail} {φ : Space3 → ℂ} {c t : ℝ} {D R k₁ k₂ : ℝ}
   (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) (h : IsPacket k₁ k₂ φ)
 
-private lemma norm_ray {r : ℝ} (hr : 0 < r) (n : Direction) : ‖r • (n : Space3)‖ = r := by
+lemma norm_ray {r : ℝ} (hr : 0 < r) (n : Direction) : ‖r • (n : Space3)‖ = r := by
   rw [norm_smul, norm_direction, mul_one, Real.norm_of_nonneg hr.le]
 
-private lemma unit_ray {r : ℝ} (hr : 0 < r) (n : Direction) :
+lemma unit_ray {r : ℝ} (hr : 0 < r) (n : Direction) :
     ‖r • (n : Space3)‖⁻¹ • r • (n : Space3) = n := by
   rw [norm_ray hr, smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
 
