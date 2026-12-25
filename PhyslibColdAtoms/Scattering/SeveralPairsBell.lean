@@ -58,7 +58,7 @@ include hF2
 omit hF in
 /-- Its number of pairs. -/
 lemma lintegral_wave {t : ℝ} {Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ) :
-    ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 = ENNReal.ofReal (∫ P, ‖F P‖ ^ 2) := by
+    ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 = ENNReal.ofReal (∫ P, ‖F P‖ ^ 2) := by
   rw [hΦ.lintegral_eq, ofReal_integral_eq_lintegral_ofReal hF2 (ae_of_all _ fun _ => sq_nonneg _)]
   refine lintegral_congr fun P => ?_
   have m := memLp_settled hR hD M.c_pos t (F P)
@@ -70,18 +70,20 @@ lemma lintegral_wave {t : ℝ} {Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfP
 /-- The chance to find a pair in one of the four combinations is at least the one for the Bell pairs. -/
 lemma trueShare_wave_ge {t : ℝ} {Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ) (p p' : Space3)
     {W V : Set Space3} (hW : MeasurableSet W) (hV : MeasurableSet V)
-    (hN : 0 < ∫ P, ‖F P‖ ^ 2) : ENNReal.ofReal ((∫ P, ‖F P‖ ^ 2)⁻¹ * ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) ≤ trueShare Φ p p' (M.selected W V) := by
+    (hN : 0 < ∫ P, ‖F P‖ ^ 2) : ENNReal.ofReal ((∫ P, ‖F P‖ ^ 2)⁻¹ * ∫ P in W, selWeight p p' V (settled hR hD M.c_pos t (F P))) ≤ trueShare (density Φ) p p' (M.selected W V) := by
   obtain ⟨m, hm⟩ : ∃ m : Space3 → Space3 → ℂ, m = fun P => momenta (flight hR hD M.c_pos t (F P)) := ⟨_, rfl⟩
   have mm : ∀ (r : Space3) P, Integrable (fun x => ‖m P (r + x)‖ ^ 2) (volume.restrict V) := fun r P => by
     rw [hm]; exact (memLp_sel V (memLp_momenta (Lp.memLp _)) r).integrable_norm_pow two_ne_zero
   -- one combination
-  have one : ∀ i, momentumLaw Φ (outcomeSet p p' (M.selected W V) i i) = (ENNReal.ofReal (∫ P, ‖F P‖ ^ 2))⁻¹ *
+  have one : ∀ i, momentumLaw (density Φ) (outcomeSet p p' (M.selected W V) i i) = (ENNReal.ofReal (∫ P, ‖F P‖ ^ 2))⁻¹ *
       ∫⁻ P in W, ENNReal.ofReal (∫ x in V, ‖m P (site p p' i + x)‖ ^ 2) := fun i => by
     have mΦ : Measurable fun κ : Space3 × Space3 => ‖Φ (site p p' i + κ.1) (-site p p' i + κ.2)‖ₑ ^ 2 :=
       (hΦ.measurable.comp (by fun_prop : Measurable fun κ : Space3 × Space3 => (site p p' i + κ.1, -site p p' i + κ.2))).eNorm.pow_const 2
     have mS : Measurable fun y : Space3 × Space3 => ‖Φ (site p p' i + (M.split y).1) (-site p p' i + (M.split y).2)‖ₑ ^ 2 :=
       mΦ.comp (measurePreserving_split M).measurable
-    rw [law_set p p' (measurableSet_selected M hW hV), lintegral_wave hR hD M hF2 hΦ, setLIntegral_selected M hW hV mΦ, Measure.volume_eq_prod,
+    rw [law_set p p' (measurableSet_selected M hW hV), lintegral_wave hR hD M hF2 hΦ]
+    simp only [density]
+    rw [setLIntegral_selected M hW hV mΦ, Measure.volume_eq_prod,
       setLIntegral_prod _ mS.aemeasurable]
     congr 1
     refine lintegral_congr fun P => ?_
@@ -117,10 +119,10 @@ lemma trueShare_wave_ge {t : ℝ} {Φ : Space3 → Space3 → ℂ} (hΦ : IsWave
 
 omit hR hD hF hF2 in
 /-- Two atoms of different pairs are found in one of the four combinations with a chance of at most four. -/
-lemma accidentalShare_le {Φ : Space3 → Space3 → ℂ} [IsProbabilityMeasure (momentumLaw Φ)] (p p' : Space3) (E : Set (Space3 × Space3)) :
-    accidentalShare Φ p p' E ≤ 4 := by
-  have h : ∀ i j, ((momentumLaw Φ).fst.prod (momentumLaw Φ).snd) (outcomeSet p p' E i j) ≤ 1 := fun i j => prob_le_one
-  calc accidentalShare Φ p p' E ≤ ∑ _i : Fin 2, ∑ _j : Fin 2, (1 : ℝ≥0∞) := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
+lemma accidentalShare_le {Φ : Space3 → Space3 → ℂ} [IsProbabilityMeasure (momentumLaw (density Φ))] (p p' : Space3) (E : Set (Space3 × Space3)) :
+    accidentalShare (density Φ) p p' E ≤ 4 := by
+  have h : ∀ i j, ((momentumLaw (density Φ)).fst.prod (momentumLaw (density Φ)).snd) (outcomeSet p p' E i j) ≤ 1 := fun i j => prob_le_one
+  calc accidentalShare (density Φ) p p' E ≤ ∑ _i : Fin 2, ∑ _j : Fin 2, (1 : ℝ≥0∞) := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
     _ = 4 := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; norm_num
 
 omit hF hF2 in
@@ -135,7 +137,7 @@ theorem eventually_trial {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁
     (held : 0 < ∫ P in Metric.ball P₀ w, selWeight p p' (Metric.ball 0 η) (scatteringOperator hR hD (F P))) {δ : ℝ} (hδ : 0 < δ) :
     ∃ g₀ > (0 : ℝ), ∀ᶠ t in atTop, ∀ Φ, IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ → ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 →
       meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g₀ * meanPairs ρ → ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ →
-        ∀ (B : BraggBeams) (T₁ T₂ a₀ a₁ b₀ b₁ s : ℝ), s ≤ 4 → s < windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p'
+        ∀ (B : PulseSequence M) (T₁ T₂ a₀ a₁ b₀ b₁ s : ℝ), s ≤ 4 → s < windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ (fun P => flight hR hD M.c_pos t (F P)) p p'
           (Metric.ball 0 η) a₀ a₁ b₀ b₁ → s - δ < trialCHSH M B ρ e₁ e₂ P₀ w η t T₁ T₂ Φ p p' a₀ a₁ b₀ b₁ := by
   obtain ⟨X, hX⟩ : ∃ X, X = ∫ P in Metric.ball P₀ w, selWeight p p' (Metric.ball 0 η) (scatteringOperator hR hD (F P)) := ⟨_, rfl⟩
   obtain ⟨N, hN⟩ : ∃ N, N = ∫ P, ‖F P‖ ^ 2 := ⟨_, rfl⟩
@@ -160,20 +162,20 @@ theorem eventually_trial {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁
   filter_upwards [t2.eventually (lt_mem_nhds (half_lt_self held))] with t ht Φ hΦ ρ hm hm1 ho e₁ e₂ h₁ h₁' h₂ h₂' B T₁ T₂ a₀ a₁ b₀ b₁ s hs4 hs
   have eZ := lintegral_wave hR hD M hF2 hΦ
   rw [← hN] at eZ
-  have z0 : ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 ≠ 0 := by rw [eZ]; exact (ENNReal.ofReal_pos.2 N0).ne'
-  have z1 : ∫⁻ y : Space3 × Space3, ‖Φ y.1 y.2‖ₑ ^ 2 ≠ ⊤ := by rw [eZ]; exact ENNReal.ofReal_ne_top
+  have z0 : ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 ≠ 0 := by rw [eZ]; exact (ENNReal.ofReal_pos.2 N0).ne'
+  have z1 : ∫⁻ y : Space3 × Space3, density Φ y.1 y.2 ≠ ⊤ := by rw [eZ]; exact ENNReal.ofReal_ne_top
   have pr := isProbabilityMeasure_law z0 z1
   have h3 := trueShare_wave_ge hR hD M hF hF2 hΦ p p' mW mO (by rw [← hN]; exact N0)
   rw [← hN] at h3
   obtain ⟨τ, hτ⟩ : ∃ τ, τ = N⁻¹ * (X / 2) := ⟨_, rfl⟩
   have τ0 : 0 < τ := by rw [hτ]; positivity
-  have h4 : ENNReal.ofReal τ ≤ trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) :=
+  have h4 : ENNReal.ofReal τ ≤ trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) :=
     (ENNReal.ofReal_le_ofReal (by rw [hτ]; exact mul_le_mul_of_nonneg_left ht.le (inv_nonneg.2 N0.le))).trans h3
   have t0 := ((ENNReal.ofReal_pos.2 τ0).trans_le h4).ne'
-  have tt : trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ ⊤ :=
+  have tt : trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ ⊤ :=
     ENNReal.sum_ne_top.2 fun i _ => ENNReal.sum_ne_top.2 fun j _ => measure_ne_top _ _
-  have h5 : τ ≤ (trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal := (ENNReal.ofReal_le_iff_le_toReal tt).1 h4
-  have h6 : (accidentalShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal ≤ 4 :=
+  have h5 : τ ≤ (trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal := (ENNReal.ofReal_le_iff_le_toReal tt).1 h4
+  have h6 : (accidentalShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal ≤ 4 :=
     ENNReal.toReal_le_of_le_ofReal (by norm_num) (by simpa using accidentalShare_le p p' _)
   rw [← hτ] at ho
   have ho' : meanOthers ρ ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm1) ho
@@ -182,8 +184,8 @@ theorem eventually_trial {P₀ p p' : Space3} {w η : ℝ} (hq₁ : 2 * (M.μ₁
     rw [div_le_iff₀ k0]
     have h8 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm1) ho
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at h8
-  refine (few_pairs hs hs4 hδ (r := (meanOthers ρ).toReal / (meanPairs ρ).toReal * ((accidentalShare Φ p p' (M.selected (Metric.ball P₀ w)
-    (Metric.ball 0 η))).toReal / (trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)) (by positivity) ?_).trans_le
+  refine (few_pairs hs hs4 hδ (r := (meanOthers ρ).toReal / (meanPairs ρ).toReal * ((accidentalShare (density Φ) p p' (M.selected (Metric.ball P₀ w)
+    (Metric.ball 0 η))).toReal / (trueShare (density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)) (by positivity) ?_).trans_le
     (trialCHSH_ge hm hm1 ho' h₁ h₁' h₂ h₂' hq₁ hq₂ hΦ z0 z1 t0 rfl a₀ a₁ b₀ b₁)
   calc _ ≤ δ / 32 * τ * (4 / τ) := by gcongr
     _ = δ / 8 := by field_simp; ring
@@ -200,19 +202,19 @@ each trial holds one pair. Here it holds any number of independent pairs with th
 probability `e₁` or `e₂`, and `S` comes from the mean numbers of coincidences, the accidental ones between atoms of different pairs
 included. If the mean of `n(n - 1)` is below `g₀` times the mean of `n`, then `S > 2√2 - δ`. The radius of the window is at most half the
 momentum of the lasers, so that no atom counts in two selections. The four laser beams may have
-a profile, so that each atom sees its own strength. For every pair in the window the pulses are short, have areas close to `π/2` and `π`, and
-nearly equal splitting pulses (`BraggBeams.Good`). Four Gaussian beams that are much wider than the window are an example
-(`BraggBeams.within_gaussian`). -/
+a profile, so that **each path of an atom sees its own strength**. For every pair in the window the pulses are short, have areas close to `π/2` and `π`, and
+nearly equal splitting pulses (`PulseErrors.small`). Four Gaussian beams that are much wider than the window and the distance between the two paths are an example
+(`BraggBeams.exists_wide_enough`). -/
 theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
       0 < w → M.μ₂ • q₁ - M.μ₁ • q₂ = k • (n₀ : Space3) → n ≠ n₀ → n' ≠ n₀ → n ≠ n' → (x₁ ≠ x₂ → w < k) →
       2 * w ≤ ‖k • (n' : Space3) - k • (n : Space3)‖ →
-      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ > (0 : ℝ), ∀ (u χ : ℝ) {r₀ : ℝ}, 0 ≤ u → 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
+      ∃ D₀ > (0 : ℝ), ∃ l₀ > (0 : ℝ), ∀ {l : ℝ} (hl : 0 < l), l₀ < l → ∃ V₀ ∈ Ioo (0 : ℝ) (3 / 20), ∀ (u χ : ℝ) {r₀ : ℝ}, 0 < r₀ → ∀ T₁ T₂ : ℝ, |T₁ - T₂| < D₀ → ∃ η₀ > (0 : ℝ), ∀ η ∈ Ioo 0 η₀, ∃ g₀ > (0 : ℝ), ∃ α : ℝ, ∀ᶠ t in atTop,
           ∀ Φ, IsWaveOfPair M t (fun P => LongTail.flight H.core_lt H.tail_le M.c_pos t
             (((isPairWave_twoAtomsAt (mul_pos hl h₁) (mul_pos hl h₂) M.μ_add q₁ q₂ x₁ x₂).memLp P).toLp
               (twoAtomsAt (l * s₁) (l * s₂) M.μ₁ M.μ₂ q₁ q₂ x₁ x₂ P))) Φ →
           ∀ ρ : Measure ℕ, meanPairs ρ ≠ 0 → meanPairs ρ ≠ ⊤ → meanOthers ρ ≤ ENNReal.ofReal g₀ * meanPairs ρ →
-          ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ → ∀ B : BraggBeams, B.Good M V₀ u χ (Metric.ball (q₁ + q₂) w) r₀ →
+          ∀ e₁ e₂ : ℝ≥0∞, e₁ ≠ 0 → e₁ ≠ ⊤ → e₂ ≠ 0 → e₂ ≠ ⊤ → ∀ B : PulseSequence M, B.Fits (.small u V₀) χ (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) (Metric.ball (q₁ + q₂) w) r₀ →
             2 * Real.sqrt 2 - δ < trialCHSH M B ρ e₁ e₂ (q₁ + q₂) w η t T₁ T₂ Φ (k • (n : Space3)) (k • (n' : Space3)) α
               (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, hk₀, hmain⟩ := H.window_two_gaussian_chsh_near_max h0 ha (half_pos hδ)
@@ -220,8 +222,8 @@ theorem trial_two_gaussian_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scattering
   obtain ⟨D₀, hD₀, l₀, hl₀, h3⟩ := hmain k hk M h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' hw hq hn hn' hnn hwk
   refine ⟨D₀, hD₀, l₀, hl₀, fun {l} hl hlt => ?_⟩
   obtain ⟨V₀, hV₀, h4⟩ := h3 hl hlt
-  refine ⟨V₀, hV₀, fun u χ r₀ hu hr₀ T₁ T₂ hT => ?_⟩
-  obtain ⟨η₀, hη₀, h5⟩ := h4 u χ hu hr₀ T₁ T₂ hT
+  refine ⟨V₀, hV₀, fun u χ r₀ hr₀ T₁ T₂ hT => ?_⟩
+  obtain ⟨η₀, hη₀, h5⟩ := h4 u χ hr₀ T₁ T₂ hT
   have hμ₁ : 0 < M.μ₁ := div_pos M.m₁_pos M.total_pos
   have hμ₂ : 0 < M.μ₂ := div_pos M.m₂_pos M.total_pos
   refine ⟨min η₀ (min (M.μ₁ * w) (M.μ₂ * w)), by positivity, fun η hη => ?_⟩

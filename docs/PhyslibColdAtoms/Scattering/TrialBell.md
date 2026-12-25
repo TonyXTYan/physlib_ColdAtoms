@@ -18,7 +18,7 @@ detector registers an atom with some probability.
 
 ## Hypotheses
 
-Those of `CrossedCollision` without the one pair in each trial. The laser beams are the same in every trial. The pairs are independent and have the same state, the efficiency of a
+Those of `CrossedCollision` without the one pair in each trial. The lasers are the same in every trial. The pairs are independent and have the same state, the efficiency of a
 detector is the same for all momenta, and the two selected regions of an atom don't overlap. Only coincidences are counted, so the
 result assumes that the atoms that are missed are like the others.
 
@@ -152,7 +152,7 @@ theorem PhyslibColdAtoms.Scattering.IsWaveOfPair.lintegral_eq (M : PhyslibColdAt
   {t : ℝ} {Ψ Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
   (h : PhyslibColdAtoms.Scattering.IsWaveOfPair M t Ψ Φ) :
   ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3),
-      ‖Φ y.1 y.2‖ₑ ^ 2 =
+      PhyslibColdAtoms.Scattering.density Φ y.1 y.2 =
     ∫⁻ (P : PhyslibColdAtoms.Scattering.Space3) (K : PhyslibColdAtoms.Scattering.Space3),
       ‖PhyslibColdAtoms.Scattering.momenta (Ψ P) K‖ₑ ^ 2
 ```
@@ -161,80 +161,7 @@ Hypotheses:
 
 - `h : PhyslibColdAtoms.Scattering.IsWaveOfPair M t Ψ Φ`
 
-## B. The pulses in terms of each atom's own momentum
-
-### `PhyslibColdAtoms.Scattering.firstPulses`
-
-The pulses of the first atom at the momentum `κ` up to `p` or `p'`, with the strength of the beams that it sees.
-
-```lean
-def PhyslibColdAtoms.Scattering.firstPulses (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
-```
-
-Definition:
-
-```lean
-noncomputable def firstPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulses₁ M (B.seen κ κ) P₀ p p' t φ 0 κ
-```
-
-### `PhyslibColdAtoms.Scattering.secondPulses`
-
-The pulses of the second atom at the momentum `κ` up to `-p` or `-p'`.
-
-```lean
-def PhyslibColdAtoms.Scattering.secondPulses (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t φ : ℝ) (κ : PhyslibColdAtoms.Scattering.Space3) : Matrix (Fin 2) (Fin 2) ℂ
-```
-
-Definition:
-
-```lean
-noncomputable def secondPulses (P₀ p p' : Space3) (t φ : ℝ) (κ : Space3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  pulses₂ M (B.seen κ κ) P₀ p p' t φ 0 (-κ)
-```
-
-### `PhyslibColdAtoms.Scattering.firstPulses_split`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.firstPulses_split (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  PhyslibColdAtoms.Scattering.firstPulses M B P₀ p p' t φ (M.split (P, x)).1 =
-    PhyslibColdAtoms.Scattering.pulses₁ M (B.at M P x) P₀ p p' t φ P x
-```
-
-### `PhyslibColdAtoms.Scattering.secondPulses_split`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.secondPulses_split (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  PhyslibColdAtoms.Scattering.secondPulses M B P₀ p p' t φ (M.split (P, x)).2 =
-    PhyslibColdAtoms.Scattering.pulses₂ M (B.at M P x) P₀ p p' t φ P x
-```
-
-### `PhyslibColdAtoms.Scattering.pulses_facts`
-
-```lean
-theorem PhyslibColdAtoms.Scattering.pulses_facts (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
-  (t φ : ℝ) :
-  (∀ (κ : PhyslibColdAtoms.Scattering.Space3),
-      PhyslibColdAtoms.Scattering.firstPulses M B P₀ p p' t φ κ ∈ Matrix.unitaryGroup (Fin 2) ℂ) ∧
-    (∀ (κ : PhyslibColdAtoms.Scattering.Space3),
-        PhyslibColdAtoms.Scattering.secondPulses M B P₀ p p' t φ κ ∈
-          Matrix.unitaryGroup (Fin 2) ℂ) ∧
-      (∀ (i j : Fin 2),
-          Measurable fun κ => PhyslibColdAtoms.Scattering.firstPulses M B P₀ p p' t φ κ i j) ∧
-        ∀ (i j : Fin 2),
-          Measurable fun κ => PhyslibColdAtoms.Scattering.secondPulses M B P₀ p p' t φ κ i j
-```
-
-## C. `S` from the counts of whole trials
+## B. `S` from the counts of whole trials
 
 ### `PhyslibColdAtoms.Scattering.countCorr`
 
@@ -293,7 +220,7 @@ mirror pulses come. A coincidence is one atom of each kind with a total momentum
 
 ```lean
 def PhyslibColdAtoms.Scattering.trialCHSH (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  (B : PhyslibColdAtoms.Scattering.BraggBeams) (ρ : MeasureTheory.Measure ℕ) (e₁ e₂ : ENNReal)
+  (B : PhyslibColdAtoms.Scattering.PulseSequence M) (ρ : MeasureTheory.Measure ℕ) (e₁ e₂ : ENNReal)
   (P₀ : PhyslibColdAtoms.Scattering.Space3) (w η t T₁ T₂ : ℝ)
   (Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ)
   (p p' : PhyslibColdAtoms.Scattering.Space3) (a₀ a₁ b₀ b₁ : ℝ) : ℝ
@@ -304,8 +231,8 @@ Definition:
 ```lean
 noncomputable def trialCHSH (ρ : Measure ℕ) (e₁ e₂ : ℝ≥0∞) (P₀ : Space3) (w η t T₁ T₂ : ℝ) (Φ : Space3 → Space3 → ℂ) (p p' : Space3)
     (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
-  bellS (fun φ₁ φ₂ => countCorr fun i j => meanCount ρ (momentumLaw (pairAfter (firstPulses M B P₀ p p' (t + T₁) φ₁)
-      (secondPulses M B P₀ p p' (t + T₂) φ₂) p p' (Metric.ball (M.μ₁ • P₀) (M.μ₁ * w + η)) (Metric.ball (M.μ₂ • P₀) (M.μ₂ * w + η)) Φ))
+  bellS (fun φ₁ φ₂ => countCorr fun i j => meanCount ρ (momentumLaw (afterDensity (B.first P₀ p p' (t + T₁) φ₁)
+      (B.second P₀ p p' (t + T₂) φ₂) p p' (Metric.ball (M.μ₁ • P₀) (M.μ₁ * w + η)) (Metric.ball (M.μ₂ • P₀) (M.μ₂ * w + η)) Φ))
     ((outcomeSet p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) i j).indicator fun _ => e₁ * e₂)) a₀ a₁ b₀ b₁
 ```
 
@@ -339,9 +266,9 @@ Outcomes of one pair: from the probabilities to the integrals over the total mom
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.toReal_outcome (M : PhyslibColdAtoms.Scattering.TwoMasses)
-  {U V : PhyslibColdAtoms.Scattering.Space3 → Matrix (Fin 2) (Fin 2) ℂ}
-  (mU : ∀ (i j : Fin 2), Measurable fun κ => U κ i j)
-  (mV : ∀ (i j : Fin 2), Measurable fun κ => V κ i j)
+  {U V : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Branches}
+  (mU : ∀ (m : Fin 3) (i j : Fin 2), Measurable fun κ => U κ m i j)
+  (mV : ∀ (m : Fin 3) (i j : Fin 2), Measurable fun κ => V κ m i j)
   {Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
   (mΦ : Measurable (Function.uncurry Φ)) (p p' : PhyslibColdAtoms.Scattering.Space3)
   {W O : Set PhyslibColdAtoms.Scattering.Space3} (hW : MeasurableSet W) (hO : MeasurableSet O)
@@ -350,14 +277,14 @@ theorem PhyslibColdAtoms.Scattering.toReal_outcome (M : PhyslibColdAtoms.Scatter
     ∫⁻ (κ : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3) in
         M.selected W O,
         ENNReal.ofReal
-          (PhyslibQuantumMechanics.Bell.outProb (U κ.1) (V κ.2)
+          (PhyslibColdAtoms.Scattering.branchProb (U κ.1) (V κ.2)
             (PhyslibColdAtoms.Scattering.fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2))
               (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2)))
             i j) ≠
       ⊤) :
   MeasureTheory.IntegrableOn
       (fun y =>
-        PhyslibQuantumMechanics.Bell.outProb (U (M.split y).1) (V (M.split y).2)
+        PhyslibColdAtoms.Scattering.branchProb (U (M.split y).1) (V (M.split y).2)
           (PhyslibColdAtoms.Scattering.fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
             (Φ (p + (M.split y).1) (-p' + (M.split y).2))
             (Φ (p' + (M.split y).1) (-p + (M.split y).2))
@@ -367,12 +294,12 @@ theorem PhyslibColdAtoms.Scattering.toReal_outcome (M : PhyslibColdAtoms.Scatter
     (∫⁻ (κ : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3) in
           M.selected W O,
           ENNReal.ofReal
-            (PhyslibQuantumMechanics.Bell.outProb (U κ.1) (V κ.2)
+            (PhyslibColdAtoms.Scattering.branchProb (U κ.1) (V κ.2)
               (PhyslibColdAtoms.Scattering.fourPair (Φ (p + κ.1) (-p + κ.2))
                 (Φ (p + κ.1) (-p' + κ.2)) (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2)))
               i j)).toReal =
       ∫ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3) in W ×ˢ O,
-        PhyslibQuantumMechanics.Bell.outProb (U (M.split y).1) (V (M.split y).2)
+        PhyslibColdAtoms.Scattering.branchProb (U (M.split y).1) (V (M.split y).2)
           (PhyslibColdAtoms.Scattering.fourPair (Φ (p + (M.split y).1) (-p + (M.split y).2))
             (Φ (p + (M.split y).1) (-p' + (M.split y).2))
             (Φ (p' + (M.split y).1) (-p + (M.split y).2))
@@ -382,12 +309,12 @@ theorem PhyslibColdAtoms.Scattering.toReal_outcome (M : PhyslibColdAtoms.Scatter
 
 Hypotheses:
 
-- `mU : ∀ (i j : Fin 2), Measurable fun κ => U κ i j`
-- `mV : ∀ (i j : Fin 2), Measurable fun κ => V κ i j`
+- `mU : ∀ (m : Fin 3) (i j : Fin 2), Measurable fun κ => U κ m i j`
+- `mV : ∀ (m : Fin 3) (i j : Fin 2), Measurable fun κ => V κ m i j`
 - `mΦ : Measurable (Function.uncurry Φ)`
 - `hW : MeasurableSet W`
 - `hO : MeasurableSet O`
-- `fin : ∫⁻ (κ : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3) in M.selected W O, ENNReal.ofReal (PhyslibQuantumMechanics.Bell.outProb (U κ.1) (V κ.2) (PhyslibColdAtoms.Scattering.fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2)) (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2))) i j) ≠ ⊤`
+- `fin : ∫⁻ (κ : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3) in M.selected W O, ENNReal.ofReal (PhyslibColdAtoms.Scattering.branchProb (U κ.1) (V κ.2) (PhyslibColdAtoms.Scattering.fourPair (Φ (p + κ.1) (-p + κ.2)) (Φ (p + κ.1) (-p' + κ.2)) (Φ (p' + κ.1) (-p + κ.2)) (Φ (p' + κ.1) (-p' + κ.2))) i j) ≠ ⊤`
 
 ### `PhyslibColdAtoms.Scattering.integral_four`
 
@@ -418,7 +345,7 @@ the two chances. The efficiencies of the detectors drop out.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.trialCHSH_ge {M : PhyslibColdAtoms.Scattering.TwoMasses}
-  {B : PhyslibColdAtoms.Scattering.BraggBeams} {ρ : MeasureTheory.Measure ℕ}
+  {B : PhyslibColdAtoms.Scattering.PulseSequence M} {ρ : MeasureTheory.Measure ℕ}
   (hm : PhyslibColdAtoms.Scattering.meanPairs ρ ≠ 0)
   (hm1 : PhyslibColdAtoms.Scattering.meanPairs ρ ≠ ⊤)
   (ho : PhyslibColdAtoms.Scattering.meanOthers ρ ≠ ⊤) {e₁ e₂ : ENNReal} (h₁ : e₁ ≠ 0) (h₁' : e₁ ≠ ⊤)
@@ -428,23 +355,24 @@ theorem PhyslibColdAtoms.Scattering.trialCHSH_ge {M : PhyslibColdAtoms.Scatterin
   (hΦ : PhyslibColdAtoms.Scattering.IsWaveOfPair M t Ψ Φ)
   (h0 :
     ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3),
-        ‖Φ y.1 y.2‖ₑ ^ 2 ≠
+        PhyslibColdAtoms.Scattering.density Φ y.1 y.2 ≠
       0)
   (h1 :
     ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3),
-        ‖Φ y.1 y.2‖ₑ ^ 2 ≠
+        PhyslibColdAtoms.Scattering.density Φ y.1 y.2 ≠
       ⊤)
   (hs :
-    PhyslibColdAtoms.Scattering.trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠
+    PhyslibColdAtoms.Scattering.trueShare (PhyslibColdAtoms.Scattering.density Φ) p p'
+        (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠
       0)
   {r : ℝ}
   (hr :
     r =
       (PhyslibColdAtoms.Scattering.meanOthers ρ).toReal /
           (PhyslibColdAtoms.Scattering.meanPairs ρ).toReal *
-        ((PhyslibColdAtoms.Scattering.accidentalShare Φ p p'
+        ((PhyslibColdAtoms.Scattering.accidentalShare (PhyslibColdAtoms.Scattering.density Φ) p p'
               (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal /
-          (PhyslibColdAtoms.Scattering.trueShare Φ p p'
+          (PhyslibColdAtoms.Scattering.trueShare (PhyslibColdAtoms.Scattering.density Φ) p p'
               (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal))
   (a₀ a₁ b₀ b₁ : ℝ) :
   (PhyslibColdAtoms.Scattering.windowCHSH M B (Metric.ball P₀ w) P₀ t T₁ T₂ Ψ p p' (Metric.ball 0 η)
@@ -466,7 +394,7 @@ Hypotheses:
 - `hq₁ : 2 * (M.μ₁ * w + η) ≤ ‖p' - p‖`
 - `hq₂ : 2 * (M.μ₂ * w + η) ≤ ‖p' - p‖`
 - `hΦ : PhyslibColdAtoms.Scattering.IsWaveOfPair M t Ψ Φ`
-- `h0 : ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3), ‖Φ y.1 y.2‖ₑ ^ 2 ≠ 0`
-- `h1 : ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3), ‖Φ y.1 y.2‖ₑ ^ 2 ≠ ⊤`
-- `hs : PhyslibColdAtoms.Scattering.trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ 0`
-- `hr : r = (PhyslibColdAtoms.Scattering.meanOthers ρ).toReal / (PhyslibColdAtoms.Scattering.meanPairs ρ).toReal * ((PhyslibColdAtoms.Scattering.accidentalShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal / (PhyslibColdAtoms.Scattering.trueShare Φ p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)`
+- `h0 : ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.density Φ y.1 y.2 ≠ 0`
+- `h1 : ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.density Φ y.1 y.2 ≠ ⊤`
+- `hs : PhyslibColdAtoms.Scattering.trueShare (PhyslibColdAtoms.Scattering.density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) ≠ 0`
+- `hr : r = (PhyslibColdAtoms.Scattering.meanOthers ρ).toReal / (PhyslibColdAtoms.Scattering.meanPairs ρ).toReal * ((PhyslibColdAtoms.Scattering.accidentalShare (PhyslibColdAtoms.Scattering.density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal / (PhyslibColdAtoms.Scattering.trueShare (PhyslibColdAtoms.Scattering.density Φ) p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))).toReal)`

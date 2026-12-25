@@ -64,7 +64,7 @@ lemma shift_bounds {η τ : ℝ} (hη : 0 ≤ η) (hτ : 0 ≤ τ) (v e : ℝ) :
 
 /-- **The price of the pulses for small selections**: only the motion of the centre of mass is left, and what is wrong with the pulses themselves. -/
 theorem exists_pairPrice_le (P₀ q : Space3) {κ ε : ℝ} (hκ : 0 < κ) (hε : 0 < ε) :
-    ∃ r > (0 : ℝ), ∀ P x : Space3, ‖x‖ < r → ∀ B : BraggLasers, E.Covers B → pairPrice M B κ P₀ q P x ≤ 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
+    ∃ r > (0 : ℝ), ∀ P x : Space3, ‖x‖ < r → E.pairPrice M κ P₀ q P x ≤ 3 / 2 * (1 + 1 / κ) * E.mismatch ^ 2 +
       17 * ((E.miss₁ + |M.centreShift P₀ q P| * E.time₁) ^ 2 + (E.miss₂ + |M.centreShift P₀ q P| * E.time₂) ^ 2) +
         7 * ((E.bias₁ + M.centreShift P₀ q P ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + M.centreShift P₀ q P ^ 2 * E.tip₂) ^ 2) + ε := by
   have two : ∀ y z : ℝ, (y + z) ^ 2 ≤ 1.02 * z ^ 2 + 51 * y ^ 2 := fun y z => by nlinarith [sq_nonneg (0.02 * z - y)]
@@ -76,26 +76,11 @@ theorem exists_pairPrice_le (P₀ q : Space3) {κ ε : ℝ} (hκ : 0 < κ) (hε 
   have cg : Continuous g := by rw [hg]; fun_prop
   have g0 : g 0 = 0 := by rw [hg]; simp
   obtain ⟨r, hr, hb⟩ := Metric.continuousAt_iff.1 cg.continuousAt ε hε
-  refine ⟨r, hr, fun P x hx B hB => ?_⟩
+  refine ⟨r, hr, fun P x hx => ?_⟩
   have h1 := hb (show dist x 0 < r by rwa [dist_zero_right])
   rw [g0, dist_zero_right, Real.norm_eq_abs] at h1
   refine le_trans ?_ (add_le_add_right ((le_abs_self _).trans h1.le) _)
-  -- the errors of the pulses at hand are at most those of the list
-  have big : pairPrice M B κ P₀ q P x ≤
-      Real.sqrt 2 * (1 + 1 / κ) * (|M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch) ^ 2 +
-        33 / 2 * ((E.miss₁ + |M.doppler₁ P₀ q P x| * E.time₁) ^ 2 + (E.miss₂ + |M.doppler₂ P₀ q P x| * E.time₂) ^ 2) +
-          13 / 2 * ((E.bias₁ + M.doppler₁ P₀ q P x ^ 2 * E.tip₁) ^ 2 + (E.bias₂ + M.doppler₂ P₀ q P x ^ 2 * E.tip₂) ^ 2) := by
-    have a := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).1.1 2
-    have a' := pow_le_pow_left₀ (mirrorMiss_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).1.2 2
-    have b := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₁ P₀ q P x)).2.1 2
-    have b' := pow_le_pow_left₀ (splitBias_nonneg _ _) (hB.parts (M.doppler₂ P₀ q P x)).2.2 2
-    have f : |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * B.split₁.duration + B.mismatch ≤
-        |M.doppler₁ P₀ q P x + M.doppler₂ P₀ q P x| * E.duration + E.mismatch :=
-      add_le_add (mul_le_mul_of_nonneg_left hB.duration (abs_nonneg _)) hB.mismatch
-    have f' := pow_le_pow_left₀ (add_nonneg (mul_nonneg (abs_nonneg _) B.split₁.duration_nonneg) B.mismatch_nonneg) f 2
-    rw [pairPrice, pulsePrice]
-    gcongr
-  refine big.trans ?_
+  rw [PulseErrors.pairPrice, pulsePrice]
   rw [M.doppler₁_eq, M.doppler₂_eq, hg]
   dsimp only
   generalize M.centreShift P₀ q P = v
@@ -304,7 +289,7 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
     simp only [Pi.add_apply]; ring
   obtain ⟨η₀, hη₀, hη⟩ := LongTail.pulsed_pair_chsh H.core_lt H.tail_le M B h hb2 hφ P₀ hk.1 hω
     (q := fun P => a * v P ^ 2 + a' * v P ^ 4 + (c + δ / 8)) (by fun_prop) (fun P => by positivity) (qi h2.total j2 h.sq)
-    (qi h2.bound i2 hb2) hr (fun P x hx => (hprice P x hx B B.covers_errors).trans (by linarith [hpoly (v P)])) hw (δ := δ / 8) (by positivity)
+    (qi h2.bound i2 hb2) hr (fun P x hx => ((B.covers_errors.pairPrice_le M hω _ _ P x).trans (hprice P x hx)).trans (by linarith [hpoly (v P)])) hw (δ := δ / 8) (by positivity)
   refine ⟨η₀, hη₀, fun η hηm => ?_⟩
   obtain ⟨α, hα⟩ := hη η hηm
   refine ⟨α, hα.mono fun t ht => lt_of_le_of_lt ?_ ht⟩
