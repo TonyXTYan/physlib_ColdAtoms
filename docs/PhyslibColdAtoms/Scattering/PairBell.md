@@ -356,39 +356,52 @@ theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow_pair {L : PhyslibColdAto
                                     PhyslibColdAtoms.Scattering.visibility ρ
                                       (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
                                       L.outMomenta (φ P) (k • ↑n')) ∧
-                                  ∀ {ω b : Λ → ℝ} {Y : ℝ},
-                                    Continuous ω →
-                                      MeasureTheory.Integrable (fun P => ω P ^ 2 * b P ^ 2) ρ →
-                                        (∀ (P : Λ) (K : PhyslibColdAtoms.Scattering.Space3),
-                                            ‖φ P K‖ ≤ b P) →
-                                          0 ≤ Y →
-                                            (∀ m ∈ {n, n'},
-                                                ∫ (P : Λ), ω P ^ 2 * ‖φ P (k • ↑m)‖ ^ 2 ∂ρ ≤
-                                                  Y * ∫ (P : Λ), ‖φ P (k • ↑m)‖ ^ 2 ∂ρ) →
-                                              ∫ (P : Λ),
-                                                    ω P ^ 2 *
-                                                      ‖∫ (e :
-                                                            ↑PhyslibColdAtoms.Scattering.Direction),
-                                                            φ P
-                                                              (k •
-                                                                ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
-                                                        2 ∂ρ ≤
-                                                  Y *
-                                                    ∫ (P : Λ),
-                                                      ‖∫ (e :
-                                                            ↑PhyslibColdAtoms.Scattering.Direction),
-                                                            φ P
-                                                              (k •
-                                                                ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
-                                                        2 ∂ρ →
+                                  (2 *
+                                          (20 / 21 * (1 - β) *
+                                              (k / (2 * Real.pi) * |L.scatteringLength|)) ^
+                                            2 *
+                                        ∫ (P : Λ),
+                                          ‖∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
+                                                φ P
+                                                  (k •
+                                                    ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
+                                            2 ∂ρ ≤
+                                      PhyslibColdAtoms.Scattering.branchWeight ρ
+                                        (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
+                                        L.outMomenta (φ P) (k • ↑n')) ∧
+                                    ∀ {ω b : Λ → ℝ} {Y : ℝ},
+                                      Continuous ω →
+                                        MeasureTheory.Integrable (fun P => ω P ^ 2 * b P ^ 2) ρ →
+                                          (∀ (P : Λ) (K : PhyslibColdAtoms.Scattering.Space3),
+                                              ‖φ P K‖ ≤ b P) →
+                                            0 ≤ Y →
+                                              (∀ m ∈ {n, n'},
+                                                  ∫ (P : Λ), ω P ^ 2 * ‖φ P (k • ↑m)‖ ^ 2 ∂ρ ≤
+                                                    Y * ∫ (P : Λ), ‖φ P (k • ↑m)‖ ^ 2 ∂ρ) →
                                                 ∫ (P : Λ),
-                                                    ω P ^ 2 *
-                                                      (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 +
-                                                        ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2) ∂ρ ≤
-                                                  Y * ((1 + ε) / (1 - ε)) ^ 2 *
-                                                    PhyslibColdAtoms.Scattering.branchWeight ρ
-                                                      (fun P => L.outMomenta (φ P) (k • ↑n))
-                                                      fun P => L.outMomenta (φ P) (k • ↑n')
+                                                      ω P ^ 2 *
+                                                        ‖∫ (e :
+                                                              ↑PhyslibColdAtoms.Scattering.Direction),
+                                                              φ P
+                                                                (k •
+                                                                  ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
+                                                          2 ∂ρ ≤
+                                                    Y *
+                                                      ∫ (P : Λ),
+                                                        ‖∫ (e :
+                                                              ↑PhyslibColdAtoms.Scattering.Direction),
+                                                              φ P
+                                                                (k •
+                                                                  ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle‖ ^
+                                                          2 ∂ρ →
+                                                  ∫ (P : Λ),
+                                                      ω P ^ 2 *
+                                                        (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 +
+                                                          ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2) ∂ρ ≤
+                                                    Y * ((1 + ε) / (1 - ε)) ^ 2 *
+                                                      PhyslibColdAtoms.Scattering.branchWeight ρ
+                                                        (fun P => L.outMomenta (φ P) (k • ↑n))
+                                                        fun P => L.outMomenta (φ P) (k • ↑n')
 ```
 
 Hypotheses:

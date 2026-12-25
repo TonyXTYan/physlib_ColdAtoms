@@ -190,7 +190,7 @@ theorem pulsed_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength 
             (k • (n' : Space3)) (Metric.ball 0 η) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨k₀, ε, hε0, hε1, hv, hF, hk₀, hall⟩ := H.exists_slow_pair h0 ha A hβ hβ1 hδ
   refine ⟨k₀, hk₀, fun {ρ φ} h k hk hb hA n n' hn hn' M B hB P₀ b X hX hφ hb2 h2 h4 => ?_⟩
-  obtain ⟨hw, hV, hmom⟩ := hall h k hk hb hA n n' hn hn'
+  obtain ⟨hw, hV, -, hmom⟩ := hall h k hk hb hA n n' hn hn'
   obtain ⟨v, hv'⟩ : ∃ v : Space3 → ℝ, v = M.centreShift P₀ (k • (n' : Space3) - k • (n : Space3)) := ⟨_, rfl⟩
   have cv : Continuous v := by rw [hv']; unfold TwoMasses.centreShift; fun_prop
   rw [← hv'] at h2

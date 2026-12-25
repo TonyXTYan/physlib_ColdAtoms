@@ -512,6 +512,33 @@ Hypotheses:
 - `point : ∀ (P : Λ), ∀ᵐ (x : X) ∂ν, 2 * √2 * ((1 + κ) * (2 * (z * o P x).re) - κ * (‖u P x‖ ^ 2 + ‖w P x‖ ^ 2)) - q P * (‖u P x‖ ^ 2 + ‖w P x‖ ^ 2) ≤ PhyslibQuantumMechanics.Bell.bellS (fun φA φB => PhyslibColdAtoms.Scattering.pointCorr (U φA P x) (V φB P x) (u P x) (w P x)) a₀ a₁ b₀ b₁`
 - `h0 : 0 < ∫ (P : Λ), PhyslibColdAtoms.Scattering.branchWeight ν (u P) (w P) ∂ρ`
 
+### `PhyslibColdAtoms.Scattering.tendsto_bounded_mul`
+
+A bounded factor that is continuous in the label keeps a family of waves continuous in the mean square.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.tendsto_bounded_mul.{u_2, u_3} {X : Type u_2} [MeasurableSpace X]
+  {ν : MeasureTheory.Measure X} {Λ : Type u_3} [TopologicalSpace Λ] [FirstCountableTopology Λ]
+  {k f : Λ → X → ℂ} (hk : ∀ (P : Λ) (x : X), ‖k P x‖ ≤ 1)
+  (mk : ∀ (P : Λ), MeasureTheory.AEStronglyMeasurable (k P) ν)
+  (ck : ∀ (x : X), Continuous fun P => k P x) (hf : ∀ (P : Λ), MeasureTheory.MemLp (f P) 2 ν)
+  (tf :
+    ∀ (P₀ : Λ), Filter.Tendsto (fun P => ∫ (x : X), ‖f P x - f P₀ x‖ ^ 2 ∂ν) (nhds P₀) (nhds 0)) :
+  (∀ (P : Λ), MeasureTheory.MemLp (fun x => k P x * f P x) 2 ν) ∧
+    ∀ (P₀ : Λ),
+      Filter.Tendsto (fun P => ∫ (x : X), ‖k P x * f P x - k P₀ x * f P₀ x‖ ^ 2 ∂ν) (nhds P₀)
+        (nhds 0)
+```
+
+Hypotheses:
+
+- `[FirstCountableTopology Λ]`
+- `hk : ∀ (P : Λ) (x : X), ‖k P x‖ ≤ 1`
+- `mk : ∀ (P : Λ), MeasureTheory.AEStronglyMeasurable (k P) ν`
+- `ck : ∀ (x : X), Continuous fun P => k P x`
+- `hf : ∀ (P : Λ), MeasureTheory.MemLp (f P) 2 ν`
+- `tf : ∀ (P₀ : Λ), Filter.Tendsto (fun P => ∫ (x : X), ‖f P x - f P₀ x‖ ^ 2 ∂ν) (nhds P₀) (nhds 0)`
+
 ### `PhyslibColdAtoms.Scattering.continuous_pointCorr`
 
 The correlations of all offsets change continuously with the pulses and, in the mean square, with the branches.

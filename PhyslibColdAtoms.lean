@@ -79,6 +79,10 @@ import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
 import PhyslibColdAtoms.Scattering.Coupling
+import PhyslibColdAtoms.Scattering.CrossedCollision
+import PhyslibColdAtoms.Scattering.CrossedGaussianBell
+import PhyslibColdAtoms.Scattering.CrossedPairs
+import PhyslibColdAtoms.Scattering.CrossedShare
 import PhyslibColdAtoms.Scattering.DetunedPulses
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
