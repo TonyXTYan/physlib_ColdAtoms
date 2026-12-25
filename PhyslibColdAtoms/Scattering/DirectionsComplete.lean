@@ -11,7 +11,7 @@ import PhyslibColdAtoms.Scattering.PlaneWave
 
 ## Overview
 
-A continuous function of the direction whose integrals with `P_l(n·m)` vanish for every angular
+A square-integrable function of the direction whose integrals with `P_l(n·m)` vanish for every angular
 momentum `l` and every axis `m` is zero. By Rayleigh's expansion its integrals with the plane waves
 `e^{in·v}` vanish too, and by the Stone-Weierstrass theorem these are enough to approximate any
 continuous function on the sphere.
@@ -19,7 +19,8 @@ continuous function on the sphere.
 ## Key results
 
 * `integral_planeWave_eq_zero` : from the Legendre polynomials to the plane waves.
-* `eq_zero_of_integral_legendre` : the function is zero.
+* `ae_eq_zero_of_integral_legendre` : a square-integrable function is zero, up to a set of measure zero.
+* `eq_zero_of_integral_legendre` : a continuous function is zero.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -32,7 +33,7 @@ lemma norm_direction (n : Direction) : ‖(n : Space3)‖ = 1 := by simp
 lemma abs_inner_directions_le (n m : Direction) : |inner ℝ (n : Space3) (m : Space3)| ≤ 1 := by
   simpa using abs_real_inner_le_norm (n : Space3) (m : Space3)
 
-variable {F : Direction → ℂ} (hF : Continuous F)
+variable {F : Direction → ℂ} (hF : Integrable F solidAngle)
   (h : ∀ (l : ℕ) (m : Direction),
     ∫ n, F n * (legendre l (inner ℝ (n : Space3) (m : Space3)) : ℝ) ∂solidAngle = 0)
 include hF h
@@ -50,16 +51,13 @@ theorem integral_planeWave_eq_zero (v : Space3) :
   have hin : ∀ n : Direction, inner ℝ (n : Space3) v = ‖v‖ * inner ℝ (n : Space3) (m : Space3) := fun n => by
     simp only [m, inner_smul_right]
     field_simp
-  obtain ⟨M, hM⟩ : ∃ M, ∀ n, ‖F n‖ ≤ M := by
-    obtain ⟨M, hM⟩ := (isCompact_range hF).isBounded.exists_norm_le
-    exact ⟨M, fun n => hM _ ⟨n, rfl⟩⟩
   set b : ℕ → ℝ := fun l => 2 * (((l : ℝ) + 1) ^ 1 * (‖v‖ ^ l / ((2 * l + 1).doubleFactorial : ℕ)))
   have hb : Summable b := (summable_pow_div_doubleFactorial 1 ‖v‖).mul_left 2
   have hsum := hasSum_integral_of_dominated_convergence (μ := solidAngle)
     (F := fun l (n : Direction) => F n * planeTerm (inner ℝ (n : Space3) (m : Space3)) l ‖v‖)
     (f := fun n => F n * Complex.exp (Complex.I * (inner ℝ (n : Space3) v : ℝ)))
-    (fun l _ => M * b l) (fun l => ?_) (fun l => ae_of_all _ fun n => ?_)
-    (ae_of_all _ fun _ => hb.mul_left M) (integrable_const _) (ae_of_all _ fun n => ?_)
+    (fun l n => ‖F n‖ * b l) (fun l => ?_) (fun l => ae_of_all _ fun n => ?_)
+    (ae_of_all _ fun n => hb.mul_left ‖F n‖) (by simp only [tsum_mul_left]; exact hF.norm.mul_const _) (ae_of_all _ fun n => ?_)
   · refine hsum.unique ?_
     have h0 : ∀ l, ∫ n, F n * planeTerm (inner ℝ (n : Space3) (m : Space3)) l ‖v‖ ∂solidAngle = 0 := by
       intro l
@@ -70,11 +68,10 @@ theorem integral_planeWave_eq_zero (v : Space3) :
       simp only [e, integral_const_mul, h l m, mul_zero]
     simp only [h0]
     exact hasSum_zero
-  · refine (hF.mul (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul
-      ((continuous_legendre l).comp (continuous_inner_direction _)))))).aestronglyMeasurable
+  · exact hF.aestronglyMeasurable.mul (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul
+      ((continuous_legendre l).comp (continuous_inner_direction _))))).aestronglyMeasurable
   · rw [norm_mul]
-    exact mul_le_mul (hM n) (norm_planeTerm_le (abs_inner_directions_le n m) l hv0) (norm_nonneg _)
-      ((norm_nonneg _).trans (hM n))
+    exact mul_le_mul_of_nonneg_left (norm_planeTerm_le (abs_inner_directions_le n m) l hv0) (norm_nonneg _)
   · rw [hin]
     exact (hasSum_planeWave (abs_inner_directions_le n m) hv0).mul_left (F n)
 
@@ -158,59 +155,61 @@ private lemma dirWaves_separates : dirWaves.SeparatesPoints := by
   obtain ⟨v, hv⟩ := exists_dirWave_ne hnm
   exact ⟨dirWave v, ⟨dirWave v, Submodule.subset_span ⟨v, rfl⟩, rfl⟩, hv⟩
 
-/-- **The partial waves of all axes leave nothing out.** -/
-theorem eq_zero_of_integral_legendre : F = 0 := by
-  -- the integral with any continuous function vanishes
+/-- The integral with any continuous function vanishes. -/
+theorem integral_mul_continuous_eq_zero (g : C(Direction, ℂ)) : ∫ n, F n * g n ∂solidAngle = 0 := by
   have hint : ∀ g : C(Direction, ℂ), Integrable (fun n => F n * g n) solidAngle := fun g =>
-    integrable_direction (hF.mul g.continuous)
+    hF.mul_bdd (c := ‖g‖) g.continuous.aestronglyMeasurable (ae_of_all _ fun n => g.norm_coe_le_norm n)
   have hcont : Continuous fun g : C(Direction, ℂ) => ∫ n, F n * g n ∂solidAngle := by
-    obtain ⟨M, hM⟩ : ∃ M, ∀ n, ‖F n‖ ≤ M := by
-      obtain ⟨M, hM⟩ := (isCompact_range hF).isBounded.exists_norm_le
-      exact ⟨M, fun n => hM _ ⟨n, rfl⟩⟩
-    refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal (M * solidAngle.real univ)) fun g g' => ?_).continuous
+    refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal (∫ n, ‖F n‖ ∂solidAngle)) fun g g' => ?_).continuous
     rw [dist_eq_norm, ← integral_sub (hint g) (hint g')]
-    have h1 : ‖∫ n, (F n * g n - F n * g' n) ∂solidAngle‖ ≤ M * dist g g' * solidAngle.real univ := by
-      refine norm_integral_le_of_norm_le_const (ae_of_all _ fun n => ?_)
+    have h1 : ‖∫ n, (F n * g n - F n * g' n) ∂solidAngle‖ ≤ ∫ n, ‖F n‖ * dist g g' ∂solidAngle := by
+      refine norm_integral_le_of_norm_le (hF.norm.mul_const _) (ae_of_all _ fun n => ?_)
       rw [← mul_sub, norm_mul, ← dist_eq_norm (g n)]
-      exact mul_le_mul (hM n) (ContinuousMap.dist_apply_le_dist n) dist_nonneg ((norm_nonneg _).trans (hM n))
-    refine h1.trans ?_
-    calc M * dist g g' * solidAngle.real univ = M * solidAngle.real univ * dist g g' := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) dist_nonneg
-  have hall : ∀ g : C(Direction, ℂ), ∫ n, F n * g n ∂solidAngle = 0 := by
-    intro g
-    have hcl : IsClosed {g : C(Direction, ℂ) | ∫ n, F n * g n ∂solidAngle = 0} :=
-      isClosed_eq hcont continuous_const
-    have hsub : (dirWaves : Set C(Direction, ℂ)) ⊆ {g | ∫ n, F n * g n ∂solidAngle = 0} := by
-      intro a ha
-      change a ∈ Submodule.span ℂ (range dirWave) at ha
-      induction ha using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨v, rfl⟩ := hx
-        exact integral_planeWave_eq_zero hF h v
-      | zero => simp
-      | add x y _ _ h1 h2 =>
-        simp only [mem_ofPred_eq, ContinuousMap.add_apply, mul_add] at h1 h2 ⊢
-        rw [integral_add (hint x) (hint y), h1, h2, add_zero]
-      | smul c x _ h1 =>
-        simp only [mem_ofPred_eq, ContinuousMap.smul_apply, smul_eq_mul] at h1 ⊢
-        simp only [mul_left_comm _ c, integral_const_mul, h1, mul_zero]
-    have hg : g ∈ closure (dirWaves : Set C(Direction, ℂ)) := by
-      have h1 := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints
-        dirWaves dirWaves_separates
-      have h2 : g ∈ (dirWaves.topologicalClosure : StarSubalgebra ℂ C(Direction, ℂ)) := by
-        rw [h1]; trivial
-      exact h2
-    exact hcl.closure_subset_iff.2 hsub hg
-  -- with its own conjugate
-  have h1 := hall ⟨fun n => conj (F n), Complex.continuous_conj.comp hF⟩
-  simp only [ContinuousMap.coe_mk, Complex.mul_conj] at h1
-  rw [integral_complex_ofReal, Complex.ofReal_eq_zero] at h1
-  have hc : Continuous fun n => Complex.normSq (F n) := Complex.continuous_normSq.comp hF
+      exact mul_le_mul_of_nonneg_left (ContinuousMap.dist_apply_le_dist n) (norm_nonneg _)
+    rw [integral_mul_const] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) dist_nonneg)
+  have hcl : IsClosed {g : C(Direction, ℂ) | ∫ n, F n * g n ∂solidAngle = 0} :=
+    isClosed_eq hcont continuous_const
+  have hsub : (dirWaves : Set C(Direction, ℂ)) ⊆ {g | ∫ n, F n * g n ∂solidAngle = 0} := by
+    intro a ha
+    change a ∈ Submodule.span ℂ (range dirWave) at ha
+    induction ha using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨v, rfl⟩ := hx
+      exact integral_planeWave_eq_zero hF h v
+    | zero => simp
+    | add x y _ _ h1 h2 =>
+      simp only [mem_ofPred_eq, ContinuousMap.add_apply, mul_add] at h1 h2 ⊢
+      rw [integral_add (hint x) (hint y), h1, h2, add_zero]
+    | smul c x _ h1 =>
+      simp only [mem_ofPred_eq, ContinuousMap.smul_apply, smul_eq_mul] at h1 ⊢
+      simp only [mul_left_comm _ c, integral_const_mul, h1, mul_zero]
+  have hg : g ∈ closure (dirWaves : Set C(Direction, ℂ)) := by
+    have h1 := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints
+      dirWaves dirWaves_separates
+    have h2 : g ∈ (dirWaves.topologicalClosure : StarSubalgebra ℂ C(Direction, ℂ)) := by
+      rw [h1]; trivial
+    exact h2
+  exact hcl.closure_subset_iff.2 hsub hg
+
+omit hF in
+/-- **The partial waves of all axes leave nothing out**, for a square-integrable function of the direction. -/
+theorem ae_eq_zero_of_integral_legendre (hF : MemLp F 2 solidAngle) : F =ᵐ[solidAngle] 0 := by
+  have hz : hF.toLp F = 0 := by
+    refine (ContinuousMap.toLp_denseRange ℂ solidAngle ℂ (p := 2) (by norm_num)).eq_zero_of_inner_right ℂ fun g => ?_
+    rw [L2.inner_def]
+    refine (integral_congr_ae ?_).trans (integral_mul_continuous_eq_zero (hF.integrable (by norm_num)) h (star g))
+    filter_upwards [hF.coeFn_toLp, ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) solidAngle g] with n h1 h2
+    rw [h1, h2, RCLike.inner_apply]; rfl
+  exact hF.coeFn_toLp.symm.trans (by rw [hz]; exact Lp.coeFn_zero _ _ _)
+
+omit hF h in
+/-- **The partial waves of all axes leave nothing out**, for a continuous function of the direction. -/
+theorem eq_zero_of_integral_legendre (hF : Continuous F) (h : ∀ (l : ℕ) (m : Direction),
+    ∫ n, F n * (legendre l (inner ℝ (n : Space3) (m : Space3)) : ℝ) ∂solidAngle = 0) : F = 0 := by
   have : solidAngle.IsOpenPosMeasure :=
     inferInstanceAs (Measure.IsOpenPosMeasure (volume : Measure Space3).toSphere)
-  have h2 := (hc.ae_eq_iff_eq solidAngle (continuous_zero)).1
-    ((integral_eq_zero_iff_of_nonneg (fun n => Complex.normSq_nonneg _) (integrable_direction hc)).1 h1)
-  funext n
-  exact Complex.normSq_eq_zero.1 (congrFun h2 n)
+  exact (hF.ae_eq_iff_eq solidAngle continuous_zero).1
+    (ae_eq_zero_of_integral_legendre h (hF.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace F)))
 
 end PhyslibColdAtoms.Scattering

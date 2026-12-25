@@ -53,6 +53,7 @@ import PhyslibColdAtoms.DiluteGas.GasTrial
 import PhyslibColdAtoms.DiluteGas.PairTrial
 import PhyslibColdAtoms.DiluteGas.SoftAverage
 import PhyslibColdAtoms.Measurement.KalmanFilter
+import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
 import PhyslibColdAtoms.Scattering.AverageByParts
 import PhyslibColdAtoms.Scattering.BranchLimits
@@ -89,7 +90,9 @@ import PhyslibColdAtoms.Scattering.AtomsConserved
 import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
+import PhyslibColdAtoms.Scattering.GaussianPacket
 import PhyslibColdAtoms.Scattering.NoFlow
+import PhyslibColdAtoms.Scattering.OnlyFlight
 import PhyslibColdAtoms.Scattering.RadialFlight
 import PhyslibColdAtoms.Scattering.OnlySolution
 import PhyslibColdAtoms.Scattering.OutgoingRate
@@ -115,6 +118,7 @@ import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.SeriesInSpace
+import PhyslibColdAtoms.Scattering.SquareIntegrable
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailWaves
