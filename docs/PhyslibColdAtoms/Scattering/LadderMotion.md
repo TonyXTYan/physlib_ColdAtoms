@@ -11,7 +11,7 @@ difference of the pushes, however many states there are. `LadderPair` uses this 
 
 * `Lasers.Hermitian` : the way from `i` to `j` is the way back run backwards.
 * `re_inner_push` : such lasers make no atoms and lose none.
-* `sizeOf₂_le_of_sizeOf₂`, `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
 * `Lasers.Moves.sizeOf₂_le` : the number of atoms in all states together doesn't grow.
 
 ## Hypotheses
@@ -108,12 +108,12 @@ Hypotheses:
 
 ## B. A second push
 
-### `PhyslibColdAtoms.Scattering.sizeOf₂_le_of_sizeOf₂`
+### `PhyslibColdAtoms.Scattering.sizeOf₂_le`
 
 **How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size, in the mean square. Then `d` grows by at most the change of `H`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.sizeOf₂_le_of_sizeOf₂.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
   [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
   [Fintype ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
   (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
@@ -155,37 +155,6 @@ Hypotheses:
 - `[FiniteDimensional ℝ S]`
 - `[BorelSpace S]`
 
-### `PhyslibColdAtoms.Scattering.sizeOf₂_le`
-
-The same for a second push that is at most `H'` in all states together.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sizeOf₂_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
-  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
-  [Fintype ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B)
-  (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
-  {d e : ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)} (cd : ContinuousOn d (Set.Icc s₀ s₁))
-  (dd : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Set.Ici s) s)
-  {H H' : ℝ → ℝ} (cH : ContinuousOn H (Set.Icc s₀ s₁))
-  (dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s)
-  (he : ∀ s ∈ Set.Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s) :
-  PhyslibColdAtoms.Scattering.sizeOf₂ (d s₁) ≤
-    PhyslibColdAtoms.Scattering.sizeOf₂ (d s₀) + (H s₁ - H s₀)
-```
-
-Hypotheses:
-
-- `[FiniteDimensional ℝ S]`
-- `[BorelSpace S]`
-- `hL : L.Regular A B`
-- `hH : L.Hermitian`
-- `hs : s₀ ≤ s₁`
-- `cd : ContinuousOn d (Set.Icc s₀ s₁)`
-- `dd : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Set.Ici s) s`
-- `cH : ContinuousOn H (Set.Icc s₀ s₁)`
-- `dH : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt H (H' s) (Set.Ici s) s`
-- `he : ∀ s ∈ Set.Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s`
-
 ### `PhyslibColdAtoms.Scattering.Lasers.Moves.sizeOf₂_le`
 
 **The number of atoms in all states together doesn't grow.**
@@ -207,6 +176,93 @@ Hypotheses:
 - `hH : L.Hermitian`
 - `ha : L.Moves T s₀ s₁ a`
 - `hs : s ∈ Set.Icc s₀ s₁`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_eq_norm`
+
+The size in the mean square is a norm.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_eq_norm.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ a = ‖WithLp.toLp 2 a‖
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_nonneg`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_nonneg.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] (a : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  0 ≤ PhyslibColdAtoms.Scattering.sizeOf₂ a
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_add_le`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_add_le.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] (a b : ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (a + b) ≤
+    PhyslibColdAtoms.Scattering.sizeOf₂ a + PhyslibColdAtoms.Scattering.sizeOf₂ b
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
+### `PhyslibColdAtoms.Scattering.sizeOf₂_sum_le`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_sum_le.{u_1, u_2, u_3} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] {β : Type u_3} (u : Finset β) (a : β → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (∑ b ∈ u, a b) ≤
+    ∑ b ∈ u, PhyslibColdAtoms.Scattering.sizeOf₂ (a b)
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
+### `PhyslibColdAtoms.Scattering.sqrt_sum_add_sq_le`
+
+The triangle inequality for finitely many numbers in the mean square.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sqrt_sum_add_sq_le.{u_2} {ι : Type u_2} [Fintype ι] {α β : ι → ℝ} :
+  √(∑ i, (α i + β i) ^ 2) ≤ √(∑ i, α i ^ 2) + √(∑ i, β i ^ 2)
+```
+
+### `PhyslibColdAtoms.Scattering.sqrt_sum_sq_le`
+
+A sum over the ways into each state, in the mean square.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sqrt_sum_sq_le.{u_2} {ι : Type u_2} [Fintype ι] {c : ι → ι → ℝ}
+  (c0 : ∀ (i j : ι), 0 ≤ c i j) {C : ℝ} (row : ∀ (i : ι), ∑ j, c i j ≤ C)
+  (col : ∀ (j : ι), ∑ i, c i j ≤ C) (C0 : 0 ≤ C) (x : ι → ℝ) :
+  √(∑ i, (∑ j, c i j * x j) ^ 2) ≤ C * √(∑ j, x j ^ 2)
+```
+
+Hypotheses:
+
+- `c0 : ∀ (i j : ι), 0 ≤ c i j`
+- `row : ∀ (i : ι), ∑ j, c i j ≤ C`
+- `col : ∀ (j : ι), ∑ i, c i j ≤ C`
+- `C0 : 0 ≤ C`
 
 ### `PhyslibColdAtoms.Scattering.norm_le_sizeOf₂`
 

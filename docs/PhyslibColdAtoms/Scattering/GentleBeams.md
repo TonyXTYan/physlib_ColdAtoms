@@ -9,7 +9,7 @@ of the pairs spread over a small part of the momentum `‖p' - p‖` that the la
 
 ## Key results
 
-* `spill_square_le` : a square pulse with the Rabi frequency `Ω` and an area of at most `π` sends at most the amplitude `6Ω/ν` astray.
+* `spill_square_le` : a square pulse with the Rabi frequency `Ω` and an area of at most `π` sends at most the amplitude `2Ω/ν` astray.
 * `exists_gentle_beams` : **for any `ε` there are pulses that cost at most `ε` and send at most `ε` astray**, for a window with a radius of at most a part `θ₀(ε)` of `‖p' - p‖`, for any masses.
   With them `SixTail.ladder_two_gaussian_chsh_near_max` gives `S > 2√2 - δ`.
 
@@ -49,13 +49,13 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.spill_square_le`
 
-**A square pulse with an area of at most `π` sends at most `6Ω/ν` astray**, for a wrong step that is detuned by `ν`.
+**A square pulse with an area of at most `π` sends at most `2Ω/ν` astray**, for a wrong step that is detuned by `ν`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.spill_square_le {Ω T ν : ℝ} (hΩ : 0 < Ω) (hT : 0 ≤ T) (hν : 0 < ν)
   (h : Ω * T ≤ Real.pi) :
   PhyslibColdAtoms.Scattering.spill (PhyslibQuantumMechanics.Bragg.PulseShape.square ⋯ hT) 1 ν Ω 0 ≤
-    6 * Ω / ν
+    2 * Ω / ν
 ```
 
 Hypotheses:

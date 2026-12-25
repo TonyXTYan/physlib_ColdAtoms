@@ -13,33 +13,16 @@ Two lasers whose strengths are close move the atoms nearly alike, at all times a
 
 * `sizeOf₂_lasers_le` : **how far the atoms in two different lasers get away from each other.**
 * `swept` : a laser beam on a ladder of momentum states whose phase wanders.
-* `sum_swept_le` : a wander of at most `θ` changes the strengths at each rung by at most the part `θ`.
-* `driftPhase`, `abs_driftPhase_le` : a frequency that is off by at most `N` during a pulse of duration `d` takes the phase at most `N d/2` from its value in the middle of the pulse.
-* `abs_sweep_le` : for a linear sweep at the rate `r` it is at most `|r| d²/8`.
+* `wanderArea` : the area `∫ Ω|ϑ|` of a pulse with its wander, which bounds what the wander does. For a pulse of the duration `d` with the largest Rabi frequency `m` it is at most `m d` times
+  - `θ` for a wander of at most `θ` (`wanderArea_le_const`),
+  - `N d/4` for a frequency that is off by at most `N` (`driftPhase`, `wanderArea_drift_le`),
+  - `|r| d²/24` for a linear sweep at the rate `r` (`wanderArea_sweep_le`).
 
 ## Hypotheses
 
 The same wander for all atoms in the beam and for all steps of the ladder. It is a given function of time, so the atoms don't act back on the laser.
 
 ## A. Two lasers with different strengths
-
-### `PhyslibColdAtoms.Scattering.sqrt_sum_sq_le`
-
-A sum over the ways into each state, in the mean square.
-
-```lean
-theorem PhyslibColdAtoms.Scattering.sqrt_sum_sq_le.{u_2} {ι : Type u_2} [Fintype ι] {c : ι → ι → ℝ}
-  (c0 : ∀ (i j : ι), 0 ≤ c i j) {C : ℝ} (row : ∀ (i : ι), ∑ j, c i j ≤ C)
-  (col : ∀ (j : ι), ∑ i, c i j ≤ C) (C0 : 0 ≤ C) (x : ι → ℝ) :
-  √(∑ i, (∑ j, c i j * x j) ^ 2) ≤ C * √(∑ j, x j ^ 2)
-```
-
-Hypotheses:
-
-- `c0 : ∀ (i j : ι), 0 ≤ c i j`
-- `row : ∀ (i : ι), ∑ j, c i j ≤ C`
-- `col : ∀ (j : ι), ∑ i, c i j ≤ C`
-- `C0 : 0 ≤ C`
 
 ### `PhyslibColdAtoms.Scattering.sizeOf₂_push_sub_le`
 
@@ -215,26 +198,22 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.sum_swept_le`
 
-How much a wander of at most `θ` changes the strengths.
+How fast a wander changes the strengths.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.sum_swept_le.{u_1, u_2} {S : Type u_1} {ρ : Type u_2}
   {energy : Fin 2 ⊕ ρ → S → ℝ} {rung : ρ → ℤ} {P : PhyslibQuantumMechanics.Bragg.PulseShape}
   {s₀ : ℝ} {g : S → ℝ} {φ : ℝ} {ϑ : ℝ → ℝ} [Fintype ρ]
-  (hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung)) {m m' θ : ℝ}
-  (hP : PhyslibColdAtoms.Scattering.Gentle P m m')
-  (hϑ : ∀ s ∈ Set.Ico s₀ (s₀ + P.duration), |ϑ s| ≤ θ) (j : Fin 2 ⊕ ρ) (s : ℝ) :
+  (hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung)) (j : Fin 2 ⊕ ρ) (s : ℝ) :
   ∑ i,
       ‖(PhyslibColdAtoms.Scattering.swept energy rung P s₀ g φ ϑ).strength i j s -
           (PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).strength i j s‖ ≤
-    θ * (m * if s ∈ Set.Ico s₀ (s₀ + P.duration) then 1 else 0)
+    if s ∈ Set.Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) * |ϑ s| else 0
 ```
 
 Hypotheses:
 
 - `hr : Function.Injective (PhyslibColdAtoms.Scattering.rungs rung)`
-- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
-- `hϑ : ∀ s ∈ Set.Ico s₀ (s₀ + P.duration), |ϑ s| ≤ θ`
 
 ### `PhyslibColdAtoms.Scattering.swept_symm`
 
@@ -247,6 +226,87 @@ theorem PhyslibColdAtoms.Scattering.swept_symm.{u_1, u_2} {S : Type u_1} {ρ : T
     ‖(PhyslibColdAtoms.Scattering.swept energy rung P s₀ g φ ϑ).strength j i s -
         (PhyslibColdAtoms.Scattering.ladder energy rung P s₀ g φ).strength j i s‖
 ```
+
+### `PhyslibColdAtoms.Scattering.wanderArea`
+
+**The area of a pulse times the wander**, `∫ Ω|ϑ|`, for a pulse that starts at the time `s₀`.
+
+```lean
+def PhyslibColdAtoms.Scattering.wanderArea (P : PhyslibQuantumMechanics.Bragg.PulseShape) (s₀ : ℝ)
+  (ϑ : ℝ → ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def wanderArea (P : PulseShape) (s₀ : ℝ) (ϑ : ℝ → ℝ) : ℝ := ∫ s in s₀..s₀ + P.duration, P.strength (s - s₀) * |ϑ s|
+```
+
+### `PhyslibColdAtoms.Scattering.continuous_wander`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.continuous_wander {P : PhyslibQuantumMechanics.Bragg.PulseShape}
+  {s₀ : ℝ} {ϑ : ℝ → ℝ} (cϑ : Continuous ϑ) : Continuous fun s => P.strength (s - s₀) * |ϑ s|
+```
+
+Hypotheses:
+
+- `cϑ : Continuous ϑ`
+
+### `PhyslibColdAtoms.Scattering.exists_partial_area`
+
+The part of the area up to each time.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_partial_area {P : PhyslibQuantumMechanics.Bragg.PulseShape}
+  {s₀ : ℝ} {ϑ : ℝ → ℝ} (cϑ : Continuous ϑ) :
+  ∃ H,
+    Continuous H ∧
+      (∀ (s : ℝ),
+          HasDerivWithinAt H
+            (if s ∈ Set.Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) * |ϑ s| else 0)
+            (Set.Ici s) s) ∧
+        ∀ (u₀ u₁ : ℝ), H u₁ - H u₀ ≤ PhyslibColdAtoms.Scattering.wanderArea P s₀ ϑ
+```
+
+Hypotheses:
+
+- `cϑ : Continuous ϑ`
+
+### `PhyslibColdAtoms.Scattering.wanderArea_le`
+
+A wander that is at most `u` at each time.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.wanderArea_le {P : PhyslibQuantumMechanics.Bragg.PulseShape} {s₀ : ℝ}
+  {ϑ : ℝ → ℝ} {m m' : ℝ} (hP : PhyslibColdAtoms.Scattering.Gentle P m m') (cϑ : Continuous ϑ)
+  {u : ℝ → ℝ} (cu : Continuous u) (h : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ϑ s| ≤ u s) :
+  PhyslibColdAtoms.Scattering.wanderArea P s₀ ϑ ≤ m * ∫ (s : ℝ) in s₀..s₀ + P.duration, u s
+```
+
+Hypotheses:
+
+- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
+- `cϑ : Continuous ϑ`
+- `cu : Continuous u`
+- `h : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ϑ s| ≤ u s`
+
+### `PhyslibColdAtoms.Scattering.wanderArea_le_const`
+
+**A wander of at most `θ`** has at most the area `θ` times that of the pulse.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.wanderArea_le_const {P : PhyslibQuantumMechanics.Bragg.PulseShape}
+  {s₀ : ℝ} {ϑ : ℝ → ℝ} {m m' θ : ℝ} (hP : PhyslibColdAtoms.Scattering.Gentle P m m')
+  (cϑ : Continuous ϑ) (h : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ϑ s| ≤ θ) :
+  PhyslibColdAtoms.Scattering.wanderArea P s₀ ϑ ≤ m * P.duration * θ
+```
+
+Hypotheses:
+
+- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
+- `cϑ : Continuous ϑ`
+- `h : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ϑ s| ≤ θ`
 
 ## C. A laser frequency that is off
 
@@ -286,33 +346,61 @@ Hypotheses:
 
 - `cν : Continuous ν`
 
-### `PhyslibColdAtoms.Scattering.abs_driftPhase_le`
+### `PhyslibColdAtoms.Scattering.integral_abs_middle`
 
-**A frequency that is off by at most `N` during a pulse of duration `d`** takes the phase at most `N d/2` from its value in the middle of the pulse.
+The time from the middle of a pulse, on average.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.abs_driftPhase_le {ν : ℝ → ℝ} {s₀ d N : ℝ}
-  (hν : ∀ s ∈ Set.Icc s₀ (s₀ + d), |ν s| ≤ N) {s : ℝ} (hs : s ∈ Set.Icc s₀ (s₀ + d)) :
-  |PhyslibColdAtoms.Scattering.driftPhase ν (s₀ + d / 2) s| ≤ N * (d / 2)
+theorem PhyslibColdAtoms.Scattering.integral_abs_middle (s₀ : ℝ) {d : ℝ} (hd : 0 ≤ d) :
+  ∫ (s : ℝ) in s₀..s₀ + d, |s - (s₀ + d / 2)| = d ^ 2 / 4
 ```
 
 Hypotheses:
 
-- `hν : ∀ s ∈ Set.Icc s₀ (s₀ + d), |ν s| ≤ N`
-- `hs : s ∈ Set.Icc s₀ (s₀ + d)`
+- `hd : 0 ≤ d`
 
-### `PhyslibColdAtoms.Scattering.abs_sweep_le`
+### `PhyslibColdAtoms.Scattering.wanderArea_drift_le`
 
-**A linear sweep** by `r` per unit of time that has the right frequency in the middle of the pulse takes the phase at most `|r| d²/8` away.
+**A frequency that is off by at most `N`** during a pulse that has the right phase in its middle: the area with the wander is at most `N d/4` times that of the pulse.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.abs_sweep_le {s₀ d : ℝ} (r : ℝ) {s : ℝ} (hs : s ∈ Set.Icc s₀ (s₀ + d)) :
-  PhyslibColdAtoms.Scattering.driftPhase (fun x => r * (x - (s₀ + d / 2))) (s₀ + d / 2) s =
-      r * (s - (s₀ + d / 2)) ^ 2 / 2 ∧
-    |PhyslibColdAtoms.Scattering.driftPhase (fun x => r * (x - (s₀ + d / 2))) (s₀ + d / 2) s| ≤
-      |r| * d ^ 2 / 8
+theorem PhyslibColdAtoms.Scattering.wanderArea_drift_le {ν : ℝ → ℝ}
+  {P : PhyslibQuantumMechanics.Bragg.PulseShape} {m m' N s₀ : ℝ}
+  (hP : PhyslibColdAtoms.Scattering.Gentle P m m') (cν : Continuous ν)
+  (hν : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ν s| ≤ N) :
+  PhyslibColdAtoms.Scattering.wanderArea P s₀
+      (PhyslibColdAtoms.Scattering.driftPhase ν (s₀ + P.duration / 2)) ≤
+    m * P.duration * (N * P.duration / 4)
 ```
 
 Hypotheses:
 
-- `hs : s ∈ Set.Icc s₀ (s₀ + d)`
+- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`
+- `cν : Continuous ν`
+- `hν : ∀ s ∈ Set.Icc s₀ (s₀ + P.duration), |ν s| ≤ N`
+
+### `PhyslibColdAtoms.Scattering.driftPhase_sweep`
+
+The wander of a linear sweep by `r` per unit of time that has the right frequency and phase at the time `c`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.driftPhase_sweep (r c s : ℝ) :
+  PhyslibColdAtoms.Scattering.driftPhase (fun x => r * (x - c)) c s = r * (s - c) ^ 2 / 2
+```
+
+### `PhyslibColdAtoms.Scattering.wanderArea_sweep_le`
+
+**A linear sweep** by `r` per unit of time through the right frequency in the middle of the pulse: the area with the wander is at most `|r| d²/24` times that of the pulse.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.wanderArea_sweep_le {P : PhyslibQuantumMechanics.Bragg.PulseShape}
+  {m m' s₀ : ℝ} (hP : PhyslibColdAtoms.Scattering.Gentle P m m') (r : ℝ) :
+  PhyslibColdAtoms.Scattering.wanderArea P s₀
+      (PhyslibColdAtoms.Scattering.driftPhase (fun x => r * (x - (s₀ + P.duration / 2)))
+        (s₀ + P.duration / 2)) ≤
+    m * P.duration * (|r| * P.duration ^ 2 / 24)
+```
+
+Hypotheses:
+
+- `hP : PhyslibColdAtoms.Scattering.Gentle P m m'`

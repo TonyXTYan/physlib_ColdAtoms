@@ -14,7 +14,7 @@ of the pairs spread over a small part of the momentum `‖p' - p‖` that the la
 
 ## Key results
 
-* `spill_square_le` : a square pulse with the Rabi frequency `Ω` and an area of at most `π` sends at most the amplitude `6Ω/ν` astray.
+* `spill_square_le` : a square pulse with the Rabi frequency `Ω` and an area of at most `π` sends at most the amplitude `2Ω/ν` astray.
 * `exists_gentle_beams` : **for any `ε` there are pulses that cost at most `ε` and send at most `ε` astray**, for a window with a radius of at most a part `θ₀(ε)` of `‖p' - p‖`, for any masses.
   With them `SixTail.ladder_two_gaussian_chsh_near_max` gives `S > 2√2 - δ`.
 
@@ -48,11 +48,11 @@ lemma meanSquare_square_le {Ω T : ℝ} (hΩ : 0 < Ω) (hT : 0 < T) : (PulseShap
 lemma gentle_square {Ω T : ℝ} (hΩ : 0 < Ω) (hT : 0 ≤ T) : Gentle (PulseShape.square hΩ.le hT) Ω 0 :=
   ⟨⟨fun _ => 0, fun t => hasDerivAt_const t Ω, fun _ _ => by simp⟩, fun _ _ => le_rfl⟩
 
-/-- **A square pulse with an area of at most `π` sends at most `6Ω/ν` astray**, for a wrong step that is detuned by `ν`. -/
-lemma spill_square_le {Ω T ν : ℝ} (hΩ : 0 < Ω) (hT : 0 ≤ T) (hν : 0 < ν) (h : Ω * T ≤ Real.pi) : spill (PulseShape.square hΩ.le hT) 1 ν Ω 0 ≤ 6 * Ω / ν := by
+/-- **A square pulse with an area of at most `π` sends at most `2Ω/ν` astray**, for a wrong step that is detuned by `ν`. -/
+lemma spill_square_le {Ω T ν : ℝ} (hΩ : 0 < Ω) (hT : 0 ≤ T) (hν : 0 < ν) (h : Ω * T ≤ Real.pi) : spill (PulseShape.square hΩ.le hT) 1 ν Ω 0 ≤ 2 * Ω / ν := by
   unfold spill
   refine div_le_div_of_nonneg_right ?_ hν.le
-  change 1 * (2 * Ω + T * (0 + Ω ^ 2 * 1)) ≤ 6 * Ω
+  change 1 * (Ω + T * (0 / 2 + Ω ^ 2 * 1 / 4)) ≤ 2 * Ω
   have := mul_le_mul_of_nonneg_left (h.trans Real.pi_lt_four.le) hΩ.le
   linarith [show Ω * (Ω * T) = T * Ω ^ 2 by ring]
 
@@ -113,7 +113,7 @@ theorem exists_gentle_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
         _ = _ := by rw [hν]; field_simp
     calc _ ≤ 2 * ν * s ^ 2 * (4 / Ω) := by gcongr
       _ = _ := by rw [hΩ]; field_simp; ring
-  refine ⟨.tight hT s0.le hV, 6 * s, 4, by positivity, by linarith, by linarith, ?_, ?_, fun {r₀} hr₀ => ?_⟩
+  refine ⟨.tight hT s0.le hV, 2 * s, 4, by positivity, by linarith, by linarith, ?_, ?_, fun {r₀} hr₀ => ?_⟩
   · rw [← hq]
     refine (tight_cost_le hT s0.le hV (by linarith) doppler).trans ?_
     linarith
@@ -124,7 +124,7 @@ theorem exists_gentle_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
     refine ⟨BraggBeams.gaussian B₀ M P₀ p p' (b₀ + 1), ?_, fun T₁ T₂ ρ₁ ρ₂ r₁ r₂ i₁ i₂ n₁ n₂ => ?_⟩
     · have h := fits (b₀ + 1) (by linarith)
       rwa [show B₀.phase₁ + B₀.phase₂ = 0 from by rw [hB₀]; exact add_zero 0] at h
-    · have slow : ∀ {m : ℝ}, 0 < m → m ≤ M.total → 0 < M.ħ / (2 * m) * ‖p' - p‖ ^ 2 ∧ 6 * Ω / (M.ħ / (2 * m) * ‖p' - p‖ ^ 2) ≤ 6 * s := fun {m} m0 hm => by
+    · have slow : ∀ {m : ℝ}, 0 < m → m ≤ M.total → 0 < M.ħ / (2 * m) * ‖p' - p‖ ^ 2 ∧ 2 * Ω / (M.ħ / (2 * m) * ‖p' - p‖ ^ 2) ≤ 2 * s := fun {m} m0 hm => by
         rw [← hq]
         have h1 : ν ≤ M.ħ / (2 * m) * q ^ 2 := by rw [hν]; gcongr
         have h2 : 0 < M.ħ / (2 * m) * q ^ 2 := by positivity

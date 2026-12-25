@@ -18,9 +18,10 @@ Two lasers whose strengths are close move the atoms nearly alike, at all times a
 
 * `sizeOf₂_lasers_le` : **how far the atoms in two different lasers get away from each other.**
 * `swept` : a laser beam on a ladder of momentum states whose phase wanders.
-* `sum_swept_le` : a wander of at most `θ` changes the strengths at each rung by at most the part `θ`.
-* `driftPhase`, `abs_driftPhase_le` : a frequency that is off by at most `N` during a pulse of duration `d` takes the phase at most `N d/2` from its value in the middle of the pulse.
-* `abs_sweep_le` : for a linear sweep at the rate `r` it is at most `|r| d²/8`.
+* `wanderArea` : the area `∫ Ω|ϑ|` of a pulse with its wander, which bounds what the wander does. For a pulse of the duration `d` with the largest Rabi frequency `m` it is at most `m d` times
+  - `θ` for a wander of at most `θ` (`wanderArea_le_const`),
+  - `N d/4` for a frequency that is off by at most `N` (`driftPhase`, `wanderArea_drift_le`),
+  - `|r| d²/24` for a linear sweep at the rate `r` (`wanderArea_sweep_le`).
 
 ## Hypotheses
 
@@ -39,23 +40,6 @@ section Compare
 
 variable {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S]
   [MeasurableSpace S] [BorelSpace S] {ι : Type*} [Fintype ι]
-
-/-- A sum over the ways into each state, in the mean square. -/
-lemma sqrt_sum_sq_le {c : ι → ι → ℝ} (c0 : ∀ i j, 0 ≤ c i j) {C : ℝ} (row : ∀ i, ∑ j, c i j ≤ C) (col : ∀ j, ∑ i, c i j ≤ C) (C0 : 0 ≤ C) (x : ι → ℝ) :
-    Real.sqrt (∑ i, (∑ j, c i j * x j) ^ 2) ≤ C * Real.sqrt (∑ j, x j ^ 2) := by
-  rw [← Real.sqrt_sq C0, ← Real.sqrt_mul (sq_nonneg C)]
-  refine Real.sqrt_le_sqrt ?_
-  have one : ∀ i, (∑ j, c i j * x j) ^ 2 ≤ C * ∑ j, c i j * x j ^ 2 := fun i => by
-    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => Real.sqrt (c i j)) fun j => Real.sqrt (c i j) * x j
-    have e1 : ∀ j, Real.sqrt (c i j) * (Real.sqrt (c i j) * x j) = c i j * x j := fun j => by rw [← mul_assoc, Real.mul_self_sqrt (c0 i j)]
-    have e2 : ∀ j, Real.sqrt (c i j) ^ 2 = c i j := fun j => Real.sq_sqrt (c0 i j)
-    simp only [e1, mul_pow, e2] at h
-    exact h.trans (mul_le_mul_of_nonneg_right (row i) (Finset.sum_nonneg fun j _ => mul_nonneg (c0 i j) (sq_nonneg _)))
-  calc _ ≤ ∑ i, C * ∑ j, c i j * x j ^ 2 := Finset.sum_le_sum fun i _ => one i
-    _ = C * ∑ j, (∑ i, c i j) * x j ^ 2 := by
-        rw [← Finset.mul_sum, Finset.sum_comm]; simp only [Finset.sum_mul]
-    _ ≤ C * ∑ j, C * x j ^ 2 := mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (col j) (sq_nonneg _)) C0
-    _ = _ := by rw [← Finset.mul_sum]; ring
 
 /-- How differently two lasers push the same atoms, in the mean square. The bound doesn't grow with the number of states. -/
 lemma sizeOf₂_push_sub_le {L L' : Lasers ι S} {A B : ℝ} (B0 : 0 ≤ B) (hL : L.Regular A B) (e1 : L'.energy = L.energy) (e2 : L'.profile = L.profile) (T : ℝ) {s C : ℝ} (C0 : 0 ≤ C)
@@ -79,7 +63,7 @@ theorem sizeOf₂_lasers_le {L L' : Lasers ι S} {A B : ℝ} (B0 : 0 ≤ B) (hL 
     (cH : ContinuousOn H (Icc s₀ s₁)) (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (c s) (Ici s) s)
     (row : ∀ s i, ∑ j, ‖L.strength i j s - L'.strength i j s‖ ≤ c s) (col : ∀ s j, ∑ i, ‖L.strength i j s - L'.strength i j s‖ ≤ c s) :
     sizeOf₂ (a s₁ - a' s₁) ≤ sizeOf₂ (a s₀ - a' s₀) + B * (H s₁ - H s₀) * sizeOf₂ (a' s₀) := by
-  have k := sizeOf₂_le_of_sizeOf₂ (d := fun s => a s - a' s) (e := fun s => L.push T s (a' s) - L'.push T s (a' s)) (T := T) (H := fun s => B * H s * sizeOf₂ (a' s₀))
+  have k := sizeOf₂_le (d := fun s => a s - a' s) (e := fun s => L.push T s (a' s) - L'.push T s (a' s)) (T := T) (H := fun s => B * H s * sizeOf₂ (a' s₀))
     (H' := fun s => B * c s * sizeOf₂ (a' s₀)) hL hH hs (ha.cont.sub ha'.cont) (fun s hs => ?_) ((cH.const_mul B).mul_const _) (fun s hs => ((dH s hs).const_mul B).mul_const _) fun s hs =>
     (sizeOf₂_push_sub_le B0 hL e1 e2 T (c0 s) (row s) (col s) (a' s)).trans (mul_le_mul_of_nonneg_left (ha'.sizeOf₂_le hL' hH' ⟨hs.1, hs.2.le⟩) (mul_nonneg B0 (c0 s)))
   · refine k.trans_eq ?_
@@ -150,19 +134,15 @@ lemma switched_swept (cϑ : Continuous ϑ) : Lasers.Switched fun s i j => (swept
   unfold hop
   split_ifs <;> fun_prop
 
-/-- How much a wander of at most `θ` changes the strengths. -/
-lemma sum_swept_le [Fintype ρ] (hr : Function.Injective (rungs rung)) {m m' θ : ℝ} (hP : Gentle P m m') (hϑ : ∀ s ∈ Ico s₀ (s₀ + P.duration), |ϑ s| ≤ θ) (j : Fin 2 ⊕ ρ) (s : ℝ) :
-    ∑ i, ‖(swept energy rung P s₀ g φ ϑ).strength i j s - (ladder energy rung P s₀ g φ).strength i j s‖ ≤ θ * (m * if s ∈ Ico s₀ (s₀ + P.duration) then 1 else 0) := by
+/-- How fast a wander changes the strengths. -/
+lemma sum_swept_le [Fintype ρ] (hr : Function.Injective (rungs rung)) (j : Fin 2 ⊕ ρ) (s : ℝ) :
+    ∑ i, ‖(swept energy rung P s₀ g φ ϑ).strength i j s - (ladder energy rung P s₀ g φ).strength i j s‖ ≤ if s ∈ Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) * |ϑ s| else 0 := by
   simp only [swept, ladder, ← sub_mul, norm_mul, ← Finset.sum_mul]
   split_ifs with h
   · have h1 := sum_hop_sub_le hr φ (ϑ s) (rungs rung j)
-    have h2 := hP.le (s - s₀) ⟨by linarith [h.1], by linarith [h.2]⟩
     have h3 := P.nonneg (s - s₀)
-    have h4 := hϑ s h
     rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     calc _ ≤ 2 * |ϑ s| * (P.strength (s - s₀) / 2) := mul_le_mul_of_nonneg_right h1 (by linarith)
-      _ = |ϑ s| * P.strength (s - s₀) := by ring
-      _ ≤ θ * m := mul_le_mul h4 h2 h3 ((abs_nonneg _).trans h4)
       _ = _ := by ring
   · simp
 
@@ -171,6 +151,52 @@ lemma swept_symm (i j : Fin 2 ⊕ ρ) (s : ℝ) : ‖(swept energy rung P s₀ g
   simp only [swept, ladder, ← sub_mul, norm_mul, norm_hop_symm φ (ϑ s) (rungs rung i)]
 
 end Swept
+
+/-- **The area of a pulse times the wander**, `∫ Ω|ϑ|`, for a pulse that starts at the time `s₀`. -/
+noncomputable def wanderArea (P : PulseShape) (s₀ : ℝ) (ϑ : ℝ → ℝ) : ℝ := ∫ s in s₀..s₀ + P.duration, P.strength (s - s₀) * |ϑ s|
+
+section Area
+
+variable {P : PulseShape} {s₀ : ℝ} {ϑ : ℝ → ℝ}
+
+lemma continuous_wander (cϑ : Continuous ϑ) : Continuous fun s => P.strength (s - s₀) * |ϑ s| := (P.cont.comp (by fun_prop)).mul cϑ.abs
+
+/-- The part of the area up to each time. -/
+lemma exists_partial_area (cϑ : Continuous ϑ) : ∃ H : ℝ → ℝ, Continuous H ∧ (∀ s, HasDerivWithinAt H (if s ∈ Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) * |ϑ s| else 0) (Ici s) s) ∧
+    ∀ u₀ u₁, H u₁ - H u₀ ≤ wanderArea P s₀ ϑ := by
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, f = fun s => P.strength (s - s₀) * |ϑ s| := ⟨_, rfl⟩
+  have cf : Continuous f := by rw [hf]; exact continuous_wander cϑ
+  have f0 : ∀ s, 0 ≤ f s := fun s => by rw [hf]; exact mul_nonneg (P.nonneg _) (abs_nonneg _)
+  have dF : ∀ x, HasDerivAt (fun x => ∫ s in s₀..x, f s) (f x) x := fun x =>
+    intervalIntegral.integral_hasDerivAt_right (cf.intervalIntegrable _ _) (cf.stronglyMeasurableAtFilter _ _) cf.continuousAt
+  have cF : Continuous fun x => ∫ s in s₀..x, f s := continuous_iff_continuousAt.2 fun x => (dF x).continuousAt
+  have cT : Continuous (pulseTime P s₀) := by unfold pulseTime; fun_prop
+  refine ⟨fun s => ∫ x in s₀..s₀ + pulseTime P s₀ s, f x, cF.comp (continuous_const.add cT), fun s => ?_, fun u₀ u₁ => ?_⟩
+  · refine ((dF (s₀ + pulseTime P s₀ s)).comp_hasDerivWithinAt s ((hasDerivWithinAt_pulseTime P s₀ s).const_add s₀)).congr_deriv ?_
+    split_ifs with h
+    · have e : s₀ + pulseTime P s₀ s = s := by rw [pulseTime, min_eq_left (by linarith [h.2]), max_eq_right (by linarith [h.1])]; ring
+      rw [e, mul_one, hf]
+    · rw [mul_zero]
+  · have m1 := pulseTime_mem P s₀ u₁
+    have m0 := pulseTime_mem P s₀ u₀
+    have h0 : 0 ≤ ∫ x in s₀..s₀ + pulseTime P s₀ u₀, f x := intervalIntegral.integral_nonneg (by linarith [m0.1]) fun x _ => f0 x
+    have h1 : ∫ x in s₀..s₀ + pulseTime P s₀ u₁, f x ≤ ∫ x in s₀..s₀ + P.duration, f x :=
+      intervalIntegral.integral_mono_interval le_rfl (by linarith [m1.1]) (by linarith [m1.2]) (ae_of_all _ f0) (cf.intervalIntegrable _ _)
+    rw [wanderArea, ← hf]
+    linarith
+
+/-- A wander that is at most `u` at each time. -/
+lemma wanderArea_le {m m' : ℝ} (hP : Gentle P m m') (cϑ : Continuous ϑ) {u : ℝ → ℝ} (cu : Continuous u) (h : ∀ s ∈ Icc s₀ (s₀ + P.duration), |ϑ s| ≤ u s) :
+    wanderArea P s₀ ϑ ≤ m * ∫ s in s₀..s₀ + P.duration, u s := by
+  rw [wanderArea, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_mono_on (by linarith [P.duration_nonneg]) ((continuous_wander cϑ).intervalIntegrable _ _) ((cu.const_mul m).intervalIntegrable _ _) fun s hs => ?_
+  exact mul_le_mul (hP.le (s - s₀) ⟨by linarith [hs.1], by linarith [hs.2]⟩) (h s hs) (abs_nonneg _) ((P.nonneg (s - s₀)).trans (hP.le (s - s₀) ⟨by linarith [hs.1], by linarith [hs.2]⟩))
+
+/-- **A wander of at most `θ`** has at most the area `θ` times that of the pulse. -/
+lemma wanderArea_le_const {m m' θ : ℝ} (hP : Gentle P m m') (cϑ : Continuous ϑ) (h : ∀ s ∈ Icc s₀ (s₀ + P.duration), |ϑ s| ≤ θ) : wanderArea P s₀ ϑ ≤ m * P.duration * θ :=
+  (wanderArea_le hP cϑ continuous_const h).trans_eq (by simp; ring)
+
+end Area
 
 /-! ## C. A laser frequency that is off -/
 
@@ -187,25 +213,40 @@ lemma hasDerivAt_driftPhase (cν : Continuous ν) (c s : ℝ) : HasDerivAt (drif
 lemma continuous_driftPhase (cν : Continuous ν) (c : ℝ) : Continuous (driftPhase ν c) :=
   continuous_iff_continuousAt.2 fun s => (hasDerivAt_driftPhase cν c s).continuousAt
 
-/-- **A frequency that is off by at most `N` during a pulse of duration `d`** takes the phase at most `N d/2` from its value in the middle of the pulse. -/
-lemma abs_driftPhase_le {s₀ d N : ℝ} (hν : ∀ s ∈ Icc s₀ (s₀ + d), |ν s| ≤ N) {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + d)) : |driftPhase ν (s₀ + d / 2) s| ≤ N * (d / 2) := by
-  have d0 : 0 ≤ d := by linarith [hs.1, hs.2]
-  have N0 : 0 ≤ N := (abs_nonneg _).trans (hν s hs)
-  have m : s₀ + d / 2 ∈ Icc s₀ (s₀ + d) := ⟨by linarith, by linarith⟩
-  have k := intervalIntegral.norm_integral_le_of_norm_le_const (a := s₀ + d / 2) (b := s) (f := ν) (C := N) fun x hx => hν x (uIcc_subset_Icc m hs (uIoc_subset_uIcc hx))
-  refine k.trans (mul_le_mul_of_nonneg_left ?_ N0)
-  rw [abs_le]; constructor <;> linarith [hs.1, hs.2]
+/-- The time from the middle of a pulse, on average. -/
+lemma integral_abs_middle (s₀ : ℝ) {d : ℝ} (hd : 0 ≤ d) : ∫ s in s₀..s₀ + d, |s - (s₀ + d / 2)| = d ^ 2 / 4 := by
+  have c : Continuous fun s : ℝ => |s - (s₀ + d / 2)| := by fun_prop
+  rw [← intervalIntegral.integral_add_adjacent_intervals (c.intervalIntegrable s₀ (s₀ + d / 2)) (c.intervalIntegrable (s₀ + d / 2) (s₀ + d))]
+  have e1 : ∫ s in s₀..s₀ + d / 2, |s - (s₀ + d / 2)| = ∫ s in s₀..s₀ + d / 2, ((s₀ + d / 2) - s) :=
+    intervalIntegral.integral_congr fun s hs => by
+      rw [uIcc_of_le (by linarith)] at hs
+      rw [abs_of_nonpos (by linarith [hs.2])]; ring
+  have e2 : ∫ s in s₀ + d / 2..s₀ + d, |s - (s₀ + d / 2)| = ∫ s in s₀ + d / 2..s₀ + d, (s - (s₀ + d / 2)) :=
+    intervalIntegral.integral_congr fun s hs => by
+      rw [uIcc_of_le (by linarith)] at hs
+      rw [abs_of_nonneg (by linarith [hs.1])]
+  rw [e1, e2, intervalIntegral.integral_comp_sub_left (fun x => x), intervalIntegral.integral_comp_sub_right (fun x => x), integral_id, integral_id]
+  ring
 
-/-- **A linear sweep** by `r` per unit of time that has the right frequency in the middle of the pulse takes the phase at most `|r| d²/8` away. -/
-lemma abs_sweep_le {s₀ d : ℝ} (r : ℝ) {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + d)) :
-    driftPhase (fun x => r * (x - (s₀ + d / 2))) (s₀ + d / 2) s = r * (s - (s₀ + d / 2)) ^ 2 / 2 ∧ |driftPhase (fun x => r * (x - (s₀ + d / 2))) (s₀ + d / 2) s| ≤ |r| * d ^ 2 / 8 := by
-  have e : driftPhase (fun x => r * (x - (s₀ + d / 2))) (s₀ + d / 2) s = r * (s - (s₀ + d / 2)) ^ 2 / 2 := by
-    rw [driftPhase, intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_right (fun x => x), integral_id]; ring
-  refine ⟨e, ?_⟩
-  rw [e, abs_div, abs_mul, abs_of_nonneg (sq_nonneg (s - (s₀ + d / 2))), abs_two]
-  have : (s - (s₀ + d / 2)) ^ 2 ≤ (d / 2) ^ 2 := sq_le_sq' (by linarith [hs.1]) (by linarith [hs.2])
-  have := mul_le_mul_of_nonneg_left this (abs_nonneg r)
-  linarith
+/-- **A frequency that is off by at most `N`** during a pulse that has the right phase in its middle: the area with the wander is at most `N d/4` times that of the pulse. -/
+lemma wanderArea_drift_le {P : PulseShape} {m m' N s₀ : ℝ} (hP : Gentle P m m') (cν : Continuous ν) (hν : ∀ s ∈ Icc s₀ (s₀ + P.duration), |ν s| ≤ N) :
+    wanderArea P s₀ (driftPhase ν (s₀ + P.duration / 2)) ≤ m * P.duration * (N * P.duration / 4) := by
+  have d0 := P.duration_nonneg
+  have mid : s₀ + P.duration / 2 ∈ Icc s₀ (s₀ + P.duration) := ⟨by linarith, by linarith⟩
+  refine (wanderArea_le hP (continuous_driftPhase cν _) (u := fun s => N * |s - (s₀ + P.duration / 2)|) (by fun_prop) fun s hs => ?_).trans_eq ?_
+  · exact intervalIntegral.norm_integral_le_of_norm_le_const (a := s₀ + P.duration / 2) (b := s) (f := ν) (C := N) fun x hx => hν x (uIcc_subset_Icc mid hs (uIoc_subset_uIcc hx))
+  · rw [intervalIntegral.integral_const_mul, integral_abs_middle s₀ d0]; ring
+
+/-- The wander of a linear sweep by `r` per unit of time that has the right frequency and phase at the time `c`. -/
+lemma driftPhase_sweep (r c s : ℝ) : driftPhase (fun x => r * (x - c)) c s = r * (s - c) ^ 2 / 2 := by
+  rw [driftPhase, intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_right (fun x => x), integral_id]; ring
+
+/-- **A linear sweep** by `r` per unit of time through the right frequency in the middle of the pulse: the area with the wander is at most `|r| d²/24` times that of the pulse. -/
+lemma wanderArea_sweep_le {P : PulseShape} {m m' s₀ : ℝ} (hP : Gentle P m m') (r : ℝ) :
+    wanderArea P s₀ (driftPhase (fun x => r * (x - (s₀ + P.duration / 2))) (s₀ + P.duration / 2)) ≤ m * P.duration * (|r| * P.duration ^ 2 / 24) := by
+  refine (wanderArea_le hP (continuous_driftPhase (by fun_prop) _) (u := fun s => |r| / 2 * (s - (s₀ + P.duration / 2)) ^ 2) (by fun_prop) fun s _ => le_of_eq ?_).trans_eq ?_
+  · rw [driftPhase_sweep, abs_div, abs_mul, abs_of_nonneg (sq_nonneg (s - (s₀ + P.duration / 2))), abs_two]; ring
+  · rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_right (fun x => x ^ 2), integral_pow]; norm_num; ring
 
 end Frequency
 

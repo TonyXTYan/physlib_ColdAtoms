@@ -11,13 +11,13 @@ import PhyslibColdAtoms.Scattering.MotionBell
 ## Overview
 
 `MotionBell` derives `S > 2√2 - δ` for two Gaussian atoms from the equation of motion in the laser beams, with two momentum states for each atom and pulse. Here each pulse reaches any finite number of rungs of
-the ladder of momentum states. What the atoms that go astray cost in `S` is a number times `K` times the stray amplitude, with the largest strength times the duration `K` of a pulse.
+the ladder of momentum states. What the atoms that go astray cost in `S` is at most `240 K X (1 + 2X)`, with the stray amplitude `X` of one pulse and its largest strength times its duration `K`.
 
 ## Key results
 
 * `window_detuning` : the Doppler shifts are below the recoil frequencies for a window of the total momentum that is narrower than half of `‖p' - p‖`.
 * `LongTail.exists_two_states` : **`S` on the ladders is close to the `S` of a flight with two states** and the same start.
-* `SixTail.ladder_two_gaussian_chsh_stable` : the next result for all mean counts that are a little off from those on the ladders. `SweptBell` uses it for lasers with a phase that wanders.
+* `SixTail.ladder_two_gaussian_chsh_stable` : the next result for all trials whose amplitudes are a little off from those on the ladders. `SweptBell` uses it for lasers with a phase that wanders.
 * `SixTail.ladder_two_gaussian_chsh_near_max` : **two Gaussian atoms reach `S > 2√2 - δ` also when the pulses drive every rung**, if they cost little and are gentle. `GentleBeams` shows that such
   pulses exist.
 
@@ -97,8 +97,8 @@ variable {L : LongTail} {D R : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.
 include hF hF2 hG
 
 /-- **`S` changes little when the pulses reach all rungs.** The amplitudes `a`, `b` on the ladders start in the two states of each atom, as the wave of the colliding pair. Then there is a flight `b₂` with
-the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 32 x (2 + x)` with `x = 544 K X`. The same holds for all mean counts
-`N` that are off from those on the ladders by at most the part `2y` of the pairs that start, with `ζ > 32 (x (2 + x) + 2y)`. -/
+the same start whose pulses reach only the two states, and long after the collision the two values of `S` differ by less than any `ζ > 8x` with `x = 30 K X (1 + 2X)`. The same holds with `ζ > 8(x + y)` for the
+mean counts of trials `ω` with other amplitudes `g`, each off by at most the part `y` from those on the ladders. -/
 theorem exists_two_states (B : BraggBeams) {C X K : ℝ} (P₀ : Space3) {p p' : Space3} (hp : p ≠ p') {T₁ T₂ σ ρ₀ ρ' : ℝ} (c₁ : (B.flying₁ M P₀ p p' T₁).Careful r₁ C X K)
     (c₂ : (B.flying₂ M P₀ p p' T₂).Careful r₂ C X K) (X0 : 0 ≤ X) (X1 : X ≤ 1) (h₁ : B.lasers.mirror₁.duration ≤ σ) (h₂ : B.lasers.mirror₂.duration ≤ σ)
     (j₁ : ρ₀ ≤ B.lasers.mirror₁.duration + T₁) (j₂ : ρ₀ ≤ B.lasers.mirror₂.duration + T₂) (k₁ : B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ')
@@ -113,10 +113,11 @@ theorem exists_two_states (B : BraggBeams) {C X K : ℝ} (P₀ : Space3) {p p' :
       (∀ φ₁ φ₂ n, PairFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ φ₁ φ₂ n) (b₂ φ₁ φ₂ n)) ∧
       (∀ φ₁ φ₂ n i, a₂ φ₁ φ₂ n 0 i =ᵐ[volume] fun κ => ph (t n * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
         nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ n) i κ) ∧
-      ∀ a₀ a₁ b₀ b₁ ζ y : ℝ, 0 ≤ y → 32 * (544 * (K * X) * (2 + 544 * (K * X)) + 2 * y) < ζ → ∀ᶠ n in atTop, ∀ N : ℝ → ℝ → Fin 2 → Fin 2 → ℝ, (∀ φ₁ φ₂ i j, 0 ≤ N φ₁ φ₂ i j) →
-        (∀ φ₁ φ₂ i j, |N φ₁ φ₂ i j - countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ n ρ' (rung₂ (i, j)))| ≤ 2 * y * sizeOf₂ (a φ₁ φ₂ n 0) ^ 2) →
-        |countCHSH N a₀ a₁ b₀ b₁ -
-          countCHSH (fun φ₁ φ₂ i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b₂ φ₁ φ₂ n ρ' (i, j))) a₀ a₁ b₀ b₁| < ζ := by
+      ∀ a₀ a₁ b₀ b₁ ζ y : ℝ, 0 ≤ y → 8 * (30 * (K * X) * (1 + 2 * X) + y) < ζ → ∀ᶠ n in atTop, ∀ {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
+        (g : ℝ → ℝ → Ω → Fin 2 × Fin 2 → Packet (Both Space3 Space3)), (∀ φ₁ φ₂ ω, sizeOf₂ (fun i => g φ₁ φ₂ ω i - b φ₁ φ₂ n ρ' (rung₂ i)) ≤ y * sizeOf₂ (a φ₁ φ₂ n 0)) →
+        (∀ φ₁ φ₂ i j, AEStronglyMeasurable (fun ω => counts (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (g φ₁ φ₂ ω) i j) ν) →
+        |countCHSH (fun φ₁ φ₂ i j => ∫ ω, counts (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (g φ₁ φ₂ ω) i j ∂ν) a₀ a₁ b₀ b₁ -
+          countCHSH (fun φ₁ φ₂ => counts (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b₂ φ₁ φ₂ n ρ')) a₀ a₁ b₀ b₁| < ζ := by
   have T0 : 0 ≤ σ := B.lasers.mirror₁.duration_nonneg.trans h₁
   have R0 : ρ₀ ≤ ρ' := by linarith [B.lasers.split₁.duration_nonneg]
   have hW : MeasurableSet (Metric.ball P₀ w) := measurableSet_ball
@@ -139,27 +140,34 @@ theorem exists_two_states (B : BraggBeams) {C X K : ℝ} (P₀ : Space3) {p p' :
     filter_upwards [fG i, Lp.coeFn_zero ℂ 2 (volume : Measure (Both Space3 Space3))] with κ h1 h2
     rw [← h1, h0]; exact h2
   obtain ⟨R₁, R₂⟩ := recoil_pos B M (P₀ := P₀) (T₁ := T₁) (T₂ := T₂) hp
-  obtain ⟨x, hx⟩ : ∃ x, x = 544 * (K * X) := ⟨_, rfl⟩
+  obtain ⟨x, hx⟩ : ∃ x, x = 30 * (K * X) * (1 + 2 * X) := ⟨_, rfl⟩
   rw [← hx] at hζ
-  obtain ⟨ε, hε, hεζ⟩ : ∃ ε > 0, 32 * (x * (2 + x) + ε + 2 * y * (1 + ε)) < ζ := by
-    have c : Continuous fun ε : ℝ => 32 * (x * (2 + x) + ε + 2 * y * (1 + ε)) := by fun_prop
-    obtain ⟨ε, h1, h2⟩ := ((c.tendsto 0).eventually (gt_mem_nhds (show 32 * (x * (2 + x) + 0 + 2 * y * (1 + 0)) < ζ by linarith)) |>.filter_mono nhdsWithin_le_nhds |>.and
+  obtain ⟨m, m', gm, -, em⟩ := c₁.mirror
+  have x0 : 0 ≤ x := by
+    have K0 : 0 ≤ K := le_trans (mul_nonneg ((B.mirror₁.nonneg 0).trans (c₁.mirror_le 0)) (mul_nonneg gm.nonneg B.lasers.mirror₁.duration_nonneg)) em
+    rw [hx]; positivity
+  obtain ⟨ε, hε, hεζ⟩ : ∃ ε > 0, 8 * (x + ε + y * (1 + ε)) < ζ := by
+    have c : Continuous fun ε : ℝ => 8 * (x + ε + y * (1 + ε)) := by fun_prop
+    obtain ⟨ε, h1, h2⟩ := ((c.tendsto 0).eventually (gt_mem_nhds (show 8 * (x + 0 + y * (1 + 0)) < ζ by linarith)) |>.filter_mono nhdsWithin_le_nhds |>.and
       (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
     exact ⟨ε, h2, h1⟩
   have all : ∀ᶠ n in atTop, ∀ φ₁ ∈ ({a₀, a₁} : Set ℝ), ∀ φ₂ ∈ ({b₀, b₁} : Set ℝ), _ := (Set.toFinite _).eventually_all.2 fun φ₁ _ => (Set.toFinite _).eventually_all.2 fun φ₂ _ =>
-    eventually_ladder_counts hp (fun h => hp (neg_injective h)) c₁ c₂ R₁ R₂ X0 X1 mD (fun κ hκ => window_detuning B M hw hκ) h₁ h₂ j₁ j₂ k₁ k₂ off f0 ht (fly φ₁ φ₂) (g φ₁ φ₂)
+    eventually_ladder_near hp (fun h => hp (neg_injective h)) c₁ c₂ R₁ R₂ X0 X1 mD (fun κ hκ => window_detuning B M hw hκ) h₁ h₂ j₁ j₂ k₁ k₂ off f0 ht (fly φ₁ φ₂) (g φ₁ φ₂)
       (fun n => by
         rw [g0]; funext j
         rcases extend_cases (fun i => a φ₁ φ₂ n 0 (rung₂ i)) j with ⟨i, rfl, e⟩ | ⟨hj, e⟩
         · exact e.symm
         · rw [e]; exact empty φ₁ φ₂ n j hj)
       (tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ mE ht hΦ (start₂ φ₁ φ₂) hf) hε
-  filter_upwards [all] with n hn N N0 hN
-  refine (abs_countCHSH_sub_le N0 (fun φ₁ h1 φ₂ h2 => (hn φ₁ h1 φ₂ h2).1) fun φ₁ h1 φ₂ h2 i j => ?_).trans_lt hεζ
-  obtain ⟨-, l1, l2⟩ := hn φ₁ h1 φ₂ h2
+  filter_upwards [all] with n hn Ω _ ν _ g' hg meas
+  refine (abs_countCHSH_sub_le (x := x + ε + y * (1 + ε)) fun φ₁ h1 φ₂ h2 => ?_).trans_lt hεζ
+  obtain ⟨l0, l1, l2⟩ := hn φ₁ h1 φ₂ h2
   rw [← hx] at l2
-  have l3 := (hN φ₁ φ₂ i j).trans (mul_le_mul_of_nonneg_left l1 (by positivity : 0 ≤ 2 * y))
-  refine (abs_sub_le _ _ _).trans ((add_le_add l3 (l2 i j)).trans_eq ?_)
+  refine abs_mean_corr_sub_le mD (by positivity) l0 (fun ω => ?_) fun i j => meas φ₁ φ₂ i j
+  have e : g' φ₁ φ₂ ω - b₂ φ₁ φ₂ n ρ' = (fun i => g' φ₁ φ₂ ω i - b φ₁ φ₂ n ρ' (rung₂ i)) + fun i => b φ₁ φ₂ n ρ' (rung₂ i) - b₂ φ₁ φ₂ n ρ' i := by funext i; simp
+  rw [e]
+  have l3 := (hg φ₁ φ₂ ω).trans (mul_le_mul_of_nonneg_left l1 y0)
+  refine (sizeOf₂_add_le _ _).trans ((add_le_add l3 l2).trans_eq ?_)
   ring
 
 end LongTail
@@ -172,8 +180,8 @@ variable {L : LongTail} {D R κ₀ : ℝ} (H : SixTail L D R κ₀)
 include H
 
 /-- **Two Gaussian atoms reach `2√2` also when the pulses drive every rung of the ladder, and small further errors cost little.** For any `δ > 0` there is a bound `ε₀` that depends only on `δ`. The pulses must
-cost at most `ε₀` (`E.cost`, `E.mismatch`), and the product of `K`, their largest strength times their duration, and the amplitude `X` that one pulse sends astray must be at most `ε₀`. The mean counts `N`
-may be off from those on the ladders by the part `2y` of the pairs that start, with `y ≤ ε₀`. The window for the total momentum is narrower than half of the momentum that the lasers give. The number of
+cost at most `ε₀` (`E.cost`, `E.mismatch`), and the product of `K`, their largest strength times their duration, and the amplitude `X` that one pulse sends astray must be at most `ε₀`. The amplitudes `g` of
+the trials `ω` may be off from those on the ladders by the part `y ≤ ε₀`, and `S` comes from the mean counts. The window for the total momentum is narrower than half of the momentum that the lasers give. The number of
 further rungs is any finite number, and doesn't enter the bounds. -/
 theorem ladder_two_gaussian_chsh_stable (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ ε₀ > (0 : ℝ), ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},
@@ -196,14 +204,14 @@ theorem ladder_two_gaussian_chsh_stable (h0 : L.outerSin 0 ≠ 0) (ha : L.scatte
               ![0, (B.flying₂ M (q₁ + q₂) (k • (n : Space3)) (k • (n' : Space3)) T₂).freq] i.2)) *
             nearSelected (k • (n : Space3)) (k • (n' : Space3)) (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η)) (Φ m) i κ) →
           (∀ φ₁ φ₂ m j, (∀ i, j ≠ rung₂ i) → a φ₁ φ₂ m 0 j = 0) →
-          ∀ᶠ m in atTop, ∀ N : ℝ → ℝ → Fin 2 → Fin 2 → ℝ, (∀ φ₁ φ₂ i j, 0 ≤ N φ₁ φ₂ i j) →
-            (∀ φ₁ φ₂ i j, |N φ₁ φ₂ i j - countIn (bothIn (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j)))| ≤ 2 * y * sizeOf₂ (a φ₁ φ₂ m 0) ^ 2) →
-            2 * Real.sqrt 2 - δ < countCHSH N α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
+          ∀ᶠ m in atTop, ∀ {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] (g : ℝ → ℝ → Ω → Fin 2 × Fin 2 → Packet (Both Space3 Space3)),
+            (∀ φ₁ φ₂ ω, sizeOf₂ (fun i => g φ₁ φ₂ ω i - b φ₁ φ₂ m ρ' (rung₂ i)) ≤ y * sizeOf₂ (a φ₁ φ₂ m 0)) →
+            (∀ φ₁ φ₂ i j, AEStronglyMeasurable (fun ω => counts (bothIn (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η))) (g φ₁ φ₂ ω) i j) ν) →
+            2 * Real.sqrt 2 - δ < countCHSH (fun φ₁ φ₂ i j => ∫ ω, counts (bothIn (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η))) (g φ₁ φ₂ ω) i j ∂ν) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := by
   obtain ⟨ε₀, hε₀, k₀, hk₀, hmain⟩ := H.motion_two_gaussian_chsh_cheap h0 ha (half_pos hδ)
-  obtain ⟨ε, hε⟩ : ∃ ε, ε = min ε₀ (min (1 / 544) (δ / 200000)) := ⟨_, rfl⟩
+  obtain ⟨ε, hε⟩ : ∃ ε, ε = min ε₀ (δ / 2000) := ⟨_, rfl⟩
   have e1 : ε ≤ ε₀ := by rw [hε]; exact min_le_left _ _
-  have e2 : ε ≤ 1 / 544 := by rw [hε]; exact (min_le_right _ _).trans (min_le_left _ _)
-  have e3 : ε ≤ δ / 200000 := by rw [hε]; exact (min_le_right _ _).trans (min_le_right _ _)
+  have e3 : ε ≤ δ / 2000 := by rw [hε]; exact min_le_right _ _
   refine ⟨ε, by rw [hε]; positivity, k₀, hk₀, fun k hk M s₁ s₂ h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' w hw hw2 hq hn hn' hnn hwk => ?_⟩
   obtain ⟨D₀, hD₀, l₀, hl₀, h3⟩ := hmain k hk M h₁ h₂ q₁ q₂ x₁ x₂ n₀ n n' hw hq hn hn' hnn hwk
   refine ⟨D₀, hD₀, l₀, hl₀, fun {l} hl hlt E hE hE' χ r₀ hr₀ T₁ T₂ hT => ?_⟩
@@ -223,12 +231,12 @@ theorem ladder_two_gaussian_chsh_stable (h0 : L.outerSin 0 ≠ 0) (ha : L.scatte
     obtain ⟨m, m', gm, -, em⟩ := c₁.mirror
     have C0 : 0 ≤ C := (B.mirror₁.nonneg 0).trans (c₁.mirror_le 0)
     exact mul_nonneg (le_trans (mul_nonneg C0 (mul_nonneg gm.nonneg B.lasers.mirror₁.duration_nonneg)) em) X0
-  have num : 32 * (544 * (K * X) * (2 + 544 * (K * X)) + 2 * y) < δ / 2 := by
-    have q1 : 544 * (K * X) ≤ 1 := by linarith
-    have q2 : 544 * (K * X) * (2 + 544 * (K * X)) ≤ 544 * (K * X) * 3 := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  have num : 8 * (30 * (K * X) * (1 + 2 * X) + y) < δ / 2 := by
+    have q := mul_le_mul_of_nonneg_left (show 1 + 2 * X ≤ 3 by linarith) (show 0 ≤ 30 * (K * X) by positivity)
     linarith
-  filter_upwards [near, close α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) _ y y0 num] with m f1 f2 N N0 hN
-  have := (abs_lt.1 (f2 N N0 hN)).1
+  filter_upwards [near, close α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) _ y y0 num] with m f1 f2 Ω _ ν _ g hg meas
+  have := (abs_lt.1 (f2 ν g hg meas)).1
+  have f1' : 2 * Real.sqrt 2 - δ / 2 < countCHSH (fun φ₁ φ₂ => counts (bothIn (M.selected (Metric.ball (q₁ + q₂) w) (Metric.ball 0 η))) (b₂ φ₁ φ₂ m ρ')) α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4) := f1
   linarith
 
 /-- **Two Gaussian atoms reach `2√2` also when the pulses drive every rung of the ladder.** For any `δ > 0` there is a bound `ε₀` that depends only on `δ`. The pulses must cost at most `ε₀`
@@ -267,7 +275,8 @@ theorem ladder_two_gaussian_chsh_near_max (h0 : L.outerSin 0 ≠ 0) (ha : L.scat
   obtain ⟨α, h4⟩ := h3 η hη
   refine ⟨α, fun B hB ρ₁ ρ₂ _ _ _ _ r₁ r₂ C X K X0 X1 hKX c₁ c₂ σ ρ₀ ρ' g₁ g₂ j₁ j₂ g₃ g₄ t ht Φ hΦ a b fly start empty => ?_⟩
   filter_upwards [h4 B hB X0 X1 hKX le_rfl hε₀.le c₁ c₂ g₁ g₂ j₁ j₂ g₃ g₄ ht hΦ fly start empty] with m hm
-  exact hm _ (fun φ₁ φ₂ i j => integral_nonneg fun _ => sq_nonneg _) fun φ₁ φ₂ i j => by simp
+  have k := hm (Measure.dirac ()) (fun φ₁ φ₂ _ i => b φ₁ φ₂ m ρ' (rung₂ i)) (fun φ₁ φ₂ _ => by simp [sizeOf₂]) fun φ₁ φ₂ i j => aestronglyMeasurable_const
+  simpa [counts] using k
 
 end SixTail
 

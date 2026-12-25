@@ -86,6 +86,7 @@ import PhyslibColdAtoms.Scattering.AverageByParts
 import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.BeamMotion
 import PhyslibColdAtoms.Scattering.BranchLimits
+import PhyslibColdAtoms.Scattering.CloseStates
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
 import PhyslibColdAtoms.Scattering.CountAtAllTimes

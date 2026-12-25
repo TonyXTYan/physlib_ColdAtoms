@@ -15,13 +15,14 @@ whose pulses reach only two states. The quiet lasers of `LadderBeam` are the ste
 ## Key results
 
 * `FlyingAtom.Careful` : pulses that are gentle against the recoil frequency. `X` bounds the amplitude that one pulse sends astray, and `K` the largest strength times the duration.
-* `eventually_quiet_le` : how many atoms quiet lasers send to each pair of rungs, at all times of both pulses.
-* `eventually_ladder_close` : **the amplitudes in the two states change by at most `544 K X` times their size**, long after the collision and for any number of rungs.
+* `eventually_quiet_le` : how many atoms quiet lasers send astray, at all times of both pulses.
+* `eventually_ladder_close` : **the amplitudes in the two states change by at most the part `30 K X (1 + 2X)` of their size**, long after the collision and for any number of rungs.
 * `exists_ladderFlight`, `LadderFlight.unique` : every start has exactly one flight.
 
 ## Hypotheses
 
-Atoms with a Doppler shift of at most the recoil frequency, and pairs that start in the two states of each atom. The number `544` is far from the best.
+Atoms with a Doppler shift of at most the recoil frequency, and pairs that start in the two states of each atom. The number `30` isn't the best. Three things make it larger
+than needed: the parts of a pair at different places are added up as if they interfered, a stray atom acts back as if its push never changed its sign, and the four parts of the start are added up in the same way.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -65,55 +66,122 @@ lemma one_mul_one {α β : Type*} [DecidableEq α] [DecidableEq β] (x y : α ×
     · rw [Matrix.one_apply_ne fun h2 => hxy (Prod.ext h1 h2), mul_zero]
     · rw [Matrix.one_apply_ne h1, zero_mul]
 
-omit [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] in
-lemma extend_off {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} {D : Set (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) :
-    ∀ᵐ κ, κ ∉ D → extend f j κ = 0 := by
-  rcases extend_cases f j with ⟨i, -, e⟩ | ⟨-, e⟩ <;> rw [e]
-  · exact hf i
-  · filter_upwards [Lp.coeFn_zero ℂ 2 (volume : Measure (Both Space3 Space3))] with κ h _ using by rw [h]; rfl
+/-- The matrix of a pair, one quiet pulse for each of its atoms. -/
+def QuietPair (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ) (X : ℝ) (W : Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ) : Prop :=
+  ∃ U₁ U₂, QuietMatrix r₁ X U₁ ∧ QuietMatrix r₂ X U₂ ∧ ∀ i j, W i j = U₁ i.1 j.1 * U₂ i.2 j.2
 
-/-- The bounds for the entries of the matrix of a pair. -/
-def entry₂ (r₁ : ρ₁ → ℤ) (r₂ : ρ₂ → ℤ) (X : ℝ) (i j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) : ℝ := entry r₁ X i.1 j.1 * entry r₂ X i.2 j.2
+section Weights
 
-lemma sum_entry₂ {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {X : ℝ} (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) (i : Fin 2 × Fin 2) :
-    ∑ k, entry₂ r₁ r₂ X j k * entry₂ r₁ r₂ X k (rung₂ i) = secondWeight r₁ X j.1 * secondWeight r₂ X j.2 := by
-  rw [← sum_entry j.1 i.1, ← sum_entry j.2 i.2, Finset.sum_mul_sum, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-  simp only [entry₂, rung₂]; ring
+variable {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {X : ℝ} {χ₁ w₁ : Fin 2 ⊕ ρ₁ → ℝ} {χ₂ w₂ : Fin 2 ⊕ ρ₂ → ℝ} {α₁ β₁ α₂ β₂ : ℝ}
+
+/-- One pulse on a pair. -/
+lemma sum_one_le (h₁ : Weighs r₁ X χ₁ w₁ α₁ β₁) (h₂ : Weighs r₂ X χ₂ w₂ α₂ β₂) {W : Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ} (hW : QuietPair r₁ r₂ X W)
+    (b : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) : ∑ j, (χ₁ j.1 * χ₂ j.2) ^ 2 * ‖W j b‖ ^ 2 ≤ (w₁ b.1 * w₂ b.2) ^ 2 := by
+  obtain ⟨U₁, U₂, q₁, q₂, e⟩ := hW
+  calc _ = (∑ j, χ₁ j ^ 2 * ‖U₁ j b.1‖ ^ 2) * ∑ j, χ₂ j ^ 2 * ‖U₂ j b.2‖ ^ 2 := by
+        rw [Finset.sum_mul_sum, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+        rw [e, norm_mul]; ring
+    _ ≤ w₁ b.1 ^ 2 * w₂ b.2 ^ 2 := mul_le_mul (h₁.one q₁ _) (h₂.one q₂ _) (Finset.sum_nonneg fun _ _ => by positivity) (sq_nonneg _)
+    _ = _ := by ring
+
+/-- Two pulses on a pair, with any phases for the ways between them. -/
+lemma sum_two_pulses_le (h₁ : Weighs r₁ X χ₁ w₁ α₁ β₁) (h₂ : Weighs r₂ X χ₂ w₂ α₂ β₂) {W : Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ} (hW : QuietPair r₁ r₂ X W)
+    {W' : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ} (hW' : ∀ k, QuietPair r₁ r₂ X (W' k)) {p : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℂ}
+    (hp : ∀ k, ‖p k‖ = 1) (i : Fin 2 × Fin 2) : ∑ j, (χ₁ j.1 * χ₂ j.2) ^ 2 * ‖∑ k, p k * (W' k j k * W k (rung₂ i))‖ ^ 2 ≤ (β₁ * β₂) ^ 2 := by
+  obtain ⟨v, hv⟩ : ∃ v : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → EuclideanSpace ℂ ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), v = fun k => WithLp.toLp 2 fun j => ((χ₁ j.1 * χ₂ j.2 : ℝ) : ℂ) * (p k * (W' k j k * W k (rung₂ i))) := ⟨_, rfl⟩
+  have e1 : ∑ j, (χ₁ j.1 * χ₂ j.2) ^ 2 * ‖∑ k, p k * (W' k j k * W k (rung₂ i))‖ ^ 2 = ‖∑ k, v k‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hv, ← WithLp.toLp_sum]
+    simp only [Finset.sum_apply]
+    rw [← Finset.mul_sum, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow |χ₁ j.1 * χ₂ j.2|, sq_abs]
+  have e2 : ∀ k, ‖v k‖ ≤ ‖W k (rung₂ i)‖ * (w₁ k.1 * w₂ k.2) := fun k => by
+    refine le_of_sq_le_sq ?_ (mul_nonneg (norm_nonneg _) (mul_nonneg (h₁.nonneg _) (h₂.nonneg _)))
+    rw [EuclideanSpace.norm_sq_eq, mul_pow]
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (sum_one_le h₁ h₂ (hW' k) k) (sq_nonneg _))
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hv]
+    simp only [norm_mul, hp, one_mul, Complex.norm_real, mul_pow, Real.norm_eq_abs, sq_abs]
+    ring
+  obtain ⟨U₁, U₂, q₁, q₂, e⟩ := hW
+  rw [e1]
+  refine pow_le_pow_left₀ (norm_nonneg _) (((norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => e2 k)).trans ?_) 2
+  calc _ = (∑ k, ‖U₁ k (.inl i.1)‖ * w₁ k) * ∑ k, ‖U₂ k (.inl i.2)‖ * w₂ k := by
+        rw [Finset.sum_mul_sum, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+        rw [e, norm_mul, rung₂]; ring
+    _ ≤ β₁ * β₂ := mul_le_mul (h₁.two q₁ _) (h₂.two q₂ _) (Finset.sum_nonneg fun k _ => mul_nonneg (norm_nonneg _) (h₂.nonneg k))
+        ((Finset.sum_nonneg fun k _ => mul_nonneg (norm_nonneg _) (h₁.nonneg k)).trans (h₁.two q₁ i.1))
+
+end Weights
 
 section Paths
 
 variable {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S]
-  {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {X : ℝ} {D : Set S} {f : Fin 2 × Fin 2 → Packet S}
+  {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {X : ℝ} {D : Set S} {f : Fin 2 × Fin 2 → Packet S} {χ₁ w₁ : Fin 2 ⊕ ρ₁ → ℝ} {χ₂ w₂ : Fin 2 ⊕ ρ₂ → ℝ} {α₁ β₁ α₂ β₂ : ℝ}
 
-/-- The size of the parts of a pair after one pulse. -/
-lemma norm_first_le (X0 : 0 ≤ X) {W : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ}
-    (tW : ∀ c i j, Tame fun κ => W c κ i j) (hW : ∀ c, ∀ κ ∈ D, ∀ i j, ‖W c κ i j‖ ≤ entry₂ r₁ r₂ X i j) (hf : ∀ i, ∀ᵐ κ, κ ∉ D → extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) f i κ = 0)
-    {θ : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → ℝ} (mθ : ∀ b, Measurable (θ b)) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) :
-    ‖branchSum θ (fun c => turned (W c) (Pi.single c (extend f c))) j‖ ≤ 4 * ‖f‖ * (firstWeight r₁ X j.1 * firstWeight r₂ X j.2) := by
-  have e0 : ∀ i k, 0 ≤ entry₂ r₁ r₂ X i k := fun i k => mul_nonneg (entry_nonneg X0 _ _) (entry_nonneg X0 _ _)
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun c _ => ?_).trans (sum_extend_le (f := f) (w := fun c => entry₂ r₁ r₂ X j c) (fun i => ?_)
-    (mul_nonneg (firstWeight_nonneg X0 _) (firstWeight_nonneg X0 _))))
-  · rw [norm_mult_ph (θ := fun κ => -θ c κ) (mθ c).neg]
-    refine (congrArg norm (turned_single (W c) c (extend f c) j)).trans_le ?_
-    exact norm_mult_le_on (tW c j c) (fun κ hκ => hW c κ hκ j c) (hf c)
-  · simp only [entry₂, rung₂, entry_inl]; exact le_rfl
+omit [DecidableEq ρ₁] [DecidableEq ρ₂] in
+/-- The four parts that start, each with functions of the momentum. -/
+lemma sizeOf₂_parts_le {χ : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℝ} {m : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → ℂ} (hm : ∀ c j, Tame (m c j)) {C : ℝ} (C0 : 0 ≤ C)
+    (hC : ∀ i, ∀ κ ∈ D, ∑ j, χ j ^ 2 * ‖m (rung₂ i) j κ‖ ^ 2 ≤ C ^ 2) (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) {a : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet S}
+    (ha : ∀ j, a j = ∑ c, mult (m c j) (extend f c)) : sizeOf₂ (weighed χ a) ≤ C * (2 * sizeOf₂ f) := by
+  have e : weighed χ a = ∑ c, weighed χ fun j => mult (m c j) (extend f c) := by
+    funext j
+    rw [Finset.sum_apply]
+    simp only [weighed]
+    rw [ha, Finset.smul_sum]
+  rw [e]
+  refine (sizeOf₂_sum_le _ _).trans ((Finset.sum_le_sum (g := fun c => C * ‖extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) f c‖) fun c _ => ?_).trans ?_)
+  · rcases extend_cases f c with ⟨i, rfl, h⟩ | ⟨-, h⟩
+    · rw [h]; exact sizeOf₂_mult_le (hm _) C0 (hC i) (hf i)
+    · rw [h]; simp [weighed, sizeOf₂]
+  · rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (sum_norm_extend_le f) C0
 
-/-- The size of the parts of a pair after two pulses. -/
-lemma norm_second_le (X0 : 0 ≤ X) {W : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ}
-    (tW : ∀ c i j, Tame fun κ => W c κ i j) (hW : ∀ c, ∀ κ ∈ D, ∀ i j, ‖W c κ i j‖ ≤ entry₂ r₁ r₂ X i j)
+/-- **A pair after one quiet pulse**, weighed. -/
+lemma size_first_le (h₁ : Weighs r₁ X χ₁ w₁ α₁ β₁) (h₂ : Weighs r₂ X χ₂ w₂ α₂ β₂)
+    {W : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ}
+    (tW : ∀ c i j, Tame fun κ => W c κ i j) (hW : ∀ c, ∀ κ ∈ D, QuietPair r₁ r₂ X (W c κ)) (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0)
+    {θ : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → ℝ} (mθ : ∀ b, Measurable (θ b)) :
+    sizeOf₂ (weighed (fun j => χ₁ j.1 * χ₂ j.2) (branchSum θ fun c => turned (W c) (Pi.single c (extend f c)))) ≤ α₁ * α₂ * (2 * sizeOf₂ f) := by
+  have a10 : 0 ≤ α₁ := by rw [← h₁.start 0]; exact h₁.nonneg _
+  have a20 : 0 ≤ α₂ := by rw [← h₂.start 0]; exact h₂.nonneg _
+  refine sizeOf₂_parts_le (m := fun c j κ => ph (-θ c κ) * W c κ j c) (fun c j => (tame_ph_neg (mθ c)).mul (tW c j c)) (mul_nonneg a10 a20) (fun i κ hκ => ?_) hf fun j => ?_
+  · simp only [norm_mul, norm_ph, one_mul]
+    refine (sum_one_le h₁ h₂ (hW (rung₂ i) κ hκ) (rung₂ i)).trans_eq ?_
+    rw [rung₂, h₁.start, h₂.start]
+  · refine Finset.sum_congr rfl fun c _ => ?_
+    beta_reduce
+    rw [turned_single, mult_mult (tame_ph_neg (mθ c)) (tW c j c)]
+
+omit [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [BorelSpace S] in
+lemma tame_sum {ι : Type*} (u : Finset ι) {m : ι → S → ℂ} (h : ∀ i, Tame (m i)) : Tame fun κ => ∑ i ∈ u, m i κ := by
+  choose C hC using fun i => (h i).bdd
+  exact ⟨Finset.measurable_fun_sum _ fun i _ => (h i).meas, ∑ i ∈ u, C i, fun κ => (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hC i κ)⟩
+
+lemma sum_mult {ι : Type*} (u : Finset ι) {m : ι → S → ℂ} (h : ∀ i, Tame (m i)) (g : Packet S) : ∑ i ∈ u, mult (m i) g = mult (fun κ => ∑ i ∈ u, m i κ) g := by
+  refine Lp.ext ?_
+  filter_upwards [Lp.coeFn_finsetSum u fun i => mult (m i) g, (Filter.eventually_all_finset u).2 fun i _ => coeFn_mult (h i) g, coeFn_mult (tame_sum u h) g] with κ h1 h2 h3
+  rw [h1, h3, Finset.sum_apply, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun i hi => h2 i hi
+
+/-- **A pair after two quiet pulses**, weighed. -/
+lemma size_second_le (h₁ : Weighs r₁ X χ₁ w₁ α₁ β₁) (h₂ : Weighs r₂ X χ₂ w₂ α₂ β₂) (b10 : 0 ≤ β₁) (b20 : 0 ≤ β₂)
+    {W : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → S → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ}
+    (tW : ∀ c i j, Tame fun κ => W c κ i j) (hW : ∀ c, ∀ κ ∈ D, QuietPair r₁ r₂ X (W c κ))
     {W' : ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) × ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) → S → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ}
-    (tW' : ∀ c i j, Tame fun κ => W' c κ i j) (hW' : ∀ c, ∀ κ ∈ D, ∀ i j, ‖W' c κ i j‖ ≤ entry₂ r₁ r₂ X i j) (hf : ∀ i, ∀ᵐ κ, κ ∉ D → extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) f i κ = 0)
-    {θ : ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) × ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) → S → ℝ} (mθ : ∀ b, Measurable (θ b)) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) :
-    ‖∑ c, mult (fun κ => ph (-θ c κ)) (pathPart W W' (extend f) j c)‖ ≤ 4 * ‖f‖ * (secondWeight r₁ X j.1 * secondWeight r₂ X j.2) := by
-  have e0 : ∀ i k, 0 ≤ entry₂ r₁ r₂ X i k := fun i k => mul_nonneg (entry_nonneg X0 _ _) (entry_nonneg X0 _ _)
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun c => (entry₂ r₁ r₂ X j c.2 * entry₂ r₁ r₂ X c.2 c.1) * ‖extend f c.1‖) fun c _ => ?_).trans ?_)
-  · rw [norm_mult_ph (θ := fun κ => -θ c κ) (mθ c).neg, pathPart, mul_assoc]
-    exact (norm_mult_le_on (tW' c j c.2) (fun κ hκ => hW' c κ hκ j c.2) (mult_off (tW c.1 c.2 c.1) (hf c.1))).trans
-      (mul_le_mul_of_nonneg_left (norm_mult_le_on (tW c.1 c.2 c.1) (fun κ hκ => hW c.1 κ hκ c.2 c.1) (hf c.1)) (e0 _ _))
+    (tW' : ∀ c i j, Tame fun κ => W' c κ i j) (hW' : ∀ c, ∀ κ ∈ D, QuietPair r₁ r₂ X (W' c κ)) (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0)
+    {θ : ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) × ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) → S → ℝ} (mθ : ∀ b, Measurable (θ b)) :
+    sizeOf₂ (weighed (fun j => χ₁ j.1 * χ₂ j.2) fun j => ∑ c, mult (fun κ => ph (-θ c κ)) (pathPart W W' (extend f) j c)) ≤ β₁ * β₂ * (2 * sizeOf₂ f) := by
+  have t : ∀ c k j, Tame fun κ => ph (-θ (c, k) κ) * (W' (c, k) κ j k * W c κ k c) := fun c k j => (tame_ph_neg (mθ (c, k))).mul ((tW' (c, k) j k).mul (tW c k c))
+  refine sizeOf₂_parts_le (m := fun c j κ => ∑ k, ph (-θ (c, k) κ) * (W' (c, k) κ j k * W c κ k c)) (fun c j => tame_sum _ fun k => t c k j) (mul_nonneg b10 b20) (fun i κ hκ => ?_) hf fun j => ?_
+  · exact sum_two_pulses_le h₁ h₂ (hW (rung₂ i) κ hκ) (W' := fun k => W' (rung₂ i, k) κ) (fun k => hW' _ κ hκ) (p := fun k => ph (-θ (rung₂ i, k) κ)) (fun k => norm_ph _) i
   · rw [Fintype.sum_prod_type]
-    simp only [← Finset.sum_mul]
-    exact sum_extend_le (f := f) (w := fun c => ∑ k, entry₂ r₁ r₂ X j k * entry₂ r₁ r₂ X k c) (fun i => (sum_entry₂ j i).le) (mul_nonneg (secondWeight_nonneg X0 _) (secondWeight_nonneg X0 _))
+    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [← sum_mult _ fun k => t c k j]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [pathPart, mult_mult (tW' (c, k) j k) (tW c k c), mult_mult (tame_ph_neg (mθ (c, k))) ((tW' (c, k) j k).mul (tW c k c))]
 
 end Paths
 
@@ -154,7 +222,7 @@ lemma ladders_regular (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂
     pairLasers_regular M0 ((q1.quiet a1').mono (by linarith) le_rfl) ((q2.quiet a2').mono (by linarith) le_rfl),
     pairLasers_regular M0 ((q3.quiet a3').mono (by linarith) le_rfl) ((q4.quiet a4').mono (by linarith) le_rfl)⟩
 
-/-- **How many atoms quiet lasers send to each pair of rungs**, at all times of both pulses, long after the collision. -/
+/-- **How many atoms quiet lasers send astray**, at all times of both pulses, long after the collision: the amplitude of the pairs with one atom astray is of the order `X`. -/
 theorem eventually_quiet_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil) (X0 : 0 ≤ X) {D : Set (Both Space3 Space3)}
     (hD : ∀ κ ∈ D, |A₁.detuning κ.fst| ≤ A₁.recoil ∧ |A₂.detuning κ.snd| ≤ A₂.recoil) {φ₁ φ₂ σ ρ₀ ρ' : ℝ} (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
     (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
@@ -166,8 +234,10 @@ theorem eventually_quiet_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Carefu
     (flight : ∀ n j, b n ρ₀ j = mult (fun κ => ph (-(t n * (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy j κ))) (a n σ j))
     (start : Tendsto (fun n => ‖a n 0 - fun j => mult (fun κ => ph (-(t n * (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy j κ))) (extend f j)‖) atTop (𝓝 0))
     {θ : ℝ} (hθ : 0 < θ) :
-    ∀ᶠ n in atTop, (∀ s ∈ Icc 0 σ, ∀ j, ‖a n s j‖ ≤ 4 * ‖f‖ * (firstWeight r₁ X j.1 * firstWeight r₂ X j.2) + θ) ∧
-      ∀ s ∈ Icc ρ₀ ρ', ∀ j, ‖b n s j‖ ≤ 4 * ‖f‖ * (secondWeight r₁ X j.1 * secondWeight r₂ X j.2) + θ := by
+    ∀ᶠ n in atTop, (∀ s ∈ Icc 0 σ, sizeOf₂ (onlyAstray Prod.fst (a n s)) ≤ Real.sqrt 2 * X * Real.sqrt (1 + 2 * X ^ 2) * (2 * sizeOf₂ f) + θ ∧
+        sizeOf₂ (onlyAstray Prod.snd (a n s)) ≤ Real.sqrt 2 * X * Real.sqrt (1 + 2 * X ^ 2) * (2 * sizeOf₂ f) + θ) ∧
+      ∀ s ∈ Icc ρ₀ ρ', sizeOf₂ (onlyAstray Prod.fst (b n s)) ≤ 4 * X * (Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X) * (2 * sizeOf₂ f) + θ ∧
+        sizeOf₂ (onlyAstray Prod.snd (b n s)) ≤ 4 * X * (Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X) * (2 * sizeOf₂ f) + θ := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans h₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg]
   have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (c₁.mirror_le 0)
@@ -201,46 +271,63 @@ theorem eventually_quiet_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Carefu
     rw [eW', FlyingAtom.splitSpread, FlyingAtom.splitSpread, Lasers.spread_start fun κ => beamMatrix_start _ j₁ κ,
       Lasers.spread_start fun κ => beamMatrix_start _ j₂ κ, one_mul_one]
   -- the entries
-  have b1 : ∀ s ∈ Icc 0 σ, ∀ c, ∀ κ ∈ D, ∀ i j, ‖W c s κ i j‖ ≤ entry₂ r₁ r₂ X i j := fun s hs c κ hκ i j => by
-    rw [eW, norm_mul, entry₂]
-    refine mul_le_mul ?_ ?_ (norm_nonneg _) (entry_nonneg X0 _ _)
-    · exact norm_spread_le gm₁ (A₁.continuous_rungEnergy r₁) A₁.continuous_mirrorProfile A₁.mirrorProfile_nonneg (fun v => c₁.mirror_le _) (A₁.continuous_rungVelocity r₁ c.1) le_rfl
-        (by linarith) R₁ c₁.ne (fun q a => A₁.recoil_le_gap r₁ (c₁.ne q) (hD κ hκ).1 _ a) xm₁ X0 hs i.1 j.1
-    · exact norm_spread_le gm₂ (A₂.continuous_rungEnergy r₂) A₂.continuous_mirrorProfile A₂.mirrorProfile_nonneg (fun v => c₂.mirror_le _) (A₂.continuous_rungVelocity r₂ c.2) le_rfl
-        (by linarith) R₂ c₂.ne (fun q a => A₂.recoil_le_gap r₂ (c₂.ne q) (hD κ hκ).2 _ a) xm₂ X0 hs i.2 j.2
-  have b2 : ∀ s ∈ Icc ρ₀ ρ', ∀ c, ∀ κ ∈ D, ∀ i j, ‖W' c s κ i j‖ ≤ entry₂ r₁ r₂ X i j := fun s hs c κ hκ i j => by
-    rw [eW', norm_mul, entry₂]
-    refine mul_le_mul ?_ ?_ (norm_nonneg _) (entry_nonneg X0 _ _)
-    · exact norm_spread_le gs₁ (A₁.continuous_rungEnergy r₁) A₁.continuous_splitProfile A₁.splitProfile_nonneg (fun v => c₁.split_le _)
+  have b1 : ∀ s ∈ Icc 0 σ, ∀ c, ∀ κ ∈ D, QuietPair r₁ r₂ X (W c s κ) := fun s hs c κ hκ => by
+    refine ⟨_, _, ?_, ?_, eW c s κ⟩
+    · exact spread_quiet gm₁ (A₁.continuous_rungEnergy r₁) A₁.continuous_mirrorProfile A₁.mirrorProfile_nonneg (fun v => c₁.mirror_le _) (A₁.continuous_rungVelocity r₁ c.1) le_rfl
+        (by linarith) R₁ c₁.ne (fun q a => A₁.recoil_le_gap r₁ (c₁.ne q) (hD κ hκ).1 _ a) xm₁ X0 hs
+    · exact spread_quiet gm₂ (A₂.continuous_rungEnergy r₂) A₂.continuous_mirrorProfile A₂.mirrorProfile_nonneg (fun v => c₂.mirror_le _) (A₂.continuous_rungVelocity r₂ c.2) le_rfl
+        (by linarith) R₂ c₂.ne (fun q a => A₂.recoil_le_gap r₂ (c₂.ne q) (hD κ hκ).2 _ a) xm₂ X0 hs
+  have b2 : ∀ s ∈ Icc ρ₀ ρ', ∀ c, ∀ κ ∈ D, QuietPair r₁ r₂ X (W' c s κ) := fun s hs c κ hκ => by
+    refine ⟨_, _, ?_, ?_, eW' c s κ⟩
+    · exact spread_quiet gs₁ (A₁.continuous_rungEnergy r₁) A₁.continuous_splitProfile A₁.splitProfile_nonneg (fun v => c₁.split_le _)
         (((A₁.continuous_rungVelocity r₁ c.1.1).add (A₁.continuous_rungVelocity r₁ c.2.1)).const_smul (1 / 2 : ℝ)) j₁
-        k₁ R₁ c₁.ne (fun q a => A₁.recoil_le_gap r₁ (c₁.ne q) (hD κ hκ).1 _ a) xs₁ X0 hs i.1 j.1
-    · exact norm_spread_le gs₂ (A₂.continuous_rungEnergy r₂) A₂.continuous_splitProfile A₂.splitProfile_nonneg (fun v => c₂.split_le _)
+        k₁ R₁ c₁.ne (fun q a => A₁.recoil_le_gap r₁ (c₁.ne q) (hD κ hκ).1 _ a) xs₁ X0 hs
+    · exact spread_quiet gs₂ (A₂.continuous_rungEnergy r₂) A₂.continuous_splitProfile A₂.splitProfile_nonneg (fun v => c₂.split_le _)
         (((A₂.continuous_rungVelocity r₂ c.1.2).add (A₂.continuous_rungVelocity r₂ c.2.2)).const_smul (1 / 2 : ℝ)) j₂
-        k₂ R₂ c₂.ne (fun q a => A₂.recoil_le_gap r₂ (c₂.ne q) (hD κ hκ).2 _ a) xs₂ X0 hs i.2 j.2
-  have off := extend_off (ρ₁ := ρ₁) (ρ₂ := ρ₂) hf
+        k₂ R₂ c₂.ne (fun q a => A₂.recoil_le_gap r₂ (c₂.ne q) (hD κ hκ).2 _ a) xs₂ X0 hs
   have mE := fun i => (R1.energy i).measurable
   have hσ : σ ∈ Icc 0 σ := ⟨T0, le_rfl⟩
   have one : ∀ c F, turned (W c 0) F = F := fun c F => by rw [show W c 0 = fun _ => 1 from funext (W0 c)]; exact turned_one F
+  obtain ⟨ε, hε, hεθ⟩ : ∃ ε > 0, Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) * ε ≤ θ := ⟨θ / (Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) + 1), by positivity, by
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith⟩
+  -- small changes are small with any weights up to one
+  have near : ∀ {χ : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℝ}, (∀ j, 0 ≤ χ j ∧ χ j ≤ 1) → ∀ {x y : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, ‖x - y‖ < ε →
+      sizeOf₂ (weighed χ x) ≤ sizeOf₂ (weighed χ y) + θ := fun {χ} hχ {x y} h => by
+    have e : weighed χ x = weighed χ y + weighed χ (x - y) := by funext j; simp only [weighed, Pi.add_apply, Pi.sub_apply, smul_sub]; abel
+    rw [e]
+    refine (sizeOf₂_add_le _ _).trans (add_le_add_right ((sizeOf₂_le_sum _).trans ((Finset.sum_le_sum (g := fun _ => ε) fun j _ => ?_).trans ?_)) _)
+    · rw [weighed, norm_smul, Complex.norm_real, Real.norm_of_nonneg (hχ j).1]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (hχ j).2).trans ((norm_le_pi_norm _ j).trans h.le)
+    · simpa using hεθ
+  have w1 : ∀ x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3), onlyAstray Prod.fst x = weighed (fun j => astray j.1 * (1 : Fin 2 ⊕ ρ₂ → ℝ) j.2) x := fun x => by
+    funext j; simp [onlyAstray, weighed]
+  have w2 : ∀ x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3), onlyAstray Prod.snd x = weighed (fun j => (1 : Fin 2 ⊕ ρ₁ → ℝ) j.1 * astray j.2) x := fun x => by
+    funext j; simp [onlyAstray, weighed]
+  have u1 : ∀ j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂), 0 ≤ astray j.1 * (1 : Fin 2 ⊕ ρ₂ → ℝ) j.2 ∧ astray j.1 * (1 : Fin 2 ⊕ ρ₂ → ℝ) j.2 ≤ 1 := fun j => by simpa using astray_mem j.1
+  have u2 : ∀ j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂), 0 ≤ (1 : Fin 2 ⊕ ρ₁ → ℝ) j.1 * astray j.2 ∧ (1 : Fin 2 ⊕ ρ₁ → ℝ) j.1 * astray j.2 ≤ 1 := fun j => by simpa using astray_mem j.2
+  have g1 := weighs_astray c₁.inj X0
+  have g2 := weighs_astray c₂.inj X0
+  have g3 := weighs_all c₁.inj X0
+  have g4 := weighs_all c₂.inj X0
+  have β0 : 0 ≤ Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X := by positivity
   have e1 := Lasers.Moves.eventually_branches R1 M0 ht (Θ := fun j n κ => t n * (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy j κ) (fun j n => (mE j).const_mul _) fly.meas
     (fun j η κ => by simpa using fly.tendsto ht j η κ one_pos) T1 (fun j => Pi.single j (extend f j)) ha (start.congr fun n => by
       congr 2; funext i
       simp only [branchSum, one]
-      rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]) hθ
-  have e2 := eventually_two_pulses M0 R1 R2 fly ht T0 T1 W0 T2 W0' (extend f) ha start hb flight hθ
+      rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]) hε
+  have e2 := eventually_two_pulses M0 R1 R2 fly ht T0 T1 W0 T2 W0' (extend f) ha start hb flight hε
   filter_upwards [e1, e2] with n h1 h2
-  refine ⟨fun s hs j => ?_, fun s hs j => ?_⟩
-  · have k1 := (norm_le_pi_norm _ j).trans (h1 s hs).le
-    have k2 := norm_first_le X0 (θ := fun j κ => t n * (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy j κ) (fun c i j => (T1 c).tame hs i j) (b1 s hs) off
-      (fun j => (mE j).const_mul _) j
-    have k3 := norm_le_norm_add_norm_sub' (a n s j) (branchSum (fun j κ => t n * (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy j κ) (fun c => turned (W c s) (Pi.single c (extend f c))) j)
-    rw [Pi.sub_apply] at k1
-    linarith
-  · have k1 := (norm_le_pi_norm _ j).trans (h2 s hs).le
-    have k2 := norm_second_le X0 (θ := fun c κ => t n * ((pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy c.1 κ +
-      (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy c.2 κ)) (fun c i j => (T1 c).tame hσ i j) (b1 σ hσ) (fun c i j => (T2 c).tame hs i j) (b2 s hs) off
-      (fun c => ((mE c.1).add (mE c.2)).const_mul _) j
-    rw [Pi.sub_apply] at k1
-    exact (norm_le_norm_add_norm_sub' _ _).trans (add_le_add k2 k1)
+  refine ⟨fun s hs => ⟨?_, ?_⟩, fun s hs => ⟨?_, ?_⟩⟩
+  · rw [w1]
+    exact (near u1 (h1 s hs)).trans (add_le_add_left (size_first_le g1 g4 (fun c i j => (T1 c).tame hs i j) (b1 s hs) hf (fun j => (mE j).const_mul _)) _)
+  · rw [w2, mul_comm (Real.sqrt 2 * X)]
+    exact (near u2 (h1 s hs)).trans (add_le_add_left (size_first_le g3 g2 (fun c i j => (T1 c).tame hs i j) (b1 s hs) hf (fun j => (mE j).const_mul _)) _)
+  · rw [w1]
+    exact (near u1 (h2 s hs)).trans (add_le_add_left (size_second_le g1 g4 (by positivity) β0 (fun c i j => (T1 c).tame hσ i j) (b1 σ hσ) (fun c i j => (T2 c).tame hs i j) (b2 s hs) hf
+      (fun c => ((mE c.1).add (mE c.2)).const_mul _)) _)
+  · rw [w2, mul_comm (4 * X)]
+    exact (near u2 (h2 s hs)).trans (add_le_add_left (size_second_le g3 g2 β0 (by positivity) (fun c i j => (T1 c).tame hσ i j) (b1 σ hσ) (fun c i j => (T2 c).tame hs i j) (b2 s hs) hf
+      (fun c => ((mE c.1).add (mE c.2)).const_mul _)) _)
 
 omit [Fintype ρ₁] [Fintype ρ₂] in
 lemma quiet_energy (i : Fin 2 × Fin 2) : (pairLasers (A₁.mirrorLadder r₁).quiet (A₂.mirrorLadder r₂).quiet).energy (rung₂ i) = (pairMirror A₁ A₂).energy i := by
@@ -268,8 +355,38 @@ theorem exists_quiet_flight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Carefu
     rw [b0' (rung₂ i), quiet_energy]⟩
   exact congrFun ((w.unique (B := B) (fun κ => ⟨c₁.mirror_le κ, c₁.split_le κ, c₂.mirror_le κ, c₂.split_le κ⟩) T0 h' (funext fun i => by rw [a0]; rfl)).2 ρ' ⟨R0, le_rfl⟩) i
 
+omit [DecidableEq ρ₁] [DecidableEq ρ₂] in
+/-- The two states of each atom are some of all states. -/
+lemma sizeOf₂_two_le {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] (y : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet S) :
+    sizeOf₂ (fun i => y (rung₂ i)) ≤ sizeOf₂ y := by
+  refine Real.sqrt_le_sqrt ?_
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+  simp only [Fintype.sum_sum_type]
+  have : ∀ x z, 0 ≤ ‖y (x, z)‖ ^ 2 := fun _ _ => sq_nonneg _
+  refine le_add_of_le_of_nonneg (Finset.sum_le_sum fun x _ => le_add_of_le_of_nonneg le_rfl (Finset.sum_nonneg fun z _ => this _ _)) (Finset.sum_nonneg fun x _ => add_nonneg
+    (Finset.sum_nonneg fun z _ => this _ _) (Finset.sum_nonneg fun z _ => this _ _))
+
+/-- The numbers of the two pulses together. -/
+lemma cost_numbers {K X F θ g₁ g₂ x₀ x₁ : ℝ} (K0 : 0 ≤ K) (X0 : 0 ≤ X) (X1 : X ≤ 1) (F0 : 0 ≤ F) (θ0 : 0 ≤ θ) (h₁ : g₁ ≤ 2 * K) (h₂ : g₂ ≤ 2 * K)
+    (s1 : x₀ ≤ g₁ * (Real.sqrt 2 * X * Real.sqrt (1 + 2 * X ^ 2) * (2 * F) + θ)) (s2 : x₁ ≤ x₀ + g₂ * (4 * X * (Real.sqrt 2 * Real.sqrt (1 + 2 * X ^ 2) + 2 * X) * (2 * F) + θ)) :
+    x₁ ≤ 30 * (K * X) * (1 + 2 * X) * F + 4 * K * θ := by
+  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt 2 := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = Real.sqrt (1 + 2 * X ^ 2) := ⟨_, rfl⟩
+  have r0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
+  have r1 : r ≤ 1415 / 1000 := by rw [hr]; exact Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have v1 : v ≤ 1 + X ^ 2 := by rw [hv]; exact Real.sqrt_le_iff.2 ⟨by positivity, by linarith [sq_nonneg (X ^ 2), add_sq 1 (X ^ 2)]⟩
+  have v0 : 0 ≤ v := by rw [hv]; exact Real.sqrt_nonneg _
+  have XX : X ^ 2 ≤ X := by rw [sq]; exact mul_le_of_le_one_left X0 X1
+  rw [← hr, ← hv] at s1 s2
+  have l1 := mul_le_mul_of_nonneg_right h₁ (show 0 ≤ r * X * v * (2 * F) + θ by positivity)
+  have l2 := mul_le_mul_of_nonneg_right h₂ (show 0 ≤ 4 * X * (r * v + 2 * X) * (2 * F) + θ by positivity)
+  have rv : r * v ≤ 1415 / 1000 * (1 + X) := mul_le_mul r1 (v1.trans (by linarith)) v0 (by norm_num)
+  have num : 5 * (r * v) + 8 * X ≤ 15 / 2 * (1 + 2 * X) := by linarith
+  have fin := mul_le_mul_of_nonneg_left num (show 0 ≤ 4 * (K * X) * F by positivity)
+  linarith
+
 /-- **What the other rungs cost a pair.** `b` are the amplitudes on the whole ladders after both pulses, and `b₂` those of an atom with only the two states. In the two states of each atom they differ by
-at most `544 K X` times the size of the amplitudes, long after the collision and for any number of rungs. -/
+at most the part `30 K X (1 + 2X)` of the amplitudes, in the mean square, long after the collision and for any number of rungs. -/
 theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (R₁ : 0 < A₁.recoil) (R₂ : 0 < A₂.recoil) (X0 : 0 ≤ X) (X1 : X ≤ 1) {D : Set (Both Space3 Space3)}
     (hD : ∀ κ ∈ D, |A₁.detuning κ.fst| ≤ A₁.recoil ∧ |A₂.detuning κ.snd| ≤ A₂.recoil) {φ₁ φ₂ σ ρ₀ ρ' : ℝ} (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
     (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
@@ -278,7 +395,7 @@ theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Ca
     {a b : ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (h : ∀ n, LadderFlight A₁ A₂ r₁ r₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (b n))
     {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h' : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n)) (same : ∀ n, a n 0 = extend (a₂ n 0))
     (start : Tendsto (fun n => ‖a₂ n 0 - fun i => mult (fun κ => ph (-(t n * (pairMirror A₁ A₂).energy i κ))) (f i)‖) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ i, ‖b n ρ' (rung₂ i) - b₂ n ρ' i‖ ≤ 544 * (K * X) * ‖f‖ + ε := by
+    ∀ᶠ n in atTop, sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ 30 * (K * X) * (1 + 2 * X) * sizeOf₂ f + ε := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans h₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg]
   have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (c₁.mirror_le 0)
@@ -293,36 +410,31 @@ theorem eventually_ladder_close (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Ca
     squeeze_zero (fun n => norm_nonneg _) (fun n => by
       rw [a0]
       exact norm_extend_sub_le (a₂ n 0) f (fun i => by funext κ; rw [quiet_energy])) start
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) := ⟨_, rfl⟩
-  have hc0 : 0 ≤ c := by rw [hc]; positivity
-  obtain ⟨θ, hθ, hθε⟩ : ∃ θ > 0, 4 * K * c * θ ≤ ε := ⟨ε / (4 * K * c + 1), by positivity, by
+  obtain ⟨θ, hθ, hθε⟩ : ∃ θ > 0, 4 * K * θ ≤ ε := ⟨ε / (4 * K + 1), by positivity, by
     rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith⟩
-  filter_upwards [eventually_quiet_le c₁ c₂ R₁ R₂ X0 hD h₁ h₂ j₁ j₂ k₁ k₂ hf ht ha' hb' b0 start' hθ] with n hn i
-  obtain ⟨v1, v2, v3, v4⟩ := sum_weights X0 X1 c₁.inj
-  obtain ⟨u1, u2, u3, u4⟩ := sum_weights X0 X1 c₂.inj
-  have N0 : 0 ≤ 4 * ‖f‖ := by positivity
+  filter_upwards [eventually_quiet_le c₁ c₂ R₁ R₂ X0 hD h₁ h₂ j₁ j₂ k₁ k₂ hf ht ha' hb' b0 start' hθ] with n hn
+  have F0 := sizeOf₂_nonneg f
+  have i₁ := rungs_injective c₁.inj c₁.ne
+  have i₂ := rungs_injective c₂.inj c₂.ne
   have s1 := ladder_pulse_le (ladder_hermitian (energy := A₁.rungEnergy r₁) (rung := r₁) (P := A₁.mirror) (s₀ := 0) (g := A₁.mirrorProfile) (φ := A₁.χ))
     (ladder_hermitian (energy := A₂.rungEnergy r₂) (rung := r₂) (P := A₂.mirror) (s₀ := 0) (g := A₂.mirrorProfile) (φ := A₂.χ)) gm₁.nonneg gm₂.nonneg
-    (sum_quiet_le (rungs_injective c₁.inj c₁.ne) gm₁ 0 _ _) (sum_quiet_le (rungs_injective c₂.inj c₂.ne) gm₂ 0 _ _) B0 P1 T0 (h n).mirror (ha' n) (by positivity) (by norm_num) N0
-    v1 u1 v2 u2 (firstWeight_nonneg X0) hn.1 hθ.le
+    (sum_quiet_le i₁ gm₁ 0 _ _) (sum_quiet_le' i₁ gm₁ 0 _ _) (sum_quiet_le i₂ gm₂ 0 _ _) (sum_quiet_le' i₂ gm₂ 0 _ _) B0 P1 T0 (h n).mirror (ha' n) (by positivity)
+    (fun s hs => (hn.1 s hs).1) (fun s hs => (hn.1 s hs).2)
   have s2 := ladder_pulse_le (ladder_hermitian (energy := A₁.rungEnergy r₁) (rung := r₁) (P := A₁.split) (s₀ := A₁.mirror.duration + A₁.delay) (g := A₁.splitProfile) (φ := φ₁ + A₁.freq * A₁.delay))
     (ladder_hermitian (energy := A₂.rungEnergy r₂) (rung := r₂) (P := A₂.split) (s₀ := A₂.mirror.duration + A₂.delay) (g := A₂.splitProfile) (φ := φ₂ + A₂.freq * A₂.delay)) gs₁.nonneg gs₂.nonneg
-    (sum_quiet_le (rungs_injective c₁.inj c₁.ne) gs₁ _ _ _) (sum_quiet_le (rungs_injective c₂.inj c₂.ne) gs₂ _ _ _) B0 P2 R0 (h n).split (hb' n) (by positivity) (by norm_num) N0
-    v3 u3 v4 u4 (secondWeight_nonneg X0) hn.2 hθ.le
+    (sum_quiet_le i₁ gs₁ _ _ _) (sum_quiet_le' i₁ gs₁ _ _ _) (sum_quiet_le i₂ gs₂ _ _ _) (sum_quiet_le' i₂ gs₂ _ _ _) B0 P2 R0 (h n).split (hb' n) (by positivity)
+    (fun s hs => (hn.2 s hs).1) (fun s hs => (hn.2 s hs).2)
   have z1 : sizeOf₂ (a n 0 - a' n 0) = 0 := by rw [a0, same, sub_self]; simp [sizeOf₂]
   have z2 : sizeOf₂ (b n ρ₀ - b' n ρ₀) = sizeOf₂ (a n σ - a' n σ) := by
     refine Eq.trans ?_ (sizeOf₂_phase (θ := fun j κ => -(t n * (pairLasers (A₁.mirrorLadder r₁) (A₂.mirrorLadder r₂)).energy j κ)) (fun j => ((P1.energy j).measurable.const_mul _).neg) _)
     congr 1; funext j
     rw [Pi.sub_apply, Pi.sub_apply, map_sub, (h n).flight, b0]; rfl
-  rw [← two n i]
-  refine (norm_le_sizeOf₂ (b n ρ' - b' n ρ') (rung₂ i)).trans ?_
-  rw [z1, zero_add, ← hc] at s1
-  rw [z2, ← hc] at s2
-  have g1 : B * (mm₁ * A₁.mirror.duration + mm₂ * A₂.mirror.duration) ≤ 2 * K := by linarith
-  have g2 : B * (ms₁ * A₁.split.duration + ms₂ * A₂.split.duration) ≤ 2 * K := by linarith
-  have l1 := mul_le_mul_of_nonneg_right g1 (show 0 ≤ 4 * ‖f‖ * (2 * X * 4) + c * θ by positivity)
-  have l2 := mul_le_mul_of_nonneg_right g2 (show 0 ≤ 4 * ‖f‖ * (6 * X * 10) + c * θ by positivity)
-  linarith
+  have few : sizeOf₂ (fun i => b n ρ' (rung₂ i) - b₂ n ρ' i) ≤ sizeOf₂ (b n ρ' - b' n ρ') := by
+    simp only [← two n]; exact sizeOf₂_two_le (b n ρ' - b' n ρ')
+  refine few.trans ?_
+  rw [z1, zero_add] at s1
+  rw [z2] at s2
+  exact (cost_numbers K0 X0 X1 F0 hθ.le (by linarith) (by linarith) s1 s2).trans (add_le_add_right hθε _)
 
 /-- **Every start has a flight through the pulses on the whole ladders.** -/
 theorem exists_ladderFlight (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ)

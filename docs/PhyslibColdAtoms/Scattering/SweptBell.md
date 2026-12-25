@@ -4,43 +4,25 @@ Module `PhyslibColdAtoms.Scattering.SweptBell`, source [`PhyslibColdAtoms/Scatte
 
 ## Overview
 
-The laser phase of each pulse wanders by at most `θ` while the pulse is on, in another way from trial to trial. Then each count changes by at most the part `8 K θ` of the pairs, for the largest strength times
-the duration `K` of a pulse, and so does each mean count. So `S` stays near `2√2` when `K θ` is small.
+The laser phase of each pulse wanders by `ϑ` while the pulse is on, in another way from trial to trial. With the Rabi frequency `Ω` of the pulse and beams of at most the relative strength `C`, the amplitudes of a
+pair change by at most the part `4 C ∫ Ω|ϑ|`, and `S` by at most `32 C ∫ Ω|ϑ|`. So `S` stays near `2√2` when this is small.
 
-A frequency that is off by at most `N` in pulses that last at most `d` has `θ = N d/2` (`Wander.ofFrequency_within`), and a linear sweep through the right frequency at the rate `r` has `θ = |r| d²/8`
-(`abs_sweep_le`).
+For a pulse of the area `K` and the duration `d`, `C ∫ Ω|ϑ|` is at most `K N d/4` when the frequency is off by at most `N` (`Wander.ofFrequency_within`), and at most `K |r| d²/24` for a linear sweep through the right
+frequency at the rate `r` (`wanderArea_sweep_le`).
 
 ## Key results
 
-* `abs_integral_sub_le_of_close` : a mean stays as close to a number as all values are.
 * `SixTail.swept_two_gaussian_chsh_near_max` : **two Gaussian atoms reach `S > 2√2 - δ` also with laser phases that wander**, for `S` from the mean counts over all wanders.
 
 ## Hypotheses
 
-Those of `LadderBell` without the constant laser frequency during a pulse. The wander is the same for all atoms in a beam. A phase that differs by more than `θ` from trial to trial, but not within a
-pulse, isn't covered here. The bound is of first order in `θ`, so it is far from the best for a sweep. The counts have to be measurable functions of the wander, so that they have a mean.
-
-### `PhyslibColdAtoms.Scattering.abs_integral_sub_le_of_close`
-
-**A mean stays as close to a number as all values are.**
-
-```lean
-theorem PhyslibColdAtoms.Scattering.abs_integral_sub_le_of_close.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
-  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {g : Ω → ℝ}
-  (hg : MeasureTheory.AEStronglyMeasurable g ν) {c η : ℝ} (h : ∀ (ω : Ω), |g ω - c| ≤ η) :
-  |∫ (ω : Ω), g ω ∂ν - c| ≤ η
-```
-
-Hypotheses:
-
-- `[MeasureTheory.IsProbabilityMeasure ν]`
-- `hg : MeasureTheory.AEStronglyMeasurable g ν`
-- `h : ∀ (ω : Ω), |g ω - c| ≤ η`
+Those of `LadderBell` without the constant laser frequency during a pulse. The wander is the same for all atoms in a beam. A phase that differs a lot from trial to trial, but not
+within a pulse, isn't covered here. The bound is of first order in the wander, so it is far from the best for a sweep. The counts have to be measurable functions of the wander, so that they have a mean.
 
 ### `PhyslibColdAtoms.Scattering.SixTail.swept_two_gaussian_chsh_near_max`
 
 **Two Gaussian atoms reach `2√2` also when the laser frequencies change during the pulses.** For any `δ > 0` there is a bound `ε₀` that depends only on `δ`. The pulses cost little and are gentle, as in
-`ladder_two_gaussian_chsh_near_max`. The laser phases wander by at most `θ` during the pulses, and `K θ` is at most `ε₀`, for the largest strength times the duration `K` of a pulse. The wander `W` may differ
+`ladder_two_gaussian_chsh_near_max`. The area `∫ Ω|ϑ|` of each pulse with the wander `ϑ` of its phase is at most `Y`, and `C Y` is at most `ε₀` for beams of the relative strength `C`. The wander `W` may differ
 from trial to trial (`ω`), and `S` comes from the mean counts. Lasers with a fixed sweep are the case of a single `ω`.
 
 ```lean
@@ -82,7 +64,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.swept_two_gaussian_chsh_near_max
                                                           [inst_1 : Fintype ρ₂]
                                                           [inst_2 : DecidableEq ρ₁]
                                                           [inst_3 : DecidableEq ρ₂] {r₁ : ρ₁ → ℤ}
-                                                          {r₂ : ρ₂ → ℤ} {C X K θ : ℝ}, 0 ≤ X → ⋯
+                                                          {r₂ : ρ₂ → ℤ} {C X K Y : ℝ}, 0 ≤ X → ⋯
 ```
 
 Hypotheses:
