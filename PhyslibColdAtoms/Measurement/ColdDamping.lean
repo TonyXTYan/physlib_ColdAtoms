@@ -92,6 +92,7 @@ theorem hasDerivAt_arctan (hΓ : 0 < Γ) (h0 : 0 < ω₀) (hω : 0 < ω) :
   have h4 : ((id : ℝ → ℝ) - (fun y : ℝ => ω₀ ^ 2 * y⁻¹) : ℝ → ℝ) ω = ω - ω₀ ^ 2 * ω⁻¹ := rfl
   rw [h4, h3, response]
   field_simp
+  ring
 
 theorem tendsto_arg_atTop (hΓ : 0 < Γ) :
     Tendsto (fun ω => (ω - ω₀ ^ 2 * ω⁻¹) / (2 * Γ)) atTop atTop := by
