@@ -17,6 +17,26 @@ average over smooth functions `ζ`, because the potential may jump.
 
 Those of `PacketParts`. That there is no other solution with the same start is not proved here.
 
+### `PhyslibColdAtoms.Scattering.LongTail.continuousOn_waveInSpace_vector`
+
+The exact waves at a place depend continuously on the wave vector.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.continuousOn_waveInSpace_vector
+  {L : PhyslibColdAtoms.Scattering.LongTail} {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  {D R k₁ k₂ : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) {x : PhyslibColdAtoms.Scattering.Space3}
+  (hx : L.core < ‖x‖) :
+  ContinuousOn (fun K => L.waveInSpace ‖K‖ (‖K‖⁻¹ • K) x) (PhyslibColdAtoms.Scattering.shell k₁ k₂)
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
+- `hx : L.core < ‖x‖`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.packet_equation`
 
 **The colliding packet solves the equation of motion** `iħ ∂Ψ/∂t = ħc(-Δ + U)Ψ` of the relative
