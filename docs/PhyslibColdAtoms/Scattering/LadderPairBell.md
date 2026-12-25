@@ -65,9 +65,28 @@ Hypotheses:
 
 ## B. `S` on the ladders
 
+### `PhyslibColdAtoms.Scattering.sizeOf₂_extend`
+
+States without atoms add nothing.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sizeOf₂_extend.{u_1, u_2, u_3} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
+  [Fintype ρ₁] [Fintype ρ₂] {S : Type u_3} [NormedAddCommGroup S] [InnerProductSpace ℝ S]
+  [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S]
+  (f : Fin 2 × Fin 2 → ↥(PhyslibColdAtoms.Scattering.Packet S)) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (PhyslibColdAtoms.Scattering.extend f) =
+    PhyslibColdAtoms.Scattering.sizeOf₂ f
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+
 ### `PhyslibColdAtoms.Scattering.eventually_ladder_counts`
 
-**The counts on the ladders and those of the two states** differ by at most the part `x(2 + x)` of all pairs, for `x = 544 K X`, long after the collision.
+**The counts on the ladders and those of the two states** differ by at most the part `x(2 + x)` of all pairs, for `x = 544 K X`, long after the collision. By then
+hardly any of the pairs that started are missing from the counts of the two states.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.eventually_ladder_counts.{u_1, u_2} {ρ₁ : Type u_1} {ρ₂ : Type u_2}
@@ -132,14 +151,21 @@ theorem PhyslibColdAtoms.Scattering.eventually_ladder_counts.{u_1, u_2} {ρ₁ :
               PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (0, 1)) +
             PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 0)) +
           PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 1)) ∧
-      ∀ (i j : Fin 2),
-        |PhyslibColdAtoms.Scattering.countIn D (b n ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))) -
-              PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (i, j))| ≤
-          (544 * (K * X) * (2 + 544 * (K * X)) + ε) *
+      PhyslibColdAtoms.Scattering.sizeOf₂ (a n 0) ^ 2 ≤
+          (1 + ε) *
             (PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (0, 0)) +
                   PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (0, 1)) +
                 PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 0)) +
-              PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 1)))
+              PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 1))) ∧
+        ∀ (i j : Fin 2),
+          |PhyslibColdAtoms.Scattering.countIn D
+                  (b n ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))) -
+                PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (i, j))| ≤
+            (544 * (K * X) * (2 + 544 * (K * X)) + ε) *
+              (PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (0, 0)) +
+                    PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (0, 1)) +
+                  PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 0)) +
+                PhyslibColdAtoms.Scattering.countIn D (b₂ n ρ' (1, 1)))
 ```
 
 Hypotheses:

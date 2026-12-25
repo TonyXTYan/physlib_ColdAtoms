@@ -16,7 +16,7 @@ atom and the recoil frequency `ω_r = c‖p' - p‖²`. So the two rungs `0` and
 
 ## Hypotheses
 
-Kinetic energies `c‖κ + p‖²`, and a constant laser frequency during a pulse.
+Kinetic energies `c‖κ + p‖²`, and a constant laser frequency during a pulse, which `SweptFlight` drops.
 
 ## A. The energies on the ladder
 

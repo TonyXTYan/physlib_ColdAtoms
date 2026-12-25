@@ -16,7 +16,8 @@ difference of the pushes, however many states there are. `LadderPair` uses this 
 
 * `Lasers.Hermitian` : the way from `i` to `j` is the way back run backwards.
 * `re_inner_push` : such lasers make no atoms and lose none.
-* `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `sizeOf₂_le_of_sizeOf₂`, `sizeOf₂_le` : **a small extra push moves few atoms**, for any number of states.
+* `Lasers.Moves.sizeOf₂_le` : the number of atoms in all states together doesn't grow.
 
 ## Hypotheses
 
@@ -74,10 +75,10 @@ lemma re_inner_push (L : Lasers ι S) {A B : ℝ} (hL : L.Regular A B) (hH : L.H
 
 /-! ## B. A second push -/
 
-/-- **How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size. Then `d` grows by at most the change of `H`. -/
-theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
+/-- **How far a second push takes the atoms.** `d` solves the equation of motion with a further term `e`, which is at most `H'` in size, in the mean square. Then `d` grows by at most the change of `H`. -/
+theorem sizeOf₂_le_of_sizeOf₂ {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
     (dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Ici s) s) {H H' : ℝ → ℝ} (cH : ContinuousOn H (Icc s₀ s₁))
-    (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (H' s) (Ici s) s) (he : ∀ s ∈ Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s) :
+    (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (H' s) (Ici s) s) (he : ∀ s ∈ Ico s₀ s₁, sizeOf₂ (e s) ≤ H' s) :
     sizeOf₂ (d s₁) ≤ sizeOf₂ (d s₀) + (H s₁ - H s₀) := by
   obtain ⟨N, hN⟩ : ∃ N : ℝ → ℝ, N = fun s => ∑ i, ‖d s i‖ ^ 2 := ⟨_, rfl⟩
   have N0 : ∀ s, 0 ≤ N s := fun s => by rw [hN]; positivity
@@ -114,12 +115,12 @@ theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.
     · have q := Real.sqrt_pos.2 (p s)
       rw [mul_div_mul_left _ _ two_ne_zero, div_le_iff₀ q, Complex.re_sum]
       refine le_trans ?_ (mul_le_mul_of_nonneg_right (he s hs) q.le)
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun i _ => ((Complex.re_le_norm _).trans (norm_inner_le_norm _ _)).trans ?_
-      rw [mul_comm]
-      refine mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le ?_) (norm_nonneg _)
-      have : ‖d s i‖ ^ 2 ≤ N s := by rw [hN]; exact Finset.single_le_sum (f := fun i => ‖d s i‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
-      linarith [sq_nonneg θ]
+      have c1 : ∑ i, (⟪d s i, e s i⟫_ℂ).re ≤ ∑ i, ‖d s i‖ * ‖e s i‖ := Finset.sum_le_sum fun i _ => (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
+      have c2 := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i => ‖d s i‖) fun i => ‖e s i‖
+      have c3 : Real.sqrt (∑ i, ‖d s i‖ ^ 2) ≤ Real.sqrt (N s + θ ^ 2) := Real.sqrt_le_sqrt (by rw [hN]; linarith [sq_nonneg θ])
+      calc _ ≤ Real.sqrt (∑ i, ‖d s i‖ ^ 2) * Real.sqrt (∑ i, ‖e s i‖ ^ 2) := c1.trans c2
+        _ ≤ Real.sqrt (N s + θ ^ 2) * Real.sqrt (∑ i, ‖e s i‖ ^ 2) := mul_le_mul_of_nonneg_right c3 (Real.sqrt_nonneg _)
+        _ = _ := mul_comm _ _
   have lim : ∀ s, Tendsto (fun θ : ℝ => Real.sqrt (N s + θ ^ 2)) (𝓝[>] 0) (𝓝 (Real.sqrt (N s))) := fun s => by
     have : Continuous fun θ : ℝ => Real.sqrt (N s + θ ^ 2) := by fun_prop
     have := this.tendsto 0
@@ -128,6 +129,24 @@ theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.
   have := le_of_tendsto_of_tendsto (lim s₁) ((lim s₀).add_const (H s₁ - H s₀)) (eventually_nhdsWithin_of_forall key)
   rw [hN] at this
   exact this
+
+/-- The sum of the sizes is at least the size in the mean square. -/
+lemma sizeOf₂_le_sum (a : ι → Packet S) : sizeOf₂ a ≤ ∑ i, ‖a i‖ :=
+  Real.sqrt_le_iff.2 ⟨Finset.sum_nonneg fun _ _ => norm_nonneg _, Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ => norm_nonneg _⟩
+
+/-- The same for a second push that is at most `H'` in all states together. -/
+theorem sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} (hs : s₀ ≤ s₁) {d e : ℝ → ι → Packet S} (cd : ContinuousOn d (Icc s₀ s₁))
+    (dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d (L.push T s (d s) + e s) (Ici s) s) {H H' : ℝ → ℝ} (cH : ContinuousOn H (Icc s₀ s₁))
+    (dH : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt H (H' s) (Ici s) s) (he : ∀ s ∈ Ico s₀ s₁, ∑ i, ‖e s i‖ ≤ H' s) :
+    sizeOf₂ (d s₁) ≤ sizeOf₂ (d s₀) + (H s₁ - H s₀) :=
+  sizeOf₂_le_of_sizeOf₂ hL hH hs cd dd cH dH fun s hs => (sizeOf₂_le_sum _).trans (he s hs)
+
+/-- **The number of atoms in all states together doesn't grow.** -/
+theorem Lasers.Moves.sizeOf₂_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hH : L.Hermitian) {T s₀ s₁ : ℝ} {a : ℝ → ι → Packet S} (ha : L.Moves T s₀ s₁ a) {s : ℝ}
+    (hs : s ∈ Icc s₀ s₁) : sizeOf₂ (a s) ≤ sizeOf₂ (a s₀) := by
+  have k := sizeOf₂_le_of_sizeOf₂ (e := fun _ => 0) (H := fun _ => 0) (H' := fun _ => 0) (T := T) hL hH hs.1 (ha.cont.mono (Icc_subset_Icc_right hs.2))
+    (fun r hr => by rw [add_zero]; exact ha.deriv r ⟨hr.1, hr.2.trans_le hs.2⟩) continuousOn_const (fun r _ => hasDerivWithinAt_const r _ _) fun r _ => by simp [sizeOf₂]
+  simpa using k
 
 lemma norm_le_sizeOf₂ (a : ι → Packet S) (i : ι) : ‖a i‖ ≤ sizeOf₂ a :=
   Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun i => ‖a i‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
