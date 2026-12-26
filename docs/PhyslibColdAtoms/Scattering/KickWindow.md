@@ -1,0 +1,158 @@
+# Two narrow momentum windows joined by a fixed kick
+
+Module `PhyslibColdAtoms.Scattering.KickWindow`, source [`PhyslibColdAtoms/Scattering/KickWindow.lean`](../../../PhyslibColdAtoms/Scattering/KickWindow.lean).
+
+## Overview
+
+The kick translates the first transverse ball onto the second. The kinetic
+energies need not match across a translation. Their difference is linear in
+the displacement from the plane of resonance. Restricting the first ball
+to a thin box in sheared coordinates keeps the difference small, with two
+directions still 1/50 wide.
+
+## Key results
+
+* `kickWindow_disjoint` separates the first window from its translate.
+* `kickWindow_energy` bounds the squared momentum difference by `10⁻¹¹`.
+* `kickWindow_weight` gives at least `10⁻¹⁴` of unnormalised squared
+  amplitude in the first window for the incident shell profile.
+
+## Hypotheses
+
+The transverse centres are a quarter of a momentum unit along the first
+and second axes. The weight uses Lebesgue measure in momentum space.
+
+### `PhyslibColdAtoms.Scattering.kickQ`
+
+The displacement between the two transverse centres.
+
+```lean
+def PhyslibColdAtoms.Scattering.kickQ : PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def kickQ : Space3 :=
+  (1 / 4 : ℝ) • (haloAxis 1 : Space3) - (1 / 4 : ℝ) • (haloAxis 0 : Space3)
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow`
+
+The first window is thin in the direction of the kick.
+
+```lean
+def PhyslibColdAtoms.Scattering.kickWindow : Set PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+def kickWindow : Set Space3 :=
+  {k | |k 0 - k 1 - 1 / 4| ≤ 1 / 50000000000 ∧ |k 1| ≤ 1 / 100 ∧ |k 2| ≤ 1 / 100}
+```
+
+### `PhyslibColdAtoms.Scattering.kickQ_norm_sq`
+
+The squared size of one step of the ladder.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickQ_norm_sq : ‖PhyslibColdAtoms.Scattering.kickQ‖ ^ 2 = 1 / 8
+```
+
+### `PhyslibColdAtoms.Scattering.kickQ_energy_diff`
+
+The signed difference in squared momenta is linear in the distance
+from the resonance plane.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickQ_energy_diff (k : PhyslibColdAtoms.Scattering.Space3) :
+  ‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2 = (k.ofLp 0 - k.ofLp 1 - 1 / 4) / 2
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_energy`
+
+The shear limits the free kinetic phase drift per unit flight time.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_energy {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow) :
+  |‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2| ≤ 1 / 100000000000
+```
+
+Hypotheses:
+
+- `hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow`
+
+### `PhyslibColdAtoms.Scattering.kickWindow_subset`
+
+The entire first window fits in the ball about the first centre.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_subset :
+  PhyslibColdAtoms.Scattering.kickWindow ⊆ PhyslibColdAtoms.Scattering.transverseRegion
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_shift_subset`
+
+The translated window fits in the ball about the second centre.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_shift_subset :
+  (fun k => k + PhyslibColdAtoms.Scattering.kickQ) '' PhyslibColdAtoms.Scattering.kickWindow ⊆
+    ⇑PhyslibColdAtoms.Scattering.swapTransverse '' PhyslibColdAtoms.Scattering.transverseRegion
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_disjoint`
+
+A momentum cannot be in both input windows.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_disjoint :
+  Disjoint PhyslibColdAtoms.Scattering.kickWindow
+    ((fun k => k + PhyslibColdAtoms.Scattering.kickQ) '' PhyslibColdAtoms.Scattering.kickWindow)
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_norm`
+
+Both radial momenta lie within a thirty-second of the shell centre.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_norm {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow) :
+  |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + PhyslibColdAtoms.Scattering.kickQ‖ - 1 / 4| ≤ 1 / 32
+```
+
+Hypotheses:
+
+- `hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow`
+
+### `PhyslibColdAtoms.Scattering.measurableSet_kickWindow`
+
+The sheared window is measurable for the momentum integrals.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.measurableSet_kickWindow :
+  MeasurableSet PhyslibColdAtoms.Scattering.kickWindow
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_volume`
+
+The shear preserves volume, so the three widths multiply.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_volume :
+  MeasureTheory.volume.real PhyslibColdAtoms.Scattering.kickWindow = 1 / 62500000000000
+```
+
+### `PhyslibColdAtoms.Scattering.kickWindow_weight`
+
+The squared amplitude on the first window is large enough to survive
+a small absolute perturbation of the packet.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickWindow_weight :
+  1 / 100000000000000 ≤
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in PhyslibColdAtoms.Scattering.kickWindow,
+      ‖PhyslibColdAtoms.Scattering.shellBeam k‖ ^ 2
+```

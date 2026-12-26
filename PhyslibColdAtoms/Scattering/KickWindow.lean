@@ -1,0 +1,170 @@
+/-
+Copyright (c) 2026 Tony Yan. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import PhyslibColdAtoms.Scattering.TransverseRegion
+
+/-!
+# Two narrow momentum windows joined by a fixed kick
+
+## Overview
+
+The kick translates the first transverse ball onto the second. The kinetic
+energies need not match across a translation. Their difference is linear in
+the displacement from the plane of resonance. Restricting the first ball
+to a thin box in sheared coordinates keeps the difference small, with two
+directions still 1/50 wide.
+
+## Key results
+
+* `kickWindow_disjoint` separates the first window from its translate.
+* `kickWindow_energy` bounds the squared momentum difference by `10⁻¹¹`.
+* `kickWindow_weight` gives at least `10⁻¹⁴` of unnormalised squared
+  amplitude in the first window for the incident shell profile.
+
+## Hypotheses
+
+The transverse centres are a quarter of a momentum unit along the first
+and second axes. The weight uses Lebesgue measure in momentum space.
+-/
+
+namespace PhyslibColdAtoms.Scattering
+
+open MeasureTheory Set
+
+/-- The displacement between the two transverse centres. -/
+noncomputable def kickQ : Space3 :=
+  (1 / 4 : ℝ) • (haloAxis 1 : Space3) - (1 / 4 : ℝ) • (haloAxis 0 : Space3)
+
+/-- The first window is thin in the direction of the kick. -/
+def kickWindow : Set Space3 :=
+  {k | |k 0 - k 1 - 1 / 4| ≤ 1 / 50000000000 ∧ |k 1| ≤ 1 / 100 ∧ |k 2| ≤ 1 / 100}
+
+private lemma norm_sq_three (k : Space3) :
+    ‖k‖ ^ 2 = k 0 ^ 2 + k 1 ^ 2 + k 2 ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  simp only [Real.norm_eq_abs, sq_abs]
+
+/-- The squared size of one step of the ladder. -/
+theorem kickQ_norm_sq : ‖kickQ‖ ^ 2 = (1/8 : ℝ) := by
+  norm_num [norm_sq_three, kickQ, haloAxis, PiLp.single_apply]
+
+/-- The signed difference in squared momenta is linear in the distance
+from the resonance plane. -/
+theorem kickQ_energy_diff (k : Space3) :
+    ‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2 = (k 0 - k 1 - 1 / 4) / 2 := by
+  norm_num [norm_sq_three, kickQ, haloAxis, PiLp.single_apply]
+  ring
+
+/-- The shear limits the free kinetic phase drift per unit flight time. -/
+theorem kickWindow_energy {k : Space3} (hk : k ∈ kickWindow) :
+    |‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2| ≤ 1 / 100000000000 := by
+  rw [kickQ_energy_diff, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  linarith only [hk.1]
+
+/-- The entire first window fits in the ball about the first centre. -/
+theorem kickWindow_subset : kickWindow ⊆ transverseRegion := by
+  intro k hk
+  obtain ⟨hu, hy, hz⟩ := hk
+  have hx : |k 0 - 1 / 4| ≤ 1 / 80 := by
+    rw [abs_le] at hu hy ⊢
+    constructor <;> linarith
+  have h₁ := pow_le_pow_left₀ (abs_nonneg _) hx 2
+  have h₂ := pow_le_pow_left₀ (abs_nonneg _) hy 2
+  have h₃ := pow_le_pow_left₀ (abs_nonneg _) hz 2
+  rw [sq_abs] at h₁ h₂ h₃
+  rw [transverseRegion, Metric.mem_ball, dist_eq_norm]
+  apply lt_of_pow_lt_pow_left₀ 2 (by norm_num)
+  norm_num [norm_sq_three, haloAxis, PiLp.single_apply]
+  linarith only [h₁, h₂, h₃]
+
+/-- The translated window fits in the ball about the second centre. -/
+theorem kickWindow_shift_subset :
+    ((fun k => k + kickQ) '' kickWindow) ⊆ swapTransverse '' transverseRegion := by
+  rw [transverseRegion_image]
+  rintro _ ⟨k, hk, rfl⟩
+  have ht := kickWindow_subset hk
+  rw [transverseRegion, Metric.mem_ball, dist_eq_norm] at ht
+  rw [Metric.mem_ball, dist_eq_norm, kickQ, add_sub_assoc, sub_right_comm, sub_self,
+    zero_sub, ← sub_eq_add_neg]
+  exact ht
+
+/-- A momentum cannot be in both input windows. -/
+theorem kickWindow_disjoint : Disjoint kickWindow ((fun k => k + kickQ) '' kickWindow) :=
+  transverseRegion_disjoint.mono kickWindow_subset kickWindow_shift_subset
+
+/-- Both radial momenta lie within a thirty-second of the shell centre. -/
+theorem kickWindow_norm {k : Space3} (hk : k ∈ kickWindow) :
+    |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + kickQ‖ - 1 / 4| ≤ 1 / 32 := by
+  have bound {x : Space3} {i : Fin 3}
+      (h : x ∈ Metric.ball ((1 / 4 : ℝ) • (haloAxis i : Space3)) (1 / 32)) :
+      |‖x‖ - 1 / 4| ≤ 1 / 32 := by
+    rw [Metric.mem_ball, dist_eq_norm] at h
+    have hh := (abs_norm_sub_norm_le _ _).trans h.le
+    simpa [norm_smul] using hh
+  have hb := kickWindow_shift_subset (mem_image_of_mem (fun k => k + kickQ) hk)
+  rw [transverseRegion_image] at hb
+  exact ⟨bound (kickWindow_subset hk), bound hb⟩
+
+private noncomputable def kickFrame (k : Space3) : (Fin 2 → ℝ) × ℝ :=
+  (fun i => k i.succ, k 0 + (-(k 1) - 1 / 4))
+
+private lemma kickFrame_volume : MeasurePreserving kickFrame := by
+  have h₀ := (volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) 0).comp
+    (PiLp.volume_preserving_ofLp (Fin 3))
+  have h₁ : MeasurePreserving (fun z : (Fin 2 → ℝ) × ℝ => (z.1, z.2 + (-(z.1 0) - 1 / 4)))
+      (volume.prod volume) (volume.prod volume) :=
+    (MeasurePreserving.id volume).skew_product
+      (g := fun (v : Fin 2 → ℝ) (x : ℝ) => x + (-(v 0) - 1 / 4))
+      (by fun_prop) (ae_of_all _ fun v => (measurePreserving_add_right volume (-(v 0) - 1 / 4)).map_eq)
+  exact h₁.comp (Measure.measurePreserving_swap.comp h₀)
+
+private noncomputable def kickBox : Set ((Fin 2 → ℝ) × ℝ) :=
+  (univ.pi fun _ => Icc (-(1 / 100 : ℝ)) (1 / 100)) ×ˢ Icc (-(1 / 50000000000 : ℝ)) (1 / 50000000000)
+
+private lemma measurableSet_kickBox : MeasurableSet kickBox :=
+  (MeasurableSet.pi (to_countable _) fun _ _ => measurableSet_Icc).prod measurableSet_Icc
+
+private lemma kickWindow_eq : kickWindow = kickFrame ⁻¹' kickBox := by
+  ext k
+  change (|k 0 - k 1 - 1 / 4| ≤ 1 / 50000000000 ∧ |k 1| ≤ 1 / 100 ∧ |k 2| ≤ 1 / 100) ↔
+    (∀ i : Fin 2, i ∈ univ → k i.succ ∈ Icc (-(1 / 100 : ℝ)) (1 / 100)) ∧
+    k 0 + (-(k 1) - 1 / 4) ∈ Icc (-(1 / 50000000000 : ℝ)) (1 / 50000000000)
+  rw [and_comm]
+  simp only [mem_univ, forall_const, Fin.forall_fin_two, mem_Icc, abs_le, sub_eq_add_neg, add_assoc]
+  rfl
+
+/-- The sheared window is measurable for the momentum integrals. -/
+lemma measurableSet_kickWindow : MeasurableSet kickWindow := by
+  rw [kickWindow_eq]
+  exact measurableSet_kickBox.preimage kickFrame_volume.measurable
+
+/-- The shear preserves volume, so the three widths multiply. -/
+theorem kickWindow_volume : volume.real kickWindow = 1 / 62500000000000 := by
+  rw [Measure.real, kickWindow_eq, kickFrame_volume.measure_preimage
+    measurableSet_kickBox.nullMeasurableSet, kickBox, Measure.volume_eq_prod,
+    Measure.prod_prod, volume_pi_pi]
+  simp only [Real.volume_Icc, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    ENNReal.toReal_mul, ENNReal.toReal_pow]
+  norm_num
+
+/-- The squared amplitude on the first window is large enough to survive
+a small absolute perturbation of the packet. -/
+theorem kickWindow_weight :
+    (1 / 100000000000000 : ℝ) ≤ ∫ k in kickWindow, ‖shellBeam k‖ ^ 2 := by
+  have hbound (k : Space3) (hk : k ∈ kickWindow) :
+      ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖shellBeam k‖ ^ 2 := by
+    have hd := abs_le.mp (kickWindow_norm hk).1
+    have hp : (15 / 16 : ℝ) ≤ max 0 (1 - (8 * ‖k‖ - 2) ^ 2) := by
+      apply le_max_of_le_right
+      nlinarith [hd.1, hd.2]
+    change _ ≤ ‖((max 0 (1 - (8 * ‖k‖ - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ^ 2
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    gcongr
+  have hf := (measure_mono kickWindow_subset).trans_lt volume_transverseRegion_lt_top
+  refine le_trans ?_ (setIntegral_mono_on (integrableOn_const hf.ne)
+    shellBeam_isPacket.integrable_norm_sq.integrableOn measurableSet_kickWindow hbound)
+  rw [setIntegral_const, smul_eq_mul, kickWindow_volume]
+  norm_num
+
+end PhyslibColdAtoms.Scattering
