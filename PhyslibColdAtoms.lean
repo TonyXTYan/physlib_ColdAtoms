@@ -38,6 +38,7 @@ import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.PositiveType
 import PhyslibColdAtoms.Condensate.SmoothedProfile
+import PhyslibColdAtoms.Condensate.StaticStructureFactor
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
