@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5272 theorems and 1277 definitions (with structures and instances) in
-335 files.
+5293 theorems and 1278 definitions (with structures and instances) in
+337 files.
 
 **How to find something**
 
@@ -89,7 +89,9 @@ they are out of date.
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
+- [Following a zero through a finite chain of intervals](PhyslibColdAtoms/Condensate/ZeroChain.md): `PhyslibColdAtoms.Condensate.ZeroChain`, 4 theorems, 0 definitions
 - [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions
+- [Counting zeros in a covered region](PhyslibColdAtoms/Condensate/ZeroCoverage.md): `PhyslibColdAtoms.Condensate.ZeroCoverage`, 17 theorems, 1 definition
 - [Density curvature at a moving zero](PhyslibColdAtoms/Condensate/ZeroDensity.md): `PhyslibColdAtoms.Condensate.ZeroDensity`, 15 theorems, 5 definitions
 - [A unique zero inside a prescribed square](PhyslibColdAtoms/Condensate/ZeroEnclosure.md): `PhyslibColdAtoms.Condensate.ZeroEnclosure`, 13 theorems, 2 definitions
 - [Exchanging two simple zeros between identical observations](PhyslibColdAtoms/Condensate/ZeroExchange.md): `PhyslibColdAtoms.Condensate.ZeroExchange`, 12 theorems, 3 definitions

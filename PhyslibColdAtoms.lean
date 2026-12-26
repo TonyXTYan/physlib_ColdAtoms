@@ -46,7 +46,9 @@ import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Condensate.VortexCore
 import PhyslibColdAtoms.Condensate.VortexDipole
 import PhyslibColdAtoms.Condensate.WallProfile
+import PhyslibColdAtoms.Condensate.ZeroChain
 import PhyslibColdAtoms.Condensate.ZeroContinuation
+import PhyslibColdAtoms.Condensate.ZeroCoverage
 import PhyslibColdAtoms.Condensate.ZeroDensity
 import PhyslibColdAtoms.Condensate.ZeroEnclosure
 import PhyslibColdAtoms.Condensate.ZeroExchange
