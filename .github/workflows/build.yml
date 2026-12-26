@@ -33,3 +33,9 @@ jobs:
             echo "::error::docs/ is out of date. Run 'lake env lean --run scripts/AgentDocs.lean' and commit docs/."
             exit 1
           }
+      # The website makes these pages again on main. This fails if a companion or a README topic doesn't fit.
+      - name: Check that the topic pages can be made
+        run: |
+          pip install -q markdown-it-py==3.0.0
+          npm install --silent --no-audit --no-fund --prefix build katex@0.16.11
+          KATEX=build/node_modules/katex python3 scripts/topic_pages.py build/topics

@@ -12,10 +12,13 @@ on:
       - lake-manifest.json
       - lean-toolchain
       - scripts/docs_site.py
+      - scripts/topic_pages.*
+      - companions/**
       - .github/workflows/docs-site.yml
   pull_request:
     paths:
       - scripts/docs_site.py
+      - scripts/topic_pages.*
       - .github/workflows/docs-site.yml
   workflow_dispatch:
 
@@ -67,6 +70,9 @@ jobs:
           python3 scripts/docs_site.py links build
           xargs lake env "$docgen" fromDb -b build build/api-docs.db < build/modules
           python3 scripts/docs_site.py finish build
+          # The pages by topic, from docs/, the README and companions/. KaTeX typesets the formulas of companions.
+          npm install --silent --no-audit --no-fund --prefix build katex@0.16.11
+          KATEX=build/node_modules/katex python3 scripts/topic_pages.py --site build/doc
           du -sh build/doc
       - uses: actions/upload-pages-artifact@v3
         with:
