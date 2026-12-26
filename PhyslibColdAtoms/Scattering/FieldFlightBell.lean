@@ -143,7 +143,7 @@ theorem exists_way_flight_time (ρ₁ ρ₂ : Type) [Fintype ρ₁] [Fintype ρ�
   have τ' : K'.τ ≤ t := by rwa [eτ]
   have V0 : 0 ≤ K'.V := (w.spread 0 0).nonneg
   have nc := FlightNumbers.nearCost_le b₁' o' N0.le V0 (Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) (Lam := c') (d := d₀ / √t) hs0 st
-  refine (abs_chsh_sub_le_of_ends b₁' b₂' o' H0 d00 s1 st τ' mS w st1 hd long hP (E := fun φ₁ φ₂ => b φ₁ φ₂ K'.ρ₁) (fun φ₁ φ₂ x x' h first => ?_) a₀ a₁ b₀ b₁'').trans ?_
+  refine (abs_chsh_sub_le_of_ends (Z := Z) b₁' b₂' o' H0 d00 s1 st τ' mS w st1 hd long hP (E := fun φ₁ φ₂ => b φ₁ φ₂ K'.ρ₁) (fun φ₁ φ₂ x x' h first => ?_) a₀ a₁ b₀ b₁'').trans ?_
   · obtain ⟨γ, g1, k⟩ := way_flight_le b₁' b₂' o' (cover h₁) (cover h₂) z0 w0 y0 i₁ i₂ u₁ u₂ ht0 τ' r₁ r₂ w off (d := d₀ / √t) h (by rw [first]; exact st1) (fly φ₁ φ₂) (by rw [begins, first])
     refine ⟨γ, g1, k.trans (add_le_add (mul_le_mul_of_nonneg_right hZ (sizeOf₂_nonneg f)) ?_)⟩
     have k2 := div_le_div_of_nonneg_right (le_abs_self (K'.nearPath (Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) c')) hs0.le
