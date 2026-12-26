@@ -312,6 +312,7 @@ import PhyslibColdAtoms.Simulation.ParticleMoves
 import PhyslibColdAtoms.Simulation.PopulationBalance
 import PhyslibColdAtoms.Simulation.PopulationBounds
 import PhyslibColdAtoms.Simulation.PopulationRecovery
+import PhyslibColdAtoms.Simulation.PopulationSchedule
 import PhyslibColdAtoms.Simulation.ProjectedField
 import PhyslibColdAtoms.Simulation.Sampling
 import PhyslibColdAtoms.Simulation.SplitStep

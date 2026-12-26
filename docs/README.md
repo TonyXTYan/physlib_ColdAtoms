@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5318 theorems and 1288 definitions (with structures and instances) in
-339 files.
+5326 theorems and 1293 definitions (with structures and instances) in
+340 files.
 
 **How to find something**
 
@@ -370,6 +370,7 @@ they are out of date.
 - [Changes of a score in two observations of a population](PhyslibColdAtoms/Simulation/PopulationBalance.md): `PhyslibColdAtoms.Simulation.PopulationBalance`, 9 theorems, 5 definitions
 - [Motion and changes of membership with uncertain positions](PhyslibColdAtoms/Simulation/PopulationBounds.md): `PhyslibColdAtoms.Simulation.PopulationBounds`, 18 theorems, 4 definitions
 - [How often to observe moving particles](PhyslibColdAtoms/Simulation/PopulationRecovery.md): `PhyslibColdAtoms.Simulation.PopulationRecovery`, 7 theorems, 6 definitions
+- [When does adding observations preserve a track?](PhyslibColdAtoms/Simulation/PopulationSchedule.md): `PhyslibColdAtoms.Simulation.PopulationSchedule`, 8 theorems, 5 definitions
 - [A classical field on finitely many modes](PhyslibColdAtoms/Simulation/ProjectedField.md): `PhyslibColdAtoms.Simulation.ProjectedField`, 8 theorems, 6 definitions
 - [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
 - [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions
