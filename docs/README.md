@@ -1,7 +1,7 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4952 theorems and 1189 definitions (with structures and instances) in
+4955 theorems and 1190 definitions (with structures and instances) in
 307 files.
 
 **How to find something**
@@ -215,7 +215,7 @@ they are out of date.
 - [The partial waves do not mix over the directions](PhyslibColdAtoms/Scattering/LegendreProjections.md): `PhyslibColdAtoms.Scattering.LegendreProjections`, 23 theorems, 3 definitions
 - [The lasers between any levels of an atom](PhyslibColdAtoms/Scattering/LevelLasers.md): `PhyslibColdAtoms.Scattering.LevelLasers`, 20 theorems, 5 definitions
 - [A flying atom with an excited state, in beams of light](PhyslibColdAtoms/Scattering/LightAtom.md): `PhyslibColdAtoms.Scattering.LightAtom`, 20 theorems, 6 definitions
-- [Two light beams and an excited state](PhyslibColdAtoms/Scattering/LightBeams.md): `PhyslibColdAtoms.Scattering.LightBeams`, 20 theorems, 10 definitions
+- [Two light beams and an excited state](PhyslibColdAtoms/Scattering/LightBeams.md): `PhyslibColdAtoms.Scattering.LightBeams`, 23 theorems, 11 definitions
 - [Beams of light that are good enough exist](PhyslibColdAtoms/Scattering/LightBeamsExist.md): `PhyslibColdAtoms.Scattering.LightBeamsExist`, 5 theorems, 1 definition
 - [`S > 2√2 - δ` for atoms with an excited state that emits photons, and a force between them](PhyslibColdAtoms/Scattering/LightBell.md): `PhyslibColdAtoms.Scattering.LightBell`, 1 theorem, 0 definitions
 - [The part of the light that turns against the atom](PhyslibColdAtoms/Scattering/LightCounter.md): `PhyslibColdAtoms.Scattering.LightCounter`, 7 theorems, 6 definitions

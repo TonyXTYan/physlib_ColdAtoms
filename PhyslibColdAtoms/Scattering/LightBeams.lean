@@ -15,13 +15,13 @@ with its excited state in each momentum state, in beams of any profile and pulse
 
 ## Key results
 
-* `LightFields` : the two beams of a pulse. They make a pulse with the Rabi frequency `Ω₁Ω₂/2D`.
+* `LightFields` : the two beams of a pulse. They make a pulse with the Rabi frequency `Ω₁Ω₂/2|D|`.
 * `lightLasers` : the lasers of the whole atom.
 * `sum_two_steps` : **two steps over the excited state are one step on the ladder**, or no step with a light shift.
 
 ## Hypotheses
 
-The light turns with one frequency (rotating wave). What the excited states do apart from it is any motion `Q` among them and further states, such as the emission of a photon into a quantum field.
+The light turns with one frequency (rotating wave), above or below the resonance. What the excited states do apart from it is any motion `Q` among them and further states, such as the emission of a photon into a quantum field.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -32,7 +32,7 @@ open scoped Topology ComplexConjugate
 
 /-! ## A. The beams -/
 
-/-- **The two light beams of a pulse**, with the Rabi frequencies `w₁ f(s)` and `w₂ f(s)`, both `D` above the resonance, so that the light shifts are positive. -/
+/-- **The two light beams of a pulse**, with the Rabi frequencies `w₁ f(s)` and `w₂ f(s)`, both `D` above the resonance, or below it for `D < 0`. The light shifts have the sign of `D`. -/
 structure LightFields where
   shape : ℝ → ℝ
   slope : ℝ → ℝ
@@ -42,7 +42,7 @@ structure LightFields where
   D : ℝ
   w₁_nonneg : 0 ≤ w₁
   w₂_nonneg : 0 ≤ w₂
-  D_pos : 0 < D
+  D_ne : D ≠ 0
 
 namespace LightFields
 
@@ -50,10 +50,22 @@ variable (F : LightFields)
 
 lemma continuous_shape : Continuous F.shape := continuous_iff_continuousAt.2 fun s => (F.deriv s).continuousAt
 
-/-- The coupling of the atom on the rung `n` to the excited state on the rung `m`: the first beam couples equal rungs, and the second one the rung above. -/
-noncomputable def amp (φ₁ φ₂ : ℝ) (m n : ℤ) : ℂ := if n = m then F.w₁ * ph φ₁ else if n = m + 1 then F.w₂ * ph φ₂ else 0
+/-- The sign of the detuning. -/
+noncomputable def sgn : ℝ := F.D / |F.D|
 
-lemma amp_self (φ₁ φ₂ : ℝ) (m : ℤ) : F.amp φ₁ φ₂ m m = F.w₁ * ph φ₁ := by simp [amp]
+lemma abs_sgn : |F.sgn| = 1 := by rw [sgn, abs_div, abs_abs, div_self (abs_ne_zero.2 F.D_ne)]
+
+lemma sgn_sq : F.sgn * F.sgn = 1 := by rw [← abs_mul_abs_self, abs_sgn, one_mul]
+
+lemma sgn_div : F.sgn * F.D⁻¹ = |F.D|⁻¹ := by
+  have := F.D_ne; have := abs_ne_zero.2 F.D_ne
+  rw [sgn]; field_simp
+
+/-- The coupling of the atom on the rung `n` to the excited state on the rung `m`: the first beam couples equal rungs, and the second one the rung above. **Light below the resonance gives a pulse the opposite sign.** So there the phase of the first beam is counted from `π` on, and `φ₁ - φ₂` is the phase of
+the pulse in both cases. -/
+noncomputable def amp (φ₁ φ₂ : ℝ) (m n : ℤ) : ℂ := if n = m then F.w₁ * (F.sgn * ph φ₁) else if n = m + 1 then F.w₂ * ph φ₂ else 0
+
+lemma amp_self (φ₁ φ₂ : ℝ) (m : ℤ) : F.amp φ₁ φ₂ m m = F.w₁ * (F.sgn * ph φ₁) := by simp [amp]
 
 lemma amp_above (φ₁ φ₂ : ℝ) (m : ℤ) : F.amp φ₁ φ₂ m (m + 1) = F.w₂ * ph φ₂ := by simp [amp]
 
@@ -63,7 +75,7 @@ lemma norm_amp_le (φ₁ φ₂ : ℝ) (m n : ℤ) : ‖F.amp φ₁ φ₂ m n‖ 
   have h1 := F.w₁_nonneg
   have h2 := F.w₂_nonneg
   unfold amp
-  split_ifs with a b b <;> simp [norm_ph, abs_of_nonneg, h1, h2]
+  split_ifs with a b b <;> simp [norm_ph, abs_of_nonneg, h1, h2, F.abs_sgn]
 
 /-- The same for states that may have no rung. The beams don't reach those. -/
 noncomputable def ampAt (φ₁ φ₂ : ℝ) (m : Option ℤ) (n : ℤ) : ℂ :=
@@ -73,7 +85,7 @@ noncomputable def ampAt (φ₁ φ₂ : ℝ) (m : Option ℤ) (n : ℤ) : ℂ :=
 
 /-- The two paths over the excited rungs `b - 1` and `b`. -/
 lemma two_steps (φ₁ φ₂ : ℝ) (n b : ℤ) : conj (F.amp φ₁ φ₂ (b - 1) n) * F.amp φ₁ φ₂ (b - 1) b + conj (F.amp φ₁ φ₂ b n) * F.amp φ₁ φ₂ b b =
-    F.w₁ * F.w₂ * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
+    F.w₁ * F.w₂ * F.sgn * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
   have a0 : F.amp φ₁ φ₂ (b - 1) b = F.w₂ * ph φ₂ := by have := F.amp_above φ₁ φ₂ (b - 1); rwa [sub_add_cancel] at this
   rw [a0, amp_self]
   have p1 : ∀ x : ℝ, ph (-x) * ph x = 1 := fun x => by rw [← ph_add, neg_add_cancel, ph_zero]
@@ -83,24 +95,25 @@ lemma two_steps (φ₁ φ₂ : ℝ) (n b : ℤ) : conj (F.amp φ₁ φ₂ (b - 1
   · subst c0
     rw [a0, amp_self, hop_eq_zero (by omega) (by omega)]
     simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true]
-    linear_combination (F.w₂ : ℂ) ^ 2 * p1 φ₂ + (F.w₁ : ℂ) ^ 2 * p1 φ₁
+    have p4 : (F.sgn : ℂ) * F.sgn = 1 := by exact_mod_cast F.sgn_sq
+    linear_combination (F.w₂ : ℂ) ^ 2 * p1 φ₂ + (F.w₁ : ℂ) ^ 2 * F.sgn ^ 2 * p1 φ₁ + (F.w₁ : ℂ) ^ 2 * p4
   · rw [ite_eq_right c0]
     by_cases c1 : n = b + 1
     · subst c1
       rw [amp_above, F.amp_eq_zero (m := b - 1) (by omega) (by omega), hop]
       simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true, map_zero]
-      linear_combination (F.w₁ * F.w₂ : ℂ) * p2
+      linear_combination (F.w₁ * F.w₂ * F.sgn : ℂ) * p2
     · by_cases c2 : b = n + 1
       · subst c2
         rw [F.amp_eq_zero (m := n + 1) (by omega) (by omega), add_sub_cancel_right, amp_self, hop, ite_eq_right (by omega), ite_eq_left rfl]
         simp only [map_mul, Complex.conj_ofReal, conj_ph, map_zero]
-        linear_combination (F.w₁ * F.w₂ : ℂ) * p3
+        linear_combination (F.w₁ * F.w₂ * F.sgn : ℂ) * p3
       · rw [F.amp_eq_zero (m := b) (n := n) (by omega) (by omega), F.amp_eq_zero (m := b - 1) (n := n) (by omega) (by omega), hop_eq_zero (by omega) (by omega)]
         simp
 
 /-- **Two steps over the excited state** from the rung `b` to the rung `n`: one step on the ladder with the laser phase `φ₁ - φ₂`, or no step, which gives the light shift. -/
 lemma sum_two_steps {ε : Type*} [Fintype ε] {m : ε → Option ℤ} (inj : ∀ e e' n, m e = some n → m e' = some n → e = e') (φ₁ φ₂ : ℝ) (n : ℤ) {b : ℤ} {e₀ e₁ : ε} (h₀ : m e₀ = some (b - 1)) (h₁ : m e₁ = some b) :
-    ∑ e, conj (F.ampAt φ₁ φ₂ (m e) n) * F.ampAt φ₁ φ₂ (m e) b = F.w₁ * F.w₂ * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
+    ∑ e, conj (F.ampAt φ₁ φ₂ (m e) n) * F.ampAt φ₁ φ₂ (m e) b = F.w₁ * F.w₂ * F.sgn * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
   classical
   have ne : e₀ ≠ e₁ := fun h => by
     rw [h, h₁, Option.some.injEq] at h₀; omega
@@ -209,7 +222,7 @@ lemma sum_couple_le (h : Rungs r m) : (∀ k, ∑ i, ‖F.couple φ₁ φ₂ r m
 
 /-- Two steps over the excited state, for an atom in one of the two states. -/
 lemma sum_couple_two (h : Rungs r m) {i : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi : nearRung r i = some n) (b : Fin 2) :
-    ∑ k, conj (F.couple φ₁ φ₂ r m k i) * F.couple φ₁ φ₂ r m k (.inl b) = F.w₁ * F.w₂ * hop (φ₁ - φ₂) n (![0, 1] b) + if n = ![0, 1] b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
+    ∑ k, conj (F.couple φ₁ φ₂ r m k i) * F.couple φ₁ φ₂ r m k (.inl b) = F.w₁ * F.w₂ * F.sgn * hop (φ₁ - φ₂) n (![0, 1] b) + if n = ![0, 1] b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
   obtain ⟨e', he'⟩ := h.below
   obtain ⟨e₀, he₀⟩ := h.zero
   obtain ⟨e₁, he₁⟩ := h.one

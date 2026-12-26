@@ -5,7 +5,7 @@ Module `PhyslibColdAtoms.Scattering.LightBeamsExist`, source [`PhyslibColdAtoms/
 ## Overview
 
 `SixTail.light_two_gaussian_chsh_square` asks for light far enough from the resonance, slow enough pulses and wide enough beams. This file shows that such light exists, for each photon momentum of the first beams and each quantum field that the atoms emit photons into. The pulses are square with the
-Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi frequency `√(2DΩ)`.
+Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi frequency `√(2|D|Ω)`. The light may be above the resonance of an atom or below it.
 
 ## Key results
 
@@ -20,39 +20,39 @@ As for `exists_gentle_beams`, the part `θ₀` in the proof is tiny. It shows th
 
 ### `PhyslibColdAtoms.Scattering.flatLight`
 
-Two equal beams with the Rabi frequency `uD`.
+Two equal beams with the Rabi frequency `u|D|`.
 
 ```lean
-def PhyslibColdAtoms.Scattering.flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : 0 < D) :
+def PhyslibColdAtoms.Scattering.flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : D ≠ 0) :
   PhyslibColdAtoms.Scattering.LightFields
 ```
 
 Definition:
 
 ```lean
-noncomputable def flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : 0 < D) : LightFields where
+noncomputable def flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : D ≠ 0) : LightFields where
   shape _ := 1
   slope _ := 0
   deriv s := hasDerivAt_const s 1
-  w₁ := u * D
-  w₂ := u * D
+  w₁ := u * |D|
+  w₂ := u * |D|
   D := D
   w₁_nonneg := by positivity
   w₂_nonneg := by positivity
-  D_pos := hD
+  D_ne := hD
 ```
 
 ### `PhyslibColdAtoms.Scattering.flatLight_shift`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.flatLight_shift {u D : ℝ} (hu : 0 ≤ u) (hD : 0 < D) (T g : ℝ) :
+theorem PhyslibColdAtoms.Scattering.flatLight_shift {u D : ℝ} (hu : 0 ≤ u) (hD : D ≠ 0) (T g : ℝ) :
   (PhyslibColdAtoms.Scattering.flatLight hu hD).lightShift 0 T g = u ^ 2 * D / 2 * T * g
 ```
 
 Hypotheses:
 
 - `hu : 0 ≤ u`
-- `hD : 0 < D`
+- `hD : D ≠ 0`
 
 ### `PhyslibColdAtoms.Scattering.lightOff_flat_le`
 
@@ -79,7 +79,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.FlyingAtom.exists_light`
 
 **Light for one atom.** The pulses are square with the Rabi frequency `Ω` and areas of at most `4`. In the beams the strength is `1` up to `y` at all places of the atom. For any photon momentum there is light so far from the resonance that
-it is off by at most `540 Ω/ω_r + 24 y + z`.
+it is off by at most `540 Ω/ω_r + 24 y + z`. `red` tells whether it is below the resonance or above it.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_light (A : PhyslibColdAtoms.Scattering.FlyingAtom)
@@ -94,7 +94,7 @@ theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_light (A : PhyslibColdAtom
     ∀ κ ∈ D₁,
       ∀ (c : Fin 2 × Fin 2),
         |A.splitBeam.strength (κ + (1 / 2) • (A.site c.1 + A.site c.2)) - 1| ≤ y)
-  (photon : PhyslibColdAtoms.Scattering.Space3) {K : Type} [Fintype K] [DecidableEq K]
+  (photon : PhyslibColdAtoms.Scattering.Space3) (red : Bool) {K : Type} [Fintype K] [DecidableEq K]
   (M : PhyslibColdAtoms.Scattering.FieldModes K) :
   ∃ V,
     ∀ {ρ X Γ : Type} [inst : Fintype X] [inst_1 : Fintype Γ] {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ}
@@ -103,8 +103,9 @@ theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_light (A : PhyslibColdAtom
         Function.Injective γ →
           ∃ ℓ w,
             ℓ.InField M γ photon ∧
-              ℓ.Beams D₁ 1 w 0 V M.rate (4 * y) 1 1 ∧
-                ℓ.off w 0 V M.rate (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z
+              (ℓ.mirror.D < 0 ↔ red = true) ∧
+                ℓ.Beams D₁ 1 w 0 V M.rate (4 * y) 1 1 ∧
+                  ℓ.off w 0 V M.rate (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z
 ```
 
 Hypotheses:
@@ -146,7 +147,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 
 **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
-light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`.
+light, for any photon momenta of the first beams, below the resonance or above it as `red₁` and `red₂` tell. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε) :
@@ -162,7 +163,7 @@ theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε)
                   ∀ {r₀ : ℝ},
                     0 < r₀ →
                       ∀ (η : ℝ) (photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3)
-                        {K₁ K₂ : Type} [inst : Fintype K₁] [inst_1 : Fintype K₂]
+                        (red₁ red₂ : Bool) {K₁ K₂ : Type} [inst : Fintype K₁] [inst_1 : Fintype K₂]
                         [inst_2 : DecidableEq K₁] [inst_3 : DecidableEq K₂]
                         (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
                         (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
@@ -176,7 +177,7 @@ theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε)
                                 (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
                                   (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
                                     Function.Injective γ₁ →
-                                      Function.Injective γ₂ → ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ⋯ ∧ ⋯
+                                      Function.Injective γ₂ → ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ⋯
 ```
 
 Hypotheses:

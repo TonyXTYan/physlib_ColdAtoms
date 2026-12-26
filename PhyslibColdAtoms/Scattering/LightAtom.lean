@@ -67,12 +67,12 @@ lemma PassOn.phase {K : ε → ε → ℂ} {β : ℝ} (h : PassOn m K β) (s : �
 /-- **A pulse of light acts on an atom at a known place almost as an ideal pulse.** `g` is the profile of the pulse, so the fields have the profile `√g`. For momenta in `D₁` the light shift differs from that at the strength `g₀` by at most `Y`. `Q` is
 what the excited states do apart from the light, at all times. -/
 theorem light_nearIdeal (R : Rungs r m) (cE : ∀ i, Continuous (E i)) {Q : Lasers ε Space3} {A₀ H₀ β : ℝ} (hQ : Q.OneAtom A₀ H₀) (β0 : 0 ≤ β) (pass : ∀ s v, PassOn m (fun e e' => Q.strength e e' s * Q.profile e e' v) β) (cg : Continuous g) (g0 : ∀ v, 0 ≤ g v) {B : ℝ} (hB : ∀ v, g v ≤ B)
-    (hP : ∀ s, P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * F.D)) {u : Space3 → Space3} (cu : Continuous u) {φ s₀ σ₀ σ₁ : ℝ} (h0 : σ₀ ≤ s₀) (h1 : s₀ + P.duration ≤ σ₁) {D₁ : Set Space3} {w w' ν G g₀ Y : ℝ}
+    (hP : ∀ s, P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * |F.D|)) {u : Space3 → Space3} (cu : Continuous u) {φ s₀ σ₀ σ₁ : ℝ} (h0 : σ₀ ≤ s₀) (h1 : s₀ + P.duration ≤ σ₁) {D₁ : Set Space3} {w w' ν G g₀ Y : ℝ}
     (field : ∀ s ∈ Icc 0 P.duration, (F.w₁ + F.w₂) / 2 * |F.shape s| * √B ≤ w) (slope : ∀ s ∈ Icc 0 P.duration, (F.w₁ + F.w₂) / 2 * |F.slope s| * √B ≤ w') (hG : 0 < G)
     (gap : ∀ κ ∈ D₁, ∀ j (b : Fin 2), (r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1) → G ≤ |E (.inr j) κ - E (.inl b) κ|) (ν0 : 0 ≤ ν)
     (drift : ∀ κ ∈ D₁, ∀ e k (i : Fin 2 ⊕ ρ) n, m e = some k → rungs r i = n → -1 ≤ n → n ≤ 2 → (n = k ∨ n = k + 1) → |Q.energy e κ - E i κ + F.D| ≤ ν)
     (shift : ∀ κ ∈ D₁, |F.lightShift s₀ (s₀ + P.duration) (g (u κ)) - F.lightShift s₀ (s₀ + P.duration) g₀| ≤ Y) (b : Fin 2) :
-    NearIdeal (lightLasers F φ 0 E Q r m P.duration s₀ fun v => √(g v)) (beamMatrix (fun a => E (.inl a)) P s₀ g0 φ u) u σ₀ σ₁ D₁ b (ph (-F.lightShift s₀ (s₀ + P.duration) g₀)) (lightOff w w' F.D (ν + β) G P.duration + Y) := by
+    NearIdeal (lightLasers F φ 0 E Q r m P.duration s₀ fun v => √(g v)) (beamMatrix (fun a => E (.inl a)) P s₀ g0 φ u) u σ₀ σ₁ D₁ b (ph (-F.lightShift s₀ (s₀ + P.duration) g₀)) (lightOff w w' |F.D| (ν + β) G P.duration + Y) := by
   have T0 := P.duration_nonneg
   have h01 : σ₀ ≤ σ₁ := by linarith
   obtain ⟨A, A0, reg⟩ := lightLasers_regular (T := P.duration) (s₀ := s₀) (h := fun v => √(g v)) F φ 0 R cE (cg.sqrt) (Q := Q) (A := A₀) (H := max H₀ √B) hQ.nonneg (hQ.regular.mono le_rfl (le_max_left _ _)) fun v => by
@@ -201,7 +201,7 @@ theorem AtomLasers.Ideal.near {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ�
 
 variable {ρ ε : Type} {r : ρ → ℤ} {m : ε → Option ℤ}
 
-/-- **A flying atom with an excited state.** The mirror pulse and the splitting pulse are made of two beams each, with the same detuning `D` above the resonance. The first beam gives the atom the momentum `photon` on the way to the excited state, and the
+/-- **A flying atom with an excited state.** The mirror pulse and the splitting pulse are made of two beams each, with the same detuning `D`, above the resonance or below it for `D < 0`. The first beam gives the atom the momentum `photon` on the way to the excited state, and the
 second one takes it back so that the momentum of the ladder is left. The states in `ε` with a rung are the excited states that the beams reach. The others are everything that the excited states go on to, for instance the atom with a
 photon that it has emitted. `around` and `around'` hold the energies of the states in `ε` over `ħ`, in the frame that turns with the light, and all that couples these states to each other during the two pulses. -/
 structure LightAtom (A : FlyingAtom) (r : ρ → ℤ) (m : ε → Option ℤ) where
@@ -210,8 +210,8 @@ structure LightAtom (A : FlyingAtom) (r : ρ → ℤ) (m : ε → Option ℤ) wh
   split : LightFields
   same : split.D = mirror.D
   rungs : Rungs r m
-  mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * mirror.D)
-  split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * split.D)
+  mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * |mirror.D|)
+  split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * |split.D|)
   around : Lasers ε Space3
   around' : ℝ → Lasers ε Space3
   energy_eq : ∀ φ, (around' φ).energy = around.energy
@@ -261,7 +261,7 @@ structure Careful [Fintype ε] (D₁ : Set Space3) (B w w' V β Y gM gS : ℝ) :
   window : ∀ κ ∈ D₁, |A.detuning κ| ≤ A.recoil
 
 /-- **How far the two pulses of an atom are off**, as a part of the amplitude: twice for the mirror pulse, and four times for the splitting pulse. -/
-noncomputable def off (w w' V β Y : ℝ) : ℝ := 2 * (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) + 4 * (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y)
+noncomputable def off (w w' V β Y : ℝ) : ℝ := 2 * (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) + 4 * (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.split.duration + Y)
 
 /-- The light shift doesn't depend on when the pulse starts. -/
 lemma _root_.PhyslibColdAtoms.Scattering.LightFields.lightShift_start (F : LightFields) (s₀ T g : ℝ) : F.lightShift s₀ (s₀ + T) g = F.lightShift 0 T g := by
@@ -339,7 +339,7 @@ variable [Fintype ρ] [DecidableEq ρ] [DecidableEq ε]
 /-- **The mirror pulse is near ideal.** -/
 theorem near_mirror {σ : ℝ} (h : A.mirror.duration ≤ σ) (a : Fin 2) :
     NearIdeal (lightLasers ℓ.mirror A.χ 0 (A.rungEnergy r) ℓ.around r m A.mirror.duration 0 fun v => √(A.mirrorProfile v)) (A.mirrorTurn a) (A.velocity a) 0 σ D₁ a (ph (-ℓ.mirror.lightShift 0 A.mirror.duration gM))
-      (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) := by
+      (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) := by
   obtain ⟨_, q, -⟩ := c.tame 0
   have k := light_nearIdeal (E := A.rungEnergy r) (Q := ℓ.around) (g := A.mirrorProfile) (u := A.velocity a) (φ := A.χ) (s₀ := 0) (σ₀ := 0) (σ₁ := σ) (D₁ := D₁) (g₀ := gM) (Y := Y) ℓ.rungs (A.continuous_rungEnergy r) q c.β_nonneg c.passOn
     A.continuous_mirrorProfile A.mirrorProfile_nonneg (fun v => c.mirror_le _) ℓ.mirror_eq (A.continuous_velocity a) le_rfl (by rwa [zero_add]) c.mirror_field c.mirror_slope c.recoil_pos (fun κ hκ => c.gap hκ)
@@ -351,7 +351,7 @@ theorem near_mirror {σ : ℝ} (h : A.mirror.duration ≤ σ) (a : Fin 2) :
 /-- **The splitting pulse is near ideal.** -/
 theorem near_split {ρ₀ ρ' : ℝ} (h0 : ρ₀ ≤ A.mirror.duration + A.delay) (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') (φ : ℝ) (d : Fin 2 × Fin 2) :
     NearIdeal (lightLasers ℓ.split (φ + A.freq * A.delay) 0 (A.rungEnergy r) (ℓ.around' φ) r m A.split.duration (A.mirror.duration + A.delay) fun v => √(A.splitProfile v)) (A.splitTurn φ d)
-      (fun κ => (1 / 2 : ℝ) • (A.velocity d.1 κ + A.velocity d.2 κ)) ρ₀ ρ' D₁ d.2 (ph (-ℓ.split.lightShift 0 A.split.duration gS)) (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y) := by
+      (fun κ => (1 / 2 : ℝ) • (A.velocity d.1 κ + A.velocity d.2 κ)) ρ₀ ρ' D₁ d.2 (ph (-ℓ.split.lightShift 0 A.split.duration gS)) (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.split.duration + Y) := by
   obtain ⟨_, -, q⟩ := c.tame φ
   have k := light_nearIdeal (E := A.rungEnergy r) (Q := ℓ.around' φ) (g := A.splitProfile) (u := fun κ => (1 / 2 : ℝ) • (A.velocity d.1 κ + A.velocity d.2 κ)) (φ := φ + A.freq * A.delay) (s₀ := A.mirror.duration + A.delay) (σ₀ := ρ₀) (σ₁ := ρ')
     (D₁ := D₁) (g₀ := gS) (Y := Y) ℓ.rungs (A.continuous_rungEnergy r) q c.β_nonneg (c.passOn' φ) A.continuous_splitProfile A.splitProfile_nonneg (fun v => c.split_le _) ℓ.split_eq
@@ -365,7 +365,7 @@ theorem near_split {ρ₀ ρ' : ℝ} (h0 : ρ₀ ≤ A.mirror.duration + A.delay
 
 /-- **Both pulses of light are near ideal.** -/
 theorem ideal {σ ρ₀ ρ' : ℝ} (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay) (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
-    c.toBeams.lasers.Ideal D₁ σ ρ₀ ρ' (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y) :=
+    c.toBeams.lasers.Ideal D₁ σ ρ₀ ρ' (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.split.duration + Y) :=
   ⟨_, _, norm_ph _, norm_ph _, fun _ => rfl, c.near_mirror h, c.near_split h0 h1⟩
 
 omit [Fintype ρ] [DecidableEq ρ] [DecidableEq ε] in
@@ -380,8 +380,8 @@ lemma w'_nonneg : 0 ≤ w' :=
   le_trans (by have := ℓ.mirror.w₁_nonneg; have := ℓ.mirror.w₂_nonneg; positivity) (c.mirror_slope 0 ⟨le_rfl, A.mirror.duration_nonneg⟩)
 
 omit [Fintype ρ] [DecidableEq ρ] [DecidableEq ε] in
-lemma lightOff_nonneg {T : ℝ} (T0 : 0 ≤ T) : 0 ≤ lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil T := by
-  have := c.w_nonneg; have := c.w'_nonneg; have := ℓ.mirror.D_pos; have := c.recoil_pos; have := c.doppler_nonneg; have := c.β_nonneg
+lemma lightOff_nonneg {T : ℝ} (T0 : 0 ≤ T) : 0 ≤ lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil T := by
+  have := c.w_nonneg; have := c.w'_nonneg; have := abs_pos.2 ℓ.mirror.D_ne; have := c.recoil_pos; have := c.doppler_nonneg; have := c.β_nonneg
   unfold lightOff lightSpill; positivity
 
 omit [Fintype ρ] [DecidableEq ρ] [DecidableEq ε] in
@@ -403,8 +403,8 @@ theorem near (c₁ : ℓ₁.Careful D₁ B w₁ w₁' V₁ β₁ Y₁ gM₁ gS�
     c₁.toBeams.lasers.Near c₂.toBeams.lasers D σ ρ₀ ρ' (ℓ₁.off w₁ w₁' V₁ β₁ Y₁ + ℓ₂.off w₂ w₂' V₂ β₂ Y₂) := by
   have I' : InTime A₁ A₂ (max 1 B) σ ρ₀ ρ' := ⟨I.ne₁, I.ne₂, fun κ => ⟨(I.beam κ).1.trans (le_max_right _ _), (I.beam κ).2.1.trans (le_max_right _ _), (I.beam κ).2.2.1.trans (le_max_right _ _), (I.beam κ).2.2.2.trans (le_max_right _ _)⟩,
     I.mirror₁, I.mirror₂, I.before₁, I.before₂, I.after₁, I.after₂⟩
-  have e : ℓ₁.off w₁ w₁' V₁ β₁ Y₁ + ℓ₂.off w₂ w₂' V₂ β₂ Y₂ = 2 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.mirror.duration + Y₁) + (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.mirror.duration + Y₂)) +
-      4 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.split.duration + Y₁) + (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.split.duration + Y₂)) := by rw [off, off]; ring
+  have e : ℓ₁.off w₁ w₁' V₁ β₁ Y₁ + ℓ₂.off w₂ w₂' V₂ β₂ Y₂ = 2 * ((lightOff w₁ w₁' |ℓ₁.mirror.D| (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.mirror.duration + Y₁) + (lightOff w₂ w₂' |ℓ₂.mirror.D| (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.mirror.duration + Y₂)) +
+      4 * ((lightOff w₁ w₁' |ℓ₁.mirror.D| (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.split.duration + Y₁) + (lightOff w₂ w₂' |ℓ₂.mirror.D| (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.split.duration + Y₂)) := by rw [off, off]; ring
   rw [e]
   intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε
   exact (c₁.ideal I.mirror₁ I.before₁ I.after₁).near (c₂.ideal I.mirror₂ I.before₂ I.after₂)

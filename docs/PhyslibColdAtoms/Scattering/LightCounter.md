@@ -219,11 +219,11 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Counter.ideal {A : PhyslibColdAtom
   (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay)
   (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
   (x.lasers ⋯).Ideal D₁ σ ρ₀ ρ'
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
           A.mirror.duration +
         Y +
       PhyslibColdAtoms.Scattering.farOff (2 * w + a) w w' G A.mirror.duration)
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
           A.split.duration +
         Y +
       PhyslibColdAtoms.Scattering.farOff (2 * w + a) w w' G A.split.duration)

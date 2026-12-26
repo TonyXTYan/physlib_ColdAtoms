@@ -160,8 +160,8 @@ lemma farOff_nonneg {T : ℝ} (T0 : 0 ≤ T) : 0 ≤ farOff (2 * w + a) w w' G T
 
 /-- **Both pulses of the whole light are near ideal.** -/
 theorem ideal {σ ρ₀ ρ' : ℝ} (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay) (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
-    (x.lasers c.toBeams).Ideal D₁ σ ρ₀ ρ' (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y + farOff (2 * w + a) w w' G A.mirror.duration)
-      (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y + farOff (2 * w + a) w w' G A.split.duration) := by
+    (x.lasers c.toBeams).Ideal D₁ σ ρ₀ ρ' (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y + farOff (2 * w + a) w w' G A.mirror.duration)
+      (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.split.duration + Y + farOff (2 * w + a) w w' G A.split.duration) := by
   have w0 := c.w_nonneg
   have a0 := f.a_nonneg
   have root : ∀ {g : ℝ}, g ≤ B → |√g| ≤ max 1 B := fun {g} hg => by
@@ -212,10 +212,10 @@ theorem near (c₁ : ℓ₁.Careful D₁ B w₁ w₁' V₁ β₁ Y₁ gM₁ gS�
   have k₁ := farOff_nonneg c₁ f₁ A₁.mirror.duration_nonneg; have k₂ := farOff_nonneg c₂ f₂ A₂.mirror.duration_nonneg
   have j₁ := farOff_nonneg c₁ f₁ A₁.split.duration_nonneg; have j₂ := farOff_nonneg c₂ f₂ A₂.split.duration_nonneg
   have e : off ℓ₁ w₁ w₁' V₁ β₁ Y₁ a₁ G₁ + off ℓ₂ w₂ w₂' V₂ β₂ Y₂ a₂ G₂ =
-      2 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.mirror.duration + Y₁ + farOff (2 * w₁ + a₁) w₁ w₁' G₁ A₁.mirror.duration) +
-        (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.mirror.duration + Y₂ + farOff (2 * w₂ + a₂) w₂ w₂' G₂ A₂.mirror.duration)) +
-      4 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.split.duration + Y₁ + farOff (2 * w₁ + a₁) w₁ w₁' G₁ A₁.split.duration) +
-        (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.split.duration + Y₂ + farOff (2 * w₂ + a₂) w₂ w₂' G₂ A₂.split.duration)) := by
+      2 * ((lightOff w₁ w₁' |ℓ₁.mirror.D| (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.mirror.duration + Y₁ + farOff (2 * w₁ + a₁) w₁ w₁' G₁ A₁.mirror.duration) +
+        (lightOff w₂ w₂' |ℓ₂.mirror.D| (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.mirror.duration + Y₂ + farOff (2 * w₂ + a₂) w₂ w₂' G₂ A₂.mirror.duration)) +
+      4 * ((lightOff w₁ w₁' |ℓ₁.mirror.D| (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.split.duration + Y₁ + farOff (2 * w₁ + a₁) w₁ w₁' G₁ A₁.split.duration) +
+        (lightOff w₂ w₂' |ℓ₂.mirror.D| (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.split.duration + Y₂ + farOff (2 * w₂ + a₂) w₂ w₂' G₂ A₂.split.duration)) := by
     rw [off, off, LightAtom.off, LightAtom.off]; ring
   rw [e]
   intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε

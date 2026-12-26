@@ -126,15 +126,14 @@ noncomputable def follow (D : ℝ) (E : ι → ℝ) (c : ι → ι → ℂ) (s :
 ### `PhyslibColdAtoms.Scattering.norm_follow_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_follow_le.{u_1} {ι : Type u_1} [Fintype ι] {D w : ℝ} (hD : 0 < D)
-  (E : ι → ℝ) {c : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w) (s : ℝ) (y : ι → ℂ) :
+theorem PhyslibColdAtoms.Scattering.norm_follow_le.{u_1} {ι : Type u_1} [Fintype ι] {D w : ℝ} (E : ι → ℝ)
+  {c : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w) (s : ℝ) (y : ι → ℂ) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.follow D E c s y)‖ ≤
-    w / D * ‖PhyslibColdAtoms.Scattering.vec y‖
+    w / |D| * ‖PhyslibColdAtoms.Scattering.vec y‖
 ```
 
 Hypotheses:
 
-- `hD : 0 < D`
 - `h : PhyslibColdAtoms.Scattering.Band c w`
 
 ### `PhyslibColdAtoms.Scattering.twoSteps`
@@ -174,17 +173,16 @@ theorem PhyslibColdAtoms.Scattering.twoSteps_add.{u_1} {ι : Type u_1} [Fintype 
 ### `PhyslibColdAtoms.Scattering.norm_twoSteps_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_twoSteps_le.{u_1} {ι : Type u_1} [Fintype ι] {D w : ℝ} (hD : 0 < D)
-  (w0 : 0 ≤ w) (E : ι → ℝ) {c : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w)
+theorem PhyslibColdAtoms.Scattering.norm_twoSteps_le.{u_1} {ι : Type u_1} [Fintype ι] {D w : ℝ} (w0 : 0 ≤ w)
+  (E : ι → ℝ) {c : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w)
   (h' : PhyslibColdAtoms.Scattering.Band (fun i k => (starRingEnd ℂ) (c k i)) w) (s : ℝ)
   (y : ι → ℂ) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.twoSteps D E c s y)‖ ≤
-    w ^ 2 / D * ‖PhyslibColdAtoms.Scattering.vec y‖
+    w ^ 2 / |D| * ‖PhyslibColdAtoms.Scattering.vec y‖
 ```
 
 Hypotheses:
 
-- `hD : 0 < D`
 - `w0 : 0 ≤ w`
 - `h : PhyslibColdAtoms.Scattering.Band c w`
 - `h' : PhyslibColdAtoms.Scattering.Band (fun i k => (starRingEnd ℂ) (c k i)) w`
@@ -279,19 +277,18 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.norm_lag_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_lag_le.{u_1} {ι : Type u_1} [Fintype ι] {D w w' ν : ℝ} (hD : 0 < D)
-  {E : ι → ℝ} {c c' : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w)
+theorem PhyslibColdAtoms.Scattering.norm_lag_le.{u_1} {ι : Type u_1} [Fintype ι] {D w w' ν : ℝ} {E : ι → ℝ}
+  {c c' : ι → ι → ℂ} (h : PhyslibColdAtoms.Scattering.Band c w)
   (h' : PhyslibColdAtoms.Scattering.Band c' w') (ν0 : 0 ≤ ν) (s : ℝ) {y : ι → ℂ} (y' : ι → ℂ)
   (hν : ∀ (k i : ι), c k i ≠ 0 → y i ≠ 0 → |E k - E i + D| ≤ ν) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.lag D E c c' s y y')‖ ≤
     ((w' + ν * w) * ‖PhyslibColdAtoms.Scattering.vec y‖ +
         w * ‖PhyslibColdAtoms.Scattering.vec y'‖) /
-      D
+      |D|
 ```
 
 Hypotheses:
 
-- `hD : 0 < D`
 - `h : PhyslibColdAtoms.Scattering.Band c w`
 - `h' : PhyslibColdAtoms.Scattering.Band c' w'`
 - `ν0 : 0 ≤ ν`
@@ -332,12 +329,12 @@ theorem PhyslibColdAtoms.Scattering.through_add.{u_1} {ι : Type u_1} [Fintype �
 
 ### `PhyslibColdAtoms.Scattering.elimination`
 
-**States far from resonance follow the others.** `far` are the far states, and `c k i` is the coupling of a near state `i` to a far one `k`, with the slope `c'` in time. The energy of the far states is `D` below the others, up to
+**States far from resonance follow the others.** `far` are the far states, and `c k i` is the coupling of a near state `i` to a far one `k`, with the slope `c'` in time. The energy of the far states is `D` below the others, or above them for `D < 0`, up to
 `ν`. Further couplings `K` may take the far states anywhere, but only at the rate `b`, and they don't touch the states in the guess. `f` solves the equation of motion from a start in the near states. `y` is a guess for the near states with the same start, and solves the equation in which the far states are put in as `follow`, up to `r`. Then `f` stays near `y`. The rate `b` enters like a spread of the energies.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.elimination.{u_1} {ι : Type u_1} [Fintype ι] {far : ι → Prop}
-  {c c' : ℝ → ι → ι → ℂ} {E : ι → ℝ} {D w w' ν R N N' s₀ s₁ : ℝ} (hD : 0 < D) (hs : s₀ ≤ s₁)
+  {c c' : ℝ → ι → ι → ℂ} {E : ι → ℝ} {D w w' ν R N N' s₀ s₁ : ℝ} (hD : D ≠ 0) (hs : s₀ ≤ s₁)
   (hc : ∀ (s : ℝ) (k i : ι), c s k i ≠ 0 → far k ∧ ¬far i)
   (dc : ∀ s ∈ Set.Icc s₀ s₁, ∀ (k i : ι), HasDerivAt (fun s => c s k i) (c' s k i) s)
   (bc : ∀ s ∈ Set.Icc s₀ s₁, PhyslibColdAtoms.Scattering.Band (c s) w)
@@ -369,12 +366,12 @@ theorem PhyslibColdAtoms.Scattering.elimination.{u_1} {ι : Type u_1} [Fintype �
   (hN : ∀ s ∈ Set.Icc s₀ s₁, ‖PhyslibColdAtoms.Scattering.vec (y s)‖ ≤ N)
   (hN' : ∀ s ∈ Set.Ico s₀ s₁, ‖PhyslibColdAtoms.Scattering.vec (y' s)‖ ≤ N') :
   ‖PhyslibColdAtoms.Scattering.vec (f s₁) - PhyslibColdAtoms.Scattering.vec (y s₁)‖ ≤
-    2 * (w / D * N) + (s₁ - s₀) * (R + ((w' + (ν + b) * w) * N + w * N') / D)
+    2 * (w / |D| * N) + (s₁ - s₀) * (R + ((w' + (ν + b) * w) * N + w * N') / |D|)
 ```
 
 Hypotheses:
 
-- `hD : 0 < D`
+- `hD : D ≠ 0`
 - `hs : s₀ ≤ s₁`
 - `hc : ∀ (s : ℝ) (k i : ι), c s k i ≠ 0 → far k ∧ ¬far i`
 - `dc : ∀ s ∈ Set.Icc s₀ s₁, ∀ (k i : ι), HasDerivAt (fun s => c s k i) (c' s k i) s`
