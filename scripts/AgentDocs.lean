@@ -17,8 +17,8 @@ that a change to a proof alone does not change `docs/`.
 With `--site FILE` it writes no text, but the data that `scripts/docs_site.py` needs for the links of the
 website, which is made from the same compiled library.
 
-The same file is used in physlib_ColdAtoms, physlib_QuantumMechanics, physlib_QuantumOptics and
-physlib_Relativity.
+The same file is used in physlib_ColdAtoms, physlib_QuantumMechanics, physlib_QuantumOptics,
+physlib_Relativity and physlib_StatisticalMechanics.
 -/
 
 open Lean Meta System

@@ -197,7 +197,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.partitionSum_le.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) :
-  PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost x) ≤
+  PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost x) ≤
     Real.exp (∑' (i : ι), PhyslibColdAtoms.bose (x i))
 ```
 
@@ -211,7 +211,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.one_le_partitionSum.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) :
-  1 ≤ PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost x)
+  1 ≤ PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost x)
 ```
 
 Hypotheses:
@@ -230,7 +230,7 @@ theorem PhyslibColdAtoms.hasSum_split.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (s : Finset ι) {G : (↥s → ℕ) → ℝ} {a : ℝ}
   (hG : HasSum (fun k => G k * Real.exp (-∑ i, ↑(k i) * x ↑i)) a) :
   HasSum (fun n => (G fun i => n ↑i) * Real.exp (-PhyslibColdAtoms.cost x n))
-    (a * PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost fun i => x ↑i))
+    (a * PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost fun i => x ↑i))
 ```
 
 Hypotheses:
@@ -244,9 +244,9 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.partitionSum_split.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (s : Finset ι) :
-  PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost x) =
+  PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost x) =
     (∏ i ∈ s, (1 + PhyslibColdAtoms.bose (x i))) *
-      PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost fun i => x ↑i)
+      PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost fun i => x ↑i)
 ```
 
 Hypotheses:
@@ -263,7 +263,7 @@ also for infinitely many levels.
 theorem PhyslibColdAtoms.hasProd_partitionSum.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) :
   HasProd (fun i => 1 + PhyslibColdAtoms.bose (x i))
-    (PhyslibColdAtoms.partitionSum (PhyslibColdAtoms.cost x))
+    (PhyslibStatisticalMechanics.partitionSum (PhyslibColdAtoms.cost x))
 ```
 
 Hypotheses:
@@ -279,7 +279,7 @@ Averages with the normalised weights, over the levels in `s`.
 theorem PhyslibColdAtoms.hasSum_gibbs_split.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (s : Finset ι) {G : (↥s → ℕ) → ℝ} {a : ℝ}
   (hG : HasSum (fun k => G k * Real.exp (-∑ i, ↑(k i) * x ↑i)) a) :
-  HasSum (fun n => PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n * G fun i => n ↑i)
+  HasSum (fun n => PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n * G fun i => n ↑i)
     (a / ∏ i ∈ s, (1 + PhyslibColdAtoms.bose (x i)))
 ```
 
@@ -299,7 +299,8 @@ theorem PhyslibColdAtoms.levels_independent.{u_1} {ι : Type u_1} {x : ι → �
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (s : Finset ι) (k : ι → ℕ)
   [DecidablePred fun n => ∀ i ∈ s, n i = k i] :
   (∑' (n : ι →₀ ℕ),
-      if ∀ i ∈ s, n i = k i then PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n else 0) =
+      if ∀ i ∈ s, n i = k i then PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n
+      else 0) =
     ∏ i ∈ s, (1 - Real.exp (-x i)) * Real.exp (-(↑(k i) * x i))
 ```
 
@@ -317,7 +318,7 @@ weights `e^{-k xᵢ}`, `k = 0, 1, 2, …`.
 theorem PhyslibColdAtoms.hasSum_one_level.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (i : ι) {G : ℕ → ℝ}
   (hG : Summable fun k => G k * Real.exp (-(↑k * x i))) :
-  HasSum (fun n => PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n * G (n i))
+  HasSum (fun n => PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n * G (n i))
     ((∑' (k : ℕ), G k * Real.exp (-(↑k * x i))) / ∑' (k : ℕ), Real.exp (-(↑k * x i)))
 ```
 
@@ -345,7 +346,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.hasSum_mean_occupation.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) (i : ι) :
-  HasSum (fun n => PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n * ↑(n i))
+  HasSum (fun n => PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n * ↑(n i))
     (PhyslibColdAtoms.bose (x i))
 ```
 
@@ -362,7 +363,9 @@ Hypotheses:
 theorem PhyslibColdAtoms.hasSum_mean_cost.{u_1} {ι : Type u_1} {x : ι → ℝ} (hx : ∀ (i : ι), 0 < x i)
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) {c : ι → ℝ} (hc : ∀ (i : ι), 0 ≤ c i)
   (hcb : Summable fun i => c i * PhyslibColdAtoms.bose (x i)) :
-  HasSum (fun n => PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n * PhyslibColdAtoms.cost c n)
+  HasSum
+    (fun n =>
+      PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n * PhyslibColdAtoms.cost c n)
     (∑' (i : ι), c i * PhyslibColdAtoms.bose (x i))
 ```
 

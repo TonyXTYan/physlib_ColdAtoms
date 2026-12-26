@@ -83,22 +83,6 @@ PhyslibColdAtoms.byOccupation	def	docs/PhyslibColdAtoms/BoseGas/ManyBosons.md	Ph
 PhyslibColdAtoms.sum_energy_eq	theorem	docs/PhyslibColdAtoms/BoseGas/ManyBosons.md	PhyslibColdAtoms/BoseGas/ManyBosons.lean	Energy of independent atoms: `∑ₖ ε(f k) = ∑ᵢ nᵢ εᵢ`.
 PhyslibColdAtoms.energyOp	def	docs/PhyslibColdAtoms/BoseGas/ManyBosons.md	PhyslibColdAtoms/BoseGas/ManyBosons.lean	The energy of independent atoms on symmetric states.
 PhyslibColdAtoms.byOccupation_energy	theorem	docs/PhyslibColdAtoms/BoseGas/ManyBosons.md	PhyslibColdAtoms/BoseGas/ManyBosons.lean	**The energy is `∑ᵢ nᵢ εᵢ`** on the state with occupation numbers `n`.
-PhyslibColdAtoms.IsProb	structure	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	A probability distribution on the states `S`.
-PhyslibColdAtoms.IsProb.le_one	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.entropy	def	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	Entropy `-∑ q log q`, in units of `k_B`.
-PhyslibColdAtoms.partitionSum	def	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	`Z = ∑ e^{-X}`.
-PhyslibColdAtoms.gibbs	def	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	The weights `e^{-X}/Z`.
-PhyslibColdAtoms.partitionSum_pos	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.gibbs_pos	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.isProb_gibbs	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.log_gibbs	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.hasSum_entropy_gibbs	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	**Entropy of the Gibbs weights**: `⟨X⟩ + log Z`.
-PhyslibColdAtoms.entropy_gibbs	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	
-PhyslibColdAtoms.negMulLog_le	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	The step behind the maximum: `-q log q ≤ q (X + log Z) + (p - q)`, with `p` the Gibbs weight.
-PhyslibColdAtoms.eq_of_negMulLog_eq	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	Equality in the last step only if `q = p`.
-PhyslibColdAtoms.summable_entropy	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	A distribution with a finite mean of `X` has a finite entropy.
-PhyslibColdAtoms.entropy_le_gibbs	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	**Maximum entropy.** Any distribution whose mean of `X` is not larger than that of the Gibbs weights has at most their entropy.
-PhyslibColdAtoms.eq_gibbs_of_entropy_ge	theorem	docs/PhyslibColdAtoms/BoseGas/MaximumEntropy.md	PhyslibColdAtoms/BoseGas/MaximumEntropy.lean	**The Gibbs weights are the only maximum.**
 PhyslibColdAtoms.hasSum_of_eq	theorem	docs/PhyslibColdAtoms/BoseGas/Occupation.md	PhyslibColdAtoms/BoseGas/Occupation.lean	
 PhyslibColdAtoms.bose	def	docs/PhyslibColdAtoms/BoseGas/Occupation.md	PhyslibColdAtoms/BoseGas/Occupation.lean	Bose occupation `1 / (eˣ - 1)`, with `x = (E - μ) / kT`.
 PhyslibColdAtoms.exp_sub_one_pos	theorem	docs/PhyslibColdAtoms/BoseGas/Occupation.md	PhyslibColdAtoms/BoseGas/Occupation.lean	

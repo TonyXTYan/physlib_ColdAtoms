@@ -5,8 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Data.Finsupp.Basic
 import PhyslibColdAtoms.BoseGas.ManyBosons
-import PhyslibColdAtoms.BoseGas.MaximumEntropy
 import PhyslibColdAtoms.BoseGas.TrapCondensation
+import PhyslibStatisticalMechanics.Ensembles.MaximumEntropy
 
 /-!
 # The sum over states of an ideal Bose gas is a product over its levels
@@ -34,7 +34,7 @@ the levels add up to a finite number. Everything about one level then follows fr
 
 namespace PhyslibColdAtoms
 
-open Filter Topology Finset
+open Filter Topology Finset PhyslibStatisticalMechanics
 open Real (exp)
 
 variable {ι : Type*}

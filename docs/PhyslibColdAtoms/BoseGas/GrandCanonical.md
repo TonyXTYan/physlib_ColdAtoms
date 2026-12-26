@@ -6,7 +6,8 @@ Module `PhyslibColdAtoms.BoseGas.GrandCanonical`, source [`PhyslibColdAtoms/Bose
 
 Independent identical bosons in levels `ε i`. A state is a set of occupation numbers `n`, with energy
 `E = ∑ nᵢ εᵢ` and `N = ∑ nᵢ` atoms. Suppose only the mean energy and the mean number of atoms are
-known. The distribution over states with the largest entropy is `e^{-(βE - αN)}/Z`, and it is the only
+known. The distribution over states with the largest entropy, by the general result of
+`PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, is `e^{-(βE - αN)}/Z`, and it is the only
 one with that entropy. Here `β` and `α` are the numbers for which the two means come out right, with
 `β = 1/k_BΘ` and `α = μ/k_BΘ`.
 
@@ -58,7 +59,8 @@ theorem PhyslibColdAtoms.hasSum_mean_totalNumber.{u_1} {ι : Type u_1} {x : ι �
   (hb : Summable fun i => PhyslibColdAtoms.bose (x i)) :
   HasSum
     (fun n =>
-      PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost x) n * ↑(PhyslibColdAtoms.totalNumber n))
+      PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost x) n *
+        ↑(PhyslibColdAtoms.totalNumber n))
     (∑' (i : ι), PhyslibColdAtoms.bose (x i))
 ```
 
@@ -80,7 +82,7 @@ theorem PhyslibColdAtoms.summable_energy.{u_1} {ι : Type u_1} {ε : ι → ℝ}
       PhyslibColdAtoms.exponent ε β α i *
         PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i)) :
   Summable fun n =>
-    PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
+    PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
       PhyslibColdAtoms.cost ε n
 ```
 
@@ -103,22 +105,24 @@ theorem PhyslibColdAtoms.entropy_le_idealGas.{u_1} {ι : Type u_1} {ε : ι → 
   (hxb :
     Summable fun i =>
       PhyslibColdAtoms.exponent ε β α i * PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i))
-  {q : (ι →₀ ℕ) → ℝ} (hq : PhyslibColdAtoms.IsProb q)
+  {q : (ι →₀ ℕ) → ℝ} (hq : PhyslibStatisticalMechanics.IsProb q)
   (sE : Summable fun n => q n * PhyslibColdAtoms.cost ε n)
   (sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n))
   (hE :
     ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n =
       ∑' (n : ι →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
+            n *
           PhyslibColdAtoms.cost ε n)
   (hN :
     ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) =
       ∑' (n : ι →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
+            n *
           ↑(PhyslibColdAtoms.totalNumber n)) :
-  PhyslibColdAtoms.entropy q ≤
-    PhyslibColdAtoms.entropy
-      (PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)))
+  PhyslibStatisticalMechanics.entropy q ≤
+    PhyslibStatisticalMechanics.entropy
+      (PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)))
 ```
 
 Hypotheses:
@@ -127,11 +131,11 @@ Hypotheses:
 - `hx : ∀ (i : ι), 0 < PhyslibColdAtoms.exponent ε β α i`
 - `hb : Summable fun i => PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i)`
 - `hxb : Summable fun i => PhyslibColdAtoms.exponent ε β α i * PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i)`
-- `hq : PhyslibColdAtoms.IsProb q`
+- `hq : PhyslibStatisticalMechanics.IsProb q`
 - `sE : Summable fun n => q n * PhyslibColdAtoms.cost ε n`
 - `sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n)`
-- `hE : ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n = ∑' (n : ι →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * PhyslibColdAtoms.cost ε n`
-- `hN : ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : ι →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * ↑(PhyslibColdAtoms.totalNumber n)`
+- `hE : ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n = ∑' (n : ι →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * PhyslibColdAtoms.cost ε n`
+- `hN : ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : ι →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * ↑(PhyslibColdAtoms.totalNumber n)`
 
 ### `PhyslibColdAtoms.eq_of_entropy_ge_idealGas`
 
@@ -144,24 +148,27 @@ theorem PhyslibColdAtoms.eq_of_entropy_ge_idealGas.{u_1} {ι : Type u_1} {ε : �
   (hxb :
     Summable fun i =>
       PhyslibColdAtoms.exponent ε β α i * PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i))
-  {q : (ι →₀ ℕ) → ℝ} (hq : PhyslibColdAtoms.IsProb q)
+  {q : (ι →₀ ℕ) → ℝ} (hq : PhyslibStatisticalMechanics.IsProb q)
   (sE : Summable fun n => q n * PhyslibColdAtoms.cost ε n)
   (sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n))
   (hE :
     ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n =
       ∑' (n : ι →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
+            n *
           PhyslibColdAtoms.cost ε n)
   (hN :
     ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) =
       ∑' (n : ι →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
+            n *
           ↑(PhyslibColdAtoms.totalNumber n))
   (hS :
-    PhyslibColdAtoms.entropy
-        (PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))) ≤
-      PhyslibColdAtoms.entropy q) :
-  q = PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
+    PhyslibStatisticalMechanics.entropy
+        (PhyslibStatisticalMechanics.gibbs
+          (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))) ≤
+      PhyslibStatisticalMechanics.entropy q) :
+  q = PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))
 ```
 
 Hypotheses:
@@ -170,12 +177,12 @@ Hypotheses:
 - `hx : ∀ (i : ι), 0 < PhyslibColdAtoms.exponent ε β α i`
 - `hb : Summable fun i => PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i)`
 - `hxb : Summable fun i => PhyslibColdAtoms.exponent ε β α i * PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε β α i)`
-- `hq : PhyslibColdAtoms.IsProb q`
+- `hq : PhyslibStatisticalMechanics.IsProb q`
 - `sE : Summable fun n => q n * PhyslibColdAtoms.cost ε n`
 - `sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n)`
-- `hE : ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n = ∑' (n : ι →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * PhyslibColdAtoms.cost ε n`
-- `hN : ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : ι →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * ↑(PhyslibColdAtoms.totalNumber n)`
-- `hS : PhyslibColdAtoms.entropy (PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))) ≤ PhyslibColdAtoms.entropy q`
+- `hE : ∑' (n : ι →₀ ℕ), q n * PhyslibColdAtoms.cost ε n = ∑' (n : ι →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * PhyslibColdAtoms.cost ε n`
+- `hN : ∑' (n : ι →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : ι →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α)) n * ↑(PhyslibColdAtoms.totalNumber n)`
+- `hS : PhyslibStatisticalMechanics.entropy (PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (PhyslibColdAtoms.exponent ε β α))) ≤ PhyslibStatisticalMechanics.entropy q`
 
 ## B. In a trap
 
@@ -277,37 +284,37 @@ only they do.
 ```lean
 theorem PhyslibColdAtoms.HarmonicTrap.entropy_le {d : ℕ} (T : PhyslibColdAtoms.HarmonicTrap d)
   (kB : BoltzmannConstant) {Θ μ : ℝ} (hΘ : 0 < Θ) (hμ : μ < T.groundEnergy)
-  {q : ((Fin d → ℕ) →₀ ℕ) → ℝ} (hq : PhyslibColdAtoms.IsProb q)
+  {q : ((Fin d → ℕ) →₀ ℕ) → ℝ} (hq : PhyslibStatisticalMechanics.IsProb q)
   (sE : Summable fun n => q n * PhyslibColdAtoms.cost T.energy n)
   (sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n))
   (hE :
     ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * PhyslibColdAtoms.cost T.energy n =
       ∑' (n : (Fin d → ℕ) →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
           PhyslibColdAtoms.cost T.energy n)
   (hN :
     ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) =
       ∑' (n : (Fin d → ℕ) →₀ ℕ),
-        PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
+        PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
           ↑(PhyslibColdAtoms.totalNumber n)) :
-  PhyslibColdAtoms.entropy q ≤
-      PhyslibColdAtoms.entropy
-        (PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ))) ∧
-    (PhyslibColdAtoms.entropy
-          (PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ))) ≤
-        PhyslibColdAtoms.entropy q →
-      q = PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)))
+  PhyslibStatisticalMechanics.entropy q ≤
+      PhyslibStatisticalMechanics.entropy
+        (PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ))) ∧
+    (PhyslibStatisticalMechanics.entropy
+          (PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ))) ≤
+        PhyslibStatisticalMechanics.entropy q →
+      q = PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)))
 ```
 
 Hypotheses:
 
 - `hΘ : 0 < Θ`
 - `hμ : μ < T.groundEnergy`
-- `hq : PhyslibColdAtoms.IsProb q`
+- `hq : PhyslibStatisticalMechanics.IsProb q`
 - `sE : Summable fun n => q n * PhyslibColdAtoms.cost T.energy n`
 - `sN : Summable fun n => q n * ↑(PhyslibColdAtoms.totalNumber n)`
-- `hE : ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * PhyslibColdAtoms.cost T.energy n = ∑' (n : (Fin d → ℕ) →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n * PhyslibColdAtoms.cost T.energy n`
-- `hN : ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : (Fin d → ℕ) →₀ ℕ), PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n * ↑(PhyslibColdAtoms.totalNumber n)`
+- `hE : ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * PhyslibColdAtoms.cost T.energy n = ∑' (n : (Fin d → ℕ) →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n * PhyslibColdAtoms.cost T.energy n`
+- `hN : ∑' (n : (Fin d → ℕ) →₀ ℕ), q n * ↑(PhyslibColdAtoms.totalNumber n) = ∑' (n : (Fin d → ℕ) →₀ ℕ), PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n * ↑(PhyslibColdAtoms.totalNumber n)`
 
 ### `PhyslibColdAtoms.HarmonicTrap.hasSum_mean_number`
 
@@ -319,7 +326,7 @@ theorem PhyslibColdAtoms.HarmonicTrap.hasSum_mean_number {d : ℕ} (T : PhyslibC
   (kB : BoltzmannConstant) {Θ μ : ℝ} (hd : 2 ≤ d) (hΘ : 0 < Θ) (hμ : μ < T.groundEnergy) :
   HasSum
     (fun n =>
-      PhyslibColdAtoms.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
+      PhyslibStatisticalMechanics.gibbs (PhyslibColdAtoms.cost (T.levelExponent kB Θ μ)) n *
         ↑(PhyslibColdAtoms.totalNumber n))
     (PhyslibColdAtoms.total (T.spacing kB Θ) (Real.exp ((μ - T.groundEnergy) / (kB.val * Θ))))
 ```
@@ -382,17 +389,9 @@ noncomputable def grandCanonicalEnsemble {κ : Type} [Countable κ] (ε : κ →
 
 ```lean
 theorem PhyslibColdAtoms.probability_eq_gibbs {κ : Type} [Countable κ] (kB : BoltzmannConstant)
-  (Θ : Temperature) {ε : κ → ℝ} {μ : ℝ}
-  (hx :
-    ∀ (i : κ),
-      0 < PhyslibColdAtoms.exponent ε (↑(Temperature.β kB Θ)) (↑(Temperature.β kB Θ) * μ) i)
-  (hb :
-    Summable fun i =>
-      PhyslibColdAtoms.bose
-        (PhyslibColdAtoms.exponent ε (↑(Temperature.β kB Θ)) (↑(Temperature.β kB Θ) * μ) i))
-  (n : κ →₀ ℕ) :
+  (Θ : Temperature) (ε : κ → ℝ) (μ : ℝ) (n : κ →₀ ℕ) :
   CanonicalEnsemble.probability kB (PhyslibColdAtoms.grandCanonicalEnsemble ε μ) Θ n =
-    PhyslibColdAtoms.gibbs
+    PhyslibStatisticalMechanics.gibbs
       (PhyslibColdAtoms.cost
         (PhyslibColdAtoms.exponent ε (↑(Temperature.β kB Θ)) (↑(Temperature.β kB Θ) * μ)))
       n
@@ -401,5 +400,3 @@ theorem PhyslibColdAtoms.probability_eq_gibbs {κ : Type} [Countable κ] (kB : B
 Hypotheses:
 
 - `[Countable κ]`
-- `hx : ∀ (i : κ), 0 < PhyslibColdAtoms.exponent ε (↑(Temperature.β kB Θ)) (↑(Temperature.β kB Θ) * μ) i`
-- `hb : Summable fun i => PhyslibColdAtoms.bose (PhyslibColdAtoms.exponent ε (↑(Temperature.β kB Θ)) (↑(Temperature.β kB Θ) * μ) i)`
