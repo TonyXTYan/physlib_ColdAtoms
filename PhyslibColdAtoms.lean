@@ -90,6 +90,7 @@ import PhyslibColdAtoms.Scattering.AverageByParts
 import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.BeamFlight
 import PhyslibColdAtoms.Scattering.BeamMotion
+import PhyslibColdAtoms.Scattering.BoundedField
 import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CloseStates
 import PhyslibColdAtoms.Scattering.CollidingPacket
@@ -216,6 +217,7 @@ import PhyslibColdAtoms.Scattering.PairSettings
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PathBounds
 import PhyslibColdAtoms.Scattering.PathPulses
+import PhyslibColdAtoms.Scattering.PhotonDispersion
 import PhyslibColdAtoms.Scattering.PlaceOfMomentum
 import PhyslibColdAtoms.Scattering.PlaceRate
 import PhyslibColdAtoms.Scattering.PlaneLight

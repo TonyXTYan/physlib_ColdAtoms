@@ -17,11 +17,12 @@ beams, without the rotating-wave approximation, and the emission of photons. For
 * `LightAtom.atomLevel` : the levels of all states, `LightAtom.InField.energy_eq` : their energies.
 * `LightAtom.whole` : the atom with further levels, `LightAtom.wholeCounter` : the steps far from the resonance.
 * `LightAtom.InField.whole_mirror`, `LightAtom.InField.whole_split` : **the lasers are the electric field of both beams between all levels, and the emission of photons.**
+* `LightAtom.exists_frequency_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency` : **for any `z > 0` the light is off by at most `z` more than in the rotating-wave approximation**, from some frequency on.
 
 ## Hypotheses
 
-Any finite number of further levels. The emission of photons is taken near the resonance only. The frequency of the light and the momentum of its photons are independent of each other here: `exists_frequency` raises the first and keeps the second and the detuning.
+Any finite number of further levels. The emission of photons is taken near the resonance only. The frequency of the light and the momentum of its photons are independent of each other here: `exists_frequency` raises the first and keeps the second and the detuning. `PhotonDispersion` joins them.
 -/
 
 namespace PhyslibColdAtoms.Scattering

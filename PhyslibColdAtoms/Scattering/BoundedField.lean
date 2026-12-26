@@ -6,6 +6,21 @@ import PhyslibColdAtoms.Scattering.LevelLasers
 
 /-!
 # Bounds for many quantum fields at once
+
+## Overview
+
+The number of the light that is good enough, or of the flight that is long enough, should not depend on every detail of the light. This file collects what the proofs need: one number `q` that bounds the momenta of the photons, their distance from the resonance and the rate of the emission. The energies of the atom and its couplings
+then have bounds that hold for all such light at once.
+
+## Key results
+
+* `FieldModes.Within` : the light is within `q`. `FieldModes.exists_within` : each light has such a number.
+* `FieldModes.Within.emit_le` : the coupling to the modes between any two states of the photons is at most `q √(N + 1)`.
+* `FieldModes.exists_energy_le`, `FieldModes.exists_kick_le` : **one bound for the energies of all light within `q`**, and one for how fast they differ with the momentum of the atom.
+
+## Hypotheses
+
+A finite number of modes, and at most `N` photons in each. `q` compares numbers with different units, so it has a meaning only once units are chosen.
 -/
 
 namespace PhyslibColdAtoms.Scattering

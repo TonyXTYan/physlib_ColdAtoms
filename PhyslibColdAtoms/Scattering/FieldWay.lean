@@ -16,6 +16,7 @@ left is a small shift of its energy, which adds up over the flight.
 
 * `LightAtom.onTheWay`, `LightAtom.onTheWay_apply` : **the coupling on the way is the whole electric dipole coupling to the field of the modes**, between all levels.
 * `Lasers.Turns.stays` : a state that no coupling leaves stays as it is.
+* `LightAtom.exists_frequency_way_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency_way` : **for light with a high enough frequency the field changes the atom on the way as little as we like.**
 
 ## Hypotheses

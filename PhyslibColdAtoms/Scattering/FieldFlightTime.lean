@@ -13,8 +13,8 @@ This file puts the results on the pulses and on the way between them together. T
 
 ## Key results
 
-* `LightAtom.InField.exists_cover_all` : one set of numbers bounds the lasers of an atom for all frequencies of the light. So the flight time doesn't depend on the frequency.
-* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough.
+* `LightAtom.exists_cover_all` : one set of numbers bounds the lasers of an atom for all light within some `q`, whatever its frequency. So the flight time doesn't depend on the frequency.
+* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough, for all light within `q` at once.
 * `exists_field_flight_time` : **such light exists, for any `ε > 0`. There is a number `C`, for every flight of at least the time `(C (1 + 1/ε'))²` there is a frequency, and for light of a higher frequency `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
 
 ## Hypotheses
@@ -30,6 +30,7 @@ open scoped Topology InnerProductSpace ComplexConjugate ENNReal
 
 /-! ## A. The same numbers for all frequencies of the light -/
 
+/-- Equal families of lasers are sums of plane waves together. -/
 lemma Planar.congr {ι Φ S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [MeasurableSpace S] {L L' : Φ → Lasers ι S} (e : ∀ φ, L' φ = L φ) (h : Planar L) : Planar L' := by rwa [show L' = L from funext e]
 
 /-- **One set of numbers for many lasers of an atom**, when they are sums of plane waves with common bounds and the slopes of their energies have a common bound. -/

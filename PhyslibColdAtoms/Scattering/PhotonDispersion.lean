@@ -5,7 +5,25 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import PhyslibColdAtoms.Scattering.FieldFlightTime
 
 /-!
-# Photons with `ω = c k`
+# Photons with the frequency `ω = c k`
+
+## Overview
+
+In `FieldFlightTime` the frequency of the light, the momentum of its photons and the detuning are numbers of their own. For real photons they aren't: a photon with the momentum `k` has the frequency `c‖k‖/ħ`. This file joins them, for both beams of each atom and for all modes of the quantum field. The momentum `k₀` of a photon at the resonance of the
+atom is given. The speed of light `c` is a number that may be large, and the resonance then has the frequency `ck₀/ħ`.
+
+The two beams have different frequencies, so their photons have momenta of different lengths, and the difference of the two momenta is the kick `p' - p` of the pulse. Two such momenta exist when `‖p' - p‖ < 2k₀`.
+
+## Key results
+
+* `exists_two_norms` : two spheres in space meet.
+* `FlyingAtom.Dispersion` : **all photons have the frequency `c‖k‖/ħ`.** `FlyingAtom.exists_dispersion` : for fast enough light there are such beams and such modes, with modes in any directions.
+* `exists_flight_time_dispersion` : **for any `ε > 0` there are such pulses and a number `C`. For every flight of at least the time `(C (1 + 1/ε'))²` there is a speed, and for all light that is faster `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
+
+## Hypotheses
+
+Those of `FieldFlightTime`. The speed of light that is enough has no value here, and it depends on the flight time. It is large against the other speeds only, so this is a limit of slow atoms and not a statement on the light of one atom. The rate of the emission and the distance of the modes from the resonance are at most `q`, whatever `c` is. Each beam is a
+wave with one photon momentum and a profile of its strength across space. Its profile isn't derived from Maxwell's equations.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -111,7 +129,8 @@ lemma exists_fast (Ω D₁ D₂ q : ℝ) {k₁ k₂ : ℝ} (h₁ : 0 < k₁) (h�
 
 /-! ## C. The flight time -/
 
-/-- **`S` for two atoms in light with `ω = c k`.** -/
+/-- **`S` after a finite flight for two atoms in the quantum field, when all photons have the frequency `ω = c k`.** The first part is that of `exists_light_beams`. `k₁` and `k₂` are the momenta of a photon at the resonance of the two atoms, and `D₁` and `D₂` the detunings of their first beams. `C` depends neither on the speed of light `c` nor on the
+modes. For all light that is faster than some `c₀`, `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model, for all beams and modes with the dispersion relation, a rate of emission up to `q` and frequencies up to `q` from the resonance. `FlyingAtom.exists_dispersion` shows that such beams and modes exist. -/
 theorem exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
     ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
       ∀ {r₀ : ℝ}, 0 < r₀ → ∀ {η : ℝ}, 2 * (w + η) ≤ ‖p' - p‖ → ∀ {k₁ k₂ q : ℝ}, 0 < k₁ → 0 < k₂ → 0 ≤ q → ∀ (red₁ red₂ : Bool), ∃ B : BraggBeams, (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧

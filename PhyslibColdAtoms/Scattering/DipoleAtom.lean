@@ -16,6 +16,7 @@ of the field, or gives one to it.
 
 * `LightAtom.dipoleLasers` : the lasers with all of these steps.
 * `LightAtom.InField.dipole_mirror`, `LightAtom.InField.dipole_split` : **they are the coupling to the electric field of the beams and of the modes, between all levels.**
+* `LightAtom.exists_frequency_dipole_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency_dipole` : **for light with a high enough frequency the virtual photons change the pulses as little as we like.**
 * `SixTail.dipole_trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.**
 * `exists_dipole_beams` : such light exists.

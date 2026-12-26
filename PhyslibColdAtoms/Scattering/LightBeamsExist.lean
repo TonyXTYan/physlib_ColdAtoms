@@ -18,6 +18,7 @@ Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi
 ## Key results
 
 * `FlyingAtom.exists_light` : for one atom, the light is off by at most `540 Ω/ω_r + 24 y` and a rest that vanishes for a large detuning. `ω_r` is the recoil frequency, and `y` is how much the strength of the beams changes from place to place.
+* `FlyingAtom.exists_light_all`, `exists_light_beams_all` : the same light does it for all photon momenta and all modes with a common bound.
 * `exists_light_beams` : **for any `ε` there are pulses that cost at most `ε`, made of light that is off by at most `ε`**.
 
 ## Hypotheses
@@ -75,6 +76,7 @@ lemma lightOff_flat_le {u D Ω ν R T : ℝ} (hu : 0 ≤ u) (hD : 0 < D) (hΩ : 
   refine add_le_add b2 (mul_le_mul_of_nonneg_left (add_le_add (by linarith) ?_) hu)
   exact mul_le_mul T1 (by gcongr) (by positivity) (by positivity)
 
+/-- A larger rate bounds what the excited states go on to as well. -/
 lemma PassOn.mono {ε : Type} [Fintype ε] {m : ε → Option ℤ} {K : ε → ε → ℂ} {β β' : ℝ} (h : PassOn m K β) (hβ : β ≤ β') : PassOn m K β' :=
   fun x hx => (h x hx).trans (mul_le_mul_of_nonneg_right hβ (norm_nonneg _))
 
