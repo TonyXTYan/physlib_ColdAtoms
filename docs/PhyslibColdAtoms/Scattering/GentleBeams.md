@@ -10,6 +10,7 @@ of the pairs spread over a small part of the momentum `‖p' - p‖` that the la
 ## Key results
 
 * `spill_square_le` : a square pulse with the Rabi frequency `Ω` and an area of at most `π` sends at most the amplitude `2Ω/ν` astray.
+* `exists_square_beams` : square pulses with a Rabi frequency far below the recoil frequencies that still cost little.
 * `exists_gentle_beams` : **for any `ε` there are pulses that cost at most `ε` and send at most `ε` astray**, for a window with a radius of at most a part `θ₀(ε)` of `‖p' - p‖`, for any masses.
   With them `SixTail.ladder_two_gaussian_chsh_near_max` gives `S > 2√2 - δ`.
 
@@ -96,6 +97,50 @@ Hypotheses:
 - `hV : 0 ≤ V`
 - `hs1 : s ≤ 1`
 - `h : |D| * √V ≤ 8 * s`
+
+### `PhyslibColdAtoms.Scattering.exists_square_beams`
+
+**Square pulses that are short and slow enough at once.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then four square pulses with the same Rabi frequency `Ω`
+cost at most `ε` in all Gaussian beams that are wide enough, and `Ω` is at most the part `ε` of the recoil frequencies.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_square_beams {ε : ℝ} (hε : 0 < ε) :
+  ∃ θ₀ > 0,
+    ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ : PhyslibColdAtoms.Scattering.Space3)
+      {p p' : PhyslibColdAtoms.Scattering.Space3} {w : ℝ},
+      p ≠ p' →
+        0 < w →
+          w ≤ θ₀ * ‖p' - p‖ →
+            ∃ E Ω,
+              ∃ (hΩ : 0 < Ω),
+                E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧
+                  E.mismatch ^ 2 ≤ ε ∧
+                    (∀ (m : ℝ), 0 < m → m ≤ M.total → Ω ≤ ε * (M.ħ / (2 * m) * ‖p' - p‖ ^ 2)) ∧
+                      ∀ {r₀ : ℝ},
+                        0 < r₀ →
+                          ∃ b₀ > 0,
+                            ∀ b > b₀,
+                              ((PhyslibColdAtoms.Scattering.BraggBeams.gaussian
+                                        (PhyslibColdAtoms.Scattering.BraggLasers.square hΩ hΩ hΩ 0
+                                          0)
+                                        M P₀ p p' b).sequence
+                                    M).Fits
+                                E 0 P₀ p p' (Metric.ball P₀ w) r₀
+```
+
+Hypotheses:
+
+- `hε : 0 < ε`
+
+### `PhyslibColdAtoms.Scattering.gaussian_le_one`
+
+The strength of a Gaussian beam is at most one.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.gaussian_le_one (κ₀ : PhyslibColdAtoms.Scattering.Space3) (b : ℝ)
+  (κ : PhyslibColdAtoms.Scattering.Space3) :
+  (PhyslibColdAtoms.Scattering.BeamProfile.gaussian κ₀ b).strength κ ≤ 1
+```
 
 ### `PhyslibColdAtoms.Scattering.exists_gentle_beams`
 

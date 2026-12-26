@@ -203,6 +203,34 @@ an atom that starts in a state, and `W'` the second pulse at the place of the pa
 noncomputable def pathPart (W : ι → S → Matrix ι ι ℂ) (W' : ι × ι → S → Matrix ι ι ℂ) (f : ι → Packet S) (i : ι) (c : ι × ι) : Packet S :=
   mult (fun κ => W' c κ i c.2) (mult (fun κ => W c.1 κ c.2 c.1) (f c.1))
 
+/-- **An atom between two pulses with a long flight before each of them.** It splits up into parts, one for each start `c.1` and each state `c.2` between the pulses, and each part has a place of its own. -/
+theorem tendsto_between {L : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (hL : L.Regular A B) {v : ι → S → S} (fly : L.Flies v) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
+    {W : ι → ℝ → S → Matrix ι ι ℂ} (hW : ∀ j, L.Turns (v j) s₀ s₁ (W j)) (W0 : ∀ j κ, W j s₀ κ = 1) (f : ι → Packet S) {a : ℕ → ℝ → ι → Packet S} (ha : ∀ n, L.Moves (t n) s₀ s₁ (a n))
+    (start : Tendsto (fun n => ‖a n s₀ - fun i => mult (fun κ => ph (-(t n * L.energy i κ))) (f i)‖) atTop (𝓝 0)) {b : ℕ → ι → Packet S}
+    (flight : ∀ n i, b n i = mult (fun κ => ph (-(t n * L.energy i κ))) (a n s₁ i)) :
+    Tendsto (fun n => ‖b n - branchSum (fun c : ι × ι => fun κ => t n * (L.energy c.1 κ + L.energy c.2 κ)) fun c => Pi.single c.2 (mult (fun κ => W c.1 s₁ κ c.2 c.1) (f c.1))‖) atTop (𝓝 0) := by
+  have mE := fun i => (hL.energy i).measurable
+  have tp : ∀ i n, Tame fun κ => ph (-(t n * L.energy i κ)) := fun i n => tame_ph (θ := fun κ => -(t n * L.energy i κ)) ((mE i).const_mul _).neg
+  have T0 : ∀ j F, turned (W j s₀) F = F := fun j F => by rw [show W j s₀ = fun _ => 1 from funext (W0 j)]; exact turned_one F
+  have k1 := Lasers.Moves.tendsto_branches hL hA ht (Θ := fun j n κ => t n * L.energy j κ) (fun j n => (mE j).const_mul _) fly.meas
+    (fun j η κ => by simpa using fly.tendsto ht j η κ one_pos) hW (fun j => Pi.single j (f j)) ha (start.congr fun n => by
+      congr 2; funext i
+      simp only [branchSum, T0]
+      rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]) (right_mem_Icc.2 hs)
+  refine squeeze_zero_norm (fun n => ?_) k1
+  rw [norm_norm]
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => ?_
+  refine le_trans (le_of_eq ?_) (norm_le_pi_norm _ i)
+  rw [Pi.sub_apply, Pi.sub_apply, ← norm_mult_ph (θ := fun κ => -(t n * L.energy i κ)) ((mE i).const_mul _).neg (a n s₁ i - _), map_sub, ← flight]
+  congr 2
+  simp only [branchSum, turned_single, map_sum]
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, mult_mult (tp i n) (tp j n)]
+  congr 2
+  funext κ
+  rw [← ph_add]; congr 1; ring
+
 /-- **An atom during the second of two pulses with a long flight before each of them**, at all times of the pulse at once. The first pulse `L` comes at the time `t` after the collision, the second one `L'` at the time `2t`,
 and both have a profile. The atom splits up into parts, one for each way through the states. The first pulse acts on a part with the strength at the place `v_j` of its start
 `j`, and the second one with the strength at the place `(v_j + v_k)/2` of its mean velocity. -/
@@ -216,32 +244,10 @@ theorem eventually_two_pulses {L L' : Lasers ι S} {A B : ℝ} (hA : 0 ≤ A) (h
     ∀ᶠ n in atTop, ∀ r ∈ Icc r₀ r₁, ‖b n r - fun i => ∑ c : ι × ι, mult (fun κ => ph (-(t n * (L.energy c.1 κ + L.energy c.2 κ))))
       (pathPart (fun j => W j s₁) (fun c => W' c r) f i c)‖ < ε := by
   have mE := fun i => (hL.energy i).measurable
-  have tp : ∀ i n, Tame fun κ => ph (-(t n * L.energy i κ)) := fun i n => tame_ph (θ := fun κ => -(t n * L.energy i κ)) ((mE i).const_mul _).neg
-  have T0 : ∀ j F, turned (W j s₀) F = F := fun j F => by rw [show W j s₀ = fun _ => 1 from funext (W0 j)]; exact turned_one F
   have T0' : ∀ c F, turned (W' c r₀) F = F := fun c F => by rw [show W' c r₀ = fun _ => 1 from funext (W0' c)]; exact turned_one F
-  -- the first pulse
-  have k1 := Lasers.Moves.tendsto_branches hL hA ht (Θ := fun j n κ => t n * L.energy j κ) (fun j n => (mE j).const_mul _) fly.meas
-    (fun j η κ => by simpa using fly.tendsto ht j η κ one_pos) hW (fun j => Pi.single j (f j)) ha (start.congr fun n => by
-      congr 2; funext i
-      simp only [branchSum, T0]
-      rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same]) (right_mem_Icc.2 hs)
-  -- the flight
   have k2 : Tendsto (fun n => ‖b n r₀ - branchSum (fun c : ι × ι => fun κ => t n * (L.energy c.1 κ + L.energy c.2 κ)) fun c => turned (W' c r₀)
       (Pi.single c.2 (mult (fun κ => W c.1 s₁ κ c.2 c.1) (f c.1)))‖) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (fun n => ?_) k1
-    rw [norm_norm]
-    refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => ?_
-    refine le_trans (le_of_eq ?_) (norm_le_pi_norm _ i)
-    rw [Pi.sub_apply, Pi.sub_apply, ← norm_mult_ph (θ := fun κ => -(t n * L.energy i κ)) ((mE i).const_mul _).neg (a n s₁ i - _), map_sub, ← flight]
-    congr 2
-    simp only [branchSum, T0']
-    simp only [turned_single, map_sum]
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk.symm, map_zero]) (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, mult_mult (tp i n) (tp j n)]
-    congr 2
-    funext κ
-    rw [← ph_add]; congr 1; ring
+    simp only [T0']; exact tendsto_between hA hL fly ht hs hW W0 f ha start flight
   -- the second pulse
   have k3 := Lasers.Moves.eventually_branches hL' hA (ht.const_mul_atTop two_pos) (Θ := fun (c : ι × ι) n κ => t n * (L.energy c.1 κ + L.energy c.2 κ))
     (fun c n => ((mE c.1).add (mE c.2)).const_mul _) (u := fun c κ => (1 / 2 : ℝ) • (v c.1 κ + v c.2 κ))

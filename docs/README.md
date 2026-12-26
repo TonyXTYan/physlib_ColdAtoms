@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4591 theorems and 1065 definitions (with structures and instances) in
-282 files.
+4729 theorems and 1109 definitions (with structures and instances) in
+290 files.
 
 **How to find something**
 
@@ -162,6 +162,7 @@ they are out of date.
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
 - [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 6 theorems, 0 definitions
 - [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
+- [States far from resonance follow the others](PhyslibColdAtoms/Scattering/Elimination.md): `PhyslibColdAtoms.Scattering.Elimination`, 15 theorems, 6 definitions
 - [Many energies at late times](PhyslibColdAtoms/Scattering/EnergyAverage.md): `PhyslibColdAtoms.Scattering.EnergyAverage`, 3 theorems, 1 definition
 - [The partial waves as functions of the energy](PhyslibColdAtoms/Scattering/EnergyRange.md): `PhyslibColdAtoms.Scattering.EnergyRange`, 9 theorems, 0 definitions
 - [The partial waves at a fixed distance as smooth functions of the energy](PhyslibColdAtoms/Scattering/EnergySlopes.md): `PhyslibColdAtoms.Scattering.EnergySlopes`, 18 theorems, 4 definitions
@@ -180,7 +181,7 @@ they are out of date.
 - [The Bell test on a colliding Gaussian packet](PhyslibColdAtoms/Scattering/GaussianBell.md): `PhyslibColdAtoms.Scattering.GaussianBell`, 17 theorems, 0 definitions
 - [A Gaussian packet in a collision](PhyslibColdAtoms/Scattering/GaussianPacket.md): `PhyslibColdAtoms.Scattering.GaussianPacket`, 4 theorems, 2 definitions
 - [How many pairs a trial may hold, for two Gaussian atoms](PhyslibColdAtoms/Scattering/GaussianTrials.md): `PhyslibColdAtoms.Scattering.GaussianTrials`, 2 theorems, 0 definitions
-- [Pulses that are gentle and short enough at once](PhyslibColdAtoms/Scattering/GentleBeams.md): `PhyslibColdAtoms.Scattering.GentleBeams`, 6 theorems, 0 definitions
+- [Pulses that are gentle and short enough at once](PhyslibColdAtoms/Scattering/GentleBeams.md): `PhyslibColdAtoms.Scattering.GentleBeams`, 8 theorems, 0 definitions
 - [The collision halo of two species](PhyslibColdAtoms/Scattering/Halo.md): `PhyslibColdAtoms.Scattering.Halo`, 19 theorems, 3 definitions
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
 - [How dense the momenta of two colliding Gaussian atoms are](PhyslibColdAtoms/Scattering/HaloDensity.md): `PhyslibColdAtoms.Scattering.HaloDensity`, 14 theorems, 1 definition
@@ -194,6 +195,7 @@ they are out of date.
 - [The size of a wave of large angular momentum](PhyslibColdAtoms/Scattering/HighWaveSizes.md): `PhyslibColdAtoms.Scattering.HighWaveSizes`, 18 theorems, 0 definitions
 - [Waves of large angular momentum](PhyslibColdAtoms/Scattering/HighWaves.md): `PhyslibColdAtoms.Scattering.HighWaves`, 13 theorems, 1 definition
 - [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
+- [An atom at a known place has a solution in any lasers](PhyslibColdAtoms/Scattering/KnownPlace.md): `PhyslibColdAtoms.Scattering.KnownPlace`, 23 theorems, 8 definitions
 - [One atom on its ladder of momentum states](PhyslibColdAtoms/Scattering/LadderAtom.md): `PhyslibColdAtoms.Scattering.LadderAtom`, 19 theorems, 10 definitions
 - [A laser beam that reaches a whole ladder of momentum states](PhyslibColdAtoms/Scattering/LadderBeam.md): `PhyslibColdAtoms.Scattering.LadderBeam`, 14 theorems, 8 definitions
 - [`S > 2√2 - δ` with pulses that reach every rung of the ladder](PhyslibColdAtoms/Scattering/LadderBell.md): `PhyslibColdAtoms.Scattering.LadderBell`, 7 theorems, 0 definitions
@@ -205,12 +207,17 @@ they are out of date.
 - [Laser beams with a profile](PhyslibColdAtoms/Scattering/LaserBeams.md): `PhyslibColdAtoms.Scattering.LaserBeams`, 29 theorems, 24 definitions
 - [Legendre polynomials](PhyslibColdAtoms/Scattering/Legendre.md): `PhyslibColdAtoms.Scattering.Legendre`, 13 theorems, 4 definitions
 - [The partial waves do not mix over the directions](PhyslibColdAtoms/Scattering/LegendreProjections.md): `PhyslibColdAtoms.Scattering.LegendreProjections`, 23 theorems, 3 definitions
+- [A flying atom with an excited state, in beams of light](PhyslibColdAtoms/Scattering/LightAtom.md): `PhyslibColdAtoms.Scattering.LightAtom`, 17 theorems, 6 definitions
+- [Two light beams and an excited state](PhyslibColdAtoms/Scattering/LightBeams.md): `PhyslibColdAtoms.Scattering.LightBeams`, 18 theorems, 8 definitions
+- [Beams of light that are good enough exist](PhyslibColdAtoms/Scattering/LightBeamsExist.md): `PhyslibColdAtoms.Scattering.LightBeamsExist`, 4 theorems, 1 definition
+- [`S > 2√2 - δ` for atoms with an excited state](PhyslibColdAtoms/Scattering/LightBell.md): `PhyslibColdAtoms.Scattering.LightBell`, 1 theorem, 0 definitions
+- [A pulse of light on an atom at a known place](PhyslibColdAtoms/Scattering/LightPulse.md): `PhyslibColdAtoms.Scattering.LightPulse`, 28 theorems, 8 definitions
 - [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
 - [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
 - [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
 - [Every start of a collision has exactly one solution](PhyslibColdAtoms/Scattering/MeanFlight.md): `PhyslibColdAtoms.Scattering.MeanFlight`, 14 theorems, 3 definitions
 - [The momentum amplitudes of the colliding packet](PhyslibColdAtoms/Scattering/MeasuredMomenta.md): `PhyslibColdAtoms.Scattering.MeasuredMomenta`, 7 theorems, 1 definition
-- [What a mirror pulse misses ends up apart from the rest](PhyslibColdAtoms/Scattering/MissedApart.md): `PhyslibColdAtoms.Scattering.MissedApart`, 12 theorems, 3 definitions
+- [What a mirror pulse misses ends up apart from the rest](PhyslibColdAtoms/Scattering/MissedApart.md): `PhyslibColdAtoms.Scattering.MissedApart`, 13 theorems, 3 definitions
 - [Two Gaussian atoms that miss each other](PhyslibColdAtoms/Scattering/MissedCollision.md): `PhyslibColdAtoms.Scattering.MissedCollision`, 11 theorems, 1 definition
 - [The final momenta of a smooth beam are smooth](PhyslibColdAtoms/Scattering/MomentaSlopes.md): `PhyslibColdAtoms.Scattering.MomentaSlopes`, 11 theorems, 2 definitions
 - [`S > 2√2 - δ` from the equation of motion in the laser beams](PhyslibColdAtoms/Scattering/MotionBell.md): `PhyslibColdAtoms.Scattering.MotionBell`, 7 theorems, 0 definitions
@@ -243,6 +250,7 @@ they are out of date.
 - [Two atoms in their laser beams](PhyslibColdAtoms/Scattering/PairMotion.md): `PhyslibColdAtoms.Scattering.PairMotion`, 5 theorems, 2 definitions
 - [The outcome of one atom doesn't depend on the laser phase of the other](PhyslibColdAtoms/Scattering/PairSettings.md): `PhyslibColdAtoms.Scattering.PairSettings`, 37 theorems, 15 definitions
 - [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
+- [Two long flights compared place by place](PhyslibColdAtoms/Scattering/PathBounds.md): `PhyslibColdAtoms.Scattering.PathBounds`, 18 theorems, 2 definitions
 - [An atom whose two paths see different laser strengths](PhyslibColdAtoms/Scattering/PathPulses.md): `PhyslibColdAtoms.Scattering.PathPulses`, 18 theorems, 8 definitions
 - [After a long flight the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceOfMomentum.md): `PhyslibColdAtoms.Scattering.PlaceOfMomentum`, 39 theorems, 5 definitions
 - [How fast the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceRate.md): `PhyslibColdAtoms.Scattering.PlaceRate`, 17 theorems, 7 definitions
@@ -278,12 +286,12 @@ they are out of date.
 - [Smooth waves that reach far out](PhyslibColdAtoms/Scattering/SmoothWaves.md): `PhyslibColdAtoms.Scattering.SmoothWaves`, 15 theorems, 2 definitions
 - [How far a motion is from a wave that nearly solves the equation](PhyslibColdAtoms/Scattering/SourcedMotion.md): `PhyslibColdAtoms.Scattering.SourcedMotion`, 4 theorems, 0 definitions
 - [The energy of two atoms on test functions beyond the core](PhyslibColdAtoms/Scattering/SpaceEnergy.md): `PhyslibColdAtoms.Scattering.SpaceEnergy`, 23 theorems, 8 definitions
-- [`S > 2√2 - δ` with pulse errors of the order `√δ`](PhyslibColdAtoms/Scattering/SquareBell.md): `PhyslibColdAtoms.Scattering.SquareBell`, 6 theorems, 0 definitions
+- [`S > 2√2 - δ` with pulse errors of the order `√δ`](PhyslibColdAtoms/Scattering/SquareBell.md): `PhyslibColdAtoms.Scattering.SquareBell`, 7 theorems, 0 definitions
 - [`S` from mean counts and four vectors](PhyslibColdAtoms/Scattering/SquareCounts.md): `PhyslibColdAtoms.Scattering.SquareCounts`, 2 theorems, 0 definitions
-- [Pulse errors cost `S` only their square](PhyslibColdAtoms/Scattering/SquareFlight.md): `PhyslibColdAtoms.Scattering.SquareFlight`, 16 theorems, 5 definitions
+- [Pulse errors cost `S` only their square](PhyslibColdAtoms/Scattering/SquareFlight.md): `PhyslibColdAtoms.Scattering.SquareFlight`, 25 theorems, 10 definitions
 - [Packets come close to every square-integrable amplitude](PhyslibColdAtoms/Scattering/SquareIntegrable.md): `PhyslibColdAtoms.Scattering.SquareIntegrable`, 16 theorems, 6 definitions
 - [Near its maximum, `S` loses only the square of an error](PhyslibColdAtoms/Scattering/SquareLoss.md): `PhyslibColdAtoms.Scattering.SquareLoss`, 4 theorems, 2 definitions
-- [`S` of real pulses over many trials](PhyslibColdAtoms/Scattering/SquareTrials.md): `PhyslibColdAtoms.Scattering.SquareTrials`, 11 theorems, 3 definitions
+- [`S` of real pulses over many trials](PhyslibColdAtoms/Scattering/SquareTrials.md): `PhyslibColdAtoms.Scattering.SquareTrials`, 12 theorems, 3 definitions
 - [Identical and different atoms](PhyslibColdAtoms/Scattering/Statistics.md): `PhyslibColdAtoms.Scattering.Statistics`, 10 theorems, 2 definitions
 - [How many atoms a gentle pulse sends to the wrong rungs](PhyslibColdAtoms/Scattering/StrayAtoms.md): `PhyslibColdAtoms.Scattering.StrayAtoms`, 4 theorems, 2 definitions
 - [`S > 2√2 - δ` with laser frequencies that change during a pulse](PhyslibColdAtoms/Scattering/SweptBell.md): `PhyslibColdAtoms.Scattering.SweptBell`, 1 theorem, 0 definitions

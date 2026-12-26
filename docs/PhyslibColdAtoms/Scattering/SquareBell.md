@@ -88,19 +88,21 @@ Hypotheses:
 - `start : ∀ (φ₁ φ₂ : ℝ), Filter.Tendsto (fun n => ‖a φ₁ φ₂ n 0 - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖) Filter.atTop (nhds 0)`
 - `near : ∀ᶠ (n : ℕ) in Filter.atTop, 2 * √2 - ε < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn D (b φ₁ φ₂ n ρ' (i, j))) a₀ a₁ b₀ b₁`
 
-### `PhyslibColdAtoms.Scattering.eventually_square_of_two`
+### `PhyslibColdAtoms.Scattering.AtomLasers.eventually_square_of_two`
 
-The same as `eventually_square`, from flights of the two states alone that end with almost `S = 2√2`.
+The same as `AtomLasers.eventually_square`, from flights of the two states alone that end with almost `S = 2√2`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.eventually_square_of_two {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
-  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ} {B X K Y σ ρ₀ ρ' : ℝ}
+theorem PhyslibColdAtoms.Scattering.AtomLasers.eventually_square_of_two {ρ₁ ρ₂ : Type} [Fintype ρ₁]
+  [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {C₁ C₂ : Type} {B B₁ B₂ z σ ρ₀ ρ' : ℝ} {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ C₁ B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ C₂ B₂}
   {D :
     Set
       (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
         PhyslibColdAtoms.Scattering.Space3)}
-  (Q : PhyslibColdAtoms.Scattering.Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ' D) (mD : MeasurableSet D)
+  (N : k₁.Near k₂ D σ ρ₀ ρ' z) (z0 : 0 ≤ z) (I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ')
+  (mD : MeasurableSet D)
   {f :
     Fin 2 × Fin 2 →
       ↥(PhyslibColdAtoms.Scattering.Packet
@@ -113,7 +115,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_square_of_two {ρ₁ ρ₂ : Type
           PhyslibColdAtoms.Scattering.Space3),
         κ ∉ D → ↑↑(f i) κ = 0)
   (f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f) {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5)
-  (off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ} {t : ℕ → ℝ}
+  (off : z ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ} {t : ℕ → ℝ}
   (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
   {ψ :
     ℕ →
@@ -145,8 +147,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_square_of_two {ρ₁ ρ₂ : Type
                 (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn D (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁
                 b₀ b₁)
   {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
-  [MeasureTheory.IsProbabilityMeasure ν] {d₁ d₂ : ℝ → ℕ → Ω → PhyslibColdAtoms.Scattering.Drift}
-  (hW : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)).Within A₁ A₂ Y)
+  [MeasureTheory.IsProbabilityMeasure ν] {d₁ : ℝ → ℕ → Ω → C₁} {d₂ : ℝ → ℕ → Ω → C₂}
   {a b :
     ℝ →
       ℝ →
@@ -159,8 +160,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_square_of_two {ρ₁ ρ₂ : Type
                       PhyslibColdAtoms.Scattering.Space3))}
   (fly :
     ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω),
-      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)) (t m) σ ρ₀
-        ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω))
+      k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω))
   (begins : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), a φ₁ φ₂ m ω 0 = PhyslibColdAtoms.Scattering.extend (ψ m))
   (meas :
     ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i j : Fin 2),
@@ -181,19 +181,20 @@ theorem PhyslibColdAtoms.Scattering.eventually_square_of_two {ρ₁ ρ₂ : Type
 
 Hypotheses:
 
-- `Q : PhyslibColdAtoms.Scattering.Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ' D`
+- `N : k₁.Near k₂ D σ ρ₀ ρ' z`
+- `z0 : 0 ≤ z`
+- `I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ'`
 - `mD : MeasurableSet D`
 - `hf : ∀ (i : Fin 2 × Fin 2), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), κ ∉ D → ↑↑(f i) κ = 0`
 - `f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f`
 - `δ0 : 0 < δ`
 - `δ1 : δ ≤ 1 / 5`
-- `off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ δ / 50`
+- `off : z ^ 2 ≤ δ / 50`
 - `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
 - `hψ : Filter.Tendsto (fun n => ‖ψ n - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖) Filter.atTop (nhds 0)`
 - `two : ∀ {a b : ℝ → ℝ → ℕ → ℝ → Fin 2 × Fin 2 → ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3))}, (∀ (φ₁ φ₂ : ℝ) (m : ℕ), PhyslibColdAtoms.Scattering.PairFlight A₁ A₂ (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) → (∀ (φ₁ φ₂ : ℝ) (m : ℕ), a φ₁ φ₂ m 0 = ψ m) → ∀ᶠ (m : ℕ) in Filter.atTop, 2 * √2 - δ / 5000 < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn D (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁ b₀ b₁`
 - `[MeasureTheory.IsProbabilityMeasure ν]`
-- `hW : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)).Within A₁ A₂ Y`
-- `fly : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω)`
+- `fly : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω)`
 - `begins : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), a φ₁ φ₂ m ω 0 = PhyslibColdAtoms.Scattering.extend (ψ m)`
 - `meas : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun ω => PhyslibColdAtoms.Scattering.countIn D (b φ₁ φ₂ m ω ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j)))) ν`
 
@@ -241,6 +242,157 @@ Hypotheses:
 - `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
 - `held : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3) in Metric.ball P₀ w, PhyslibColdAtoms.Scattering.selWeight p p' (Metric.ball 0 η) ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))`
 - `mE : MeasurableSet (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))`
+
+### `PhyslibColdAtoms.Scattering.LongTail.lasers_square_chsh`
+
+**`S` of a colliding pair with any lasers that are near ideal.** When all flights of the two states alone end with almost `S = 2√2` (`two`), the real lasers give `S > 2√2 - δ`, if they change the amplitudes by at most the part `z` and its
+square is at most `δ/50`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.lasers_square_chsh {L : PhyslibColdAtoms.Scattering.LongTail}
+  {D R : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF : Continuous F) (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume)
+  {G : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G) {ρ₁ ρ₂ : Type} [Fintype ρ₁]
+  [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  {C B₁ B₂ z : ℝ} (P₀ : PhyslibColdAtoms.Scattering.Space3)
+  {p p' : PhyslibColdAtoms.Scattering.Space3} (hp : p ≠ p') {T₁ T₂ σ ρ₀ ρ' : ℝ} {C₁ C₂ : Type}
+  {k₁ : PhyslibColdAtoms.Scattering.AtomLasers (B.flying₁ M P₀ p p' T₁) ρ₁ C₁ B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers (B.flying₂ M P₀ p p' T₂) ρ₂ C₂ B₂} (z0 : 0 ≤ z)
+  (hC :
+    ∀ (κ : PhyslibColdAtoms.Scattering.Space3),
+      (B.flying₁ M P₀ p p' T₁).mirrorBeam.strength κ ≤ C ∧
+        (B.flying₁ M P₀ p p' T₁).splitBeam.strength κ ≤ C ∧
+          (B.flying₂ M P₀ p p' T₂).mirrorBeam.strength κ ≤ C ∧
+            (B.flying₂ M P₀ p p' T₂).splitBeam.strength κ ≤ C)
+  {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) (off : z ^ 2 ≤ δ / 50) (g₁ : B.lasers.mirror₁.duration ≤ σ)
+  (g₂ : B.lasers.mirror₂.duration ≤ σ) (j₁ : ρ₀ ≤ B.lasers.mirror₁.duration + T₁)
+  (j₂ : ρ₀ ≤ B.lasers.mirror₂.duration + T₂)
+  (g₃ : B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ')
+  (g₄ : B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ') {w η : ℝ}
+  (N :
+    k₁.Near k₂
+      (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) σ ρ₀ ρ'
+      z)
+  (held :
+    0 <
+      ∫ (P : PhyslibColdAtoms.Scattering.Space3) in Metric.ball P₀ w,
+        PhyslibColdAtoms.Scattering.selWeight p p' (Metric.ball 0 η)
+          ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)))
+  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+  {Φ : ℕ → PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hΦ :
+    ∀ (n : ℕ),
+      PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n)
+        (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n))
+  {a₀ a₁ b₀ b₁ : ℝ}
+  (two :
+    ∀
+      {a b :
+        ℝ →
+          ℝ →
+            ℕ →
+              ℝ →
+                Fin 2 × Fin 2 →
+                  ↥(PhyslibColdAtoms.Scattering.Packet
+                      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                        PhyslibColdAtoms.Scattering.Space3))},
+      (∀ (φ₁ φ₂ : ℝ) (m : ℕ),
+          PhyslibColdAtoms.Scattering.PairFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂)
+            (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) →
+        (∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i : Fin 2 × Fin 2),
+            ↑↑(a φ₁ φ₂ m 0 i) =ᵐ[MeasureTheory.volume] fun κ =>
+              PhyslibQuantumMechanics.Bragg.ph
+                  (t m *
+                    (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 +
+                      ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
+                PhyslibColdAtoms.Scattering.nearSelected p p'
+                  (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) →
+          ∀ᶠ (m : ℕ) in Filter.atTop,
+            2 * √2 - δ / 5000 <
+              PhyslibColdAtoms.Scattering.countCHSH
+                (fun φ₁ φ₂ i j =>
+                  PhyslibColdAtoms.Scattering.countIn
+                    (PhyslibColdAtoms.Scattering.bothIn
+                      (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+                    (b φ₁ φ₂ m ρ' (i, j)))
+                a₀ a₁ b₀ b₁)
+  {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] {d₁ : ℝ → ℕ → Ω → C₁} {d₂ : ℝ → ℕ → Ω → C₂}
+  {a b :
+    ℝ →
+      ℝ →
+        ℕ →
+          Ω →
+            ℝ →
+              (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+                ↥(PhyslibColdAtoms.Scattering.Packet
+                    (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                      PhyslibColdAtoms.Scattering.Space3))}
+  (fly :
+    ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω),
+      k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω))
+  (start :
+    ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω) (i : Fin 2 × Fin 2),
+      ↑↑(a φ₁ φ₂ m ω 0 (PhyslibColdAtoms.Scattering.rung₂ i)) =ᵐ[MeasureTheory.volume] fun κ =>
+        PhyslibQuantumMechanics.Bragg.ph
+            (t m *
+              (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
+          PhyslibColdAtoms.Scattering.nearSelected p p'
+            (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ)
+  (empty :
+    ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)),
+      (∀ (i : Fin 2 × Fin 2), j ≠ PhyslibColdAtoms.Scattering.rung₂ i) → a φ₁ φ₂ m ω 0 j = 0)
+  (meas :
+    ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i j : Fin 2),
+      MeasureTheory.AEStronglyMeasurable
+        (fun ω =>
+          PhyslibColdAtoms.Scattering.countIn
+            (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+            (b φ₁ φ₂ m ω ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))))
+        ν) :
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    2 * √2 - δ <
+      PhyslibColdAtoms.Scattering.countCHSH
+        (fun φ₁ φ₂ i j =>
+          ∫ (ω : Ω),
+            PhyslibColdAtoms.Scattering.countIn
+              (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+              (b φ₁ φ₂ m ω ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))) ∂ν)
+        a₀ a₁ b₀ b₁
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF : Continuous F`
+- `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
+- `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
+- `hp : p ≠ p'`
+- `z0 : 0 ≤ z`
+- `hC : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), (B.flying₁ M P₀ p p' T₁).mirrorBeam.strength κ ≤ C ∧ (B.flying₁ M P₀ p p' T₁).splitBeam.strength κ ≤ C ∧ (B.flying₂ M P₀ p p' T₂).mirrorBeam.strength κ ≤ C ∧ (B.flying₂ M P₀ p p' T₂).splitBeam.strength κ ≤ C`
+- `hδ : 0 < δ`
+- `hδ' : δ ≤ 1 / 5`
+- `off : z ^ 2 ≤ δ / 50`
+- `g₁ : B.lasers.mirror₁.duration ≤ σ`
+- `g₂ : B.lasers.mirror₂.duration ≤ σ`
+- `j₁ : ρ₀ ≤ B.lasers.mirror₁.duration + T₁`
+- `j₂ : ρ₀ ≤ B.lasers.mirror₂.duration + T₂`
+- `g₃ : B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ'`
+- `g₄ : B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ'`
+- `N : k₁.Near k₂ (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) σ ρ₀ ρ' z`
+- `held : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3) in Metric.ball P₀ w, PhyslibColdAtoms.Scattering.selWeight p p' (Metric.ball 0 η) ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `hΦ : ∀ (n : ℕ), PhyslibColdAtoms.Scattering.IsWaveOfPair M (t n) (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ (t n)) (F P))) (Φ n)`
+- `two : ∀ {a b : ℝ → ℝ → ℕ → ℝ → Fin 2 × Fin 2 → ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3))}, (∀ (φ₁ φ₂ : ℝ) (m : ℕ), PhyslibColdAtoms.Scattering.PairFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) → (∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i : Fin 2 × Fin 2), ↑↑(a φ₁ φ₂ m 0 i) =ᵐ[MeasureTheory.volume] fun κ => PhyslibQuantumMechanics.Bragg.ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * PhyslibColdAtoms.Scattering.nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) → ∀ᶠ (m : ℕ) in Filter.atTop, 2 * √2 - δ / 5000 < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁ b₀ b₁`
+- `[MeasureTheory.IsProbabilityMeasure ν]`
+- `fly : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω), k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω)`
+- `start : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω) (i : Fin 2 × Fin 2), ↑↑(a φ₁ φ₂ m ω 0 (PhyslibColdAtoms.Scattering.rung₂ i)) =ᵐ[MeasureTheory.volume] fun κ => PhyslibQuantumMechanics.Bragg.ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * PhyslibColdAtoms.Scattering.nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ`
+- `empty : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (ω : Ω) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), (∀ (i : Fin 2 × Fin 2), j ≠ PhyslibColdAtoms.Scattering.rung₂ i) → a φ₁ φ₂ m ω 0 j = 0`
+- `meas : ∀ (φ₁ φ₂ : ℝ) (m : ℕ) (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun ω => PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ω ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j)))) ν`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.square_chsh`
 
