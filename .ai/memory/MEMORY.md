@@ -11,3 +11,7 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+
+## Session notes
+
+- [Tracking zeros from noisy field readings](../sessions/2026-12-26-tracking-budget/notes.md) covers #101, the strict sampling tests, reference regeneration and the QMKit check (26 Dec 2026).
