@@ -21,6 +21,7 @@ lake env lean --run scripts/AgentDocs.lean       # writes docs/ again; commit th
 
 - Write `docs/` again, after `lake build`, whenever a statement or a docstring changes or a file is added. Never edit `docs/` by hand. CI fails if it is out of date, and prints the missing change as a patch.
 - CI (`.github/workflows/build.yml`) runs the build, the axiom check and the `docs/` check on every push and pull request. Check locally first and push in batches. `docs-site.yml` makes the [website](https://tonyxtyan.github.io/physlib_ColdAtoms/) again when the library or the README changes on `main`.
+- The website also has a page for each topic, made by `scripts/topic_pages.py` from `docs/` and the README, with no AI and no Lean. So the overview and the key results at the top of a Lean file are what people read there: write them for a reader, and name only declarations that exist (the script lists the ones that don't). A topic that needs more, such as a derivation, gets a folder in `companions/`; the head of the script says how.
 
 ## Proofs
 

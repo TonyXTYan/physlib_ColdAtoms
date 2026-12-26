@@ -1,0 +1,62 @@
+# Splits this topic into pages. `from` is the first file of a page, in the order in which the README names
+# them. New files join the page of their row, and files that no row names stay with what builds on them.
+
+[[part]]
+title = "Unequal masses and the collision halo"
+from = "Scattering/ReducedMass"
+
+[[part]]
+title = "The p-wave and the entangled pair"
+from = "Scattering/RegularWave"
+
+[[part]]
+title = "Long tails and every partial wave"
+from = "Scattering/LongTail"
+
+[[part]]
+title = "The scattering wave in space"
+from = "Scattering/WaveInSpace"
+
+[[part]]
+title = "Colliding wave packets"
+from = "Scattering/CollidingPacket"
+
+[[part]]
+title = "Every start has exactly one motion"
+from = "Scattering/OnlySolution"
+
+[[part]]
+title = "Bell tests on Gaussian packets"
+from = "Scattering/GaussianPacket"
+
+[[part]]
+title = "The equation of motion in the laser beams"
+from = "Scattering/PlaceOfMomentum"
+
+[[part]]
+title = "Pulses that reach the whole ladder of momentum states"
+from = "Scattering/LadderMotion"
+
+[[part]]
+title = "Pulse errors that cost only their square"
+from = "Scattering/SquareLoss"
+
+[[part]]
+title = "Excited states, photons and a force between the atoms"
+from = "Scattering/Elimination"
+
+[[part]]
+title = "Several pairs in each trial"
+from = "Scattering/SeveralPairs"
+
+[[part]]
+title = "The whole light of the beams"
+from = "Scattering/FarCouplings"
+
+[[part]]
+title = "How long the flights must be"
+from = "Scattering/NearFlightTime"
+
+[[part]]
+title = "How fast a collision settles"
+from = "Scattering/SourcedMotion"
