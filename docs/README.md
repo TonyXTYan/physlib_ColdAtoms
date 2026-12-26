@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5154 theorems and 1241 definitions (with structures and instances) in
-325 files.
+5180 theorems and 1253 definitions (with structures and instances) in
+327 files.
 
 **How to find something**
 
@@ -88,6 +88,8 @@ they are out of date.
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
+- [Density curvature at a moving zero](PhyslibColdAtoms/Condensate/ZeroDensity.md): `PhyslibColdAtoms.Condensate.ZeroDensity`, 15 theorems, 5 definitions
+- [Motion of a simple zero in the plane](PhyslibColdAtoms/Condensate/ZeroMotion.md): `PhyslibColdAtoms.Condensate.ZeroMotion`, 11 theorems, 7 definitions
 
 `Correlations/`
 
