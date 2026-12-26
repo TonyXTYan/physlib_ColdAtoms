@@ -135,6 +135,46 @@ Hypotheses:
 - `h₁ : UniformContinuous A.mirrorBeam.strength`
 - `h₂ : UniformContinuous A.splitBeam.strength`
 
+### `PhyslibColdAtoms.Scattering.careful_of_beams`
+
+The selected momenta of a window are few enough for the bounds on light.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.careful_of_beams {ρ₁ ρ₂ ε₁ ε₂ : Type} [Fintype ε₁] [Fintype ε₂]
+  {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {m₁ : ε₁ → Option ℤ} {m₂ : ε₂ → Option ℤ}
+  {B : PhyslibColdAtoms.Scattering.BraggBeams} {M : PhyslibColdAtoms.Scattering.TwoMasses}
+  {P₀ p p' : PhyslibColdAtoms.Scattering.Space3} {T₁ T₂ w η : ℝ}
+  {ℓ₁ : PhyslibColdAtoms.Scattering.LightAtom (B.flying₁ M P₀ p p' T₁) r₁ m₁}
+  {ℓ₂ : PhyslibColdAtoms.Scattering.LightAtom (B.flying₂ M P₀ p p' T₂) r₂ m₂}
+  {C w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ : ℝ} (hp : p ≠ p')
+  (hη2 : 2 * (w + η) ≤ ‖p' - p‖)
+  (c₁ :
+    ℓ₁.Beams
+      ((fun κ => WithLp.fst κ) ''
+        PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+      C w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁)
+  (c₂ :
+    ℓ₂.Beams
+      ((fun κ => WithLp.snd κ) ''
+        PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+      C w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂) :
+  ℓ₁.Careful
+      ((fun κ => WithLp.fst κ) ''
+        PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+      C w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ ∧
+    ℓ₂.Careful
+      ((fun κ => WithLp.snd κ) ''
+        PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
+      C w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂
+```
+
+Hypotheses:
+
+- `hp : p ≠ p'`
+- `hη2 : 2 * (w + η) ≤ ‖p' - p‖`
+- `c₁ : ℓ₁.Beams ((fun κ => WithLp.fst κ) '' PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) C w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁`
+- `c₂ : ℓ₂.Beams ((fun κ => WithLp.snd κ) '' PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) C w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂`
+
 ## B. The colliding pair
 
 ### `PhyslibColdAtoms.Scattering.LongTail.forced_trials_chsh`
@@ -339,6 +379,65 @@ Hypotheses:
 - `begins : ∀ (φ₁ φ₂ : ℝ) (m : ℕ), a φ₁ φ₂ m 0 = PhyslibColdAtoms.Scattering.extend (χ m)`
 - `ε0 : 0 < ε`
 - `g0 : 0 ≤ g`
+
+### `PhyslibColdAtoms.Scattering.SixTail.near_trials_two_gaussian_chsh_square`
+
+**Two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` from whole trials with several pairs, for any lasers that are near ideal.** The lasers `k₁` and `k₂` change the amplitudes of a pair by at most the part `z` more than ideal pulses do, and `z²` may be up to
+`δ/60`. All else is as in `light_trials_two_gaussian_chsh_square`, which is this theorem for light.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.SixTail.near_trials_two_gaussian_chsh_square
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
+  (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
+  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) :
+  ∃ ε₀ > 0,
+    ∃ k₀ > 0,
+      ∀ k ∈ Set.Ioo 0 k₀,
+        ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
+          (q₁ q₂ x₁ x₂ : PhyslibColdAtoms.Scattering.Space3)
+          (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction) {w : ℝ},
+          0 < w →
+            2 * w < ‖k • ↑n' - k • ↑n‖ →
+              M.μ₂ • q₁ - M.μ₁ • q₂ = k • ↑n₀ →
+                w < ‖k • ↑n - k • ↑n₀‖ →
+                  w < ‖k • ↑n' - k • ↑n₀‖ →
+                    (x₁ ≠ x₂ → w < k) →
+                      ∃ C',
+                        0 ≤ C' ∧
+                          ∃ D₀ > 0,
+                            ∃ l₀ > 0,
+                              ∀ {l : ℝ} (hl : 0 < l),
+                                l₀ < l →
+                                  ∀ (E : PhyslibColdAtoms.Scattering.PulseErrors),
+                                    E.cost (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ≤ ε₀ →
+                                      E.mismatch ^ 2 ≤ ε₀ →
+                                        ∀ (χ : ℝ) {r₀ : ℝ},
+                                          0 < r₀ →
+                                            ∀ (T₁ T₂ : ℝ),
+                                              |T₁ - T₂| < D₀ →
+                                                ∃ η₀ > 0,
+                                                  ∀ η ∈ Set.Ioo 0 η₀,
+                                                    ∃ α,
+                                                      ∀ ε > 0,
+                                                        ∀ g ≥ 0,
+                                                          ∀
+                                                            (B :
+                                                              PhyslibColdAtoms.Scattering.BraggBeams),
+                                                            (B.sequence M).Fits E χ (q₁ + q₂)
+                                                                (k • ↑n) (k • ↑n')
+                                                                (Metric.ball (q₁ + q₂) w) r₀ →
+                                                              ∀ {ρ₁ ρ₂ : Type} [inst : Fintype ρ₁]
+                                                                [inst_1 : Fintype ρ₂]
+                                                                [inst_2 : DecidableEq ρ₁], ⋯
+```
+
+Hypotheses:
+
+- `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
+- `h0 : L.outerSin 0 ≠ 0`
+- `ha : L.scatteringLength ≠ 0`
+- `hδ : 0 < δ`
+- `hδ' : δ ≤ 1 / 5`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.light_trials_two_gaussian_chsh_square`
 

@@ -136,6 +136,54 @@ Hypotheses:
 - `drift : ∀ κ ∈ D₁, ∀ (e : ε) (k : ℤ) (i : Fin 2 ⊕ ρ) (n : ℤ), m e = some k → PhyslibColdAtoms.Scattering.rungs r i = n → -1 ≤ n → n ≤ 2 → n = k ∨ n = k + 1 → |Q.energy e κ - E i κ + F.D| ≤ ν`
 - `shift : ∀ κ ∈ D₁, |F.lightShift s₀ (s₀ + P.duration) (g (u κ)) - F.lightShift s₀ (s₀ + P.duration) g₀| ≤ Y`
 
+### `PhyslibColdAtoms.Scattering.AtomLasers.Ideal`
+
+**Both pulses of the lasers of one atom are near ideal**, for momenta in `D₁`: the mirror pulse up to `z`, and the splitting pulse up to `w`.
+
+```lean
+def PhyslibColdAtoms.Scattering.AtomLasers.Ideal {ρ : Type} [Fintype ρ] [DecidableEq ρ]
+  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {B : ℝ}
+  (k : PhyslibColdAtoms.Scattering.AtomLasers A ρ Unit B)
+  (D₁ : Set PhyslibColdAtoms.Scattering.Space3) (σ ρ₀ ρ' z w : ℝ) : Prop
+```
+
+Definition:
+
+```lean
+def AtomLasers.Ideal {ρ : Type} [Fintype ρ] [DecidableEq ρ] {A : FlyingAtom} {B : ℝ} (k : AtomLasers A ρ Unit B) (D₁ : Set Space3) (σ ρ₀ ρ' z w : ℝ) : Prop :=
+  ∃ γ η : ℂ, ‖γ‖ = 1 ∧ ‖η‖ = 1 ∧ (∀ φ, k.turn () φ = γ * η) ∧ (∀ a, NearIdeal (k.mirror ()) (A.mirrorTurn a) (A.velocity a) 0 σ D₁ a γ z) ∧
+    ∀ φ (d : Fin 2 × Fin 2), NearIdeal (k.split () φ) (A.splitTurn φ d) (fun κ => (1 / 2 : ℝ) • (A.velocity d.1 κ + A.velocity d.2 κ)) ρ₀ ρ' D₁ d.2 η w
+```
+
+### `PhyslibColdAtoms.Scattering.AtomLasers.Ideal.near`
+
+**Then the lasers of a pair are near ideal**: after both pulses the amplitudes are off by at most twice what the mirror pulses and four times what the splitting pulses are off by.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.AtomLasers.Ideal.near {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
+  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {B σ ρ₀ ρ' z₁ w₁ z₂ w₂ : ℝ} {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ Unit B}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ Unit B}
+  {D₁ D₂ : Set PhyslibColdAtoms.Scattering.Space3} (h₁ : k₁.Ideal D₁ σ ρ₀ ρ' z₁ w₁)
+  (h₂ : k₂.Ideal D₂ σ ρ₀ ρ' z₂ w₂) (z0 : 0 ≤ z₁ + z₂) (w0 : 0 ≤ w₁ + w₂)
+  (I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ')
+  {D :
+    Set
+      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3)}
+  (hD : ∀ κ ∈ D, WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂) :
+  k₁.Near k₂ D σ ρ₀ ρ' (2 * (z₁ + z₂) + 4 * (w₁ + w₂))
+```
+
+Hypotheses:
+
+- `h₁ : k₁.Ideal D₁ σ ρ₀ ρ' z₁ w₁`
+- `h₂ : k₂.Ideal D₂ σ ρ₀ ρ' z₂ w₂`
+- `z0 : 0 ≤ z₁ + z₂`
+- `w0 : 0 ≤ w₁ + w₂`
+- `I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ'`
+- `hD : ∀ κ ∈ D, WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂`
+
 ## B. The atom
 
 ### `PhyslibColdAtoms.Scattering.LightAtom`
@@ -421,6 +469,33 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.near_split {ρ ε : Type} 
 Hypotheses:
 
 - `c : ℓ.Careful D₁ B w w' V β Y gM gS`
+- `h0 : ρ₀ ≤ A.mirror.duration + A.delay`
+- `h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ'`
+
+### `PhyslibColdAtoms.Scattering.LightAtom.Careful.ideal`
+
+**Both pulses of light are near ideal.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.ideal {ρ ε : Type} {r : ρ → ℤ} {m : ε → Option ℤ}
+  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r m}
+  [Fintype ε] {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {B w w' V β Y gM gS : ℝ}
+  (c : ℓ.Careful D₁ B w w' V β Y gM gS) [Fintype ρ] [DecidableEq ρ] [DecidableEq ε] {σ ρ₀ ρ' : ℝ}
+  (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay)
+  (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
+  ⋯.lasers.Ideal D₁ σ ρ₀ ρ'
+    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+        A.mirror.duration +
+      Y)
+    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+        A.split.duration +
+      Y)
+```
+
+Hypotheses:
+
+- `c : ℓ.Careful D₁ B w w' V β Y gM gS`
+- `h : A.mirror.duration ≤ σ`
 - `h0 : ρ₀ ≤ A.mirror.duration + A.delay`
 - `h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ'`
 
