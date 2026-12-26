@@ -134,6 +134,32 @@ theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω)
 
 /-! ## B. Two atoms in Gaussian beams -/
 
+/-- The momenta of both atoms of a selected pair are in a ball. -/
+lemma TwoMasses.norm_selected_le (M : TwoMasses) {P₀ : Space3} {w η : ℝ} {κ : Both Space3 Space3} (hκ : κ ∈ bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) : ‖κ.fst‖ ≤ ‖P₀‖ + w + |η| ∧ ‖κ.snd‖ ≤ ‖P₀‖ + w + |η| := by
+  have m1 := M.m₁_pos; have m2 := M.m₂_pos; have m0 := M.total_pos
+  obtain ⟨h1, h2⟩ : κ.fst + κ.snd ∈ Metric.ball P₀ w ∧ M.μ₂ • κ.fst - M.μ₁ • κ.snd ∈ Metric.ball 0 η := hκ
+  rw [Metric.mem_ball, dist_eq_norm] at h1
+  rw [mem_ball_zero_iff] at h2
+  have m₁ : 0 < M.μ₁ := div_pos m1 m0
+  have m₂ : 0 < M.μ₂ := div_pos m2 m0
+  have hm := M.μ_add
+  have h3 : ‖κ.fst + κ.snd‖ ≤ ‖P₀‖ + w := by
+    have := norm_add_le P₀ (κ.fst + κ.snd - P₀)
+    rw [add_sub_cancel] at this; linarith
+  have h4 : ‖M.μ₂ • κ.fst - M.μ₁ • κ.snd‖ ≤ |η| := h2.le.trans (le_abs_self η)
+  have part : ∀ {μ : ℝ}, 0 < μ → μ ≤ 1 → ‖μ • (κ.fst + κ.snd)‖ ≤ ‖P₀‖ + w := fun {μ} h0 h1 => by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos h0]
+    exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans h3
+  constructor
+  · have e : κ.fst = M.μ₁ • (κ.fst + κ.snd) + (M.μ₂ • κ.fst - M.μ₁ • κ.snd) := by
+      rw [show M.μ₂ = 1 - M.μ₁ by linarith]; module
+    rw [e]
+    exact (norm_add_le _ _).trans (add_le_add (part m₁ (by linarith)) h4)
+  · have e : κ.snd = M.μ₂ • (κ.fst + κ.snd) - (M.μ₂ • κ.fst - M.μ₁ • κ.snd) := by
+      rw [show M.μ₂ = 1 - M.μ₁ by linarith]; module
+    rw [e]
+    exact (norm_sub_le _ _).trans (add_le_add (part m₂ (by linarith)) h4)
+
 /-- **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
 light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`. -/
 theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
@@ -155,29 +181,7 @@ theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
   -- all momenta are in a ball
   obtain ⟨R, hR⟩ : ∃ R, R = ‖P₀‖ + w + |η| := ⟨_, rfl⟩
   have R0 : 0 ≤ R := by rw [hR]; positivity
-  have inside : ∀ κ ∈ bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)), ‖κ.fst‖ ≤ R ∧ ‖κ.snd‖ ≤ R := fun κ hκ => by
-    obtain ⟨h1, h2⟩ : κ.fst + κ.snd ∈ Metric.ball P₀ w ∧ M.μ₂ • κ.fst - M.μ₁ • κ.snd ∈ Metric.ball 0 η := hκ
-    rw [Metric.mem_ball, dist_eq_norm] at h1
-    rw [mem_ball_zero_iff] at h2
-    have m₁ : 0 < M.μ₁ := div_pos m1 m0
-    have m₂ : 0 < M.μ₂ := div_pos m2 m0
-    have hm := M.μ_add
-    have h3 : ‖κ.fst + κ.snd‖ ≤ ‖P₀‖ + w := by
-      have := norm_add_le P₀ (κ.fst + κ.snd - P₀)
-      rw [add_sub_cancel] at this; linarith
-    have h4 : ‖M.μ₂ • κ.fst - M.μ₁ • κ.snd‖ ≤ |η| := h2.le.trans (le_abs_self η)
-    have part : ∀ {μ : ℝ}, 0 < μ → μ ≤ 1 → ‖μ • (κ.fst + κ.snd)‖ ≤ ‖P₀‖ + w := fun {μ} h0 h1 => by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos h0]
-      exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans h3
-    constructor
-    · have e : κ.fst = M.μ₁ • (κ.fst + κ.snd) + (M.μ₂ • κ.fst - M.μ₁ • κ.snd) := by
-        rw [show M.μ₂ = 1 - M.μ₁ by linarith]; module
-      rw [e, hR]
-      exact (norm_add_le _ _).trans (add_le_add (part m₁ (by linarith)) h4)
-    · have e : κ.snd = M.μ₂ • (κ.fst + κ.snd) - (M.μ₂ • κ.fst - M.μ₁ • κ.snd) := by
-        rw [show M.μ₂ = 1 - M.μ₁ by linarith]; module
-      rw [e, hR]
-      exact (norm_sub_le _ _).trans (add_le_add (part m₂ (by linarith)) h4)
+  have inside : ∀ κ ∈ bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)), ‖κ.fst‖ ≤ R ∧ ‖κ.snd‖ ≤ R := fun κ hκ => by rw [hR]; exact M.norm_selected_le hκ
   -- a beam wide enough for all of them
   obtain ⟨C, hC⟩ : ∃ C, C = R + ‖p‖ + ‖p'‖ + (‖M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p')‖ + ‖M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p')‖) := ⟨_, rfl⟩
   have C0 : 0 ≤ C := by rw [hC]; positivity

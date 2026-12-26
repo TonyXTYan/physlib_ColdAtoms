@@ -177,6 +177,26 @@ theorem light_nearIdeal (R : Rungs r m) (cE : ∀ i, Continuous (E i)) {Q : Lase
 
 end Pulse
 
+/-- **Both pulses of the lasers of one atom are near ideal**, for momenta in `D₁`: the mirror pulse up to `z`, and the splitting pulse up to `w`. -/
+def AtomLasers.Ideal {ρ : Type} [Fintype ρ] [DecidableEq ρ] {A : FlyingAtom} {B : ℝ} (k : AtomLasers A ρ Unit B) (D₁ : Set Space3) (σ ρ₀ ρ' z w : ℝ) : Prop :=
+  ∃ γ η : ℂ, ‖γ‖ = 1 ∧ ‖η‖ = 1 ∧ (∀ φ, k.turn () φ = γ * η) ∧ (∀ a, NearIdeal (k.mirror ()) (A.mirrorTurn a) (A.velocity a) 0 σ D₁ a γ z) ∧
+    ∀ φ (d : Fin 2 × Fin 2), NearIdeal (k.split () φ) (A.splitTurn φ d) (fun κ => (1 / 2 : ℝ) • (A.velocity d.1 κ + A.velocity d.2 κ)) ρ₀ ρ' D₁ d.2 η w
+
+/-- **Then the lasers of a pair are near ideal**: after both pulses the amplitudes are off by at most twice what the mirror pulses and four times what the splitting pulses are off by. -/
+theorem AtomLasers.Ideal.near {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {B σ ρ₀ ρ' z₁ w₁ z₂ w₂ : ℝ} {k₁ : AtomLasers A₁ ρ₁ Unit B} {k₂ : AtomLasers A₂ ρ₂ Unit B} {D₁ D₂ : Set Space3}
+    (h₁ : k₁.Ideal D₁ σ ρ₀ ρ' z₁ w₁) (h₂ : k₂.Ideal D₂ σ ρ₀ ρ' z₂ w₂) (z0 : 0 ≤ z₁ + z₂) (w0 : 0 ≤ w₁ + w₂) (I : InTime A₁ A₂ B σ ρ₀ ρ') {D : Set (Both Space3 Space3)} (hD : ∀ κ ∈ D, κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) :
+    k₁.Near k₂ D σ ρ₀ ρ' (2 * (z₁ + z₂) + 4 * (w₁ + w₂)) := by
+  intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε
+  obtain ⟨γ₁, η₁, g₁, e₁, t₁, m₁, s₁⟩ := h₁
+  obtain ⟨γ₂, η₂, g₂, e₂, t₂, m₂, s₂⟩ := h₂
+  obtain ⟨M₁, p₁, q₁⟩ := k₁.one () φ₁
+  obtain ⟨M₂, p₂, q₂⟩ := k₂.one () φ₂
+  have k := two_pulses_close I p₁ q₁ p₂ q₂ (fun a => by rw [k₁.mirror_energy]; exact k₁.energy_two a) (fun a => by rw [k₂.mirror_energy]; exact k₂.energy_two a) g₁ g₂ e₁ z0 w0 m₁ m₂ (s₁ φ₁) (s₂ φ₂) ht
+    (fun i => by filter_upwards [hx i] with κ h hκ using h fun h' => hκ (hD κ h')) h start hε
+  filter_upwards [k] with n hn d₁ d₂ a b hab h0
+  rw [show k₁.turn d₁ φ₁ * k₂.turn d₂ φ₂ = γ₁ * γ₂ * (η₁ * η₂) by rw [t₁, t₂]; ring]
+  exact hn hab h0
+
 /-! ## B. The atom -/
 
 variable {ρ ε : Type} {r : ρ → ℤ} {m : ε → Option ℤ}
@@ -343,6 +363,11 @@ theorem near_split {ρ₀ ρ' : ℝ} (h0 : ρ₀ ≤ A.mirror.duration + A.delay
   simp only [e] at k
   exact k
 
+/-- **Both pulses of light are near ideal.** -/
+theorem ideal {σ ρ₀ ρ' : ℝ} (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay) (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
+    c.toBeams.lasers.Ideal D₁ σ ρ₀ ρ' (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y) :=
+  ⟨_, _, norm_ph _, norm_ph _, fun _ => rfl, c.near_mirror h, c.near_split h0 h1⟩
+
 omit [Fintype ρ] [DecidableEq ρ] [DecidableEq ε] in
 lemma bound_nonneg : 0 ≤ B := (A.mirrorBeam.nonneg 0).trans (c.mirror_le 0)
 
@@ -376,25 +401,15 @@ variable {A₁ A₂ : FlyingAtom} {ρ₁ ρ₂ ε₁ ε₂ : Type} [Fintype ρ�
 /-- **The lasers of a pair of atoms with excited states are near ideal**: after both pulses the amplitudes are off by at most the sum of `LightAtom.off` for the two atoms. -/
 theorem near (c₁ : ℓ₁.Careful D₁ B w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : ℓ₂.Careful D₂ B w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂) (I : InTime A₁ A₂ B σ ρ₀ ρ') {D : Set (Both Space3 Space3)} (hD : ∀ κ ∈ D, κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) :
     c₁.toBeams.lasers.Near c₂.toBeams.lasers D σ ρ₀ ρ' (ℓ₁.off w₁ w₁' V₁ β₁ Y₁ + ℓ₂.off w₂ w₂' V₂ β₂ Y₂) := by
-  intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε
   have I' : InTime A₁ A₂ (max 1 B) σ ρ₀ ρ' := ⟨I.ne₁, I.ne₂, fun κ => ⟨(I.beam κ).1.trans (le_max_right _ _), (I.beam κ).2.1.trans (le_max_right _ _), (I.beam κ).2.2.1.trans (le_max_right _ _), (I.beam κ).2.2.2.trans (le_max_right _ _)⟩,
     I.mirror₁, I.mirror₂, I.before₁, I.before₂, I.after₁, I.after₂⟩
-  obtain ⟨M₁, p₁, q₁⟩ := c₁.toBeams.lasers.one () φ₁
-  obtain ⟨M₂, p₂, q₂⟩ := c₂.toBeams.lasers.one () φ₂
-  have n₁ := add_nonneg (c₁.lightOff_nonneg A₁.mirror.duration_nonneg) c₁.shift_nonneg
-  have n₂ := add_nonneg (c₂.lightOff_nonneg A₂.mirror.duration_nonneg) c₂.shift_nonneg
-  have s₁ := add_nonneg (c₁.lightOff_nonneg A₁.split.duration_nonneg) c₁.shift_nonneg
-  have s₂ := add_nonneg (c₂.lightOff_nonneg A₂.split.duration_nonneg) c₂.shift_nonneg
-  have k := two_pulses_close I' p₁ q₁ p₂ q₂ (A₁.rungEnergy_inl r₁) (A₂.rungEnergy_inl r₂) (norm_ph _) (norm_ph _) (norm_ph _) (add_nonneg n₁ n₂) (add_nonneg s₁ s₂) (c₁.near_mirror I.mirror₁) (c₂.near_mirror I.mirror₂)
-    (c₁.near_split I.before₁ I.after₁ φ₁) (c₂.near_split I.before₂ I.after₂ φ₂) ht (fun i => by filter_upwards [hx i] with κ h hκ using h fun h' => hκ (hD κ h')) h start hε
-  filter_upwards [k] with n hn d₁ d₂ a b hab h0
-  have k2 := hn hab h0
-  have e : c₁.toBeams.lasers.turn d₁ φ₁ * c₂.toBeams.lasers.turn d₂ φ₂ = ph (-ℓ₁.mirror.lightShift 0 A₁.mirror.duration gM₁) * ph (-ℓ₂.mirror.lightShift 0 A₂.mirror.duration gM₂) *
-      (ph (-ℓ₁.split.lightShift 0 A₁.split.duration gS₁) * ph (-ℓ₂.split.lightShift 0 A₂.split.duration gS₂)) := by
-    simp only [Beams.lasers]; ring
+  have e : ℓ₁.off w₁ w₁' V₁ β₁ Y₁ + ℓ₂.off w₂ w₂' V₂ β₂ Y₂ = 2 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.mirror.duration + Y₁) + (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.mirror.duration + Y₂)) +
+      4 * ((lightOff w₁ w₁' ℓ₁.mirror.D (V₁ + 5 * A₁.recoil + β₁) A₁.recoil A₁.split.duration + Y₁) + (lightOff w₂ w₂' ℓ₂.mirror.D (V₂ + 5 * A₂.recoil + β₂) A₂.recoil A₂.split.duration + Y₂)) := by rw [off, off]; ring
   rw [e]
-  refine k2.trans (le_of_eq ?_)
-  rw [off, off]; ring
+  intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε
+  exact (c₁.ideal I.mirror₁ I.before₁ I.after₁).near (c₂.ideal I.mirror₂ I.before₂ I.after₂)
+    (add_nonneg (add_nonneg (c₁.lightOff_nonneg A₁.mirror.duration_nonneg) c₁.shift_nonneg) (add_nonneg (c₂.lightOff_nonneg A₂.mirror.duration_nonneg) c₂.shift_nonneg))
+    (add_nonneg (add_nonneg (c₁.lightOff_nonneg A₁.split.duration_nonneg) c₁.shift_nonneg) (add_nonneg (c₂.lightOff_nonneg A₂.split.duration_nonneg) c₂.shift_nonneg)) I' hD ht hx h start hε
 
 end Pair
 

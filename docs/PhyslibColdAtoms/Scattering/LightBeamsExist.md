@@ -125,6 +125,24 @@ Hypotheses:
 
 ## B. Two atoms in Gaussian beams
 
+### `PhyslibColdAtoms.Scattering.TwoMasses.norm_selected_le`
+
+The momenta of both atoms of a selected pair are in a ball.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.TwoMasses.norm_selected_le (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {P₀ : PhyslibColdAtoms.Scattering.Space3} {w η : ℝ}
+  {κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3}
+  (hκ : κ ∈ PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) :
+  ‖WithLp.fst κ‖ ≤ ‖P₀‖ + w + |η| ∧ ‖WithLp.snd κ‖ ≤ ‖P₀‖ + w + |η|
+```
+
+Hypotheses:
+
+- `hκ : κ ∈ PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))`
+
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 
 **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
