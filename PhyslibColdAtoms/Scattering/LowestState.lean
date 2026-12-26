@@ -191,6 +191,71 @@ theorem exists_low_state (E : ι → ℝ) {B : Matrix ι ι ℂ} (hB : B.IsHermi
     exact mul_le_mul_of_nonneg_right (row a) (div_nonneg v0 (by linarith))
   · exact meanEnergy_sharp ev'
 
+/-- **The shift of the energy hardly depends on the momentum.** When the energies of the other states, seen from `a`, change by at most `w`, then the shift grows by at most `w` times the part of the other states in `x`. -/
+lemma shift_sub_le {E E' : ι → ℝ} {B : Matrix ι ι ℂ} {C : ι → Prop} {a : ι} {G w l l' : ℝ} (w0 : 0 ≤ w) (aC : C a) (near : ∀ j, |(E' j - E' a) - (E j - E a)| ≤ w) {x : ι → ℂ} (xa : x a = 1) (e : meanEnergy (seenFrom E C a G) B x = l * ∑ i, ‖x i‖ ^ 2)
+    (low : ∀ y : ι → ℂ, l' * ∑ i, ‖y i‖ ^ 2 ≤ meanEnergy (seenFrom E' C a G) B y) : l' - l ≤ w * ‖vec (x - Pi.single a 1)‖ ^ 2 := by
+  have k := low x
+  have one : 1 ≤ ∑ i, ‖x i‖ ^ 2 := by
+    have := Finset.single_le_sum (f := fun i => ‖x i‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)
+    simpa [xa] using this
+  have d : meanEnergy (seenFrom E' C a G) B x - meanEnergy (seenFrom E C a G) B x ≤ w * ‖vec (x - Pi.single a 1)‖ ^ 2 := by
+    rw [meanEnergy, meanEnergy, add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib, norm_vec, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _), Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [← sub_mul]
+    by_cases hj : j = a
+    · subst hj
+      rw [seenFrom, seenFrom, ite_eq_left aC, ite_eq_left aC, sub_self, sub_self, sub_self, zero_mul]
+      positivity
+    · rw [Pi.sub_apply, Pi.single_eq_of_ne hj, sub_zero]
+      refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+      rw [seenFrom, seenFrom]
+      split_ifs
+      · exact (le_abs_self _).trans (near j)
+      · simpa using w0
+  have m : (l' - l) * ∑ i, ‖x i‖ ^ 2 ≤ w * ‖vec (x - Pi.single a 1)‖ ^ 2 := by rw [sub_mul, ← e]; linarith
+  by_cases h : l' - l ≤ 0
+  · exact h.trans (by positivity)
+  · exact (le_mul_of_one_le_right (not_le.1 h).le one).trans m
+
+/-- **The shift as a function of the momentum**, for all momenta in `D`: it is at most `v²/(G - v)`, and its slope is at most `w (v/(G - v))²`. -/
+theorem exists_low_shift {S : Type*} [NormedAddCommGroup S] {E : ι → S → ℝ} {D : Set S} {B : Matrix ι ι ℂ} (hB : B.IsHermitian) {v G w : ℝ} (v0 : 0 ≤ v) (w0 : 0 ≤ w) (hG : v < G) (row : ∀ i, ∑ j, ‖B i j‖ ≤ v) {a : ι} (ha : B a a = 0) {C : ι → Prop} (aC : C a)
+    (keep : ∀ i j, B i j ≠ 0 → (C i ↔ C j)) (gap : ∀ κ ∈ D, ∀ j, C j → j ≠ a → E a κ + G ≤ E j κ) (kick : ∀ j κ κ', |(E j κ - E a κ) - (E j κ' - E a κ')| ≤ w * ‖κ - κ'‖) :
+    ∃ s : S → ℝ, (∀ κ κ', |s κ - s κ'| ≤ w * (v / (G - v)) ^ 2 * ‖κ - κ'‖) ∧ (∀ κ, |s κ| ≤ v * (v / (G - v))) ∧
+      ∀ κ ∈ D, ∃ x : ι → ℂ, x a = 1 ∧ (∀ i, E i κ * x i + ∑ j, B i j * x j = (E a κ + s κ : ℝ) * x i) ∧ ‖vec (x - Pi.single a 1)‖ ≤ v / (G - v) := by
+  classical
+  have hx : ∀ κ : D, _ := fun κ => exists_low_state (fun j => E j κ) hB v0 hG row ha aC keep (gap κ κ.2)
+  choose l x xa ev small size _ mean low using hx
+  obtain ⟨X, hX⟩ : ∃ X, X = v / (G - v) := ⟨_, rfl⟩
+  have X0 : 0 ≤ X := by rw [hX]; exact div_nonneg v0 (by linarith)
+  rw [← hX] at small size ⊢
+  have one : ∀ κ κ' : D, l κ' - l κ ≤ w * X ^ 2 * ‖(κ : S) - κ'‖ := fun κ κ' => by
+    refine (shift_sub_le (w := w * ‖(κ' : S) - κ‖) (by positivity) aC (fun j => kick j κ' κ) (xa κ) (mean κ) (low κ')).trans ?_
+    rw [norm_sub_rev]
+    calc _ ≤ w * ‖(κ : S) - κ'‖ * X ^ 2 := by have := small κ; gcongr
+      _ = _ := by ring
+  obtain ⟨f, hf⟩ : ∃ f : S → ℝ, f = fun κ => if h : κ ∈ D then l ⟨κ, h⟩ else 0 := ⟨_, rfl⟩
+  have fl : ∀ κ (h : κ ∈ D), f κ = l ⟨κ, h⟩ := fun κ h => by rw [hf]; exact dite_eq_left h
+  have k0 : 0 ≤ w * X ^ 2 := by positivity
+  have L : LipschitzOnWith ⟨w * X ^ 2, k0⟩ f D := LipschitzOnWith.of_dist_le_mul fun κ h κ' h' => by
+    rw [fl κ h, fl κ' h', Real.dist_eq, dist_eq_norm, abs_le]
+    have a1 := one ⟨κ, h⟩ ⟨κ', h'⟩
+    have a2 := one ⟨κ', h'⟩ ⟨κ, h⟩
+    rw [norm_sub_rev] at a2
+    constructor
+    · change -(w * X ^ 2 * _) ≤ _; linarith
+    · exact a2
+  obtain ⟨g, gL, gf⟩ := L.extend_real
+  have b0 : 0 ≤ v * X := by positivity
+  refine ⟨fun κ => max (-(v * X)) (min (v * X) (g κ)), fun κ κ' => ?_, fun κ => abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩, fun κ h => ⟨x ⟨κ, h⟩, xa _, ?_, small _⟩⟩
+  · have := gL.dist_le_mul κ κ'
+    rw [Real.dist_eq, dist_eq_norm] at this
+    exact (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp only [sub_self, abs_zero]; positivity) ((abs_min_sub_min_le_max _ _ _ _).trans (max_le (by simp only [sub_self, abs_zero]; positivity) this)))
+  · have b := abs_le.1 (size ⟨κ, h⟩)
+    have e : max (-(v * X)) (min (v * X) (g κ)) = l ⟨κ, h⟩ := by rw [← gf h, fl κ h, min_eq_right b.2, max_eq_right b.1]
+    beta_reduce
+    rw [e]
+    exact ev ⟨κ, h⟩
+
 /-! ## B. Its motion -/
 
 section Motion
