@@ -6,6 +6,19 @@ import PhyslibColdAtoms.Scattering.FieldFlight
 
 /-!
 # `S` with couplings on the flight between the pulses
+
+## Overview
+
+This file takes `way_flight_le` from the wave of the pair to the numbers of pairs, and to `S`. The wave after the collision is that of a smooth beam, as in `BeamFlight`.
+
+## Key results
+
+* `abs_chsh_sub_le_of_ends` : `S` of any pair that ends near the ideal one.
+* `LongTail.exists_way_flight_time` : **there is a number `C`, and every flight of at least the time `(C (1 + 1/ε))²` has an `S` within `ε + 32 Z (2 + Z) ‖f‖²/P` of that of the model.** `C` holds for all lasers with the same numbers at once.
+
+## Hypotheses
+
+Those of `BeamFlight` and of `FieldFlight`. There is one pair per trial, and no force between the two atoms after the collision.
 -/
 
 namespace PhyslibColdAtoms.Scattering

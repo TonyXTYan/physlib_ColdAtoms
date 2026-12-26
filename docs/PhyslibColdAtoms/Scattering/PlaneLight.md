@@ -179,16 +179,16 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.FieldModes.planar_levels`
 
-And all that couples the further levels.
+And all that couples the further levels, for any frequencies `ω` of the light.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.FieldModes.planar_levels {K J Φ : Type} {N : ℕ}
   {F : PhyslibColdAtoms.Scattering.LightFields} [Fintype K] [DecidableEq K]
   (M : PhyslibColdAtoms.Scattering.FieldModes K) (level : J → PhyslibColdAtoms.Scattering.Level K N)
-  {φ₁ : Φ → ℝ} {φ₂ T s₀ D ω : ℝ} {A : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {φ₁ ω : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : PhyslibColdAtoms.Scattering.FlyingAtom}
   {photon : PhyslibColdAtoms.Scattering.Space3} {h : PhyslibColdAtoms.Scattering.Space3 → ℝ}
   {m₀ n₀ : ℝ} (hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀) :
-  PhyslibColdAtoms.Scattering.Planar fun φ => M.levels level F (φ₁ φ) φ₂ T s₀ h A photon D ω
+  PhyslibColdAtoms.Scattering.Planar fun φ => M.levels level F (φ₁ φ) φ₂ T s₀ h A photon D (ω φ)
 ```
 
 Hypotheses:

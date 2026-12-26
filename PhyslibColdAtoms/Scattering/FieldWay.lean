@@ -6,6 +6,21 @@ import PhyslibColdAtoms.Scattering.FieldFlightBell
 
 /-!
 # The quantum field on the flight between the pulses
+
+## Overview
+
+On the flight between the pulses there are no beams, but the atom still couples to the modes of the quantum field. An atom in its ground state without photons can't emit one and keep the energy. It can only go up and emit a virtual photon, and such a step lacks about twice the energy of the light. So the field hardly changes the atom. What is
+left is a small shift of its energy, which adds up over the flight.
+
+## Key results
+
+* `LightAtom.onTheWay`, `LightAtom.onTheWay_apply` : **the coupling on the way is the whole electric dipole coupling to the field of the modes**, between all levels.
+* `Lasers.Turns.stays` : a state that no coupling leaves stays as it is.
+* `LightAtom.InField.exists_frequency_way` : **for light with a high enough frequency the field changes the atom on the way as little as we like.**
+
+## Hypotheses
+
+Those of `DipoleAtom`: an atom with a finite number of levels, a finite number of modes and photons, and at the start the atom in its ground state without photons. The frequency that is high enough depends on the time of the flight.
 -/
 
 namespace PhyslibColdAtoms.Scattering

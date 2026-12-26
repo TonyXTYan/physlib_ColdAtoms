@@ -117,6 +117,10 @@ import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.FarCouplings
 import PhyslibColdAtoms.Scattering.FarLasers
 import PhyslibColdAtoms.Scattering.FarSlopes
+import PhyslibColdAtoms.Scattering.FieldFlight
+import PhyslibColdAtoms.Scattering.FieldFlightBell
+import PhyslibColdAtoms.Scattering.FieldFlightTime
+import PhyslibColdAtoms.Scattering.FieldWay
 import PhyslibColdAtoms.Scattering.FlightSize
 import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell

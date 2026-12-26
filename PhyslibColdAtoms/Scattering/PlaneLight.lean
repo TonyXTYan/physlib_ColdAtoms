@@ -163,9 +163,9 @@ lemma planar_around (x : X → ℤ) (γ : Γ → ℤ) {φ₁ : Φ → ℝ} {φ�
     · exact waveSum_ite hh _
     · exact WaveSum.zero (zero_le_one.trans (le_max_left _ _)) (le_max_left _ _)
 
-/-- And all that couples the further levels. -/
-lemma planar_levels (level : J → Level K N) {φ₁ : Φ → ℝ} {φ₂ T s₀ D ω : ℝ} {A : FlyingAtom} {photon : Space3} {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
-    Planar fun φ => M.levels level F (φ₁ φ) φ₂ T s₀ h A photon D ω := by
+/-- And all that couples the further levels, for any frequencies `ω` of the light. -/
+lemma planar_levels (level : J → Level K N) {φ₁ ω : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Space3} {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
+    Planar fun φ => M.levels level F (φ₁ φ) φ₂ T s₀ h A photon D (ω φ) := by
   obtain ⟨Q, Q0, hQ⟩ := M.exists_emit_le N
   obtain ⟨P, P0, hP⟩ := exists_window_le (F.continuous_shape.div_const 2) T
   have w0 := add_nonneg F.w₁_nonneg F.w₂_nonneg

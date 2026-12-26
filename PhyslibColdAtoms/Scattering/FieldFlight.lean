@@ -6,6 +6,22 @@ import PhyslibColdAtoms.Scattering.LightFlightTime
 
 /-!
 # Couplings that act on the flight between the pulses
+
+## Overview
+
+The files on light so far take an atom in the quantum field during the two pulses, and a free atom on the long flight between them. But the field is there at all times. This file lets couplings act on the way too, as long as they are the same at all places. Then they don't change the momentum of the atom in the frame of its state, and
+the amplitudes follow one matrix for each momentum exactly.
+
+## Key results
+
+* `Lasers.Everywhere`, `Lasers.Everywhere.moves` : couplings that are the same everywhere, and their exact motion.
+* `WayPulses` : a pair that flies through both pulses, with couplings on the way between them. `exists_wayPulses` : every start has such a flight.
+* `way_le` : the way takes the two states of the ideal pulses where the free flight takes them, up to a common phase and a small error.
+* `way_flight_le` : **after both pulses the pair is within `(2 (z₁ + z₂) + 4 (w₁ + w₂) + 4 (y₁ + y₂)) ‖f‖ + 2 nearCost` of the ideal one.**
+
+## Hypotheses
+
+Those of `NearFlightTime` for the pulses. On the way the couplings of each atom are the same everywhere, and they change its two states by at most `y₁` or `y₂` (`IdleWay`). There is no force between the two atoms.
 -/
 
 namespace PhyslibColdAtoms.Scattering
