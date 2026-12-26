@@ -18,10 +18,10 @@ The pulses move the atoms between the rungs of momentum but leave their offsets 
 ## Key results
 
 * `alone₁`, `alone₂` : the part of a pair whose first, or second, atom has its offset in a given set, on any rung.
-* `eventually_alone₁_le`, `eventually_alone₂_le` : **the pulses don't make these parts larger**, up to as little as we like after long flights, for all wanders of the laser phases at once.
+* `KeepsWindows.alone₁_le`, `KeepsWindows.alone₂_le` : **the pulses don't make these parts larger**, up to as little as we like after long flights, for all flights that keep the windows.
 * `accidental` : how often the offsets of two atoms from different pairs are in a given set.
 * `sum_accidental_le` : it bounds the accidental coincidences on the selected rungs.
-* `eventually_accidental_le` : **the pulses don't make the accidental coincidences more**, up to as little as we like.
+* `KeepsWindows.accidental_le`, `eventually_accidental_le` : **the pulses don't make the accidental coincidences more**, up to as little as we like.
 * `accidental_le` : they are at most the product of the two parts of one atom alone.
 * `exists_whole_phases` : the whole pair settles to fixed momenta, up to phases, when its selected part and its rest do.
 -/
@@ -48,17 +48,15 @@ lemma alone₂_nonneg {ι : Type*} [Fintype ι] (K : Set Space3) (b : ι → Pac
 
 section Keep
 
-variable {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K : ℝ} {σ ρ₀ ρ' : ℝ}
+variable {ι : Type*} [Fintype ι] {start : ℕ → ι → Packet (Both Space3 Space3)} {P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop} (keep : KeepsWindows start P)
 
 variable {p : Both Space3 Space3 → Space3} {q : Space3 → Both Space3 Space3}
+include keep
 
-/-- The counts in a compact set of a part of the momentum, on all rungs together. -/
-theorem eventually_part_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') (cp : Continuous p) (cq : Continuous q) (hpq : ∀ a κ, ⟪q a, κ⟫_ℝ = ⟪a, p κ⟫_ℝ)
-    {k : Set Space3} (ck : IsCompact k) {G : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
-    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = start n →
-      ∑ j, countIn (p ⁻¹' k) (b ρ' j) ≤ ∑ j, countIn (p ⁻¹' k) (G j) + ε := by
+/-- The counts in a compact set of a part of the momentum, in all states together. -/
+theorem KeepsWindows.part_le (cp : Continuous p) (cq : Continuous q) (hpq : ∀ a κ, ⟪q a, κ⟫_ℝ = ⟪a, p κ⟫_ℝ) {k : Set Space3} (ck : IsCompact k) {G : ι → Packet (Both Space3 Space3)}
+    {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j)) (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ y, P n y → ∑ j, countIn (p ⁻¹' k) (y j) ≤ ∑ j, countIn (p ⁻¹' k) (G j) + ε := by
   have mk : MeasurableSet (p ⁻¹' k) := ck.measurableSet.preimage cp.measurable
   obtain ⟨h, h1, h2, h3⟩ := exists_window_part ck cp G (show 0 < ε / 2 by positivity)
   have wh := window_part h cp cq hpq
@@ -69,41 +67,26 @@ theorem eventually_part_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful
   have v0 : 0 ≤ v := by rw [hv]; exact Real.sqrt_nonneg _
   have v2 : v ^ 2 = V + ε / 2 := by rw [hv, Real.sq_sqrt (by positivity)]
   have hw : sizeOf₂ (fun j => mult (fun κ => h (p κ)) (G j)) ≤ v := (sq_le_sq₀ (sizeOf₂_nonneg _) v0).1 (h3'.trans_eq v2.symm)
-  obtain ⟨N, hN⟩ : ∃ N, N = 1 + sizeOf₂ G := ⟨_, rfl⟩
-  have G0 := sizeOf₂_nonneg G
-  have N0 : 0 < N := by rw [hN]; linarith
   obtain ⟨s, hs⟩ : ∃ s, s = min 1 (ε / (2 * (2 * v + 1))) := ⟨_, rfl⟩
   have s0 : 0 < s := by rw [hs]; positivity
   have s1 : s ≤ 1 := by rw [hs]; exact min_le_left _ _
   have s2 : s * (2 * (2 * v + 1)) ≤ ε := by rw [← le_div_iff₀ (by positivity), hs]; exact min_le_right _ _
-  filter_upwards [eventually_window_flight c₁ c₂ u T0 R0 wh ht φ₁ φ₂ (show 0 < s / 2 / N by positivity), settles.eventually (gt_mem_nhds (show 0 < s / 2 by positivity))] with n k1 k3 W a b fly a0
-  obtain ⟨z0, z1⟩ := start_window_le wh.tame (fun κ => h2 (p κ)) (mθ n) k3.le hw
-  have m := k1 fly
-  rw [a0] at m
-  have z0' : sizeOf₂ (start n) ≤ N := z0.trans (by rw [hN]; linarith)
-  have q1 : s / 2 / N * sizeOf₂ (start n) ≤ s / 2 := (mul_le_mul_of_nonneg_left z0' (by positivity)).trans_eq (by field_simp)
-  have fin : sizeOf₂ (fun i => mult (fun κ => h (p κ)) (b ρ' i)) ≤ v + s := by linarith
-  have after := (sum_countIn_le_window wh.tame (fun κ => h2 (p κ)) mk (fun κ hκ => h1 _ hκ) (b ρ')).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
+  filter_upwards [keep _ wh _ (show 0 < s / 2 by positivity), settles.eventually (gt_mem_nhds (show 0 < s / 2 by positivity))] with n k1 k3 y hy
+  obtain ⟨-, z1⟩ := start_window_le wh.tame (fun κ => h2 (p κ)) (mθ n) k3.le hw
+  have fin : sizeOf₂ (fun i => mult (fun κ => h (p κ)) (y i)) ≤ v + s := by linarith [k1 y hy]
+  have after := (sum_countIn_le_window wh.tame (fun κ => h2 (p κ)) mk (fun κ hκ => h1 _ hκ) y).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
   have q3 : (v + s) ^ 2 ≤ v ^ 2 + s * (2 * v + 1) := by nlinarith
   rw [← hV]; linarith
 
 /-- **The pulses don't make the part larger whose first atom has a given offset**, up to as little as we like. -/
-theorem eventually_alone₁_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {k : Set Space3} (ck : IsCompact k)
-    {G : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
-    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = start n →
-      alone₁ k (b ρ') ≤ alone₁ k G + ε :=
-  eventually_part_le c₁ c₂ u T0 R0 (p := fun κ => κ.fst) (q := fun a => WithLp.toLp 2 (a, 0)) (by fun_prop) (by fun_prop) (fun a κ => by simp [WithLp.prod_inner_apply]) ck ht mθ settles φ₁ φ₂ hε
+theorem KeepsWindows.alone₁_le {k : Set Space3} (ck : IsCompact k) {G : ι → Packet (Both Space3 Space3)} {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n in atTop, ∀ y, P n y → alone₁ k y ≤ alone₁ k G + ε :=
+  keep.part_le (p := fun κ => κ.fst) (q := fun a => WithLp.toLp 2 (a, 0)) (by fun_prop) (by fun_prop) (fun a κ => by simp [WithLp.prod_inner_apply]) ck mθ settles hε
 
 /-- The same for the second atom. -/
-theorem eventually_alone₂_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {k : Set Space3} (ck : IsCompact k)
-    {G : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
-    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = start n →
-      alone₂ k (b ρ') ≤ alone₂ k G + ε :=
-  eventually_part_le c₁ c₂ u T0 R0 (p := fun κ => κ.snd) (q := fun a => WithLp.toLp 2 (0, a)) (by fun_prop) (by fun_prop) (fun a κ => by simp [WithLp.prod_inner_apply]) ck ht mθ settles φ₁ φ₂ hε
+theorem KeepsWindows.alone₂_le {k : Set Space3} (ck : IsCompact k) {G : ι → Packet (Both Space3 Space3)} {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n in atTop, ∀ y, P n y → alone₂ k y ≤ alone₂ k G + ε :=
+  keep.part_le (p := fun κ => κ.snd) (q := fun a => WithLp.toLp 2 (0, a)) (by fun_prop) (by fun_prop) (fun a κ => by simp [WithLp.prod_inner_apply]) ck mθ settles hε
 
 end Keep
 
@@ -279,16 +262,11 @@ theorem exists_compact_boxes {S₁ S₂ : Type} [MetricSpace S₁] [ProperSpace 
 
 section Keep
 
-variable {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K : ℝ} {σ ρ₀ ρ' : ℝ}
-
-/-- **The pulses don't make the accidental coincidences more**, up to as little as we like after long flights and for all wanders of the laser phases at once. -/
-theorem eventually_accidental_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {k : Set (Space3 × Space3)} (ck : IsCompact k)
-    {G : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
-    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
-    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = start n →
-      accidental (b ρ') k ≤ accidental G k + ε := by
-  obtain ⟨ι, _, K₁, K₂, cK, cov, small⟩ := exists_compact_boxes (offsets₁ G) (offsets₂ G) ck (ENNReal.ofReal_pos.2 (half_pos hε)).ne'
+/-- **The pulses don't make the accidental coincidences more**, up to as little as we like after long flights. -/
+theorem KeepsWindows.accidental_le {ι : Type*} [Fintype ι] {start : ℕ → ι → Packet (Both Space3 Space3)} {P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop} (keep : KeepsWindows start P) {k : Set (Space3 × Space3)} (ck : IsCompact k)
+    {G : ι → Packet (Both Space3 Space3)} {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n in atTop, ∀ y, P n y → accidental y k ≤ accidental G k + ε := by
+  obtain ⟨J, _, K₁, K₂, cK, cov, small⟩ := exists_compact_boxes (offsets₁ G) (offsets₂ G) ck (ENNReal.ofReal_pos.2 (half_pos hε)).ne'
   have small' : ∑ c, alone₁ (K₁ c) G * alone₂ (K₂ c) G ≤ accidental G k + ε / 2 := by
     have e : ∑ c, offsets₁ G (K₁ c) * offsets₂ G (K₂ c) = ENNReal.ofReal (∑ c, alone₁ (K₁ c) G * alone₂ (K₂ c) G) := by
       rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => mul_nonneg (alone₁_nonneg _ _) (alone₂_nonneg _ _)]
@@ -300,16 +278,28 @@ theorem eventually_accidental_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.C
   simp only [add_zero] at T
   obtain ⟨e, he, e0⟩ := ((T.eventually (gt_mem_nhds (lt_add_of_pos_right _ (half_pos hε)))).and self_mem_nhdsWithin).exists
   have e0 : 0 < e := e0
-  filter_upwards [eventually_all.2 fun c => eventually_alone₁_le c₁ c₂ u T0 R0 (cK c).1 ht mθ settles φ₁ φ₂ e0, eventually_all.2 fun c => eventually_alone₂_le c₁ c₂ u T0 R0 (cK c).2 ht mθ settles φ₁ φ₂ e0]
-    with n h1 h2 W a b fly s
+  filter_upwards [eventually_all.2 fun c => keep.alone₁_le (cK c).1 mθ settles e0, eventually_all.2 fun c => keep.alone₂_le (cK c).2 mθ settles e0] with n h1 h2 y hy
   refine ENNReal.toReal_le_of_le_ofReal (add_nonneg (accidental_nonneg _ _) hε.le) ?_
-  calc _ ≤ ∑ c, ((offsets₁ (b ρ')).prod (offsets₂ (b ρ'))) (K₁ c ×ˢ K₂ c) := (measure_mono cov).trans (measure_iUnion_fintype_le _ _)
-    _ = ENNReal.ofReal (∑ c, alone₁ (K₁ c) (b ρ') * alone₂ (K₂ c) (b ρ')) := by
+  calc _ ≤ ∑ c, ((offsets₁ y).prod (offsets₂ y)) (K₁ c ×ˢ K₂ c) := (measure_mono cov).trans (measure_iUnion_fintype_le _ _)
+    _ = ENNReal.ofReal (∑ c, alone₁ (K₁ c) y * alone₂ (K₂ c) y) := by
         rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => mul_nonneg (alone₁_nonneg _ _) (alone₂_nonneg _ _)]
         exact Finset.sum_congr rfl fun c _ => by rw [Measure.prod_prod, offsets₁_apply _ (cK c).1.measurableSet, offsets₂_apply _ (cK c).2.measurableSet, ENNReal.ofReal_mul (alone₁_nonneg _ _)]
     _ ≤ _ := by
-        refine ENNReal.ofReal_le_ofReal (le_trans (Finset.sum_le_sum fun c _ => mul_le_mul (h1 c fly s) (h2 c fly s) (alone₂_nonneg _ _) (add_nonneg (alone₁_nonneg _ _) e0.le)) ?_)
+        refine ENNReal.ofReal_le_ofReal (le_trans (Finset.sum_le_sum fun c _ => mul_le_mul (h1 c y hy) (h2 c y hy) (alone₂_nonneg _ _) (add_nonneg (alone₁_nonneg _ _) e0.le)) ?_)
         linarith
+
+variable {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K : ℝ} {σ ρ₀ ρ' : ℝ}
+
+/-- The same for all wanders of the laser phases at once. -/
+theorem eventually_accidental_le (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {k : Set (Space3 × Space3)} (ck : IsCompact k)
+    {G : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (G j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = start n →
+      accidental (b ρ') k ≤ accidental G k + ε := by
+  have keep := keepsWindows_swept c₁ c₂ u T0 R0 ht φ₁ φ₂ (by linarith [sizeOf₂_nonneg G]) (eventually_size_le mθ settles)
+  filter_upwards [keep.accidental_le ck mθ settles hε] with n h W a b fly a0
+  exact h _ ⟨W, a, b, fly, a0, rfl⟩
 
 end Keep
 

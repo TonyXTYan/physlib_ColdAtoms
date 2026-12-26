@@ -896,6 +896,39 @@ Hypotheses:
 - `cu : Measurable u`
 - `hs : s₀ ≤ s₁`
 
+### `PhyslibColdAtoms.Scattering.ForcedPulses.size_eq`
+
+**The force takes no atoms out of the pair.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.ForcedPulses.size_eq.{u_1, u_2} {ι₁ : Type u_1} {ι₂ : Type u_2}
+  [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₁] [DecidableEq ι₂]
+  {M₁ N₁ : PhyslibColdAtoms.Scattering.Lasers ι₁ PhyslibColdAtoms.Scattering.Space3}
+  {M₂ N₂ : PhyslibColdAtoms.Scattering.Lasers ι₂ PhyslibColdAtoms.Scattering.Space3} {A A' B B' : ℝ}
+  (m₁ : M₁.OneAtom A B) (n₁ : N₁.OneAtom A B) (m₂ : M₂.OneAtom A' B') (n₂ : N₂.OneAtom A' B')
+  {F : PhyslibColdAtoms.Scattering.PairForce ι₁ ι₂} {t t' σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ')
+  (ht : σ ≤ t + ρ₀)
+  {a c b :
+    ℝ →
+      ι₁ × ι₂ →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  (h : PhyslibColdAtoms.Scattering.ForcedPulses F M₁ N₁ M₂ N₂ t t' σ ρ₀ ρ' a c b) :
+  PhyslibColdAtoms.Scattering.sizeOf₂ (b ρ') = PhyslibColdAtoms.Scattering.sizeOf₂ (a 0)
+```
+
+Hypotheses:
+
+- `m₁ : M₁.OneAtom A B`
+- `n₁ : N₁.OneAtom A B`
+- `m₂ : M₂.OneAtom A' B'`
+- `n₂ : N₂.OneAtom A' B'`
+- `hσ : 0 ≤ σ`
+- `hρ : ρ₀ ≤ ρ'`
+- `ht : σ ≤ t + ρ₀`
+- `h : PhyslibColdAtoms.Scattering.ForcedPulses F M₁ N₁ M₂ N₂ t t' σ ρ₀ ρ' a c b`
+
 ### `PhyslibColdAtoms.Scattering.tendsto_forced`
 
 **A long flight with a force between the atoms ends as without it.** `a'`, `b'` is the flight without the force and `a`, `c`, `b` the one with it, from the same start, which tends to the free pair `f`. Then the amplitudes of the two flights after

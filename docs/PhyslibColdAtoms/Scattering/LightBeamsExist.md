@@ -127,7 +127,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 
-**Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. Each is made of two beams of
+**Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
 light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`.
 
 ```lean
@@ -149,16 +149,16 @@ theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε)
                         (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
                         (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
                         ∃ B,
-                          (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
-                            ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [inst_4 : Fintype X₁]
-                              [inst_5 : Fintype X₂] [inst_6 : Fintype Γ₁] [inst_7 : Fintype Γ₂]
-                              {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ}
-                              {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
-                              (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
-                                (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
-                                  Function.Injective γ₁ →
-                                    Function.Injective γ₂ →
-                                      ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ℓ₁.InField M₁ γ₁ photon₁ ∧ ⋯ ∧ ⋯
+                          B.Uniform ∧
+                            (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+                              ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [inst_4 : Fintype X₁]
+                                [inst_5 : Fintype X₂] [inst_6 : Fintype Γ₁] [inst_7 : Fintype Γ₂]
+                                {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ}
+                                {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
+                                (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
+                                  (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
+                                    Function.Injective γ₁ →
+                                      Function.Injective γ₂ → ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ⋯ ∧ ⋯
 ```
 
 Hypotheses:

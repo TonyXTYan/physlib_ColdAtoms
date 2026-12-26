@@ -2,6 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import PhyslibColdAtoms.Scattering.LightTrials
 import PhyslibColdAtoms.Scattering.GentleBeams
 import PhyslibColdAtoms.Scattering.LightBell
 import PhyslibColdAtoms.Scattering.LightField
@@ -133,11 +134,11 @@ theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω)
 
 /-! ## B. Two atoms in Gaussian beams -/
 
-/-- **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. Each is made of two beams of
+/-- **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
 light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`. -/
 theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
     ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
-      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, B.Uniform ∧ (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
         ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
           Rungs r₁ (fun b => some (x₁ b)) → Rungs r₂ (fun b => some (x₂ b)) → Function.Injective γ₁ → Function.Injective γ₂ →
           ∃ (ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)) (ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)) (w₁ V₁ Y w₂ V₂ : ℝ),
@@ -217,7 +218,7 @@ theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
     fin_cases a
     · change ‖-p‖ ≤ _; rw [norm_neg]; linarith [norm_nonneg p']
     · change ‖-p'‖ ≤ _; rw [norm_neg]; linarith [norm_nonneg p]
-  refine ⟨_, fits b b2, fun T₁ T₂ ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ _ _ _ _ r₁ r₂ x₁ x₂ γ₁ γ₂ N₁ N₂ R₁ R₂ inj₁ inj₂ => ?_⟩
+  refine ⟨_, ⟨BeamProfile.uniformContinuous_gaussian _ bpos.ne', BeamProfile.uniformContinuous_gaussian _ bpos.ne', BeamProfile.uniformContinuous_gaussian _ bpos.ne', BeamProfile.uniformContinuous_gaussian _ bpos.ne'⟩, fits b b2, fun T₁ T₂ ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ _ _ _ _ r₁ r₂ x₁ x₂ γ₁ γ₂ N₁ N₂ R₁ R₂ inj₁ inj₂ => ?_⟩
   obtain ⟨V₁, h₁⟩ := ((BraggBeams.gaussian (BraggLasers.square Ω0 Ω0 Ω0 0 0) M P₀ p p' b).flying₁ M P₀ p p' T₁).exists_light (z := ε / 10) (R := R)
     (D₁ := (fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) Ω0 (by positivity) y0.le (rc T₁ T₂).1 (fun _ => rfl) (fun _ => rfl) A1 A2 (gaussian_le_one _ _) (gaussian_le_one _ _)
     (by rintro _ ⟨κ, hκ, rfl⟩; exact (inside κ hκ).1)

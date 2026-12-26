@@ -10,7 +10,8 @@ that after long flights they add nothing to the counts of the selected momenta, 
 ## Key results
 
 * `UniformBeams` : the four beams are uniformly continuous. `BeamProfile.uniformContinuous_gaussian` : Gaussian beams are.
-* `eventually_rest_out` : **atoms that start outside a compact set of offsets give no counts in it**, up to any small number.
+* `KeepsWindows` : flights that keep every smooth window of offsets, whatever the lasers are.
+* `KeepsWindows.rest_out`, `eventually_rest_out` : **atoms that start outside a compact set of offsets give no counts in it**, up to any small number.
 * `eventually_counts_near` : the counts of the whole pair and of its selected part come as close as we like.
 * `eventually_counts_ge` : at least nine tenths of the selected part are counted.
 
@@ -436,9 +437,244 @@ Hypotheses:
 - `mD : MeasurableSet D`
 - `h1 : ∀ κ ∈ D, h κ = 1`
 
+### `PhyslibColdAtoms.Scattering.KeepsWindows`
+
+**Flights that keep every smooth window of offsets**: from the start `start n`, all ends `y` with `P n y` have no more atoms in the window than the start, up to as little as we like after long flights.
+
+```lean
+def PhyslibColdAtoms.Scattering.KeepsWindows.{u_1} {ι : Type u_1} [Fintype ι]
+  (start :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3)))
+  (P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop) :
+  Prop
+```
+
+Definition:
+
+```lean
+def KeepsWindows {ι : Type*} [Fintype ι] (start : ℕ → ι → Packet (Both Space3 Space3)) (P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop) : Prop :=
+  ∀ h : Both Space3 Space3 → ℂ, Window h → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ y, P n y → sizeOf₂ (fun i => mult h (y i)) ≤ sizeOf₂ (fun i => mult h (start n i)) + ε
+```
+
+### `PhyslibColdAtoms.Scattering.eventually_size_le`
+
+A start that is the packets `R` up to phases has a bounded size.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.eventually_size_le.{u_1} {ι : Type u_1} [Fintype ι]
+  {start :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {R :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  {θ :
+    ℕ →
+      ι →
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3 →
+          ℝ}
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
+  (settles :
+    Filter.Tendsto
+      (fun n =>
+        PhyslibColdAtoms.Scattering.sizeOf₂
+          (start n - fun j =>
+            (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
+              (R j)))
+      Filter.atTop (nhds 0)) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    PhyslibColdAtoms.Scattering.sizeOf₂ (start n) ≤ 1 + PhyslibColdAtoms.Scattering.sizeOf₂ R
+```
+
+Hypotheses:
+
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
+- `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (R j))) Filter.atTop (nhds 0)`
+
+### `PhyslibColdAtoms.Scattering.KeepsWindows.of_flights`
+
+A loss that is a small part of the start is small.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.of_flights.{u_1} {ι : Type u_1} [Fintype ι]
+  {start :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (w :
+    ∀
+      {h :
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3 →
+          ℂ},
+      PhyslibColdAtoms.Scattering.Window h →
+        ∀ {ε : ℝ},
+          0 < ε →
+            ∀ᶠ (n : ℕ) in Filter.atTop,
+              ∀
+                (y :
+                  ι →
+                    ↥(PhyslibColdAtoms.Scattering.Packet
+                        (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                          PhyslibColdAtoms.Scattering.Space3))),
+                P n y →
+                  (PhyslibColdAtoms.Scattering.sizeOf₂ fun i =>
+                      (PhyslibColdAtoms.Scattering.mult h) (y i)) ≤
+                    (PhyslibColdAtoms.Scattering.sizeOf₂ fun i =>
+                        (PhyslibColdAtoms.Scattering.mult h) (start n i)) +
+                      ε * PhyslibColdAtoms.Scattering.sizeOf₂ (start n))
+  {N : ℝ} (N0 : 0 < N)
+  (hN : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Scattering.sizeOf₂ (start n) ≤ N) :
+  PhyslibColdAtoms.Scattering.KeepsWindows start P
+```
+
+Hypotheses:
+
+- `w : ∀ {h : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3 → ℂ}, PhyslibColdAtoms.Scattering.Window h → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ (n : ℕ) in Filter.atTop, ∀ (y : ι → ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3))), P n y → (PhyslibColdAtoms.Scattering.sizeOf₂ fun i => (PhyslibColdAtoms.Scattering.mult h) (y i)) ≤ (PhyslibColdAtoms.Scattering.sizeOf₂ fun i => (PhyslibColdAtoms.Scattering.mult h) (start n i)) + ε * PhyslibColdAtoms.Scattering.sizeOf₂ (start n)`
+- `N0 : 0 < N`
+- `hN : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Scattering.sizeOf₂ (start n) ≤ N`
+
+### `PhyslibColdAtoms.Scattering.keepsWindows_swept`
+
+The flights in lasers whose phases wander keep every window, for all wanders at once.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.keepsWindows_swept {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
+  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
+  {r₂ : ρ₂ → ℤ} {B X K σ ρ₀ ρ' : ℝ} (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K)
+  (u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {t : ℕ → ℝ}
+  (ht : Filter.Tendsto t Filter.atTop Filter.atTop) (φ₁ φ₂ : ℝ)
+  {start :
+    ℕ →
+      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {N : ℝ} (N0 : 0 < N)
+  (hN : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Scattering.sizeOf₂ (start n) ≤ N) :
+  PhyslibColdAtoms.Scattering.KeepsWindows start fun n y =>
+    ∃ W a b,
+      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b ∧
+        a 0 = start n ∧ b ρ' = y
+```
+
+Hypotheses:
+
+- `c₁ : A₁.Careful r₁ B X K`
+- `c₂ : A₂.Careful r₂ B X K`
+- `u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂`
+- `T0 : 0 ≤ σ`
+- `R0 : ρ₀ ≤ ρ'`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `N0 : 0 < N`
+- `hN : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Scattering.sizeOf₂ (start n) ≤ N`
+
+### `PhyslibColdAtoms.Scattering.KeepsWindows.rest_out`
+
+**Atoms that start outside a compact set of offsets give no counts in it**, in any state, for all flights that keep the windows.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.rest_out.{u_1}
+  {D :
+    Set
+      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3)}
+  {ι : Type u_1} [Fintype ι]
+  {rest :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (keep : PhyslibColdAtoms.Scattering.KeepsWindows rest P)
+  {k :
+    Set
+      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3)}
+  (ck : IsCompact k) (hD : D ⊆ k) (mD : MeasurableSet D)
+  {R :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (hR :
+    ∀ (j : ι),
+      ∀ᵐ (κ :
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+          PhyslibColdAtoms.Scattering.Space3),
+        κ ∈ k → ↑↑(R j) κ = 0)
+  {θ :
+    ℕ →
+      ι →
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3 →
+          ℝ}
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
+  (settles :
+    Filter.Tendsto
+      (fun n =>
+        PhyslibColdAtoms.Scattering.sizeOf₂
+          (rest n - fun j =>
+            (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
+              (R j)))
+      Filter.atTop (nhds 0))
+  {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀
+      (y :
+        ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))),
+      P n y → ∑ j, PhyslibColdAtoms.Scattering.countIn D (y j) ≤ ε ^ 2
+```
+
+Hypotheses:
+
+- `keep : PhyslibColdAtoms.Scattering.KeepsWindows rest P`
+- `ck : IsCompact k`
+- `hD : D ⊆ k`
+- `mD : MeasurableSet D`
+- `hR : ∀ (j : ι), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), κ ∈ k → ↑↑(R j) κ = 0`
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
+- `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (rest n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (R j))) Filter.atTop (nhds 0)`
+- `hε : 0 < ε`
+
 ### `PhyslibColdAtoms.Scattering.eventually_rest_out`
 
-**Atoms that start outside a compact set of offsets give no counts in it**, on any rung, for all wanders of the laser phases at once.
+The same for all wanders of the laser phases at once.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.eventually_rest_out {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]

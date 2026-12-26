@@ -12,10 +12,10 @@ The pulses move the atoms between the rungs of momentum but leave their offsets 
 ## Key results
 
 * `alone₁`, `alone₂` : the part of a pair whose first, or second, atom has its offset in a given set, on any rung.
-* `eventually_alone₁_le`, `eventually_alone₂_le` : **the pulses don't make these parts larger**, up to as little as we like after long flights, for all wanders of the laser phases at once.
+* `KeepsWindows.alone₁_le`, `KeepsWindows.alone₂_le` : **the pulses don't make these parts larger**, up to as little as we like after long flights, for all flights that keep the windows.
 * `accidental` : how often the offsets of two atoms from different pairs are in a given set.
 * `sum_accidental_le` : it bounds the accidental coincidences on the selected rungs.
-* `eventually_accidental_le` : **the pulses don't make the accidental coincidences more**, up to as little as we like.
+* `KeepsWindows.accidental_le`, `eventually_accidental_le` : **the pulses don't make the accidental coincidences more**, up to as little as we like.
 * `accidental_le` : they are at most the product of the two parts of one atom alone.
 * `exists_whole_phases` : the whole pair settles to fixed momenta, up to phases, when its selected part and its rest do.
 
@@ -91,14 +91,26 @@ theorem PhyslibColdAtoms.Scattering.alone₂_nonneg.{u_1} {ι : Type u_1} [Finty
 
 ## B. The pulses keep it
 
-### `PhyslibColdAtoms.Scattering.eventually_part_le`
+### `PhyslibColdAtoms.Scattering.KeepsWindows.part_le`
 
-The counts in a compact set of a part of the momentum, on all rungs together.
+The counts in a compact set of a part of the momentum, in all states together.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.eventually_part_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
-  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ} {B X K σ ρ₀ ρ' : ℝ}
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.part_le.{u_1} {ι : Type u_1} [Fintype ι]
+  {start :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (keep : PhyslibColdAtoms.Scattering.KeepsWindows start P)
   {p :
     PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
         PhyslibColdAtoms.Scattering.Space3 →
@@ -107,8 +119,6 @@ theorem PhyslibColdAtoms.Scattering.eventually_part_le {ρ₁ ρ₂ : Type} [Fin
     PhyslibColdAtoms.Scattering.Space3 →
       PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
         PhyslibColdAtoms.Scattering.Space3}
-  (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K)
-  (u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ')
   (cp : Continuous p) (cq : Continuous q)
   (hpq :
     ∀ (a : PhyslibColdAtoms.Scattering.Space3)
@@ -118,24 +128,17 @@ theorem PhyslibColdAtoms.Scattering.eventually_part_le {ρ₁ ρ₂ : Type} [Fin
       inner ℝ (q a) κ = inner ℝ a (p κ))
   {k : Set PhyslibColdAtoms.Scattering.Space3} (ck : IsCompact k)
   {G :
-    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+    ι →
       ↥(PhyslibColdAtoms.Scattering.Packet
           (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3))}
-  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
-  {start :
-    ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-        ↥(PhyslibColdAtoms.Scattering.Packet
-            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-              PhyslibColdAtoms.Scattering.Space3))}
   {θ :
     ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ι →
         PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3 →
           ℝ}
-  (mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j))
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
   (settles :
     Filter.Tendsto
       (fun n =>
@@ -144,66 +147,63 @@ theorem PhyslibColdAtoms.Scattering.eventually_part_le {ρ₁ ρ₂ : Type} [Fin
             (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
               (G j)))
       Filter.atTop (nhds 0))
-  (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+  {ε : ℝ} (hε : 0 < ε) :
   ∀ᶠ (n : ℕ) in Filter.atTop,
-    ∀ {W : PhyslibColdAtoms.Scattering.Wander}
-      {a b :
-        ℝ →
-          (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-            ↥(PhyslibColdAtoms.Scattering.Packet
-                (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-                  PhyslibColdAtoms.Scattering.Space3))},
-      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
-        a 0 = start n →
-          ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (b ρ' j) ≤
-            ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (G j) + ε
+    ∀
+      (y :
+        ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))),
+      P n y →
+        ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (y j) ≤
+          ∑ j, PhyslibColdAtoms.Scattering.countIn (p ⁻¹' k) (G j) + ε
 ```
 
 Hypotheses:
 
-- `c₁ : A₁.Careful r₁ B X K`
-- `c₂ : A₂.Careful r₂ B X K`
-- `u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂`
-- `T0 : 0 ≤ σ`
-- `R0 : ρ₀ ≤ ρ'`
+- `keep : PhyslibColdAtoms.Scattering.KeepsWindows start P`
 - `cp : Continuous p`
 - `cq : Continuous q`
 - `hpq : ∀ (a : PhyslibColdAtoms.Scattering.Space3) (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), inner ℝ (q a) κ = inner ℝ a (p κ)`
 - `ck : IsCompact k`
-- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
-- `mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j)`
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
 - `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (G j))) Filter.atTop (nhds 0)`
 - `hε : 0 < ε`
 
-### `PhyslibColdAtoms.Scattering.eventually_alone₁_le`
+### `PhyslibColdAtoms.Scattering.KeepsWindows.alone₁_le`
 
 **The pulses don't make the part larger whose first atom has a given offset**, up to as little as we like.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.eventually_alone₁_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
-  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ} {B X K σ ρ₀ ρ' : ℝ} (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K)
-  (u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ')
-  {k : Set PhyslibColdAtoms.Scattering.Space3} (ck : IsCompact k)
-  {G :
-    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-      ↥(PhyslibColdAtoms.Scattering.Packet
-          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-            PhyslibColdAtoms.Scattering.Space3))}
-  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.alone₁_le.{u_1} {ι : Type u_1} [Fintype ι]
   {start :
     ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ι →
         ↥(PhyslibColdAtoms.Scattering.Packet
             (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
               PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (keep : PhyslibColdAtoms.Scattering.KeepsWindows start P)
+  {k : Set PhyslibColdAtoms.Scattering.Space3} (ck : IsCompact k)
+  {G :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
   {θ :
     ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ι →
         PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3 →
           ℝ}
-  (mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j))
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
   (settles :
     Filter.Tendsto
       (fun n =>
@@ -212,62 +212,58 @@ theorem PhyslibColdAtoms.Scattering.eventually_alone₁_le {ρ₁ ρ₂ : Type} 
             (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
               (G j)))
       Filter.atTop (nhds 0))
-  (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+  {ε : ℝ} (hε : 0 < ε) :
   ∀ᶠ (n : ℕ) in Filter.atTop,
-    ∀ {W : PhyslibColdAtoms.Scattering.Wander}
-      {a b :
-        ℝ →
-          (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-            ↥(PhyslibColdAtoms.Scattering.Packet
-                (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-                  PhyslibColdAtoms.Scattering.Space3))},
-      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
-        a 0 = start n →
-          PhyslibColdAtoms.Scattering.alone₁ k (b ρ') ≤ PhyslibColdAtoms.Scattering.alone₁ k G + ε
+    ∀
+      (y :
+        ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))),
+      P n y → PhyslibColdAtoms.Scattering.alone₁ k y ≤ PhyslibColdAtoms.Scattering.alone₁ k G + ε
 ```
 
 Hypotheses:
 
-- `c₁ : A₁.Careful r₁ B X K`
-- `c₂ : A₂.Careful r₂ B X K`
-- `u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂`
-- `T0 : 0 ≤ σ`
-- `R0 : ρ₀ ≤ ρ'`
+- `keep : PhyslibColdAtoms.Scattering.KeepsWindows start P`
 - `ck : IsCompact k`
-- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
-- `mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j)`
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
 - `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (G j))) Filter.atTop (nhds 0)`
 - `hε : 0 < ε`
 
-### `PhyslibColdAtoms.Scattering.eventually_alone₂_le`
+### `PhyslibColdAtoms.Scattering.KeepsWindows.alone₂_le`
 
 The same for the second atom.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.eventually_alone₂_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
-  [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ} {B X K σ ρ₀ ρ' : ℝ} (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K)
-  (u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ')
-  {k : Set PhyslibColdAtoms.Scattering.Space3} (ck : IsCompact k)
-  {G :
-    (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-      ↥(PhyslibColdAtoms.Scattering.Packet
-          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-            PhyslibColdAtoms.Scattering.Space3))}
-  {t : ℕ → ℝ} (ht : Filter.Tendsto t Filter.atTop Filter.atTop)
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.alone₂_le.{u_1} {ι : Type u_1} [Fintype ι]
   {start :
     ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ι →
         ↥(PhyslibColdAtoms.Scattering.Packet
             (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
               PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (keep : PhyslibColdAtoms.Scattering.KeepsWindows start P)
+  {k : Set PhyslibColdAtoms.Scattering.Space3} (ck : IsCompact k)
+  {G :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
   {θ :
     ℕ →
-      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+      ι →
         PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
             PhyslibColdAtoms.Scattering.Space3 →
           ℝ}
-  (mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j))
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
   (settles :
     Filter.Tendsto
       (fun n =>
@@ -276,30 +272,22 @@ theorem PhyslibColdAtoms.Scattering.eventually_alone₂_le {ρ₁ ρ₂ : Type} 
             (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
               (G j)))
       Filter.atTop (nhds 0))
-  (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+  {ε : ℝ} (hε : 0 < ε) :
   ∀ᶠ (n : ℕ) in Filter.atTop,
-    ∀ {W : PhyslibColdAtoms.Scattering.Wander}
-      {a b :
-        ℝ →
-          (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
-            ↥(PhyslibColdAtoms.Scattering.Packet
-                (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
-                  PhyslibColdAtoms.Scattering.Space3))},
-      PhyslibColdAtoms.Scattering.SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
-        a 0 = start n →
-          PhyslibColdAtoms.Scattering.alone₂ k (b ρ') ≤ PhyslibColdAtoms.Scattering.alone₂ k G + ε
+    ∀
+      (y :
+        ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))),
+      P n y → PhyslibColdAtoms.Scattering.alone₂ k y ≤ PhyslibColdAtoms.Scattering.alone₂ k G + ε
 ```
 
 Hypotheses:
 
-- `c₁ : A₁.Careful r₁ B X K`
-- `c₂ : A₂.Careful r₂ B X K`
-- `u : PhyslibColdAtoms.Scattering.UniformBeams A₁ A₂`
-- `T0 : 0 ≤ σ`
-- `R0 : ρ₀ ≤ ρ'`
+- `keep : PhyslibColdAtoms.Scattering.KeepsWindows start P`
 - `ck : IsCompact k`
-- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
-- `mθ : ∀ (n : ℕ) (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)), Measurable (θ n j)`
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
 - `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (G j))) Filter.atTop (nhds 0)`
 - `hε : 0 < ε`
 
@@ -595,9 +583,71 @@ Hypotheses:
 - `ck : IsCompact k`
 - `hε : ε ≠ 0`
 
+### `PhyslibColdAtoms.Scattering.KeepsWindows.accidental_le`
+
+**The pulses don't make the accidental coincidences more**, up to as little as we like after long flights.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KeepsWindows.accidental_le.{u_1} {ι : Type u_1} [Fintype ι]
+  {start :
+    ℕ →
+      ι →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  {P :
+    ℕ →
+      (ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))) →
+        Prop}
+  (keep : PhyslibColdAtoms.Scattering.KeepsWindows start P)
+  {k : Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (ck : IsCompact k)
+  {G :
+    ι →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  {θ :
+    ℕ →
+      ι →
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3 →
+          ℝ}
+  (mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j))
+  (settles :
+    Filter.Tendsto
+      (fun n =>
+        PhyslibColdAtoms.Scattering.sizeOf₂
+          (start n - fun j =>
+            (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ))
+              (G j)))
+      Filter.atTop (nhds 0))
+  {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀
+      (y :
+        ι →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))),
+      P n y →
+        PhyslibColdAtoms.Scattering.accidental y k ≤ PhyslibColdAtoms.Scattering.accidental G k + ε
+```
+
+Hypotheses:
+
+- `keep : PhyslibColdAtoms.Scattering.KeepsWindows start P`
+- `ck : IsCompact k`
+- `mθ : ∀ (n : ℕ) (j : ι), Measurable (θ n j)`
+- `settles : Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (start n - fun j => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (θ n j κ)) (G j))) Filter.atTop (nhds 0)`
+- `hε : 0 < ε`
+
 ### `PhyslibColdAtoms.Scattering.eventually_accidental_le`
 
-**The pulses don't make the accidental coincidences more**, up to as little as we like after long flights and for all wanders of the laser phases at once.
+The same for all wanders of the laser phases at once.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.eventually_accidental_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂]
