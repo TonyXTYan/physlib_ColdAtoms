@@ -120,6 +120,7 @@ import PhyslibColdAtoms.Scattering.EnergyRange
 import PhyslibColdAtoms.Scattering.EnergySlopes
 import PhyslibColdAtoms.Scattering.EnergySpace
 import PhyslibColdAtoms.Scattering.EvenPacket
+import PhyslibColdAtoms.Scattering.EveryPair
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.FarCouplings
 import PhyslibColdAtoms.Scattering.FarLasers
@@ -184,6 +185,7 @@ import PhyslibColdAtoms.Scattering.LightField
 import PhyslibColdAtoms.Scattering.LightFlightTime
 import PhyslibColdAtoms.Scattering.LightPulse
 import PhyslibColdAtoms.Scattering.LightTrials
+import PhyslibColdAtoms.Scattering.LocalAcceptance
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
@@ -319,7 +321,9 @@ import PhyslibColdAtoms.Scattering.WholeAtom
 import PhyslibColdAtoms.Scattering.WholeLight
 import PhyslibColdAtoms.Scattering.WholeLightExist
 import PhyslibColdAtoms.Scattering.WholePair
+import PhyslibColdAtoms.Scattering.WholePairTable
 import PhyslibColdAtoms.Scattering.WholeWave
+import PhyslibColdAtoms.Scattering.WindowMismatch
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.PairCollisions

@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5227 theorems and 1239 definitions (with structures and instances) in
-347 files.
+5255 theorems and 1251 definitions (with structures and instances) in
+351 files.
 
 **How to find something**
 
@@ -175,6 +175,7 @@ they are out of date.
 - [The partial waves at a fixed distance as smooth functions of the energy](PhyslibColdAtoms/Scattering/EnergySlopes.md): `PhyslibColdAtoms.Scattering.EnergySlopes`, 18 theorems, 4 definitions
 - [The inverse of an energy that is at least one](PhyslibColdAtoms/Scattering/EnergySpace.md): `PhyslibColdAtoms.Scattering.EnergySpace`, 17 theorems, 14 definitions
 - [A packet of finite width scattered by a hard sphere](PhyslibColdAtoms/Scattering/EvenPacket.md): `PhyslibColdAtoms.Scattering.EvenPacket`, 12 theorems, 1 definition
+- [A hard-sphere Bell violation with every incident pair counted](PhyslibColdAtoms/Scattering/EveryPair.md): `PhyslibColdAtoms.Scattering.EveryPair`, 6 theorems, 3 definitions
 - [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions
 - [Couplings between states with very different energies do little](PhyslibColdAtoms/Scattering/FarCouplings.md): `PhyslibColdAtoms.Scattering.FarCouplings`, 4 theorems, 3 definitions
 - [Lasers with a part that turns against the atom](PhyslibColdAtoms/Scattering/FarLasers.md): `PhyslibColdAtoms.Scattering.FarLasers`, 8 theorems, 2 definitions
@@ -239,6 +240,7 @@ they are out of date.
 - [The flight time for atoms with the whole electric dipole coupling](PhyslibColdAtoms/Scattering/LightFlightTime.md): `PhyslibColdAtoms.Scattering.LightFlightTime`, 16 theorems, 2 definitions
 - [A pulse of light on an atom at a known place](PhyslibColdAtoms/Scattering/LightPulse.md): `PhyslibColdAtoms.Scattering.LightPulse`, 31 theorems, 9 definitions
 - [Several pairs in a trial, for atoms with excited states in beams of light](PhyslibColdAtoms/Scattering/LightTrials.md): `PhyslibColdAtoms.Scattering.LightTrials`, 10 theorems, 1 definition
+- [Local momentum windows and uncertainty in total momentum](PhyslibColdAtoms/Scattering/LocalAcceptance.md): `PhyslibColdAtoms.Scattering.LocalAcceptance`, 14 theorems, 4 definitions
 - [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
 - [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
 - [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
@@ -374,7 +376,9 @@ they are out of date.
 - [A two-level atom in the whole light of two beams](PhyslibColdAtoms/Scattering/WholeLight.md): `PhyslibColdAtoms.Scattering.WholeLight`, 11 theorems, 8 definitions
 - [Whole light that is good enough exists](PhyslibColdAtoms/Scattering/WholeLightExist.md): `PhyslibColdAtoms.Scattering.WholeLightExist`, 1 theorem, 0 definitions
 - [The whole pair at the start of the pulses](PhyslibColdAtoms/Scattering/WholePair.md): `PhyslibColdAtoms.Scattering.WholePair`, 17 theorems, 3 definitions
+- [Keeping pairs outside the momentum windows in the Bell test](PhyslibColdAtoms/Scattering/WholePairTable.md): `PhyslibColdAtoms.Scattering.WholePairTable`, 4 theorems, 3 definitions
 - [The counts of the selected momenta don't notice the other atoms](PhyslibColdAtoms/Scattering/WholeWave.md): `PhyslibColdAtoms.Scattering.WholeWave`, 22 theorems, 2 definitions
+- [How often may the two local momentum filters disagree?](PhyslibColdAtoms/Scattering/WindowMismatch.md): `PhyslibColdAtoms.Scattering.WindowMismatch`, 4 theorems, 2 definitions
 
 `Simulation/`
 
