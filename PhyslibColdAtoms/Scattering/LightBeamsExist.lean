@@ -13,7 +13,7 @@ import PhyslibColdAtoms.Scattering.LightField
 ## Overview
 
 `SixTail.light_two_gaussian_chsh_square` asks for light far enough from the resonance, slow enough pulses and wide enough beams. This file shows that such light exists, for each photon momentum of the first beams and each quantum field that the atoms emit photons into. The pulses are square with the
-Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi frequency `√(2DΩ)`.
+Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi frequency `√(2|D|Ω)`. The light may be above the resonance of an atom or below it.
 
 ## Key results
 
@@ -33,20 +33,20 @@ open scoped Topology InnerProductSpace ComplexConjugate ENNReal
 
 /-! ## A. One atom -/
 
-/-- Two equal beams with the Rabi frequency `uD`. -/
-noncomputable def flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : 0 < D) : LightFields where
+/-- Two equal beams with the Rabi frequency `u|D|`. -/
+noncomputable def flatLight {u D : ℝ} (hu : 0 ≤ u) (hD : D ≠ 0) : LightFields where
   shape _ := 1
   slope _ := 0
   deriv s := hasDerivAt_const s 1
-  w₁ := u * D
-  w₂ := u * D
+  w₁ := u * |D|
+  w₂ := u * |D|
   D := D
   w₁_nonneg := by positivity
   w₂_nonneg := by positivity
-  D_pos := hD
+  D_ne := hD
 
-lemma flatLight_shift {u D : ℝ} (hu : 0 ≤ u) (hD : 0 < D) (T g : ℝ) : (flatLight hu hD).lightShift 0 T g = u ^ 2 * D / 2 * T * g := by
-  simp only [LightFields.lightShift, flatLight, one_pow, intervalIntegral.integral_const, smul_eq_mul]
+lemma flatLight_shift {u D : ℝ} (hu : 0 ≤ u) (hD : D ≠ 0) (T g : ℝ) : (flatLight hu hD).lightShift 0 T g = u ^ 2 * D / 2 * T * g := by
+  simp only [LightFields.lightShift, flatLight, one_pow, intervalIntegral.integral_const, smul_eq_mul, mul_pow, sq_abs]
   field_simp; ring
 
 /-- The bound `lightOff` for two equal beams that make a square pulse with an area of at most `4`. -/
@@ -76,12 +76,12 @@ lemma lightOff_flat_le {u D Ω ν R T : ℝ} (hu : 0 ≤ u) (hD : 0 < D) (hΩ : 
   exact mul_le_mul T1 (by gcongr) (by positivity) (by positivity)
 
 /-- **Light for one atom.** The pulses are square with the Rabi frequency `Ω` and areas of at most `4`. In the beams the strength is `1` up to `y` at all places of the atom. For any photon momentum there is light so far from the resonance that
-it is off by at most `540 Ω/ω_r + 24 y + z`. -/
+it is off by at most `540 Ω/ω_r + 24 y + z`. `red` tells whether it is below the resonance or above it. -/
 theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω) (hz : 0 < z) (y0 : 0 ≤ y) (hr : 0 < A.recoil) (hM : ∀ s, A.mirror.strength s = Ω) (hS : ∀ s, A.split.strength s = Ω)
     (hTM : Ω * A.mirror.duration ≤ 4) (hTS : Ω * A.split.duration ≤ 4) (b₁ : ∀ κ, A.mirrorBeam.strength κ ≤ 1) (b₂ : ∀ κ, A.splitBeam.strength κ ≤ 1) {D₁ : Set Space3} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R)
-    (y₁ : ∀ κ ∈ D₁, ∀ a, |A.mirrorBeam.strength (κ + A.site a) - 1| ≤ y) (y₂ : ∀ κ ∈ D₁, ∀ c : Fin 2 × Fin 2, |A.splitBeam.strength (κ + (1 / 2 : ℝ) • (A.site c.1 + A.site c.2)) - 1| ≤ y) (photon : Space3) {K : Type} [Fintype K]
+    (y₁ : ∀ κ ∈ D₁, ∀ a, |A.mirrorBeam.strength (κ + A.site a) - 1| ≤ y) (y₂ : ∀ κ ∈ D₁, ∀ c : Fin 2 × Fin 2, |A.splitBeam.strength (κ + (1 / 2 : ℝ) • (A.site c.1 + A.site c.2)) - 1| ≤ y) (photon : Space3) (red : Bool) {K : Type} [Fintype K]
     [DecidableEq K] (M : FieldModes K) : ∃ V : ℝ, ∀ {ρ X Γ : Type} [Fintype X] [Fintype Γ] {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ} (N : ℕ), Rungs r (fun b => some (x b)) → Function.Injective γ →
-      ∃ (ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)) (w : ℝ), ℓ.InField M γ photon ∧ ℓ.Beams D₁ 1 w 0 V M.rate (4 * y) 1 1 ∧ ℓ.off w 0 V M.rate (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z := by
+      ∃ (ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)) (w : ℝ), ℓ.InField M γ photon ∧ (ℓ.mirror.D < 0 ↔ red = true) ∧ ℓ.Beams D₁ 1 w 0 V M.rate (4 * y) 1 1 ∧ ℓ.off w 0 V M.rate (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z := by
   have R0 : 0 ≤ max R 0 := le_max_right _ _
   have cA := A.c_pos
   have M0 := M.rate_nonneg
@@ -94,17 +94,22 @@ theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω)
   obtain ⟨D, hD⟩ : ∃ D, D = 2 * Ω / u ^ 2 := ⟨_, rfl⟩
   have D0 : 0 < D := by rw [hD]; positivity
   have uD : u ^ 2 * D = 2 * Ω := by rw [hD]; field_simp
+  obtain ⟨d, hd⟩ : ∃ d, d = if red then -D else D := ⟨_, rfl⟩
+  have ad : |d| = D := by rw [hd]; split_ifs <;> simp [abs_of_pos D0]
+  have d0 : d ≠ 0 := abs_pos.1 (by rw [ad]; exact D0)
   have uQ : u * Q = z / 6 := by rw [hu]; field_simp
-  have strong : Ω = u * D * (u * D) * 1 ^ 2 / (2 * D) := by
-    rw [show u * D * (u * D) * 1 ^ 2 / (2 * D) = u ^ 2 * D / 2 by field_simp, uD]; ring
-  have field : (u * D + u * D) / 2 * |(1 : ℝ)| * √1 ≤ u * D := by rw [abs_one, Real.sqrt_one]; linarith
-  have slope : (u * D + u * D) / 2 * |(0 : ℝ)| * √1 ≤ 0 := by simp
-  have shift : ∀ {T g : ℝ}, 0 ≤ T → Ω * T ≤ 4 → |g - 1| ≤ y → |(flatLight u0.le D0).lightShift 0 T g - (flatLight u0.le D0).lightShift 0 T 1| ≤ 4 * y := fun {T g} T0 hT hg => by
-    rw [flatLight_shift, flatLight_shift, uD, show 2 * Ω / 2 * T * g - 2 * Ω / 2 * T * 1 = Ω * T * (g - 1) by ring, abs_mul, abs_of_nonneg (by positivity)]
+  have strong : Ω = u * |d| * (u * |d|) * 1 ^ 2 / (2 * |d|) := by
+    rw [ad, show u * D * (u * D) * 1 ^ 2 / (2 * D) = u ^ 2 * D / 2 by field_simp, uD]; ring
+  have field : (u * |d| + u * |d|) / 2 * |(1 : ℝ)| * √1 ≤ u * D := by rw [ad, abs_one, Real.sqrt_one]; linarith
+  have slope : (u * |d| + u * |d|) / 2 * |(0 : ℝ)| * √1 ≤ 0 := by simp
+  have shift : ∀ {T g : ℝ}, 0 ≤ T → Ω * T ≤ 4 → |g - 1| ≤ y → |(flatLight u0.le d0).lightShift 0 T g - (flatLight u0.le d0).lightShift 0 T 1| ≤ 4 * y := fun {T g} T0 hT hg => by
+    rw [flatLight_shift, flatLight_shift, show u ^ 2 * d / 2 * T * g - u ^ 2 * d / 2 * T * 1 = u ^ 2 * d / 2 * T * (g - 1) by ring, abs_mul, abs_mul, abs_div, abs_mul, ad, abs_of_nonneg (sq_nonneg u), uD, abs_two, abs_of_nonneg T0, show 2 * Ω / 2 * T = Ω * T by ring]
     exact mul_le_mul hT hg (abs_nonneg _) (by norm_num)
   have root : ∀ {g : ℝ}, g ≤ 1 → |√g| ≤ max 1 1 := fun {g} hg => by
     rw [abs_of_nonneg (Real.sqrt_nonneg _), max_self]; exact Real.sqrt_le_one.2 hg
-  refine ⟨V, fun {ρ X Γ _ _ r x γ} N Rg inj => ⟨atomInField x A M N γ photon (flatLight u0.le D0) (flatLight u0.le D0) rfl Rg (fun s => (hM s).trans strong) fun s => (hS s).trans strong, u * D, ⟨_, _, _, _, _, _, rfl⟩, ?_, ?_⟩⟩
+  refine ⟨V, fun {ρ X Γ _ _ r x γ} N Rg inj => ⟨atomInField x A M N γ photon (flatLight u0.le d0) (flatLight u0.le d0) rfl Rg (fun s => (hM s).trans strong) fun s => (hS s).trans strong, u * D, ⟨_, _, _, _, _, _, rfl⟩, ?_, ?_, ?_⟩⟩
+  · change d < 0 ↔ _
+    rw [hd]; cases red <;> simp [D0, D0.le]
   · refine ⟨b₁, b₂, fun _ _ => field, fun _ _ => slope, fun _ _ => field, fun _ _ => slope, V0, fun κ hκ k e1 e2 => ?_, M0, fun φ => ?_, fun s v => ?_, fun φ s v => ?_, by positivity, fun κ hκ a => shift A.mirror.duration_nonneg hTM (y₁ κ hκ a), fun κ hκ c => shift A.split.duration_nonneg hTS (y₂ κ hκ c)⟩
     have n1 : ‖κ + A.p + (k : ℝ) • (A.p' - A.p)‖ ≤ max R 0 + ‖A.p‖ + 2 * ‖A.p' - A.p‖ := by
       refine (norm_add₃_le).trans (add_le_add (add_le_add ((hR κ hκ).trans (le_max_left _ _)) le_rfl) ?_)
@@ -118,8 +123,8 @@ theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω)
     refine mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans ?_) cA.le
     · rw [abs_mul, abs_two, abs_of_nonneg (sq_nonneg ‖photon‖)]
       linarith
-    · obtain ⟨m₁, q₁⟩ := M.around_oneAtom (N := N) (x := x) (γ := γ) (F := flatLight u0.le D0) (φ₁ := A.χ) (φ₂ := 0) (T := A.mirror.duration) (s₀ := 0) (A := A) (photon := photon) (D := D) (le_max_left 1 1) A.continuous_mirrorProfile.sqrt fun v => root (b₁ _)
-      obtain ⟨m₂, q₂⟩ := M.around_oneAtom (N := N) (x := x) (γ := γ) (F := flatLight u0.le D0) (φ₁ := φ + A.freq * A.delay) (φ₂ := 0) (T := A.split.duration) (s₀ := A.mirror.duration + A.delay) (A := A) (photon := photon) (D := D) (le_max_left 1 1)
+    · obtain ⟨m₁, q₁⟩ := M.around_oneAtom (N := N) (x := x) (γ := γ) (F := flatLight u0.le d0) (φ₁ := A.χ) (φ₂ := 0) (T := A.mirror.duration) (s₀ := 0) (A := A) (photon := photon) (D := d) (le_max_left 1 1) A.continuous_mirrorProfile.sqrt fun v => root (b₁ _)
+      obtain ⟨m₂, q₂⟩ := M.around_oneAtom (N := N) (x := x) (γ := γ) (F := flatLight u0.le d0) (φ₁ := φ + A.freq * A.delay) (φ₂ := 0) (T := A.split.duration) (s₀ := A.mirror.duration + A.delay) (A := A) (photon := photon) (D := d) (le_max_left 1 1)
         A.continuous_splitProfile.sqrt fun v => root (b₂ _)
       exact ⟨max m₁ m₂, ⟨⟨q₁.regular.mono (le_max_left _ _) le_rfl, q₁.nonneg.trans (le_max_left _ _), q₁.hermitian, q₁.switched⟩, q₁.bound, q₁.diag⟩,
         ⟨⟨q₂.regular.mono (le_max_right _ _) le_rfl, q₂.nonneg.trans (le_max_right _ _), q₂.hermitian, q₂.switched⟩, q₂.bound, q₂.diag⟩⟩
@@ -129,7 +134,8 @@ theorem FlyingAtom.exists_light (A : FlyingAtom) {Ω y z R : ℝ} (hΩ : 0 < Ω)
     have k₁ := k _ A.mirror.duration_nonneg hTM
     have k₂ := k _ A.split.duration_nonneg hTS
     rw [← hQ, uQ] at k₁ k₂
-    change 2 * (lightOff (u * D) 0 D (V + 5 * A.recoil + M.rate) A.recoil A.mirror.duration + 4 * y) + 4 * (lightOff (u * D) 0 D (V + 5 * A.recoil + M.rate) A.recoil A.split.duration + 4 * y) ≤ _
+    change 2 * (lightOff (u * D) 0 |d| (V + 5 * A.recoil + M.rate) A.recoil A.mirror.duration + 4 * y) + 4 * (lightOff (u * D) 0 |d| (V + 5 * A.recoil + M.rate) A.recoil A.split.duration + 4 * y) ≤ _
+    rw [ad]
     linarith [show 540 * Ω / A.recoil = 6 * (90 * Ω / A.recoil) by ring]
 
 /-! ## B. Two atoms in Gaussian beams -/
@@ -161,20 +167,20 @@ lemma TwoMasses.norm_selected_le (M : TwoMasses) {P₀ : Space3} {w η : ℝ} {�
     exact (norm_sub_le _ _).trans (add_le_add (part m₂ (by linarith)) h4)
 
 /-- **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
-light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`. -/
+light, for any photon momenta of the first beams, below the resonance or above it as `red₁` and `red₂` tell. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`. -/
 theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
     ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
-      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, B.Uniform ∧ (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) (red₁ red₂ : Bool) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, B.Uniform ∧ (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
         ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
           Rungs r₁ (fun b => some (x₁ b)) → Rungs r₂ (fun b => some (x₂ b)) → Function.Injective γ₁ → Function.Injective γ₂ →
           ∃ (ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)) (ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)) (w₁ V₁ Y w₂ V₂ : ℝ),
-            ℓ₁.InField M₁ γ₁ photon₁ ∧ ℓ₂.InField M₂ γ₂ photon₂ ∧ ℓ₁.Beams ((fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₁ 0 V₁ M₁.rate Y 1 1 ∧
+            ℓ₁.InField M₁ γ₁ photon₁ ∧ ℓ₂.InField M₂ γ₂ photon₂ ∧ (ℓ₁.mirror.D < 0 ↔ red₁ = true) ∧ (ℓ₂.mirror.D < 0 ↔ red₂ = true) ∧ ℓ₁.Beams ((fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₁ 0 V₁ M₁.rate Y 1 1 ∧
             ℓ₂.Beams ((fun κ => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₂ 0 V₂ M₂.rate Y 1 1 ∧
             ℓ₁.off w₁ 0 V₁ M₁.rate Y + ℓ₂.off w₂ 0 V₂ M₂.rate Y ≤ ε := by
   obtain ⟨θ₀, hθ, h⟩ := exists_square_beams (ε := ε / 5000) (by positivity)
   refine ⟨θ₀, hθ, fun M P₀ p p' w hp hw hwq => ?_⟩
   obtain ⟨E, Ω, Ω0, cost, mis, slow, fits⟩ := h M P₀ hp hw hwq
-  refine ⟨E, by linarith, by linarith, fun {r₀} hr₀ η photon₁ photon₂ K₁ K₂ _ _ _ _ M₁ M₂ => ?_⟩
+  refine ⟨E, by linarith, by linarith, fun {r₀} hr₀ η photon₁ photon₂ red₁ red₂ K₁ K₂ _ _ _ _ M₁ M₂ => ?_⟩
   obtain ⟨b₀, hb₀, fits⟩ := fits hr₀
   have m1 := M.m₁_pos; have m2 := M.m₂_pos; have m0 := M.total_pos
   have pi4 := Real.pi_lt_four; have pi0 := Real.pi_pos
@@ -227,15 +233,15 @@ theorem exists_light_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
     (D₁ := (fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) Ω0 (by positivity) y0.le (rc T₁ T₂).1 (fun _ => rfl) (fun _ => rfl) A1 A2 (gaussian_le_one _ _) (gaussian_le_one _ _)
     (by rintro _ ⟨κ, hκ, rfl⟩; exact (inside κ hκ).1)
     (by rintro _ ⟨κ, hκ, rfl⟩ a; exact flat (mid (inside κ hκ).1 (near₁ T₁ a) (by linarith [norm_nonneg (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p'))])))
-    (by rintro _ ⟨κ, hκ, rfl⟩ c; exact flat (mid (inside κ hκ).1 (half (near₁ T₁ _) (near₁ T₁ _)) (by linarith [norm_nonneg (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p'))]))) photon₁ M₁
+    (by rintro _ ⟨κ, hκ, rfl⟩ c; exact flat (mid (inside κ hκ).1 (half (near₁ T₁ _) (near₁ T₁ _)) (by linarith [norm_nonneg (M.μ₂ • P₀ - (1 / 2 : ℝ) • (p + p'))]))) photon₁ red₁ M₁
   obtain ⟨V₂, h₂⟩ := ((BraggBeams.gaussian (BraggLasers.square Ω0 Ω0 Ω0 0 0) M P₀ p p' b).flying₂ M P₀ p p' T₂).exists_light (z := ε / 10) (R := R)
     (D₁ := (fun κ => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) Ω0 (by positivity) y0.le (rc T₁ T₂).2 (fun _ => rfl) (fun _ => rfl) A1 A2 (gaussian_le_one _ _) (gaussian_le_one _ _)
     (by rintro _ ⟨κ, hκ, rfl⟩; exact (inside κ hκ).2)
     (by rintro _ ⟨κ, hκ, rfl⟩ a; exact flat (mid (inside κ hκ).2 (near₂ T₂ a) (by linarith [norm_nonneg (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p'))])))
-    (by rintro _ ⟨κ, hκ, rfl⟩ c; exact flat (mid (inside κ hκ).2 (half (near₂ T₂ _) (near₂ T₂ _)) (by linarith [norm_nonneg (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p'))]))) photon₂ M₂
-  obtain ⟨ℓ₁, w₁, e₁, c₁, o₁⟩ := h₁ N₁ R₁ inj₁
-  obtain ⟨ℓ₂, w₂, e₂, c₂, o₂⟩ := h₂ N₂ R₂ inj₂
-  refine ⟨ℓ₁, ℓ₂, w₁, V₁, 4 * y, w₂, V₂, e₁, e₂, c₁, c₂, ?_⟩
+    (by rintro _ ⟨κ, hκ, rfl⟩ c; exact flat (mid (inside κ hκ).2 (half (near₂ T₂ _) (near₂ T₂ _)) (by linarith [norm_nonneg (M.μ₁ • P₀ + (1 / 2 : ℝ) • (p + p'))]))) photon₂ red₂ M₂
+  obtain ⟨ℓ₁, w₁, e₁, d₁, c₁, o₁⟩ := h₁ N₁ R₁ inj₁
+  obtain ⟨ℓ₂, w₂, e₂, d₂, c₂, o₂⟩ := h₂ N₂ R₂ inj₂
+  refine ⟨ℓ₁, ℓ₂, w₁, V₁, 4 * y, w₂, V₂, e₁, e₂, d₁, d₂, c₁, c₂, ?_⟩
   have s₁ := small (rc T₁ T₂).1 (by rw [flying₁_recoil]; exact slow _ m1 (by unfold TwoMasses.total; linarith))
   have s₂ := small (rc T₁ T₂).2 (by rw [flying₂_recoil]; exact slow _ m2 (by unfold TwoMasses.total; linarith))
   linarith

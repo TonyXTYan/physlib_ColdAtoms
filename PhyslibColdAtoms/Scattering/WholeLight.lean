@@ -64,10 +64,10 @@ lemma ext_site {a b : Level K N} (h₁ : a.site₁ = b.site₁) (h₂ : a.site�
 
 end Level
 
-/-- **The electric field of the beams takes the atom from the level `a` to the level `b`** in one step: the atom changes its inner state and takes up one photon, from the first beam or from the second one. The step back gives the photon away. -/
+/-- **The electric field of the beams takes the atom from the level `a` to the level `b`** in one step: the atom changes its inner state and takes up one photon, from the first beam or from the second one. The step back gives the photon away. The phase of the first beam is counted as in `LightFields.amp`. -/
 noncomputable def LightFields.dip (F : LightFields) (φ₁ φ₂ : ℝ) (a b : Level K N) : ℂ :=
   if a.up ≠ b.up ∧ a.photons = b.photons then
-    if b.site₁ = a.site₁ + 1 ∧ b.site₂ = a.site₂ then F.w₁ * ph φ₁ else if b.site₁ = a.site₁ ∧ b.site₂ = a.site₂ + 1 then F.w₂ * ph φ₂ else 0
+    if b.site₁ = a.site₁ + 1 ∧ b.site₂ = a.site₂ then F.w₁ * (F.sgn * ph φ₁) else if b.site₁ = a.site₁ ∧ b.site₂ = a.site₂ + 1 then F.w₂ * ph φ₂ else 0
   else 0
 
 /-- **The step far from the resonance**: the atom goes down and takes up a photon. -/
@@ -95,7 +95,7 @@ lemma norm_dip_le (a b : Level K N) : ‖F.dip φ₁ φ₂ a b‖ ≤ (if a.up �
     if a.up ≠ b.up ∧ a.photons = b.photons ∧ b.site₁ = a.site₁ ∧ b.site₂ = a.site₂ + 1 then F.w₂ else 0 := by
   have h1 := F.w₁_nonneg
   have h2 := F.w₂_nonneg
-  have n1 : ‖(F.w₁ * ph φ₁ : ℂ)‖ = F.w₁ := by rw [norm_mul, norm_ph, mul_one, Complex.norm_real, Real.norm_of_nonneg h1]
+  have n1 : ‖(F.w₁ * (F.sgn * ph φ₁) : ℂ)‖ = F.w₁ := by rw [norm_mul, norm_mul, norm_ph, mul_one, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs F.sgn, F.abs_sgn, mul_one, Real.norm_of_nonneg h1]
   have n2 : ‖(F.w₂ * ph φ₂ : ℂ)‖ = F.w₂ := by rw [norm_mul, norm_ph, mul_one, Complex.norm_real, Real.norm_of_nonneg h2]
   unfold LightFields.dip
   by_cases c : a.up ≠ b.up ∧ a.photons = b.photons
@@ -160,7 +160,7 @@ namespace FieldModes
 
 variable (M : FieldModes K)
 
-/-- **The energy of a level over `ħ`**, in the frame that turns with the beams: the kinetic energy with the momentum of all photons, the energy of the excited state, and the photons themselves. `ω` is the frequency of the first beam, and `D` how far it is above the resonance. -/
+/-- **The energy of a level over `ħ`**, in the frame that turns with the beams: the kinetic energy with the momentum of all photons, the energy of the excited state, and the photons themselves. `ω` is the frequency of the first beam, and `D` how far it is above the resonance, with `D < 0` below it. -/
 noncomputable def levelEnergy (A : FlyingAtom) (photon : Space3) (D ω : ℝ) (a : Level K N) (κ : Space3) : ℝ :=
   A.c * ‖κ + A.p + (a.rung : ℝ) • (A.p' - A.p) + (if a.up then photon else 0) + M.recoiled photon a.photons + (2 * a.block : ℝ) • photon‖ ^ 2 - a.rung * A.freq - (if a.up then D else 0) + M.photonEnergy D a.photons - 2 * a.block * ω
 

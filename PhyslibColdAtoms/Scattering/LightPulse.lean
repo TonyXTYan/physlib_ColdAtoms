@@ -123,24 +123,26 @@ noncomputable def shifted (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) :
 omit [Fintype ρ] [Fintype ε] in
 lemma shifted_inr (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) (x : ρ ⊕ ε) : shifted F s₀ q a s (.inr x) = 0 := rfl
 
-/-- **What the light does to the two states**: one step on the ladder with half the Rabi frequency `Ω = Ω₁Ω₂/2D`, and the light shift. -/
+/-- **What the light does to the two states**: one step on the ladder with half the Rabi frequency `Ω = Ω₁Ω₂/2|D|`, and the light shift. -/
 lemma twoSteps_shifted (R : Rungs r m) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) {i : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi : nearRung r i = some n) :
     twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s) i = -Complex.I * ∑ b : Fin 2,
-      (hop (φ₁ - φ₂) n (![0, 1] b) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2 : ℝ) + if n = ![0, 1] b then (((F.w₁ ^ 2 + F.w₂ ^ 2) / (4 * F.D) * q ^ 2 * F.shape (s - s₀) ^ 2 : ℝ) : ℂ) else 0) *
+      (hop (φ₁ - φ₂) n (![0, 1] b) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 : ℝ) + if n = ![0, 1] b then (((F.w₁ ^ 2 + F.w₂ ^ 2) / (4 * F.D) * q ^ 2 * F.shape (s - s₀) ^ 2 : ℝ) : ℂ) else 0) *
         ph (s * (En i - En (.inl b))) * (ph (-F.lightShift s₀ s (q ^ 2)) * a s b) := by
-  have D0 : (F.D : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 F.D_pos.ne'
+  have D0 : (F.D : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 F.D_ne
   rw [twoSteps_eq, Fintype.sum_sum_type]
   simp only [shifted_inr, mul_zero, Finset.sum_const_zero, add_zero]
   congr 1
   refine Finset.sum_congr rfl fun b _ => ?_
   have k : ∑ j, conj (F.coupleAt φ₁ φ₂ r m s₀ q s j i) * F.coupleAt φ₁ φ₂ r m s₀ q s j (.inl b) =
-      (((F.shape (s - s₀) / 2 * q) ^ 2 : ℝ) : ℂ) * (F.w₁ * F.w₂ * hop (φ₁ - φ₂) n (![0, 1] b) + if n = ![0, 1] b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0) := by
+      (((F.shape (s - s₀) / 2 * q) ^ 2 : ℝ) : ℂ) * (F.w₁ * F.w₂ * F.sgn * hop (φ₁ - φ₂) n (![0, 1] b) + if n = ![0, 1] b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0) := by
     rw [← sum_couple_two F φ₁ φ₂ R hi b, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [LightFields.coupleAt, map_mul, Complex.conj_ofReal]
     push_cast; ring
   rw [k, shifted, Sum.elim_inl]
   congr 2
+  have e : (F.sgn : ℂ) = F.D * ((|F.D| : ℝ) : ℂ)⁻¹ := by rw [LightFields.sgn]; push_cast; rw [div_eq_mul_inv]
+  rw [e]
   split_ifs <;> (push_cast; field_simp; ring)
 
 /-- The excited states get nothing in two steps. -/
@@ -156,7 +158,7 @@ lemma twoSteps_far (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q s : ℝ) (y : Fi
 
 /-- **The amplitudes of an ideal pulse with the light shift** follow the light, as long as the other rungs are left out. -/
 lemma hasDeriv_shifted (R : Rungs r m) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) {s₀ q s : ℝ} {a : ℝ → Fin 2 → ℂ}
-    (da : ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2 : ℝ) *
+    (da : ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 : ℝ) *
       ph (s * (En (.inl i) - En (.inl k))) * a s k) (Ici s) s) (i : Fin 2) :
     HasDerivWithinAt (fun s => shifted F s₀ q a s (.inl i : Fin 2 ⊕ (ρ ⊕ ε))) (twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s) (.inl i)) (Ici s) s := by
   have dp := ((F.hasDerivAt_lightShift s₀ s (q ^ 2)).neg.ofReal_comp.mul_const Complex.I).cexp
@@ -202,7 +204,7 @@ noncomputable def beyond (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 �
 
 /-- What an ideal pulse with the light shift would do in the light of the two beams: the two states, and what goes to the others. -/
 lemma hasDeriv_guess (R : Rungs r m) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) {s₀ q s : ℝ} {a : ℝ → Fin 2 → ℂ} (ca : ∀ i, Continuous fun s => a s i)
-    (da : ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2 : ℝ) *
+    (da : ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 : ℝ) *
       ph (s * (En (.inl i) - En (.inl k))) * a s k) (Ici s) s) :
     HasDerivWithinAt (fun s => shifted F s₀ q a s + beyond F φ₁ φ₂ r m En s₀ q a s) (twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s)) (Ici s) s := by
   refine hasDerivWithinAt_pi.2 fun i => ?_
@@ -229,7 +231,7 @@ structure InLight (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ �
   q_nonneg : 0 ≤ q
   T_nonneg : 0 ≤ T
   cont : ∀ i, Continuous fun s => a s i
-  ideal : ∀ s ∈ Ico s₀ (s₀ + T), ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2 : ℝ) *
+  ideal : ∀ s ∈ Ico s₀ (s₀ + T), ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 : ℝ) *
       ph (s * (En (.inl i) - En (.inl k))) * a s k) (Ici s) s
   size : ∀ s ∈ Icc s₀ (s₀ + T), ‖vec (a s)‖ ≤ 1
   field : ∀ s ∈ Icc 0 T, (F.w₁ + F.w₂) / 2 * |F.shape s| * q ≤ w
@@ -254,8 +256,8 @@ omit [Fintype ρ] in
 lemma w'_nonneg : 0 ≤ w' := le_trans (mul_nonneg (mul_nonneg (by linarith [F.w₁_nonneg, F.w₂_nonneg]) (abs_nonneg _)) h.q_nonneg) (h.slope 0 ⟨le_rfl, h.T_nonneg⟩)
 
 omit [Fintype ρ] in
-lemma spill_nonneg : 0 ≤ lightSpill w w' F.D G T := by
-  have := h.w_nonneg; have := h.w'_nonneg; have := F.D_pos; have := h.gap_pos; have := h.T_nonneg
+lemma spill_nonneg : 0 ≤ lightSpill w w' |F.D| G T := by
+  have := h.w_nonneg; have := h.w'_nonneg; have := abs_pos.2 F.D_ne; have := h.gap_pos; have := h.T_nonneg
   unfold lightSpill; positivity
 
 omit [Fintype ρ] [Fintype ε] h in
@@ -288,19 +290,19 @@ lemma norm_shifted_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖vec (shift
   rw [norm_vec, norm_vec, Fintype.sum_sum_type]
   simp [shifted, norm_ph]
 
-lemma norm_twoSteps_shifted_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖vec (twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s))‖ ≤ w ^ 2 / F.D := by
+lemma norm_twoSteps_shifted_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖vec (twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s))‖ ≤ w ^ 2 / |F.D| := by
   have b := h.band hs
-  have := F.D_pos
-  refine (norm_twoSteps_le F.D_pos h.w_nonneg En b.1 b.2 s _).trans (mul_le_of_le_one_right (by positivity) (h.norm_shifted_le hs))
+  have := abs_pos.2 F.D_ne
+  refine (norm_twoSteps_le h.w_nonneg En b.1 b.2 s _).trans (mul_le_of_le_one_right (by positivity) (h.norm_shifted_le hs))
 
 omit [Fintype ρ] in
 /-- The strength of the pulse and its slope. -/
-lemma strength_le {x : ℝ} (hx : x ∈ Icc s₀ (s₀ + T)) : |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * F.D) * q ^ 2| ≤ w ^ 2 / (4 * F.D) ∧
-    |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * F.D) * q ^ 2| ≤ w * w' / (2 * F.D) := by
+lemma strength_le {x : ℝ} (hx : x ∈ Icc s₀ (s₀ + T)) : |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * |F.D|) * q ^ 2| ≤ w ^ 2 / (4 * |F.D|) ∧
+    |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * |F.D|) * q ^ 2| ≤ w * w' / (2 * |F.D|) := by
   have m : x - s₀ ∈ Icc 0 T := ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have f1 := h.field _ m
   have f2 := h.slope _ m
-  have D0 := F.D_pos
+  have D0 := abs_pos.2 F.D_ne
   have w1 := F.w₁_nonneg
   have w2 := F.w₂_nonneg
   have q0 := h.q_nonneg
@@ -311,21 +313,21 @@ lemma strength_le {x : ℝ} (hx : x ∈ Icc s₀ (s₀ + T)) : |F.w₁ * F.w₂ 
   have n1 : 0 ≤ z * |F.shape (x - s₀)| * q := by positivity
   have n2 : 0 ≤ z * |F.slope (x - s₀)| * q := by positivity
   constructor
-  · rw [abs_mul, abs_div, abs_mul, abs_mul, abs_of_nonneg w1, abs_of_nonneg w2, abs_of_nonneg (sq_nonneg q), abs_of_pos (show 0 < 4 * F.D by positivity), abs_of_nonneg (sq_nonneg (F.shape _)), ← sq_abs (F.shape _)]
-    calc _ ≤ z ^ 2 * |F.shape (x - s₀)| ^ 2 / (4 * F.D) * q ^ 2 := by gcongr
-      _ = (z * |F.shape (x - s₀)| * q) ^ 2 / (4 * F.D) := by ring
+  · rw [abs_mul, abs_div, abs_mul, abs_mul, abs_of_nonneg w1, abs_of_nonneg w2, abs_of_nonneg (sq_nonneg q), abs_of_pos (show 0 < 4 * |F.D| by positivity), abs_of_nonneg (sq_nonneg (F.shape _)), ← sq_abs (F.shape _)]
+    calc _ ≤ z ^ 2 * |F.shape (x - s₀)| ^ 2 / (4 * |F.D|) * q ^ 2 := by gcongr
+      _ = (z * |F.shape (x - s₀)| * q) ^ 2 / (4 * |F.D|) := by ring
       _ ≤ _ := by gcongr
-  · rw [abs_mul, abs_div, abs_mul, abs_mul, abs_of_nonneg w1, abs_of_nonneg w2, abs_of_nonneg (sq_nonneg q), abs_of_pos (show 0 < 4 * F.D by positivity), abs_mul, abs_mul, abs_two]
-    calc _ ≤ z ^ 2 * (2 * |F.shape (x - s₀)| * |F.slope (x - s₀)|) / (4 * F.D) * q ^ 2 := by gcongr
-      _ = (z * |F.shape (x - s₀)| * q) * (z * |F.slope (x - s₀)| * q) / (2 * F.D) := by field_simp; ring
+  · rw [abs_mul, abs_div, abs_mul, abs_mul, abs_of_nonneg w1, abs_of_nonneg w2, abs_of_nonneg (sq_nonneg q), abs_of_pos (show 0 < 4 * |F.D| by positivity), abs_mul, abs_mul, abs_two]
+    calc _ ≤ z ^ 2 * (2 * |F.shape (x - s₀)| * |F.slope (x - s₀)|) / (4 * |F.D|) * q ^ 2 := by gcongr
+      _ = (z * |F.shape (x - s₀)| * q) * (z * |F.slope (x - s₀)| * q) / (2 * |F.D|) := by field_simp; ring
       _ ≤ _ := by gcongr; exact h.w_nonneg
 
 /-- **Few atoms go to the next rung.** -/
 lemma norm_next_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) {j : ρ} {b : Fin 2} (hj : r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1) (only : ∀ b' : Fin 2, b' ≠ b → hop (φ₁ - φ₂) (r j) (![0, 1] b') = 0) :
-    ‖∫ x in s₀..s, twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inr (.inl j))‖ ≤ lightSpill w w' F.D G T := by
+    ‖∫ x in s₀..s, twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inr (.inl j))‖ ≤ lightSpill w w' |F.D| G T := by
   have oth : ∀ b' : Fin 2, ¬r j = ![0, 1] b' := fun b' => by
     have := h.rungs.other j; fin_cases b' <;> simp [this]
-  obtain ⟨p, hp⟩ : ∃ p : ℝ → ℝ, p = fun x => F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * F.D) * q ^ 2 := ⟨_, rfl⟩
+  obtain ⟨p, hp⟩ : ∃ p : ℝ → ℝ, p = fun x => F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 := ⟨_, rfl⟩
   have e : ∀ x, twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inr (.inl j)) = (-Complex.I * hop (φ₁ - φ₂) (r j) (![0, 1] b)) *
       ((p x : ℂ) * (ph (x * (En (.inr (.inl j)) - En (.inl b))) * shifted (ρ := ρ) (ε := ε) F s₀ q a x (.inl b))) := fun x => by
     rw [twoSteps_shifted h.rungs En s₀ q a x (n := r j) rfl, Finset.sum_eq_single b (fun b' _ hb' => by rw [only b' hb', ite_eq_right (oth b')]; simp) fun h => absurd (Finset.mem_univ _) h,
@@ -333,22 +335,22 @@ lemma norm_next_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) {j : ρ} {b : Fin 
     ring
   have sub : ∀ x ∈ Icc s₀ s, x ∈ Icc s₀ (s₀ + T) := fun x hx => ⟨hx.1, hx.2.trans hs.2⟩
   have g := h.gap j b hj
-  have dp : ∀ x, HasDerivAt p (F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * F.D) * q ^ 2) x := fun x => by
+  have dp : ∀ x, HasDerivAt p (F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * |F.D|) * q ^ 2) x := fun x => by
     rw [hp]
-    have d := (((((F.deriv (x - s₀)).comp x ((hasDerivAt_id x).sub_const s₀)).pow 2).const_mul (F.w₁ * F.w₂)).div_const (4 * F.D)).mul_const (q ^ 2)
+    have d := (((((F.deriv (x - s₀)).comp x ((hasDerivAt_id x).sub_const s₀)).pow 2).const_mul (F.w₁ * F.w₂)).div_const (4 * |F.D|)).mul_const (q ^ 2)
     refine d.congr_deriv ?_
     simp
   have k := norm_integral_fast_le (p := p) (w := fun x => shifted (ρ := ρ) (ε := ε) F s₀ q a x (.inl b)) (w' := fun x => twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inl b))
-    (ν := En (.inr (.inl j)) - En (.inl b)) (m := w ^ 2 / (4 * F.D)) (m' := w * w' / (2 * F.D)) (D := w ^ 2 / F.D) (h.gap_pos.trans_le g) hs.1 dp (continuous_shifted h.cont _)
+    (ν := En (.inr (.inl j)) - En (.inl b)) (m := w ^ 2 / (4 * |F.D|)) (m' := w * w' / (2 * |F.D|)) (D := w ^ 2 / |F.D|) (h.gap_pos.trans_le g) hs.1 dp (continuous_shifted h.cont _)
     (fun x hx => hasDeriv_shifted h.rungs En (h.ideal x ⟨hx.1, hx.2.trans_le hs.2⟩) b) (fun x hx => by rw [hp]; exact (h.strength_le (sub x hx)).1) (fun x hx => (h.strength_le (sub x hx)).2)
     (fun x hx => h.norm_shifted_apply_le (sub x hx) b) fun x hx => (PiLp.norm_apply_le (vec _) (Sum.inl b)).trans (h.norm_twoSteps_shifted_le (sub x (Ico_subset_Icc_self hx)))
   simp only [e]
   rw [intervalIntegral.integral_const_mul, norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul]
   refine (mul_le_of_le_one_left (norm_nonneg _) (norm_hop_le _ _ _)).trans (k.trans ?_)
-  have := h.w_nonneg; have := h.w'_nonneg; have D0 := F.D_pos; have G0 := h.gap_pos
+  have := h.w_nonneg; have := h.w'_nonneg; have D0 := abs_pos.2 F.D_ne; have G0 := h.gap_pos
   have T0 : 0 ≤ s - s₀ := by linarith [hs.1]
   have T1 : s - s₀ ≤ T := by linarith [hs.2]
-  rw [lightSpill, show w ^ 2 / (2 * F.D) = 2 * (w ^ 2 / (4 * F.D)) by field_simp; ring]
+  rw [lightSpill, show w ^ 2 / (2 * |F.D|) = 2 * (w ^ 2 / (4 * |F.D|)) by field_simp; ring]
   have T2 := h.T_nonneg
   gcongr
 
@@ -366,10 +368,10 @@ lemma step_eq_zero {j : ρ} (h1 : r j ≠ -1) (h2 : r j ≠ 2) (x : ℝ) : twoSt
   rw [e2, ite_eq_right e1]; simp
 
 /-- **Few atoms leave the two states.** -/
-lemma norm_beyond_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖vec (beyond F φ₁ φ₂ r m En s₀ q a s)‖ ≤ 2 * lightSpill w w' F.D G T := by
+lemma norm_beyond_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖vec (beyond F φ₁ φ₂ r m En s₀ q a s)‖ ≤ 2 * lightSpill w w' |F.D| G T := by
   classical
   have x0 := h.spill_nonneg
-  have one : ∀ j, ‖beyond F φ₁ φ₂ r m En s₀ q a s (.inr (.inl j))‖ ≤ (if r j = -1 then lightSpill w w' F.D G T else 0) + if r j = 2 then lightSpill w w' F.D G T else 0 := fun j => by
+  have one : ∀ j, ‖beyond F φ₁ φ₂ r m En s₀ q a s (.inr (.inl j))‖ ≤ (if r j = -1 then lightSpill w w' |F.D| G T else 0) + if r j = 2 then lightSpill w w' |F.D| G T else 0 := fun j => by
     have o := h.rungs.other j
     simp only [beyond, Sum.elim_inr, Sum.elim_inl]
     by_cases h1 : r j = -1
@@ -405,17 +407,17 @@ lemma beyond_support (s : ℝ) {j : ρ} (hj : beyond F φ₁ φ₂ r m En s₀ q
 
 /-- **A pulse of light is an ideal pulse with a light shift**, up to the part `lightOff` of the amplitude. `f` are the amplitudes of the atom in all its states, and of everything that the excited states go on to. -/
 theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (Icc s₀ (s₀ + T))) (df : ∀ s ∈ Ico s₀ (s₀ + T), HasDerivWithinAt f (lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s) + through (onFar (K s)) (f s)) (Ici s) s)
-    (start : f s₀ = shifted F s₀ q a s₀) : ‖vec (f (s₀ + T)) - vec (shifted F s₀ q a (s₀ + T))‖ ≤ lightOff w w' F.D (ν + β) G T := by
+    (start : f s₀ = shifted F s₀ q a s₀) : ‖vec (f (s₀ + T)) - vec (shifted F s₀ q a (s₀ + T))‖ ≤ lightOff w w' |F.D| (ν + β) G T := by
   have hs : s₀ ≤ s₀ + T := by linarith [h.T_nonneg]
   have w0 := h.w_nonneg
-  have D0 := F.D_pos
-  obtain ⟨X, hX⟩ : ∃ X, X = lightSpill w w' F.D G T := ⟨_, rfl⟩
+  have D0 := abs_pos.2 F.D_ne
+  obtain ⟨X, hX⟩ : ∃ X, X = lightSpill w w' |F.D| G T := ⟨_, rfl⟩
   have far : ∀ (s : ℝ) (i : Fin 2 ⊕ (ρ ⊕ ε)), nearRung r i = none → shifted F s₀ q a s i + beyond F φ₁ φ₂ r m En s₀ q a s i = 0 := fun s i hi => by
     rcases i with i | j | e
     · simp [nearRung] at hi
     · simp [nearRung] at hi
     · simp [shifted, beyond]
-  have k := elimination (far := fun i => nearRung r i = none) (c := F.coupleAt φ₁ φ₂ r m s₀ q) (c' := F.coupleSlope φ₁ φ₂ r m s₀ q) (E := En) (R := w ^ 2 / F.D * (2 * X)) (N := 1 + 2 * X) (N' := w ^ 2 / F.D) D0 hs
+  have k := elimination (far := fun i => nearRung r i = none) (c := F.coupleAt φ₁ φ₂ r m s₀ q) (c' := F.coupleSlope φ₁ φ₂ r m s₀ q) (E := En) (R := w ^ 2 / |F.D| * (2 * X)) (N := 1 + 2 * X) (N' := w ^ 2 / |F.D|) F.D_ne hs
     (fun s k i hc => by
       obtain ⟨-, h2, b, h3⟩ := couple_ne_zero F φ₁ φ₂ (left_ne_zero_of_mul hc)
       exact ⟨h2, by rw [h3]; simp⟩)
@@ -455,7 +457,7 @@ theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (I
     have b := h.band (Ico_subset_Icc_self hs)
     have e : vec (-twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (beyond F φ₁ φ₂ r m En s₀ q a s)) = -vec (twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (beyond F φ₁ φ₂ r m En s₀ q a s)) := by ext i; simp
     rw [e, norm_neg, hX]
-    exact (norm_twoSteps_le D0 w0 En b.1 b.2 s _).trans (mul_le_mul_of_nonneg_left (h.norm_beyond_le (Ico_subset_Icc_self hs)) (by positivity))
+    exact (norm_twoSteps_le w0 En b.1 b.2 s _).trans (mul_le_mul_of_nonneg_left (h.norm_beyond_le (Ico_subset_Icc_self hs)) (by positivity))
   · intro s _ k i hc hy
     obtain ⟨⟨c, h1⟩, -, n, h3⟩ := couple_ne_zero F φ₁ φ₂ (left_ne_zero_of_mul hc)
     rcases k with k | k | k

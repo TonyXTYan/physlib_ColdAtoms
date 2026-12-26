@@ -20,7 +20,7 @@ act on each other all the time.
 
 ## Hypotheses
 
-Those of `SquareBell` and `LightAtom`: classical light in the rotating-wave approximation with frequencies above the resonance, emission as a coupling of finitely many states during the times that `InTime` gives around the pulses, and one pair per trial. The force between the atoms during and between the pulses is bounded, and square-integrable in the distance vector (`PairForce`). `LightBeamsExist` shows that light with all the bounds that the theorem asks for exists.
+Those of `SquareBell` and `LightAtom`: classical light in the rotating-wave approximation, emission as a coupling of finitely many states during the times that `InTime` gives around the pulses, and one pair per trial. The force between the atoms during and between the pulses is bounded, and square-integrable in the distance vector (`PairForce`). `LightBeamsExist` shows that light with all the bounds that the theorem asks for exists.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -34,7 +34,7 @@ namespace SixTail
 variable {L : LongTail} {D R κ₀ : ℝ} (H : SixTail L D R κ₀)
 include H
 
-/-- **Two Gaussian atoms with excited states reach `S > 2√2 - δ`.** Each pulse is made of two beams of light, `D` above the resonance. They couple the atom to an excited state in each of any number of momentum states. The excited states may go
+/-- **Two Gaussian atoms with excited states reach `S > 2√2 - δ`.** Each pulse is made of two beams of light, above the resonance or below it. They couple the atom to an excited state in each of any number of momentum states. The excited states may go
 on to any other states at the rates `β₁` and `β₂`, for instance by the emission of photons into a quantum field, as in `atomInField`. The pulses are off by `LightAtom.off`, which falls to zero for a large detuning and gentle pulses in wide beams.
 When the square of what both atoms are off by is at most `δ/72`, long enough flights have `S > 2√2 - δ`. `W` is a force between the atoms that acts at all times, during the pulses and between them, and may depend on their states. `e` are the counts that pairs in other states add to the four outcomes, in whatever way: the detectors don't see whether an atom has emitted
 a photon. The cost of the pulse shapes on the two states has to be at most `ε₀`, as in `swept_two_gaussian_chsh_square`. -/

@@ -9,19 +9,19 @@ with its excited state in each momentum state, in beams of any profile and pulse
 
 ## Key results
 
-* `LightFields` : the two beams of a pulse. They make a pulse with the Rabi frequency `Ω₁Ω₂/2D`.
+* `LightFields` : the two beams of a pulse. They make a pulse with the Rabi frequency `Ω₁Ω₂/2|D|`.
 * `lightLasers` : the lasers of the whole atom.
 * `sum_two_steps` : **two steps over the excited state are one step on the ladder**, or no step with a light shift.
 
 ## Hypotheses
 
-The light turns with one frequency (rotating wave). What the excited states do apart from it is any motion `Q` among them and further states, such as the emission of a photon into a quantum field.
+The light turns with one frequency (rotating wave), above or below the resonance. What the excited states do apart from it is any motion `Q` among them and further states, such as the emission of a photon into a quantum field.
 
 ## A. The beams
 
 ### `PhyslibColdAtoms.Scattering.LightFields`
 
-**The two light beams of a pulse**, with the Rabi frequencies `w₁ f(s)` and `w₂ f(s)`, both `D` above the resonance, so that the light shifts are positive.
+**The two light beams of a pulse**, with the Rabi frequencies `w₁ f(s)` and `w₂ f(s)`, both `D` above the resonance, or below it for `D < 0`. The light shifts have the sign of `D`.
 
 ```lean
 structure PhyslibColdAtoms.Scattering.LightFields : Type
@@ -39,7 +39,7 @@ structure LightFields where
   D : ℝ
   w₁_nonneg : 0 ≤ w₁
   w₂_nonneg : 0 ≤ w₂
-  D_pos : 0 < D
+  D_ne : D ≠ 0
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightFields.continuous_shape`
@@ -49,9 +49,45 @@ theorem PhyslibColdAtoms.Scattering.LightFields.continuous_shape
   (F : PhyslibColdAtoms.Scattering.LightFields) : Continuous F.shape
 ```
 
+### `PhyslibColdAtoms.Scattering.LightFields.sgn`
+
+The sign of the detuning.
+
+```lean
+def PhyslibColdAtoms.Scattering.LightFields.sgn (F : PhyslibColdAtoms.Scattering.LightFields) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def sgn : ℝ := F.D / |F.D|
+```
+
+### `PhyslibColdAtoms.Scattering.LightFields.abs_sgn`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightFields.abs_sgn (F : PhyslibColdAtoms.Scattering.LightFields) :
+  |F.sgn| = 1
+```
+
+### `PhyslibColdAtoms.Scattering.LightFields.sgn_sq`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightFields.sgn_sq (F : PhyslibColdAtoms.Scattering.LightFields) :
+  F.sgn * F.sgn = 1
+```
+
+### `PhyslibColdAtoms.Scattering.LightFields.sgn_div`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightFields.sgn_div (F : PhyslibColdAtoms.Scattering.LightFields) :
+  F.sgn * F.D⁻¹ = |F.D|⁻¹
+```
+
 ### `PhyslibColdAtoms.Scattering.LightFields.amp`
 
-The coupling of the atom on the rung `n` to the excited state on the rung `m`: the first beam couples equal rungs, and the second one the rung above.
+The coupling of the atom on the rung `n` to the excited state on the rung `m`: the first beam couples equal rungs, and the second one the rung above. **Light below the resonance gives a pulse the opposite sign.** So there the phase of the first beam is counted from `π` on, and `φ₁ - φ₂` is the phase of
+the pulse in both cases.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightFields.amp (F : PhyslibColdAtoms.Scattering.LightFields)
@@ -61,14 +97,14 @@ def PhyslibColdAtoms.Scattering.LightFields.amp (F : PhyslibColdAtoms.Scattering
 Definition:
 
 ```lean
-noncomputable def amp (φ₁ φ₂ : ℝ) (m n : ℤ) : ℂ := if n = m then F.w₁ * ph φ₁ else if n = m + 1 then F.w₂ * ph φ₂ else 0
+noncomputable def amp (φ₁ φ₂ : ℝ) (m n : ℤ) : ℂ := if n = m then F.w₁ * (F.sgn * ph φ₁) else if n = m + 1 then F.w₂ * ph φ₂ else 0
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightFields.amp_self`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LightFields.amp_self (F : PhyslibColdAtoms.Scattering.LightFields)
-  (φ₁ φ₂ : ℝ) (m : ℤ) : F.amp φ₁ φ₂ m m = ↑F.w₁ * PhyslibQuantumMechanics.Bragg.ph φ₁
+  (φ₁ φ₂ : ℝ) (m : ℤ) : F.amp φ₁ φ₂ m m = ↑F.w₁ * (↑F.sgn * PhyslibQuantumMechanics.Bragg.ph φ₁)
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightFields.amp_above`
@@ -125,7 +161,7 @@ theorem PhyslibColdAtoms.Scattering.LightFields.two_steps (F : PhyslibColdAtoms.
   (φ₁ φ₂ : ℝ) (n b : ℤ) :
   (starRingEnd ℂ) (F.amp φ₁ φ₂ (b - 1) n) * F.amp φ₁ φ₂ (b - 1) b +
       (starRingEnd ℂ) (F.amp φ₁ φ₂ b n) * F.amp φ₁ φ₂ b b =
-    ↑F.w₁ * ↑F.w₂ * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n b +
+    ↑F.w₁ * ↑F.w₂ * ↑F.sgn * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n b +
       if n = b then ↑F.w₁ ^ 2 + ↑F.w₂ ^ 2 else 0
 ```
 
@@ -139,7 +175,7 @@ theorem PhyslibColdAtoms.Scattering.LightFields.sum_two_steps.{u_1}
   (inj : ∀ (e e' : ε) (n : ℤ), m e = some n → m e' = some n → e = e') (φ₁ φ₂ : ℝ) (n : ℤ) {b : ℤ}
   {e₀ e₁ : ε} (h₀ : m e₀ = some (b - 1)) (h₁ : m e₁ = some b) :
   ∑ e, (starRingEnd ℂ) (F.ampAt φ₁ φ₂ (m e) n) * F.ampAt φ₁ φ₂ (m e) b =
-    ↑F.w₁ * ↑F.w₂ * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n b +
+    ↑F.w₁ * ↑F.w₂ * ↑F.sgn * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n b +
       if n = b then ↑F.w₁ ^ 2 + ↑F.w₂ ^ 2 else 0
 ```
 
@@ -326,7 +362,7 @@ theorem PhyslibColdAtoms.Scattering.sum_couple_two.{u_1, u_2} {ρ : Type u_1} {�
   [Fintype ε] (h : PhyslibColdAtoms.Scattering.Rungs r m) {i : Fin 2 ⊕ ρ ⊕ ε} {n : ℤ}
   (hi : PhyslibColdAtoms.Scattering.nearRung r i = some n) (b : Fin 2) :
   ∑ k, (starRingEnd ℂ) (F.couple φ₁ φ₂ r m k i) * F.couple φ₁ φ₂ r m k (Sum.inl b) =
-    ↑F.w₁ * ↑F.w₂ * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n (![0, 1] b) +
+    ↑F.w₁ * ↑F.w₂ * ↑F.sgn * PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n (![0, 1] b) +
       if n = ![0, 1] b then ↑F.w₁ ^ 2 + ↑F.w₂ ^ 2 else 0
 ```
 

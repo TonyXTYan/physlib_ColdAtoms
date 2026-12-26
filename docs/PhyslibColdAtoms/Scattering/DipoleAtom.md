@@ -416,7 +416,7 @@ theorem PhyslibColdAtoms.Scattering.exists_dipole_beams {ε : ℝ} (hε : 0 < ε
                   ∀ {r₀ : ℝ},
                     0 < r₀ →
                       ∀ (η : ℝ) (photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3)
-                        {K₁ K₂ : Type} [inst : Fintype K₁] [inst_1 : Fintype K₂]
+                        (red₁ red₂ : Bool) {K₁ K₂ : Type} [inst : Fintype K₁] [inst_1 : Fintype K₂]
                         [inst_2 : DecidableEq K₁] [inst_3 : DecidableEq K₂]
                         (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
                         (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
@@ -435,7 +435,7 @@ theorem PhyslibColdAtoms.Scattering.exists_dipole_beams {ε : ℝ} (hε : 0 < ε
                                 (out₂ : ∀ (f : J₂), (level₂ f).block ≠ 0),
                                 (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
                                   (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
-                                    Function.Injective γ₁ → Function.Injective γ₂ → ⋯
+                                    Function.Injective γ₁ → ⋯
 ```
 
 Hypotheses:

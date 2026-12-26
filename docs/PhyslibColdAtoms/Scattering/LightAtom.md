@@ -86,7 +86,7 @@ theorem PhyslibColdAtoms.Scattering.light_nearIdeal {ρ ε : Type} [Fintype ρ] 
       PhyslibColdAtoms.Scattering.PassOn m (fun e e' => Q.strength e e' s * Q.profile e e' v) β)
   (cg : Continuous g) (g0 : ∀ (v : PhyslibColdAtoms.Scattering.Space3), 0 ≤ g v) {B : ℝ}
   (hB : ∀ (v : PhyslibColdAtoms.Scattering.Space3), g v ≤ B)
-  (hP : ∀ (s : ℝ), P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * F.D))
+  (hP : ∀ (s : ℝ), P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * |F.D|))
   {u : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3} (cu : Continuous u)
   {φ s₀ σ₀ σ₁ : ℝ} (h0 : σ₀ ≤ s₀) (h1 : s₀ + P.duration ≤ σ₁)
   {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {w w' ν G g₀ Y : ℝ}
@@ -111,7 +111,7 @@ theorem PhyslibColdAtoms.Scattering.light_nearIdeal {ρ ε : Type} [Fintype ρ] 
     (PhyslibColdAtoms.Scattering.lightLasers F φ 0 E Q r m P.duration s₀ fun v => √(g v))
     (PhyslibColdAtoms.Scattering.beamMatrix (fun a => E (Sum.inl a)) P s₀ g0 φ u) u σ₀ σ₁ D₁ b
     (PhyslibQuantumMechanics.Bragg.ph (-F.lightShift s₀ (s₀ + P.duration) g₀))
-    (PhyslibColdAtoms.Scattering.lightOff w w' F.D (ν + β) G P.duration + Y)
+    (PhyslibColdAtoms.Scattering.lightOff w w' |F.D| (ν + β) G P.duration + Y)
 ```
 
 Hypotheses:
@@ -124,7 +124,7 @@ Hypotheses:
 - `cg : Continuous g`
 - `g0 : ∀ (v : PhyslibColdAtoms.Scattering.Space3), 0 ≤ g v`
 - `hB : ∀ (v : PhyslibColdAtoms.Scattering.Space3), g v ≤ B`
-- `hP : ∀ (s : ℝ), P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * F.D)`
+- `hP : ∀ (s : ℝ), P.strength s = F.w₁ * F.w₂ * F.shape s ^ 2 / (2 * |F.D|)`
 - `cu : Continuous u`
 - `h0 : σ₀ ≤ s₀`
 - `h1 : s₀ + P.duration ≤ σ₁`
@@ -188,7 +188,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LightAtom`
 
-**A flying atom with an excited state.** The mirror pulse and the splitting pulse are made of two beams each, with the same detuning `D` above the resonance. The first beam gives the atom the momentum `photon` on the way to the excited state, and the
+**A flying atom with an excited state.** The mirror pulse and the splitting pulse are made of two beams each, with the same detuning `D`, above the resonance or below it for `D < 0`. The first beam gives the atom the momentum `photon` on the way to the excited state, and the
 second one takes it back so that the momentum of the ladder is left. The states in `ε` with a rung are the excited states that the beams reach. The others are everything that the excited states go on to, for instance the atom with a
 photon that it has emitted. `around` and `around'` hold the energies of the states in `ε` over `ħ`, in the frame that turns with the light, and all that couples these states to each other during the two pulses.
 
@@ -206,8 +206,8 @@ structure LightAtom (A : FlyingAtom) (r : ρ → ℤ) (m : ε → Option ℤ) wh
   split : LightFields
   same : split.D = mirror.D
   rungs : Rungs r m
-  mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * mirror.D)
-  split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * split.D)
+  mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * |mirror.D|)
+  split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * |split.D|)
   around : Lasers ε Space3
   around' : ℝ → Lasers ε Space3
   energy_eq : ∀ φ, (around' φ).energy = around.energy
@@ -308,7 +308,7 @@ def PhyslibColdAtoms.Scattering.LightAtom.off {ρ ε : Type} {r : ρ → ℤ} {m
 Definition:
 
 ```lean
-noncomputable def off (w w' V β Y : ℝ) : ℝ := 2 * (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) + 4 * (lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil A.split.duration + Y)
+noncomputable def off (w w' V β Y : ℝ) : ℝ := 2 * (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.mirror.duration + Y) + 4 * (lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil A.split.duration + Y)
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightFields.lightShift_start`
@@ -435,7 +435,7 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.near_mirror {ρ ε : Type}
       A.mirror.duration 0 fun v => √(A.mirrorProfile v))
     (A.mirrorTurn a) (A.velocity a) 0 σ D₁ a
     (PhyslibQuantumMechanics.Bragg.ph (-ℓ.mirror.lightShift 0 A.mirror.duration gM))
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
         A.mirror.duration +
       Y)
 ```
@@ -461,7 +461,7 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.near_split {ρ ε : Type} 
       (ℓ.around' φ) r m A.split.duration (A.mirror.duration + A.delay) fun v => √(A.splitProfile v))
     (A.splitTurn φ d) (fun κ => (1 / 2) • (A.velocity d.1 κ + A.velocity d.2 κ)) ρ₀ ρ' D₁ d.2
     (PhyslibQuantumMechanics.Bragg.ph (-ℓ.split.lightShift 0 A.split.duration gS))
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
         A.split.duration +
       Y)
 ```
@@ -484,10 +484,10 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.ideal {ρ ε : Type} {r : 
   (h : A.mirror.duration ≤ σ) (h0 : ρ₀ ≤ A.mirror.duration + A.delay)
   (h1 : A.mirror.duration + A.delay + A.split.duration ≤ ρ') :
   ⋯.lasers.Ideal D₁ σ ρ₀ ρ'
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
         A.mirror.duration +
       Y)
-    (PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil
+    (PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil
         A.split.duration +
       Y)
 ```
@@ -547,7 +547,7 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Careful.lightOff_nonneg {ρ ε : T
   {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r m} [Fintype ε]
   {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {B w w' V β Y gM gS : ℝ}
   (c : ℓ.Careful D₁ B w w' V β Y gM gS) {T : ℝ} (T0 : 0 ≤ T) :
-  0 ≤ PhyslibColdAtoms.Scattering.lightOff w w' ℓ.mirror.D (V + 5 * A.recoil + β) A.recoil T
+  0 ≤ PhyslibColdAtoms.Scattering.lightOff w w' |ℓ.mirror.D| (V + 5 * A.recoil + β) A.recoil T
 ```
 
 Hypotheses:

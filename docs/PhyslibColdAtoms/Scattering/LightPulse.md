@@ -217,7 +217,7 @@ theorem PhyslibColdAtoms.Scattering.shifted_inr.{u_1, u_2} {ρ : Type u_1} {ε :
 
 ### `PhyslibColdAtoms.Scattering.twoSteps_shifted`
 
-**What the light does to the two states**: one step on the ladder with half the Rabi frequency `Ω = Ω₁Ω₂/2D`, and the light shift.
+**What the light does to the two states**: one step on the ladder with half the Rabi frequency `Ω = Ω₁Ω₂/2|D|`, and the light shift.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.twoSteps_shifted.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
@@ -230,7 +230,7 @@ theorem PhyslibColdAtoms.Scattering.twoSteps_shifted.{u_1, u_2} {ρ : Type u_1} 
     -Complex.I *
       ∑ b,
         (PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) n (![0, 1] b) *
-                ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) +
+                ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2) +
               if n = ![0, 1] b then
                 ↑((F.w₁ ^ 2 + F.w₂ ^ 2) / (4 * F.D) * q ^ 2 * F.shape (s - s₀) ^ 2)
               else 0) *
@@ -274,7 +274,7 @@ theorem PhyslibColdAtoms.Scattering.hasDeriv_shifted.{u_1, u_2} {ρ : Type u_1} 
         (-Complex.I *
           ∑ k,
             PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) *
-                  ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) *
+                  ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2) *
                 PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) *
               a s k)
         (Set.Ici s) s)
@@ -288,7 +288,7 @@ theorem PhyslibColdAtoms.Scattering.hasDeriv_shifted.{u_1, u_2} {ρ : Type u_1} 
 Hypotheses:
 
 - `R : PhyslibColdAtoms.Scattering.Rungs r m`
-- `da : ∀ (i : Fin 2), HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k, PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) * PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) * a s k) (Set.Ici s) s`
+- `da : ∀ (i : Fin 2), HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k, PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2) * PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) * a s k) (Set.Ici s) s`
 
 ## D. The atoms that go to the next rungs
 
@@ -361,7 +361,7 @@ theorem PhyslibColdAtoms.Scattering.hasDeriv_guess.{u_1, u_2} {ρ : Type u_1} {�
         (-Complex.I *
           ∑ k,
             PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) *
-                  ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) *
+                  ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2) *
                 PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) *
               a s k)
         (Set.Ici s) s) :
@@ -378,7 +378,7 @@ Hypotheses:
 
 - `R : PhyslibColdAtoms.Scattering.Rungs r m`
 - `ca : ∀ (i : Fin 2), Continuous fun s => a s i`
-- `da : ∀ (i : Fin 2), HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k, PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) * PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) * a s k) (Set.Ici s) s`
+- `da : ∀ (i : Fin 2), HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k, PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2) * PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) * a s k) (Set.Ici s) s`
 
 ### `PhyslibColdAtoms.Scattering.norm_through_onFar`
 
@@ -426,7 +426,7 @@ structure InLight (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ �
   q_nonneg : 0 ≤ q
   T_nonneg : 0 ≤ T
   cont : ∀ i, Continuous fun s => a s i
-  ideal : ∀ s ∈ Ico s₀ (s₀ + T), ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2 : ℝ) *
+  ideal : ∀ s ∈ Ico s₀ (s₀ + T), ∀ i : Fin 2, HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k : Fin 2, hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * (F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * |F.D|) * q ^ 2 : ℝ) *
       ph (s * (En (.inl i) - En (.inl k))) * a s k) (Ici s) s
   size : ∀ s ∈ Icc s₀ (s₀ + T), ‖vec (a s)‖ ≤ 1
   field : ∀ s ∈ Icc 0 T, (F.w₁ + F.w₂) / 2 * |F.shape s| * q ≤ w
@@ -474,7 +474,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.spill_nonneg.{u_1, u_2} {ρ : Type u
   {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
   {a : ℝ → Fin 2 → ℂ}
   (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) :
-  0 ≤ PhyslibColdAtoms.Scattering.lightSpill w w' F.D G T
+  0 ≤ PhyslibColdAtoms.Scattering.lightSpill w w' |F.D| G T
 ```
 
 Hypotheses:
@@ -577,7 +577,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_twoSteps_shifted_le.{u_1, u_2} 
   ‖PhyslibColdAtoms.Scattering.vec
         (PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s
           (PhyslibColdAtoms.Scattering.shifted F s₀ q a s))‖ ≤
-    w ^ 2 / F.D
+    w ^ 2 / |F.D|
 ```
 
 Hypotheses:
@@ -595,9 +595,9 @@ theorem PhyslibColdAtoms.Scattering.InLight.strength_le.{u_1, u_2} {ρ : Type u_
   {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
   (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {x : ℝ}
   (hx : x ∈ Set.Icc s₀ (s₀ + T)) :
-  |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * F.D) * q ^ 2| ≤ w ^ 2 / (4 * F.D) ∧
-    |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * F.D) * q ^ 2| ≤
-      w * w' / (2 * F.D)
+  |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * |F.D|) * q ^ 2| ≤ w ^ 2 / (4 * |F.D|) ∧
+    |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * |F.D|) * q ^ 2| ≤
+      w * w' / (2 * |F.D|)
 ```
 
 Hypotheses:
@@ -622,7 +622,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_next_le.{u_1, u_2} {ρ : Type u
   ‖∫ (x : ℝ) in s₀..s,
         PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x
           (PhyslibColdAtoms.Scattering.shifted F s₀ q a x) (Sum.inr (Sum.inl j))‖ ≤
-    PhyslibColdAtoms.Scattering.lightSpill w w' F.D G T
+    PhyslibColdAtoms.Scattering.lightSpill w w' |F.D| G T
 ```
 
 Hypotheses:
@@ -666,7 +666,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_beyond_le.{u_1, u_2} {ρ : Type
   (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.beyond F φ₁ φ₂ r m En s₀ q a s)‖ ≤
-    2 * PhyslibColdAtoms.Scattering.lightSpill w w' F.D G T
+    2 * PhyslibColdAtoms.Scattering.lightSpill w w' |F.D| G T
 ```
 
 Hypotheses:
@@ -712,7 +712,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.near.{u_1, u_2} {ρ : Type u_1} {ε 
   (start : f s₀ = PhyslibColdAtoms.Scattering.shifted F s₀ q a s₀) :
   ‖PhyslibColdAtoms.Scattering.vec (f (s₀ + T)) -
         PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.shifted F s₀ q a (s₀ + T))‖ ≤
-    PhyslibColdAtoms.Scattering.lightOff w w' F.D (ν + β) G T
+    PhyslibColdAtoms.Scattering.lightOff w w' |F.D| (ν + β) G T
 ```
 
 Hypotheses:

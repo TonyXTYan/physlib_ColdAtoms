@@ -127,7 +127,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LightFields.dip`
 
-**The electric field of the beams takes the atom from the level `a` to the level `b`** in one step: the atom changes its inner state and takes up one photon, from the first beam or from the second one. The step back gives the photon away.
+**The electric field of the beams takes the atom from the level `a` to the level `b`** in one step: the atom changes its inner state and takes up one photon, from the first beam or from the second one. The step back gives the photon away. The phase of the first beam is counted as in `LightFields.amp`.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightFields.dip {K : Type} [Fintype K] {N : ℕ}
@@ -140,7 +140,7 @@ Definition:
 ```lean
 noncomputable def LightFields.dip (F : LightFields) (φ₁ φ₂ : ℝ) (a b : Level K N) : ℂ :=
   if a.up ≠ b.up ∧ a.photons = b.photons then
-    if b.site₁ = a.site₁ + 1 ∧ b.site₂ = a.site₂ then F.w₁ * ph φ₁ else if b.site₁ = a.site₁ ∧ b.site₂ = a.site₂ + 1 then F.w₂ * ph φ₂ else 0
+    if b.site₁ = a.site₁ + 1 ∧ b.site₂ = a.site₂ then F.w₁ * (F.sgn * ph φ₁) else if b.site₁ = a.site₁ ∧ b.site₂ = a.site₂ + 1 then F.w₂ * ph φ₂ else 0
   else 0
 ```
 
@@ -268,7 +268,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.FieldModes.levelEnergy`
 
-**The energy of a level over `ħ`**, in the frame that turns with the beams: the kinetic energy with the momentum of all photons, the energy of the excited state, and the photons themselves. `ω` is the frequency of the first beam, and `D` how far it is above the resonance.
+**The energy of a level over `ħ`**, in the frame that turns with the beams: the kinetic energy with the momentum of all photons, the energy of the excited state, and the photons themselves. `ω` is the frequency of the first beam, and `D` how far it is above the resonance, with `D < 0` below it.
 
 ```lean
 def PhyslibColdAtoms.Scattering.FieldModes.levelEnergy {K : Type} [Fintype K] {N : ℕ}

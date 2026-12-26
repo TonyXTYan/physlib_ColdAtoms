@@ -416,9 +416,9 @@ def PhyslibColdAtoms.Scattering.atomInField {K : Type} [Fintype K] [DecidableEq 
   (mirror split : PhyslibColdAtoms.Scattering.LightFields) (same : split.D = mirror.D)
   (R : PhyslibColdAtoms.Scattering.Rungs r fun b => some (x b))
   (mirror_eq :
-    ∀ (s : ℝ), A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * mirror.D))
+    ∀ (s : ℝ), A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * |mirror.D|))
   (split_eq :
-    ∀ (s : ℝ), A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * split.D)) :
+    ∀ (s : ℝ), A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * |split.D|)) :
   PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)
 ```
 
@@ -426,7 +426,7 @@ Definition:
 
 ```lean
 noncomputable def atomInField {ρ : Type} {r : ρ → ℤ} (A : FlyingAtom) (M : FieldModes K) (N : ℕ) (γ : Γ → ℤ) (photon : Space3) (mirror split : LightFields) (same : split.D = mirror.D) (R : Rungs r fun b => some (x b))
-    (mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * mirror.D)) (split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * split.D)) :
+    (mirror_eq : ∀ s, A.mirror.strength s = mirror.w₁ * mirror.w₂ * mirror.shape s ^ 2 / (2 * |mirror.D|)) (split_eq : ∀ s, A.split.strength s = split.w₁ * split.w₂ * split.shape s ^ 2 / (2 * |split.D|)) :
     LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x) where
   photon := photon
   mirror := mirror
