@@ -165,4 +165,166 @@ theorem way_le {F₁ : Lasers (Fin 2 ⊕ ρ₁) Space3} {F₂ : Lasers (Fin 2 �
 
 end Close
 
+/-! ## C. Both pulses and the way between them -/
+
+section Parts
+
+variable {S ι β : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype β] [DecidableEq ι]
+
+/-- Parts in a window add up to a state in the window. -/
+lemma branchSum_off {θ : β → S → ℝ} (mθ : ∀ b, Measurable (θ b)) (i : β → ι) {g : β → Packet S} {D : Set S} (hg : ∀ b, ∀ᵐ κ, κ ∉ D → g b κ = 0) (j : ι) : ∀ᵐ κ, κ ∉ D → branchSum θ (fun b => Pi.single (i b) (g b)) j κ = 0 := by
+  have h1 : ∀ᵐ κ, ∀ b, κ ∉ D → (Pi.single (M := fun _ => Packet S) (i b) (g b) j) κ = 0 := ae_all_iff.2 fun b => by
+    by_cases h : j = i b
+    · subst h; simpa using hg b
+    · rw [Pi.single_eq_of_ne h]
+      filter_upwards [Lp.coeFn_zero ℂ 2 (volume : Measure S)] with κ hκ _
+      rw [hκ]; rfl
+  have h2 := ae_all_iff.2 fun b => coeFn_mult (tame_ph_neg (mθ b)) (Pi.single (M := fun _ => Packet S) (i b) (g b) j)
+  filter_upwards [Lp.coeFn_finsetSum (s := Finset.univ) (f := fun b => mult (fun κ => ph (-θ b κ)) (Pi.single (M := fun _ => Packet S) (i b) (g b) j)), h1, h2] with κ k0 k1 k2 hκ
+  rw [branchSum, k0, Finset.sum_apply]
+  exact Finset.sum_eq_zero fun b _ => by rw [k2 b, k1 b hκ, mul_zero]
+
+/-- The parts have at least the size of their sum. -/
+lemma sum_branchSum_le [Fintype ι] {θ : β → S → ℝ} (mθ : ∀ b, Measurable (θ b)) (i : β → ι) (g : β → Packet S) : ∑ j, ‖branchSum θ (fun b => Pi.single (i b) (g b)) j‖ ≤ ∑ b, ‖g b‖ := by
+  have one : ∀ j, ‖branchSum θ (fun b => Pi.single (i b) (g b)) j‖ ≤ ∑ b, ‖(Pi.single (M := fun _ => Packet S) (i b) (g b) j)‖ := fun j => (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => by
+    rw [norm_mult_ph (θ := fun κ => -θ b κ) (mθ b).neg])
+  refine (Finset.sum_le_sum fun j _ => one j).trans ?_
+  rw [Finset.sum_comm]
+  refine (Finset.sum_congr rfl fun b _ => ?_).le
+  rw [Finset.sum_eq_single (i b) (fun j _ hj => by rw [Pi.single_eq_of_ne hj, norm_zero]) (fun h => absurd (Finset.mem_univ _) h), Pi.single_eq_same]
+
+end Parts
+
+section Whole
+
+variable {A₁ A₂ : FlyingAtom} {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {B₁ B₂ : ℝ} {k₁ : AtomLasers A₁ ρ₁ Unit B₁} {k₂ : AtomLasers A₂ ρ₂ Unit B₂} {K : FlightNumbers}
+
+/-- **What acts on an atom on the way between the pulses.** It is the same at all places. -/
+structure WayLasers (F : Lasers (Fin 2 ⊕ ρ₁) Space3) : Prop where
+  one : ∃ M B, F.OneAtom M B
+  same : F.Everywhere
+
+/-- **On the way the two states of the ideal pulses change by at most `z`**, for the momenta in `D₁` and up to a common phase. The way takes the time from `s₀` to `s₁`. -/
+def IdleWay (F : Lasers (Fin 2 ⊕ ρ₁) Space3) (D₁ : Set Space3) (s₀ s₁ z : ℝ) : Prop := ∃ γ : ℂ, ‖γ‖ = 1 ∧ ∀ a, NearIdeal F (fun _ _ => 1) (fun _ => 0) s₀ s₁ D₁ a γ z
+
+/-- Two states with a free flight between them, and a third one near the later state, taken back to the earlier time. -/
+lemma before_flight {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] {θ : ι → S → ℝ} (mθ : ∀ i, Measurable (θ i)) {x y X : ι → Packet S} (h : ∀ i, y i = mult (fun κ => ph (-θ i κ)) (x i)) {D : Set S} (hX : ∀ i, ∀ᵐ κ, κ ∉ D → X i κ = 0) :
+    ∃ x' : ι → Packet S, sizeOf₂ (x - x') = sizeOf₂ (y - X) ∧ (∀ i, ‖x' i‖ = ‖X i‖) ∧ ∀ i, ∀ᵐ κ, κ ∉ D → x' i κ = 0 := by
+  have p1 : ∀ i, Tame fun κ => ph (θ i κ) := fun i => tame_ph (mθ i)
+  have p2 : ∀ i, Tame fun κ => ph (-θ i κ) := fun i => tame_ph_neg (mθ i)
+  refine ⟨fun i => mult (fun κ => ph (θ i κ)) (X i), ?_, fun i => norm_mult_ph (mθ i) _, fun i => ?_⟩
+  · have back : (x - fun i => mult (fun κ => ph (θ i κ)) (X i)) = fun i => mult (fun κ => ph (θ i κ)) ((y - X) i) := by
+      funext i
+      have e : (fun κ => ph (θ i κ) * ph (-θ i κ)) = fun _ => 1 := funext fun κ => by rw [← ph_add, add_neg_cancel, ph_zero]
+      rw [Pi.sub_apply, Pi.sub_apply, map_sub, h, mult_mult (p1 i) (p2 i), e, mult_const, one_smul]
+    rw [back]; exact sizeOf₂_phase mθ (y - X)
+  · filter_upwards [hX i, coeFn_mult (p1 i) (X i)] with κ k1 k2 hκ
+    rw [k2, k1 hκ, mul_zero]
+
+/-- The free phase of the flight does the same to both motions. -/
+lemma after_way {M₁ : Lasers (Fin 2 ⊕ ρ₁) Space3} {M₂ : Lasers (Fin 2 ⊕ ρ₂) Space3} (cE : ∀ n, Measurable ((pairLasers M₁ M₂).energy n)) (u₁ : ∀ a, M₁.energy (.inl a) = A₁.energy a) (u₂ : ∀ a, M₂.energy (.inl a) = A₂.energy a) {t σ ρ₀ ρ' φ₁ φ₂ : ℝ}
+    {a₂ b₂' : ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : PairFlight A₁ A₂ t σ ρ₀ ρ' φ₁ φ₂ a₂ b₂') {c b : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hb : ∀ n, b n = mult (fun κ => ph (-(t * (pairLasers M₁ M₂).energy n κ))) (c n)) (γ : ℂ) :
+    sizeOf₂ (b - γ • extend (b₂' ρ₀)) = sizeOf₂ (c - γ • extend (a₂ σ)) := by
+  have e0 : b - γ • extend (b₂' ρ₀) = fun j => mult (fun κ => ph (-(t * (pairLasers M₁ M₂).energy j κ))) ((c - γ • extend (a₂ σ) : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) j) := by
+    funext j
+    rw [Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply, hb, extend_flight u₁ u₂ h, map_sub, map_smul]
+  rw [e0]
+  exact sizeOf₂_phase (θ := fun j κ => -(t * (pairLasers M₁ M₂).energy j κ)) (fun j => ((cE j).const_mul t).neg) _
+
+/-- **From the end of the mirror pulses to the start of the splitting pulses.** `X` is the sum of the parts of the pair after ideal mirror pulses. -/
+lemma way_between_le {M₁ N₁ F₁ : Lasers (Fin 2 ⊕ ρ₁) Space3} {M₂ N₂ F₂ : Lasers (Fin 2 ⊕ ρ₂) Space3} (cE : ∀ n, Measurable ((pairLasers M₁ M₂).energy n)) (mE : ∀ i, Measurable ((pairMirror A₁ A₂).energy i)) (u₁ : ∀ a, M₁.energy (.inl a) = A₁.energy a) (u₂ : ∀ a, M₂.energy (.inl a) = A₂.energy a) (e₁ : WayLasers F₁) (e₂ : WayLasers F₂)
+    {t σ ρ₀ ρ' y₁ y₂ φ₁ φ₂ : ℝ} (hs : σ ≤ t + ρ₀) {D₁ D₂ : Set Space3} (y0 : 0 ≤ y₁ + y₂) {γ₁ γ₂ : ℂ} (g₁ : ‖γ₁‖ = 1) (g₂ : ‖γ₂‖ = 1) (r₁ : ∀ a, NearIdeal F₁ (fun _ _ => 1) (fun _ => 0) σ (t + ρ₀) D₁ a γ₁ y₁) (r₂ : ∀ a, NearIdeal F₂ (fun _ _ => 1) (fun _ => 0) σ (t + ρ₀) D₂ a γ₂ y₂)
+    {a₂ b₂' : ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : PairFlight A₁ A₂ t σ ρ₀ ρ' φ₁ φ₂ a₂ b₂') {a c b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hab : WayPulses M₁ F₁ N₁ M₂ F₂ N₂ t (2 * t) σ ρ₀ ρ' a c b)
+    {X : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hX : ∀ i, ∀ᵐ κ : Both Space3 Space3, κ ∉ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂} → X i κ = 0) {γ₀ : ℂ} (g₀ : ‖γ₀‖ = 1) :
+    sizeOf₂ (b ρ₀ - (γ₀ * (γ₁ * γ₂)) • extend (b₂' ρ₀)) ≤ sizeOf₂ (a σ - γ₀ • extend (a₂ σ)) + 2 * sizeOf₂ (b₂' ρ₀ - X) + (y₁ + y₂) * ∑ i, ‖X i‖ := by
+  obtain ⟨M, B, O₁⟩ := e₁.one
+  obtain ⟨M', B', O₂⟩ := e₂.one
+  obtain ⟨x', n0, n1, n2⟩ := before_flight (θ := fun i κ => t * (pairMirror A₁ A₂).energy i κ) (fun i => (mE i).const_mul t) h.flight hX
+  have k := way_le (sound_pair O₁ O₂) e₁.same e₂.same O₂.hermitian O₁.diag O₂.diag hs g₁ g₂ y0 r₁ r₂ hab.way (a₂ σ) n2 g₀
+  rw [n0, Finset.sum_congr rfl fun i _ => n1 i, hab.meet] at k
+  exact (after_way cE u₁ u₂ h hab.flight _).trans_le k
+
+/-- The sum of all errors. -/
+lemma way_total {A : FlyingAtom} (b₁ : K.Bound A) (o : K.Ordered) (N0 : 0 ≤ K.N) (V0 : 0 ≤ K.V) {t lam d z w y T x J : ℝ} (J0 : 0 ≤ J) (ht : 0 < t) (l0 : 0 ≤ lam) (d0 : 0 ≤ d) (sA : 0 ≤ K.mirrorAll) (sB : 0 ≤ K.splitAll) (z0 : 0 ≤ z) (hx : x ≤ 2 * T) :
+    z * x + (2 * d + K.σ * ((J + 2) * (8 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.mirrorAll t lam))) + 2 * (d + K.σ * (16 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.mirrorAll t lam)) + y * (4 * T) +
+      (4 * w * T + (2 * (d + K.σ * (16 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.mirrorAll t lam)) + (K.ρ₁ - K.ρ₀) * ((J + 2) *
+        (32 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.splitAll (2 * t) (lam + K.mirrorAll * K.N / (2 * t)))))) ≤
+      (2 * z + 4 * w + 4 * y) * T + 2 * (4 * d + 8 * K.a * (J + 6) * (K.σ + 4 * (K.ρ₁ - K.ρ₀)) * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.slopeAll t lam) := by
+  obtain ⟨a0, m0, n0, r0, σ0, st, sl⟩ := FlightNumbers.Bound.signs b₁ o
+  have q0 : 0 ≤ K.q := (norm_nonneg _).trans b₁.kick_le
+  have τ0 : 0 ≤ K.τ := σ0.trans o.σ_le
+  have R0 : 0 ≤ K.ρ₁ - K.ρ₀ := sub_nonneg.2 o.ρ_le
+  obtain ⟨P, hP⟩ : ∃ P, P = placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.slopeAll t lam := ⟨_, rfl⟩
+  have V0' : 0 ≤ K.V + 4 * K.r * K.q * K.N := by positivity
+  have add : K.mirrorAll + K.splitAll = K.slopeAll := by unfold FlightNumbers.mirrorAll FlightNumbers.splitAll FlightNumbers.slopeAll; ring
+  have r1 : placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.mirrorAll t lam ≤ P := by
+    rw [hP]; exact placeRate_mono (ℓ := 0) m0 n0 r0 N0 V0' τ0 sA ht le_rfl (by simp) (by linarith)
+  have r2 : placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.splitAll (2 * t) (lam + K.mirrorAll * K.N / (2 * t)) ≤ P := by
+    rw [hP]; exact placeRate_mono (ℓ := K.mirrorAll) m0 n0 r0 N0 V0' τ0 sB ht (by linarith) (by gcongr; linarith) add.le
+  rw [← hP]
+  have P0 : 0 ≤ P := by rw [hP, placeRate]; have : 0 ≤ K.slopeAll := by linarith
+                        positivity
+  have y1 := mul_le_mul_of_nonneg_left r1 (show 0 ≤ K.σ * (J + 10) * (8 * K.a) by positivity)
+  have y2 := mul_le_mul_of_nonneg_left r2 (show 0 ≤ (K.ρ₁ - K.ρ₀) * (J + 2) * (32 * K.a) by positivity)
+  have y3 := mul_le_mul_of_nonneg_left hx z0
+  have x1 : 0 ≤ K.σ * K.a * P * (J + 2) := by positivity
+  have x2 : 0 ≤ (K.ρ₁ - K.ρ₀) * K.a * P * (J + 10) := by positivity
+  linarith
+
+/-- **Both pulses and the way between them, after a flight of the time `t`.** Compared with `near_flight_le` the way costs `4 (y₁ + y₂) ‖f‖`, and what is lost because the flight is finite counts twice. -/
+theorem way_flight_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ()) {D₁ D₂ : Set Space3} {z₁ z₂ w₁ w₂ y₁ y₂ : ℝ} (z0 : 0 ≤ z₁ + z₂) (w0 : 0 ≤ w₁ + w₂) (y0 : 0 ≤ y₁ + y₂)
+    (i₁ : k₁.Ideal D₁ K.σ K.ρ₀ K.ρ₁ z₁ w₁) (i₂ : k₂.Ideal D₂ K.σ K.ρ₀ K.ρ₁ z₂ w₂) {F₁ : Lasers (Fin 2 ⊕ ρ₁) Space3} {F₂ : Lasers (Fin 2 ⊕ ρ₂) Space3} (e₁ : WayLasers F₁) (e₂ : WayLasers F₂) {t lam e d φ₁ φ₂ : ℝ} (ht : 0 < t) (hτ : K.τ ≤ t)
+    (r₁ : IdleWay F₁ D₁ K.σ (t + K.ρ₀) y₁) (r₂ : IdleWay F₂ D₂ K.σ (t + K.ρ₀) y₂) {D : Set (Both Space3 Space3)} {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : K.Wave A₁ A₂ D t lam e f)
+    (off : ∀ i, ∀ᵐ κ : Both Space3 Space3, ¬(κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) → f i κ = 0) {a₂ b₂' : ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : PairFlight A₁ A₂ t K.σ K.ρ₀ K.ρ₁ φ₁ φ₂ a₂ b₂')
+    (start : sizeOf₂ (a₂ 0 - fun i => mult (fun κ => ph (-(t * (pairMirror A₁ A₂).energy i κ))) (f i)) ≤ d)
+    {a c b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hab : WayPulses (k₁.mirror ()) F₁ (k₁.split () φ₁) (k₂.mirror ()) F₂ (k₂.split () φ₂) t (2 * t) K.σ K.ρ₀ K.ρ₁ a c b) (h0 : a 0 = extend (a₂ 0)) :
+    ∃ γ : ℂ, ‖γ‖ = 1 ∧ sizeOf₂ (b K.ρ₁ - γ • extend (b₂' K.ρ₁)) ≤
+      (2 * (z₁ + z₂) + 4 * (w₁ + w₂) + 4 * (y₁ + y₂)) * sizeOf₂ f + 2 * K.nearCost (Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) t lam d := by
+  obtain ⟨a0, m0, n0, r0, σ0, st, sl⟩ := FlightNumbers.Bound.signs b₁ o
+  have q0 : 0 ≤ K.q := (norm_nonneg _).trans b₁.kick_le
+  have τ0 : 0 ≤ K.τ := σ0.trans o.σ_le
+  have N0 : 0 ≤ K.N := (norm_nonneg _).trans (hf.size 0)
+  have V0 : 0 ≤ K.V := (hf.spread 0 0).nonneg
+  have l0 : 0 ≤ lam := (hf.steady 0).nonneg
+  have R0 : 0 ≤ K.ρ₁ - K.ρ₀ := sub_nonneg.2 o.ρ_le
+  obtain ⟨γ₁, η₁, g₁, e₁', t₁, m₁, s₁⟩ := i₁
+  obtain ⟨γ₂, η₂, g₂, e₂', t₂, m₂, s₂⟩ := i₂
+  obtain ⟨θ₁, q₁, r₁⟩ := r₁
+  obtain ⟨θ₂, q₂, r₂⟩ := r₂
+  obtain ⟨M₁, p₁, p₁'⟩ := k₁.one () φ₁
+  obtain ⟨M₂, p₂, p₂'⟩ := k₂.one () φ₂
+  have S1 := sound_pair p₁ p₂
+  have S2 := sound_pair p₁' p₂'
+  obtain ⟨b', mb', b0'⟩ := Lasers.solvable S2.regular S2.switched (2 * t) o.ρ_le (extend (b₂' K.ρ₀))
+  obtain ⟨sm, first, near₁⟩ := near_first_le b₁ b₂ o h₁ h₂ z0 g₁ g₂ m₁ m₂ ht hτ hf off h start hab.mirror h0
+  obtain ⟨sB, near₂⟩ := near_second_le b₁ b₂ o h₁ h₂ w0 e₁' e₂' (s₁ φ₁) (s₂ φ₂) ht hτ hf off sm h.split first mb' b0'
+  have mE : ∀ i, Measurable ((pairMirror A₁ A₂).energy i) := fun i => by
+    have := (S1.regular.energy (rung₂ i)).measurable
+    have en : (pairLasers (k₁.mirror ()) (k₂.mirror ())).energy (rung₂ i) = (pairMirror A₁ A₂).energy i := by
+      funext κ; simp only [pairLasers, pairMirror, rung₂, k₁.mirror_energy, k₂.mirror_energy, k₁.energy_two, k₂.energy_two]; rfl
+    rwa [en] at this
+  have H1 : (pairMirror A₁ A₂).Hermitian := pairLasers_hermitian (beam_hermitian _ _ _ _ _) (beam_hermitian _ _ _ _ _)
+  have e1 : K.σ ∈ Icc 0 K.σ := right_mem_Icc.2 σ0
+  obtain ⟨g, hg⟩ : ∃ g : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → Packet (Both Space3 Space3), g = fun c => mult (fun κ => pairMirrorTurn A₁ A₂ c.1 K.σ κ c.2 c.1) (f c.1) := ⟨_, rfl⟩
+  have x2 : ∑ c, ‖g c‖ ≤ 4 * sizeOf₂ f := by rw [hg]; exact sum_parts_le H1 σ0 (fun a => pairMirror_turns (A₁ := A₁) (A₂ := A₂) a 0 K.σ) pairMirrorTurn_start f
+  have mθ : ∀ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2), Measurable fun κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ) := fun c => ((mE c.1).add (mE c.2)).const_mul _
+  have gD : ∀ c, ∀ᵐ κ : Both Space3 Space3, κ ∉ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂} → g c κ = 0 := fun c => by
+    rw [hg]
+    filter_upwards [off c.1, coeFn_mult ((pairMirror_turns (A₁ := A₁) (A₂ := A₂) c.1 0 K.σ).tame e1 c.2 c.1) (f c.1)] with κ k1 k2 hκ
+    rw [k2, k1 hκ, mul_zero]
+  have way := way_between_le (fun n => (S1.regular.energy n).measurable) mE (fun a => by rw [k₁.mirror_energy]; exact k₁.energy_two a) (fun a => by rw [k₂.mirror_energy]; exact k₂.energy_two a) e₁ e₂ (by linarith [o.σ_le, o.ρ₀_nonneg]) y0 q₁ q₂ r₁ r₂ h hab
+    (branchSum_off mθ (fun c => c.2) gD) (γ₀ := γ₁ * γ₂) (by rw [norm_mul, g₁, g₂, one_mul])
+  have x3 := mul_le_mul_of_nonneg_left ((sum_branchSum_le mθ (fun c => c.2) g).trans x2) y0
+  have first' : sizeOf₂ (b₂' K.ρ₀ - branchSum (fun (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)) fun c => Pi.single c.2 (g c)) ≤
+      d + K.σ * (16 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.mirrorAll t lam) := by rw [hg]; exact first
+  have fin := second_pulse_le S2 o.ρ_le hab.split mb' (γ := γ₁ * γ₂ * (θ₁ * θ₂)) (η := η₁ * η₂) (by rw [norm_mul, norm_mul, norm_mul, g₁, g₂, q₁, q₂]; norm_num) (extend (b₂' K.ρ₁))
+  rw [b0'] at fin
+  refine ⟨γ₁ * γ₂ * (θ₁ * θ₂) * (η₁ * η₂), by simp only [norm_mul, g₁, g₂, q₁, q₂, e₁', e₂']; norm_num, ?_⟩
+  have x1 : ∑ b, ‖f b‖ ≤ 2 * sizeOf₂ f := sum_norm_le_card f (by norm_num) (by simp; norm_num)
+  have tot := way_total (w := w₁ + w₂) (y := y₁ + y₂) b₁ o N0 V0 (Real.sqrt_nonneg ((Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) : ℕ) : ℝ)) ht l0 ((sizeOf₂_nonneg _).trans start) (sm 0).nonneg sB z0 x1
+  rw [FlightNumbers.nearCost]
+  linarith
+
+end Whole
+
 end PhyslibColdAtoms.Scattering
