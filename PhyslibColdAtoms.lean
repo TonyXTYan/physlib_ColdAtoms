@@ -141,6 +141,7 @@ import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloDensity
 import PhyslibColdAtoms.Scattering.HaloPairs
+import PhyslibColdAtoms.Scattering.HardSphereBell
 import PhyslibColdAtoms.Scattering.HighAmplitude
 import PhyslibColdAtoms.Scattering.HighEnergy
 import PhyslibColdAtoms.Scattering.HighGap

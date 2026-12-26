@@ -20,11 +20,13 @@ gives its Schmidt modes, which are Hermite functions, and in these modes the sca
 paired state at any gain `g < 1`. Wick's theorem then gives both peaks of `g⁽²⁾`.
 
 * **Back to back**, one atom on each side: `g⁽²⁾(q, q') = 1 + |M(q, q')|²/(ρ(q)ρ(q'))`, and for a weak
-  source `|M|² = g²|ψ|²`: the peak is at `q' = -q` with the width `σ_b` in `q + q'`.
+  source `|M|²/g² → |ψ|²`. At fixed `q - q'`, this numerator has width `σ_b` in `q + q'`.
+  The two marginal densities also vary with momentum, so the normalised correlation can have
+  a different width.
 * **Collinear**, both atoms on one side: `g⁽²⁾(q, q') = 1 + |g⁽¹⁾(q, q')|²`, which is `2` at `q = q'` as
   in a thermal gas, and for a weak source `|g⁽¹⁾|² = exp(-∑ (qᵢ - q'ᵢ)²/2w²)` with
-  `w² = 2σ_b² (1 + σ_b²/σ_r²)/(1 - σ_b²/σ_r²)²`: wider than the back-to-back peak by at least `√2`, and
-  by exactly that when `σ_r` is much larger than `σ_b`.
+  `w² = 2σ_b² (1 + σ_b²/σ_r²)/(1 - σ_b²/σ_r²)²`: hence `w ≥ √2 σ_b`. The ratio of `w` to
+  the width of the anomalous numerator tends to `√2` as `σ_b/σ_r → 0`.
 
 At the partner's place, `q' = -q`, `|M|² > ρρ'` at every gain, so the pair counts break the bound
 `⟨I_A I_B⟩² ≤ ⟨I_A²⟩⟨I_B²⟩` that holds for classical intensities.
@@ -379,7 +381,7 @@ theorem tendsto_amplitude (q q' : Fin d → ℝ) :
     q (-q')).mono_left (nhdsWithin_mono 0 fun _ hx => (Set.mem_Ioi.1 hx).ne')
   simpa only [pow_one, amplitude, pairWave] using h
 
-/-- **The back-to-back peak of a weak source**: `|M|²/g²` is the Gaussian with the width `σ_b` in
+/-- **The anomalous numerator of a weak source**: `|M|²/g²` tends to the Gaussian with the width `σ_b` in
 `q + q'` and `σ_r` in `q - q'`. -/
 theorem tendsto_backToBack_weak (q q' : Fin d → ℝ) :
     Tendsto (fun g => H.amplitude g q q' ^ 2 / g ^ 2) (𝓝[>] 0) (𝓝 (H.pairWave 0 0 ^ 2 *
@@ -440,7 +442,7 @@ theorem tendsto_collinear_weak (q q' : Fin d → ℝ) :
   rw [collinear, div_pow, div_mul_div_comm, ← pow_two,
     div_div_div_cancel_right₀ (pow_ne_zero 2 (pow_ne_zero 2 hg0))]
 
-/-- **The collinear peak is wider** than the back-to-back peak, by at least `√2`. -/
+/-- **The collinear width is at least `√2` times the width of the anomalous numerator.** -/
 theorem two_mul_sq_le_collinearWidth_sq (i : Fin d) :
     2 * H.σb i ^ 2 ≤ H.collinearWidth i ^ 2 := by
   have hb := H.pos i
