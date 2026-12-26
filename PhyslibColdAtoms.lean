@@ -99,6 +99,7 @@ import PhyslibColdAtoms.Scattering.CrossedCollision
 import PhyslibColdAtoms.Scattering.CrossedGaussianBell
 import PhyslibColdAtoms.Scattering.CrossedPairs
 import PhyslibColdAtoms.Scattering.CrossedShare
+import PhyslibColdAtoms.Scattering.CutPacket
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.DerivedTrials
@@ -113,7 +114,9 @@ import PhyslibColdAtoms.Scattering.FlightSize
 import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell
 import PhyslibColdAtoms.Scattering.FlightsInFlow
+import PhyslibColdAtoms.Scattering.FreeDecay
 import PhyslibColdAtoms.Scattering.FreeEnvelope
+import PhyslibColdAtoms.Scattering.FreeSlopes
 import PhyslibColdAtoms.Scattering.FreeWaves
 import PhyslibColdAtoms.Scattering.GaussianBeam
 import PhyslibColdAtoms.Scattering.GaussianBell
@@ -202,9 +205,13 @@ import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
 import PhyslibColdAtoms.Scattering.SeriesInSpace
+import PhyslibColdAtoms.Scattering.SettledBell
+import PhyslibColdAtoms.Scattering.SettlingRate
 import PhyslibColdAtoms.Scattering.SeveralPairs
 import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.ShapedPulses
+import PhyslibColdAtoms.Scattering.SmoothWaves
+import PhyslibColdAtoms.Scattering.SourcedMotion
 import PhyslibColdAtoms.Scattering.SpaceEnergy
 import PhyslibColdAtoms.Scattering.SquareBell
 import PhyslibColdAtoms.Scattering.SquareCounts

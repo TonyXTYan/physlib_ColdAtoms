@@ -2331,6 +2331,18 @@ PhyslibColdAtoms.Scattering.sphere_exp_eq	theorem	docs/PhyslibColdAtoms/Scatteri
 PhyslibColdAtoms.Scattering.sphere_exp_le	theorem	docs/PhyslibColdAtoms/Scattering/CrossedShare.md	PhyslibColdAtoms/Scattering/CrossedShare.lean	
 PhyslibColdAtoms.Scattering.integral_out_le	theorem	docs/PhyslibColdAtoms/Scattering/CrossedShare.md	PhyslibColdAtoms/Scattering/CrossedShare.lean	**The number of atoms at any relative momentum `K` after the collision**, summed over the total momentum, where the scattering amplitude is at most `A`.
 PhyslibColdAtoms.Scattering.integral_window_ge	theorem	docs/PhyslibColdAtoms/Scattering/CrossedShare.md	PhyslibColdAtoms/Scattering/CrossedShare.lean	**The scattered atoms with a total momentum in the window** `|P - P₀| < w`.
+PhyslibColdAtoms.Scattering.coreCut	def	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	Zero up to the distance `a` and one beyond `b`.
+PhyslibColdAtoms.Scattering.smooth_coreCut	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.coreCut_near	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.norm_coreCut_le	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.tsupport_coreCut_mul	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.exists_coreCut_bound	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	One bound for the cut, its slopes and its curvature.
+PhyslibColdAtoms.Scattering.farOut	def	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	A square-integrable function that falls like `1/r⁴`.
+PhyslibColdAtoms.Scattering.farOut_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.memLp_farOut	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	
+PhyslibColdAtoms.Scattering.mul_sq_le_farOut	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	What falls like `1/r⁶` still falls like `1/r⁴` after it is multiplied by `r²`.
+PhyslibColdAtoms.Scattering.LongTail.exists_potential_bound	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	The potential far out.
+PhyslibColdAtoms.Scattering.LongTail.exists_source_bound	theorem	docs/PhyslibColdAtoms/Scattering/CutPacket.md	PhyslibColdAtoms/Scattering/CutPacket.lean	**The source falls like `1/t²`**: how far a free packet that is set to zero near the core is from a solution.
 PhyslibColdAtoms.Scattering.BraggBeams.flying₁	def	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	The first atom of a pair with its two beams.
 PhyslibColdAtoms.Scattering.BraggBeams.flying₂	def	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	The second atom of a pair, with the opposite momenta.
 PhyslibColdAtoms.Scattering.BraggBeams.flying₁_detuning	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	Their detunings are the Doppler shifts of the model.
@@ -2594,6 +2606,17 @@ PhyslibColdAtoms.Scattering.LongTail.IsFlight.memLp	theorem	docs/PhyslibColdAtom
 PhyslibColdAtoms.Scattering.LongTail.IsFlight.isMeanFlight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**Every solution known point by point is one in the mean square.**
 PhyslibColdAtoms.Scattering.LongTail.IsFlight.ae_eq_meanFlight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**A solution is where the flow takes its start.**
 PhyslibColdAtoms.Scattering.LongTail.isMeanFlight_flight	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	**The colliding packets are part of the flow**, for every square-integrable amplitude.
+PhyslibColdAtoms.Scattering.RayBounds	structure	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	**An amplitude with two slopes along each ray** from the origin.
+PhyslibColdAtoms.Scattering.hasDerivAt_energyPhase	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	
+PhyslibColdAtoms.Scattering.integral_energyPhase_parts	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	One integration by parts over the energy.
+PhyslibColdAtoms.Scattering.eq_zero_at_ends	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	A continuous function that is zero outside a range is zero at its ends.
+PhyslibColdAtoms.Scattering.norm_integral_ray_le	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	Two integrations by parts along a ray.
+PhyslibColdAtoms.Scattering.decay	def	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	The constant in the decay of a free packet.
+PhyslibColdAtoms.Scattering.IsPacket.decay_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	
+PhyslibColdAtoms.Scattering.IsPacket.freePacket_rays	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	The free packet, one ray after the other.
+PhyslibColdAtoms.Scattering.IsPacket.norm_freePacket_le	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	**A free packet without slow atoms leaves every place at least as fast as `1/t²`.**
+PhyslibColdAtoms.Scattering.IsPacket.axis_mul	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	The amplitude of the slope of the packet along an axis.
+PhyslibColdAtoms.Scattering.IsPacket.axis_bounds	theorem	docs/PhyslibColdAtoms/Scattering/FreeDecay.md	PhyslibColdAtoms/Scattering/FreeDecay.lean	
 PhyslibColdAtoms.Scattering.freeMix	def	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	The free wave `A ŝ_l + B ĉ_l`.
 PhyslibColdAtoms.Scattering.freeMix'	def	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	Its slope.
 PhyslibColdAtoms.Scattering.hasDerivAt_freeMix	theorem	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	
@@ -2614,6 +2637,19 @@ PhyslibColdAtoms.Scattering.sq_le_turning	theorem	docs/PhyslibColdAtoms/Scatteri
 PhyslibColdAtoms.Scattering.nine_tenths_sq_le_cosh	theorem	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	`cosh z ≥ (9/10) z²`.
 PhyslibColdAtoms.Scattering.sq_le_envelope	theorem	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	**One bound for all angular momenta**: `g² ≤ 320 x⁴/λ^{3/2} (A² + B²)` for `x ≥ 1`, beyond the turning point or where the wave grows.
 PhyslibColdAtoms.Scattering.sq_le_near	theorem	docs/PhyslibColdAtoms/Scattering/FreeEnvelope.md	PhyslibColdAtoms/Scattering/FreeEnvelope.lean	**For `x ≤ 1`** a wave with `x g' ≥ g > 0` (or `g = 0`) is nearly all `ŝ_l`, so `g² ≤ (25/4) x^{2l+2}/((2l+1)!!)² (A² + B²)`; here for `l + 1` in place of `l`.
+PhyslibColdAtoms.Scattering.slopeAmp	def	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	The amplitude of the slope along an axis.
+PhyslibColdAtoms.Scattering.energyAmp	def	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	The amplitude times the energy `|K|²`.
+PhyslibColdAtoms.Scattering.IsPacket.mul_left	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	An amplitude times a continuous function.
+PhyslibColdAtoms.Scattering.IsPacket.slopeAmp	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	
+PhyslibColdAtoms.Scattering.IsPacket.energyAmp	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	
+PhyslibColdAtoms.Scattering.IsPacket.freePacket_fourier	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	The free packet as a Fourier transform.
+PhyslibColdAtoms.Scattering.IsPacket.contDiff_freePacket	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	**A free packet is smooth in space.**
+PhyslibColdAtoms.Scattering.IsPacket.fderiv_freePacket	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	The slope along an axis.
+PhyslibColdAtoms.Scattering.IsPacket.laplacian_freePacket	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	**The curvature of a free packet.**
+PhyslibColdAtoms.Scattering.stepAmp	def	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	What a step in time adds beyond the slope.
+PhyslibColdAtoms.Scattering.IsPacket.stepAmp	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	
+PhyslibColdAtoms.Scattering.IsPacket.freePacket_step	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	One step in time.
+PhyslibColdAtoms.Scattering.IsPacket.integral_sq_step_le	theorem	docs/PhyslibColdAtoms/Scattering/FreeSlopes.md	PhyslibColdAtoms/Scattering/FreeSlopes.lean	**The change of a free packet in time**: what a step adds beyond the slope is of the second order.
 PhyslibColdAtoms.Scattering.besS	def	docs/PhyslibColdAtoms/Scattering/FreeWaves.md	PhyslibColdAtoms/Scattering/FreeWaves.lean	`x^l ŝ_l(x)`.
 PhyslibColdAtoms.Scattering.besC	def	docs/PhyslibColdAtoms/Scattering/FreeWaves.md	PhyslibColdAtoms/Scattering/FreeWaves.lean	`x^l ĉ_l(x)`.
 PhyslibColdAtoms.Scattering.continuous_besS	theorem	docs/PhyslibColdAtoms/Scattering/FreeWaves.md	PhyslibColdAtoms/Scattering/FreeWaves.lean	
@@ -4444,6 +4480,18 @@ PhyslibColdAtoms.Scattering.laplacian_partialWave	theorem	docs/PhyslibColdAtoms/
 PhyslibColdAtoms.Scattering.BoundedLip.radial	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	A radial function, as a function in space.
 PhyslibColdAtoms.Scattering.laplacian_series	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	**The Laplacian of a series of partial waves** is taken term by term, and the sum is twice differentiable.
 PhyslibColdAtoms.Scattering.laplacian_series_eq	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	**A series of partial waves solves the wave equation** `Δψ = qψ` at a point, when each radial function solves `G'' + 2G'/r - l(l+1)G/r² = qG` there.
+PhyslibColdAtoms.Scattering.EndsNear	structure	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**Final momenta that come close to smooth packets.** For each total momentum `P` the final wave `S P` is within `q P` of a packet with wave numbers from `k₁` to `k₂` that has two slopes along each ray, bounded by `m P`.
+PhyslibColdAtoms.Scattering.LongTail.exists_gap_rate	theorem	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**How fast the whole wave of a pair settles** after the collision, all total momenta together.
+PhyslibColdAtoms.Scattering.LongTail.exists_flight_time	theorem	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**How long the flights must be, the collision included.** The pair collides, flies for the time `t`, and then goes through its laser beams.
+PhyslibColdAtoms.Scattering.LongTail.memLp_cut_mul	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	
+PhyslibColdAtoms.Scattering.LongTail.cutWave	def	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	**The free packet, set to zero near the core**, as a wave of the two atoms.
+PhyslibColdAtoms.Scattering.LongTail.norm_toLp_beyond_le	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	The norm of a wave from the integral over all of space.
+PhyslibColdAtoms.Scattering.LongTail.hasDerivAt_cutWave	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	Its slope in time.
+PhyslibColdAtoms.Scattering.LongTail.memLp_laplacian_freePacket	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	The curvature of the free packet is square integrable.
+PhyslibColdAtoms.Scattering.LongTail.cutWave_eq_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	The energy of the cut packet.
+PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_packet	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	The distance of the momenta from their final values is the one of the wave from the free packet with these.
+PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	**How fast a collision settles.** At the time `t` the momenta are within `C M/t` of the final ones.
+PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate_add	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	The same for final momenta that come close to such a packet: the rest counts twice at most.
 PhyslibColdAtoms.Scattering.map_two_pairs	theorem	docs/PhyslibColdAtoms/Scattering/SeveralPairs.md	PhyslibColdAtoms/Scattering/SeveralPairs.lean	Two atoms from different pairs are independent of each other.
 PhyslibColdAtoms.Scattering.lintegral_coincidences	theorem	docs/PhyslibColdAtoms/Scattering/SeveralPairs.md	PhyslibColdAtoms/Scattering/SeveralPairs.lean	**The coincidences in a trial with several independent pairs.** `μ` says where the two atoms of one pair are found, and `w` how likely two atoms found at `x` and `y` are counted together.
 PhyslibColdAtoms.Scattering.meanPairs	def	docs/PhyslibColdAtoms/Scattering/SeveralPairs.md	PhyslibColdAtoms/Scattering/SeveralPairs.lean	The mean number of pairs in a trial, if `ρ` is the distribution of their number.
@@ -4467,6 +4515,27 @@ PhyslibColdAtoms.Scattering.bias_wholePulse	theorem	docs/PhyslibColdAtoms/Scatte
 PhyslibColdAtoms.Scattering.turn_wholePulse	theorem	docs/PhyslibColdAtoms/Scattering/ShapedPulses.md	PhyslibColdAtoms/Scattering/ShapedPulses.lean	The turn is the one of the ideal splitter times `S.turn Δ`.
 PhyslibColdAtoms.Scattering.one_sub_re_mul_le	theorem	docs/PhyslibColdAtoms/Scattering/ShapedPulses.md	PhyslibColdAtoms/Scattering/ShapedPulses.lean	Two atoms: the common coherence loses at most half the squares of the biases, and half the square of the sum of the detunings times the duration and of the mismatch of the two pulses.
 PhyslibColdAtoms.Scattering.abs_im_mul_le	theorem	docs/PhyslibColdAtoms/Scattering/ShapedPulses.md	PhyslibColdAtoms/Scattering/ShapedPulses.lean	
+PhyslibColdAtoms.Scattering.fderiv_product	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.laplacian_product	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	**The curvature of a product.**
+PhyslibColdAtoms.Scattering.along_scaled	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	A function of a scaled place.
+PhyslibColdAtoms.Scattering.laplacian_scaled	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.farBump	def	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	One up to the distance `1`, zero beyond `2`, and smooth.
+PhyslibColdAtoms.Scattering.farCut	def	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	One up to the distance `n + 1` and zero beyond twice that.
+PhyslibColdAtoms.Scattering.smooth_farCut	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.farCut_facts	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.compact_farCut	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.farCut_eq_one	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	Around every place it is one in the end.
+PhyslibColdAtoms.Scattering.exists_farCut_bound	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	One bound for its slopes and its curvature.
+PhyslibColdAtoms.Scattering.norm_toLp_sq_measure	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.tendsto_toLp_of_eventually_eq	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	Functions that reach their limit at every place, below a square-integrable bound, come close to it in the mean square.
+PhyslibColdAtoms.Scattering.memLp_beyond	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.energyOf_product	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	The energy of a product.
+PhyslibColdAtoms.Scattering.memLp_energyOf_smooth	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	
+PhyslibColdAtoms.Scattering.LongTail.resolvent_smooth	theorem	docs/PhyslibColdAtoms/Scattering/SmoothWaves.md	PhyslibColdAtoms/Scattering/SmoothWaves.lean	**The inverse of the energy undoes `-Δ + U`** on a smooth wave that is zero near the core, if the wave, its slopes and its curvature are square integrable.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.hasDerivAt_resolvent	theorem	docs/PhyslibColdAtoms/Scattering/SourcedMotion.md	PhyslibColdAtoms/Scattering/SourcedMotion.lean	The inverse energy makes a motion smooth in time.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.hasDerivAt_inner	theorem	docs/PhyslibColdAtoms/Scattering/SourcedMotion.md	PhyslibColdAtoms/Scattering/SourcedMotion.lean	**The product of a motion and a wave with a source.**
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.norm_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/SourcedMotion.md	PhyslibColdAtoms/Scattering/SourcedMotion.lean	**The distance of a motion from a wave with a source** grows by the source at most.
+PhyslibColdAtoms.Scattering.EnergyOn.IsMotion.norm_sub_le_of_tendsto	theorem	docs/PhyslibColdAtoms/Scattering/SourcedMotion.md	PhyslibColdAtoms/Scattering/SourcedMotion.lean	**Two waves that meet in the end.** Their distance at the time `t` is at most what the source still adds, here `C/t` for a source of the size `C/s²`.
 PhyslibColdAtoms.Scattering.axis	abbrev	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The unit vectors along the axes.
 PhyslibColdAtoms.Scattering.testFunctions	def	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	The smooth complex functions on space that are zero except on a bounded region beyond the radius `c`.
 PhyslibColdAtoms.Scattering.laplacian_axes	theorem	docs/PhyslibColdAtoms/Scattering/SpaceEnergy.md	PhyslibColdAtoms/Scattering/SpaceEnergy.lean	

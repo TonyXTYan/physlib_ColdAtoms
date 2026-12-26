@@ -30,7 +30,7 @@ For a wave that is cut off at sharp edges the error falls only like `1/√t`, an
 ## Hypotheses
 
 Those of `FlightTime` and `MotionBell`, with one pair per trial and two momentum states for each atom. The distance `g` of the wave of the collision from its final momenta at the time `t` stays in the result. It tends to zero
-(`LongTail.tendsto_waveGap`), but how fast isn't proved here. The numbers are far from the best: they are products of worst cases.
+(`LongTail.tendsto_waveGap`), and `SettledBell` shows how fast. The numbers are far from the best: they are products of worst cases.
 -/
 
 namespace PhyslibColdAtoms.Scattering
