@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5091 theorems and 1214 definitions (with structures and instances) in
+319 files.
 
 **How to find something**
 
@@ -196,6 +196,7 @@ they are out of date.
 - [The contrast of a Bell test on a collision halo](PhyslibColdAtoms/Scattering/HaloContrast.md): `PhyslibColdAtoms.Scattering.HaloContrast`, 17 theorems, 3 definitions
 - [How dense the momenta of two colliding Gaussian atoms are](PhyslibColdAtoms/Scattering/HaloDensity.md): `PhyslibColdAtoms.Scattering.HaloDensity`, 14 theorems, 1 definition
 - [The entangled pair that a collision makes](PhyslibColdAtoms/Scattering/HaloPairs.md): `PhyslibColdAtoms.Scattering.HaloPairs`, 25 theorems, 8 definitions
+- [A finite wave number and detector efficiencies for the hard sphere](PhyslibColdAtoms/Scattering/HardSphereBell.md): `PhyslibColdAtoms.Scattering.HardSphereBell`, 13 theorems, 3 definitions
 - [The slopes of all partial amplitudes of large angular momentum](PhyslibColdAtoms/Scattering/HighAmplitude.md): `PhyslibColdAtoms.Scattering.HighAmplitude`, 12 theorems, 3 definitions
 - [The scattering amplitude at high energy](PhyslibColdAtoms/Scattering/HighEnergy.md): `PhyslibColdAtoms.Scattering.HighEnergy`, 12 theorems, 1 definition
 - [What the potential does to a wave below the turning point](PhyslibColdAtoms/Scattering/HighGap.md): `PhyslibColdAtoms.Scattering.HighGap`, 10 theorems, 4 definitions

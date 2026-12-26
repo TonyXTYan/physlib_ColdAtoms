@@ -9,14 +9,15 @@ its variance in equilibrium is `1`. A program replaces it by steps `x ↦ a x + 
 random number of variance `1`. The noise is right and the damping is right, and still the
 equilibrium of the steps is not that of the equation: it has the variance `b²/(1 - a²)`.
 
-`s` is the length of the step in units of the damping time.
+`s` is the length of the step in units of the damping time. Convergence to equilibrium requires
+`|a| < 1`, hence `0 < s < 2` for Euler and Heun, and `s > 0` for implicit midpoint and the exact step.
 
 | Step | `a` | `b²` | Variance in equilibrium |
 |---|---|---|---|
 | Euler | `1 - s` | `2s` | `1/(1 - s/2)`, too hot, first order |
 | Heun, same noise in both stages | `1 - s + s²/2` | `2s(1 - s/2)²` | `1/(1 + s²/(4 - 2s))`, too cold, second order |
-| Implicit midpoint | `(1 - s/2)/(1 + s/2)` | `2s/(1 + s/2)²` | `1` for every `s` |
-| Exact | `e^{-s}` | `1 - e^{-2s}` | `1` for every `s` |
+| Implicit midpoint | `(1 - s/2)/(1 + s/2)` | `2s/(1 + s/2)²` | `1` for every `s > 0` |
+| Exact | `e^{-s}` | `1 - e^{-2s}` | `1` for every `s > 0` |
 
 ## Key results
 
