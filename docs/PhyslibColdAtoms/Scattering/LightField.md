@@ -438,6 +438,16 @@ noncomputable def atomInField {ρ : Type} {r : ρ → ℤ} (A : FlyingAtom) (M :
   around := M.around x γ mirror A.χ 0 A.mirror.duration 0 (fun v => √(A.mirrorProfile v)) A photon mirror.D
   around' φ := M.around x γ split (φ + A.freq * A.delay) 0 A.split.duration (A.mirror.duration + A.delay) (fun v => √(A.splitProfile v)) A photon mirror.D
   energy_eq _ := rfl
+  free e := by
+    rcases e with e | a
+    · obtain ⟨b, c, h⟩ := FlyingAtom.kinetic₁_shift A.c (A.p + (x e.1 : ℝ) • (A.p' - A.p) + photon + M.recoiled photon e.2) (-(x e.1 * A.freq) - mirror.D + M.photonEnergy mirror.D e.2)
+      refine ⟨b, c, fun κ => Eq.trans ?_ (h κ)⟩
+      change A.c * ‖κ + A.p + (x e.1 : ℝ) • (A.p' - A.p) + photon + M.recoiled photon e.2‖ ^ 2 - x e.1 * A.freq - mirror.D + M.photonEnergy mirror.D e.2 = _
+      simp only [← add_assoc]; ring
+    · obtain ⟨b, c, h⟩ := FlyingAtom.kinetic₁_shift A.c (A.p + (γ a.1 : ℝ) • (A.p' - A.p) + M.recoiled photon a.2.1) (-(γ a.1 * A.freq) + M.photonEnergy mirror.D a.2.1)
+      refine ⟨b, c, fun κ => Eq.trans ?_ (h κ)⟩
+      change A.c * ‖κ + A.p + (γ a.1 : ℝ) • (A.p' - A.p) + M.recoiled photon a.2.1‖ ^ 2 - γ a.1 * A.freq + M.photonEnergy mirror.D a.2.1 = _
+      simp only [← add_assoc]; ring
   excited e k he κ := by
     rcases e with ⟨b, n⟩ | a
     · by_cases h0 : n = 0

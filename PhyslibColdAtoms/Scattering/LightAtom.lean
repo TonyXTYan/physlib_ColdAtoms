@@ -195,11 +195,17 @@ structure LightAtom (A : FlyingAtom) (r : ρ → ℤ) (m : ε → Option ℤ) wh
   around : Lasers ε Space3
   around' : ℝ → Lasers ε Space3
   energy_eq : ∀ φ, (around' φ).energy = around.energy
+  free : ∀ e, FlyingAtom.Kinetic₁ A.c (around.energy e)
   excited : ∀ e k, m e = some k → ∀ κ, around.energy e κ = A.c * ‖κ + A.p + (k : ℝ) • (A.p' - A.p) + photon‖ ^ 2 - k * A.freq - mirror.D
 
 namespace LightAtom
 
 variable {A : FlyingAtom} (ℓ : LightAtom A r m)
+
+/-- In all its states the atom has the kinetic energy of the same mass. -/
+lemma kinetic₁_energies (i : Fin 2 ⊕ (ρ ⊕ ε)) : FlyingAtom.Kinetic₁ A.c (allEnergies (A.rungEnergy r) ℓ.around.energy i) := by
+  rcases i with a | q | e
+  exacts [A.kinetic₁_rungEnergy r _, A.kinetic₁_rungEnergy r _, ℓ.free e]
 
 /-- **The energies of the excited states**: the kinetic energy with the momentum of the photon, less the detuning. This is the change with the motion of the atom and its recoil. -/
 lemma excited_eq {e : ε} {k : ℤ} (he : m e = some k) (κ : Space3) :

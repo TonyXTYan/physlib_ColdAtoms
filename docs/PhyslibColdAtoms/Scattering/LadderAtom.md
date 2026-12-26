@@ -53,6 +53,39 @@ Definition:
 noncomputable def rungEnergy (i : Fin 2 ⊕ ρ) (κ : Space3) : ℝ := A.c * ‖κ + A.rungSite rung i‖ ^ 2 - rungs rung i * A.freq
 ```
 
+### `PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁`
+
+**The kinetic energy of one atom over `ħ`**, `ακ²`, up to a shift of the momentum and a constant.
+
+```lean
+def PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ (α : ℝ)
+  (E : PhyslibColdAtoms.Scattering.Space3 → ℝ) : Prop
+```
+
+Definition:
+
+```lean
+def Kinetic₁ (α : ℝ) (E : Space3 → ℝ) : Prop := ∃ (b : Space3) (c : ℝ), ∀ κ, E κ = α * ‖κ‖ ^ 2 + ⟪b, κ⟫_ℝ + c
+```
+
+### `PhyslibColdAtoms.Scattering.FlyingAtom.kinetic₁_shift`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.FlyingAtom.kinetic₁_shift (α : ℝ)
+  (q : PhyslibColdAtoms.Scattering.Space3) (d : ℝ) :
+  PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α fun κ => α * ‖κ + q‖ ^ 2 + d
+```
+
+### `PhyslibColdAtoms.Scattering.FlyingAtom.kinetic₁_rungEnergy`
+
+All rungs have the kinetic energy of the same atom.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.FlyingAtom.kinetic₁_rungEnergy.{u_1} {ρ : Type u_1}
+  (A : PhyslibColdAtoms.Scattering.FlyingAtom) (rung : ρ → ℤ) (i : Fin 2 ⊕ ρ) :
+  PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ A.c (A.rungEnergy rung i)
+```
+
 ### `PhyslibColdAtoms.Scattering.FlyingAtom.rungVelocity`
 
 The velocities.
