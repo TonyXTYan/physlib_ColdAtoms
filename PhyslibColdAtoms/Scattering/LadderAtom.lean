@@ -45,6 +45,18 @@ noncomputable def rungSite (i : Fin 2 ⊕ ρ) : Space3 := A.p + (rungs rung i : 
 /-- The energies over `ħ` in the frame that turns with the lasers, once per step. -/
 noncomputable def rungEnergy (i : Fin 2 ⊕ ρ) (κ : Space3) : ℝ := A.c * ‖κ + A.rungSite rung i‖ ^ 2 - rungs rung i * A.freq
 
+/-- **The kinetic energy of one atom over `ħ`**, `ακ²`, up to a shift of the momentum and a constant. -/
+def Kinetic₁ (α : ℝ) (E : Space3 → ℝ) : Prop := ∃ (b : Space3) (c : ℝ), ∀ κ, E κ = α * ‖κ‖ ^ 2 + ⟪b, κ⟫_ℝ + c
+
+lemma kinetic₁_shift (α : ℝ) (q : Space3) (d : ℝ) : Kinetic₁ α fun κ => α * ‖κ + q‖ ^ 2 + d := ⟨(2 * α) • q, α * ‖q‖ ^ 2 + d, fun κ => by
+  simp only [norm_add_sq_real, real_inner_smul_left]; rw [real_inner_comm]; ring⟩
+
+omit [Fintype ρ] in
+/-- All rungs have the kinetic energy of the same atom. -/
+lemma kinetic₁_rungEnergy (i : Fin 2 ⊕ ρ) : Kinetic₁ A.c (A.rungEnergy rung i) := by
+  obtain ⟨b, c, h⟩ := kinetic₁_shift A.c (A.rungSite rung i) (-(rungs rung i * A.freq))
+  exact ⟨b, c, fun κ => by rw [← h, rungEnergy, sub_eq_add_neg]⟩
+
 /-- The velocities. -/
 noncomputable def rungVelocity (i : Fin 2 ⊕ ρ) (κ : Space3) : Space3 := (2 * A.c) • (κ + A.rungSite rung i)
 

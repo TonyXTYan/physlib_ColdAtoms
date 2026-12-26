@@ -69,7 +69,7 @@ theorem AtomLasers.eventually_others_le {A₁ A₂ : FlyingAtom} {C₁ C₂ : Ty
     (I : InTime A₁ A₂ B σ ρ₀ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {φ₁ φ₂ : ℝ} (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f)
     {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5) (off : z ^ 2 ≤ δ / 60) {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) :
     ∀ᶠ n in atTop, ∀ {c₁ : C₁} {c₂ : C₂} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = extend (ψ n) →
-      0 < ∑ i, countIn D (b ρ' (rung₂ i)) ∧ otherPairs (b ρ') ≤ δ / 48 * ∑ i, countIn D (b ρ' (rung₂ i)) := by
+      sizeOf₂ f ^ 2 / 2 ≤ ∑ i, countIn D (b ρ' (rung₂ i)) ∧ otherPairs (b ρ') ≤ δ / 48 * ∑ i, countIn D (b ρ' (rung₂ i)) := by
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans I.mirror₁
   have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, I.before₁, I.after₁]
   choose a₂ b₂ fly₂ first using fun m => exists_pairFlight A₁ A₂ I.beam (t m) T0 R0 φ₁ φ₂ (ψ m)
@@ -94,8 +94,7 @@ theorem AtomLasers.eventually_others_le {A₁ A₂ : FlyingAtom} {C₁ C₂ : Ty
     rw [countIn, countIn, norm_sq_packet, ← integral_add_compl mD (integrable_norm_sq_packet _)]
     ring
   have low : T * (1 - 2 * (δ / 55)) ≤ ∑ i, countIn D (b ρ' (rung₂ i)) := by rw [parts]; linarith
-  have pos : 0 < T * (1 - 2 * (δ / 55)) := mul_pos Tp (by linarith)
-  refine ⟨pos.trans_le low, ?_⟩
+  refine ⟨le_trans (by rw [← hT]; nlinarith) low, ?_⟩
   rw [otherPairs, same]
   have goal : T * (1 + δ / 1000) - T * (1 - δ / 55) ≤ δ / 48 * (T * (1 - 2 * (δ / 55))) := by
     have : 0 ≤ T * δ * (1 / 48 * (1 - 2 * (δ / 55)) - (1 / 1000 + 1 / 55)) := mul_nonneg (by positivity) (by linarith)
@@ -151,7 +150,7 @@ theorem lasers_square_chsh_all (B : BraggBeams) {C B₁ B₂ z : ℝ} (P₀ : Sp
       total fun i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j))) := fun φ₁ φ₂ => by
     rw [Fintype.sum_prod_type]; simp only [Fin.sum_univ_two, total]; ring
   have one : ∀ φ₁ φ₂, (∀ {c₁ : C₁} {c₂ : C₂} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, k₁.Flight k₂ c₁ c₂ (t m) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = extend (ψ m) →
-      0 < ∑ i, countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b ρ' (rung₂ i)) ∧
+      sizeOf₂ f ^ 2 / 2 ≤ ∑ i, countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b ρ' (rung₂ i)) ∧
         otherPairs (b ρ') ≤ δ / 48 * ∑ i, countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b ρ' (rung₂ i))) →
       |corr (fun i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j))) + e φ₁ φ₂ i j) /
           total (fun i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j))) + e φ₁ φ₂ i j) -
@@ -159,7 +158,7 @@ theorem lasers_square_chsh_all (B : BraggBeams) {C B₁ B₂ z : ℝ} (P₀ : Sp
           total (fun i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j))))| ≤ 2 * (δ / 48) := fun φ₁ φ₂ h => by
     obtain ⟨q1, q2⟩ := h (fly φ₁ φ₂ m) (begins φ₁ φ₂ m)
     rw [tot] at q1 q2
-    exact abs_corr_add_le (fun _ _ => countIn_nonneg _ _) (e0 φ₁ φ₂) q1 ((he φ₁ φ₂).trans q2)
+    exact abs_corr_add_le (fun _ _ => countIn_nonneg _ _) (e0 φ₁ φ₂) ((by positivity : 0 < sizeOf₂ f ^ 2 / 2).trans_le q1) ((he φ₁ φ₂).trans q2)
   have close := abs_countCHSH_sub_le (x := δ / 48) (a₀ := a₀) (a₁ := a₁) (b₀ := b₀) (b₁ := b₁) (N := fun φ₁ φ₂ i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j))) + e φ₁ φ₂ i j)
     (N' := fun φ₁ φ₂ i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (rung₂ (i, j)))) (by
       rintro φ₁ (rfl | rfl) φ₂ (rfl | rfl)

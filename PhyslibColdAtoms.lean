@@ -118,6 +118,7 @@ import PhyslibColdAtoms.Scattering.FlightSize
 import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell
 import PhyslibColdAtoms.Scattering.FlightsInFlow
+import PhyslibColdAtoms.Scattering.ForcedBell
 import PhyslibColdAtoms.Scattering.FreeDecay
 import PhyslibColdAtoms.Scattering.FreeEnvelope
 import PhyslibColdAtoms.Scattering.FreeSlopes
@@ -184,6 +185,7 @@ import PhyslibColdAtoms.Scattering.OutcomeLimit
 import PhyslibColdAtoms.Scattering.OutcomeOperators
 import PhyslibColdAtoms.Scattering.OutgoingRate
 import PhyslibColdAtoms.Scattering.OutsideStays
+import PhyslibColdAtoms.Scattering.PairForce
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
 import PhyslibColdAtoms.Scattering.PacketBell
@@ -233,6 +235,7 @@ import PhyslibColdAtoms.Scattering.SmoothPairs
 import PhyslibColdAtoms.Scattering.SmoothWaves
 import PhyslibColdAtoms.Scattering.SourcedMotion
 import PhyslibColdAtoms.Scattering.SpaceEnergy
+import PhyslibColdAtoms.Scattering.SpreadOut
 import PhyslibColdAtoms.Scattering.SquareBell
 import PhyslibColdAtoms.Scattering.SquareCounts
 import PhyslibColdAtoms.Scattering.SquareFlight

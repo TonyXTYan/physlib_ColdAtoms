@@ -163,7 +163,20 @@ structure LightAtom (A : FlyingAtom) (r : ρ → ℤ) (m : ε → Option ℤ) wh
   around : Lasers ε Space3
   around' : ℝ → Lasers ε Space3
   energy_eq : ∀ φ, (around' φ).energy = around.energy
+  free : ∀ e, FlyingAtom.Kinetic₁ A.c (around.energy e)
   excited : ∀ e k, m e = some k → ∀ κ, around.energy e κ = A.c * ‖κ + A.p + (k : ℝ) • (A.p' - A.p) + photon‖ ^ 2 - k * A.freq - mirror.D
+```
+
+### `PhyslibColdAtoms.Scattering.LightAtom.kinetic₁_energies`
+
+In all its states the atom has the kinetic energy of the same mass.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightAtom.kinetic₁_energies {ρ ε : Type} {r : ρ → ℤ} {m : ε → Option ℤ}
+  {A : PhyslibColdAtoms.Scattering.FlyingAtom} (ℓ : PhyslibColdAtoms.Scattering.LightAtom A r m)
+  (i : Fin 2 ⊕ ρ ⊕ ε) :
+  PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ A.c
+    (PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r) ℓ.around.energy i)
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.excited_eq`
