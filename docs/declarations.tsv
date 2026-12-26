@@ -6030,6 +6030,27 @@ PhyslibColdAtoms.Scattering.eventually_rest_out	theorem	docs/PhyslibColdAtoms/Sc
 PhyslibColdAtoms.Scattering.abs_countIn_add_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/WholeWave.md	PhyslibColdAtoms/Scattering/WholeWave.lean	Two packets that differ by one with few counts have close counts.
 PhyslibColdAtoms.Scattering.eventually_counts_near	theorem	docs/PhyslibColdAtoms/Scattering/WholeWave.md	PhyslibColdAtoms/Scattering/WholeWave.lean	**The counts of the whole pair and of its selected part** come as close as we like after long flights.
 PhyslibColdAtoms.Scattering.eventually_counts_ge	theorem	docs/PhyslibColdAtoms/Scattering/WholeWave.md	PhyslibColdAtoms/Scattering/WholeWave.lean	**At least nine tenths of the selected part are counted**, if the pulses change the amplitudes by a part whose square is below a twentieth.
+PhyslibColdAtoms.Simulation.FieldSampling.Span	structure	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	One interpolation interval and the requested fraction along it.
+PhyslibColdAtoms.Simulation.FieldSampling.Span.point	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Span.edge	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Span.blend	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Span.Smooth	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	An ordinary second derivative bound along a line, including its endpoints.
+PhyslibColdAtoms.Simulation.FieldSampling.Span.Regular	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	Both coordinates must satisfy the line bound.
+PhyslibColdAtoms.Simulation.FieldSampling.Span.point_mem	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Span.error	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Limits	structure	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	Maximum spacings, pure second derivative bounds and per-reading error in maximum norm.
+PhyslibColdAtoms.Simulation.FieldSampling.Limits.allowance	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Limits.allowance_nonneg	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Box	structure	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	Each coordinate has its own fractional position between the two faces.
+PhyslibColdAtoms.Simulation.FieldSampling.Field	abbrev	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Box.interpolate	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	The same reading is used whenever two boxes refer to the same vertex.
+PhyslibColdAtoms.Simulation.FieldSampling.Box.Valid	structure	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	Regularity only along the seven lines used by the interpolant.
+PhyslibColdAtoms.Simulation.FieldSampling.Box.error	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Grid	structure	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	A source of readings and a box selection rule.
+PhyslibColdAtoms.Simulation.FieldSampling.Grid.field	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Grid.Covers	def	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.Grid.error	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	
+PhyslibColdAtoms.Simulation.FieldSampling.sharp	theorem	docs/PhyslibColdAtoms/Simulation/FieldSampling.md	PhyslibColdAtoms/Simulation/FieldSampling.lean	A quadratic reaches the one-eighth constant, even with two identical component errors at both ends of a unit interval.
 PhyslibColdAtoms.Simulation.keep_mul_min	theorem	docs/PhyslibColdAtoms/Simulation/JumpStep.md	PhyslibColdAtoms/Simulation/JumpStep.lean	A proposal that is kept with probability `a` and then carried out with probability `min 1 (p / a)` happens with probability `min a p`.
 PhyslibColdAtoms.Simulation.lost_eq	theorem	docs/PhyslibColdAtoms/Simulation/JumpStep.md	PhyslibColdAtoms/Simulation/JumpStep.lean	The part of the wanted probability `p` that is lost at `p > a`.
 PhyslibColdAtoms.Simulation.sum_marks	theorem	docs/PhyslibColdAtoms/Simulation/JumpStep.md	PhyslibColdAtoms/Simulation/JumpStep.lean	**All marks together**: marks `z` are proposed with probability `q z`, kept with probability `a z`, and carried out with probability `min 1 (h R z / (q z a z))`.
@@ -6078,6 +6099,37 @@ PhyslibColdAtoms.Simulation.internal_energy_after_kick	theorem	docs/PhyslibColdA
 PhyslibColdAtoms.Simulation.kick_to_velocity_iff	theorem	docs/PhyslibColdAtoms/Simulation/MovingFrame.md	PhyslibColdAtoms/Simulation/MovingFrame.lean	For nonzero total mass, exactly one uniform kick sets the centre velocity to `w`.
 PhyslibColdAtoms.Simulation.impulse_to_velocity	theorem	docs/PhyslibColdAtoms/Simulation/MovingFrame.md	PhyslibColdAtoms/Simulation/MovingFrame.lean	To set the centre velocity to `w`, the required total impulse is `M w - P` for `M ≠ 0`.
 PhyslibColdAtoms.Simulation.work_to_velocity	theorem	docs/PhyslibColdAtoms/Simulation/MovingFrame.md	PhyslibColdAtoms/Simulation/MovingFrame.lean	For nonzero total mass, setting the centre velocity to `w` by a uniform kick costs `M(‖w‖² - ‖P/M‖²)/2`.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters	structure	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Common bounds for a family of moving squares.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.perturbation	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Error in one application of the correction.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.uncertainty	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Limiting error bound for the iteration.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.speed	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Speed bound for the true zero.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.error	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	The reserve in the centre test improves even the initial position bound from `radius` to `radius - uncertainty`.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.perturbation_nonneg	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.denominator	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.uncertainty_nonneg	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.speed_nonneg	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.reserve	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.lower	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.error_nonneg	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.initial	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.next	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.decreasing	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.converges	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Convergence of the error envelope.
+PhyslibColdAtoms.Simulation.NoisyTracking.Parameters.attainable	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch	structure	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	A candidate square for one persistent zero.
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.discrepancy	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.residual	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.enclosure	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.path	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Used to state correctness.
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.trajectory	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.motion	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.sign	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	The orientation of the correction matrix gives the true sign.
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.step_error	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.stays	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.locate	def	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	Perform exactly `k` corrections, each from the same measured field.
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.inside	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.Patch.locate_error	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	
+PhyslibColdAtoms.Simulation.NoisyTracking.persistent_bias	theorem	docs/PhyslibColdAtoms/Simulation/NoisyTracking.md	PhyslibColdAtoms/Simulation/NoisyTracking.lean	The uncertainty term can persist forever.
 PhyslibColdAtoms.Simulation.others	def	docs/PhyslibColdAtoms/Simulation/PairCollisions.md	PhyslibColdAtoms/Simulation/PairCollisions.lean	Atoms of the configuration `a` in the cell `t`, leaving out those in `s`.
 PhyslibColdAtoms.Simulation.occ	def	docs/PhyslibColdAtoms/Simulation/PairCollisions.md	PhyslibColdAtoms/Simulation/PairCollisions.lean	Atoms in the cell `t`.
 PhyslibColdAtoms.Simulation.arrivals	def	docs/PhyslibColdAtoms/Simulation/PairCollisions.md	PhyslibColdAtoms/Simulation/PairCollisions.lean	`r 0 · r 1 ⋯ r (n - 1)`: the factors met by `n` atoms that arrive one after the other.
@@ -6234,6 +6286,16 @@ PhyslibColdAtoms.Simulation.norm_defect_le	theorem	docs/PhyslibColdAtoms/Simulat
 PhyslibColdAtoms.Simulation.norm_strang_sub_exp_le_comm	theorem	docs/PhyslibColdAtoms/Simulation/SplitStepUnitary.md	PhyslibColdAtoms/Simulation/SplitStepUnitary.lean	**Error of one symmetric step of a motion that keeps the norm.**
 PhyslibColdAtoms.Simulation.norm_strang_pow_sub_le_comm	theorem	docs/PhyslibColdAtoms/Simulation/SplitStepUnitary.md	PhyslibColdAtoms/Simulation/SplitStepUnitary.lean	**Error after `n` steps**: `T³/n²` times the bracket, `T` the whole time.
 PhyslibColdAtoms.Simulation.comm_bracket_le	theorem	docs/PhyslibColdAtoms/Simulation/SplitStepUnitary.md	PhyslibColdAtoms/Simulation/SplitStepUnitary.lean	The bracket in terms of the norms: `(a²b/6 + ab²/3)` for `‖A‖ ≤ a`, `‖B‖ ≤ b`.
+PhyslibColdAtoms.Simulation.TrackingBudget.picture	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	A picture uses only corrected estimates and the orientation of each correction matrix.
+PhyslibColdAtoms.Simulation.TrackingBudget.series	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Displacement and localisation follow from the field hypotheses.
+PhyslibColdAtoms.Simulation.TrackingBudget.Spaced	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	A lower bound on observed same-sign spacing at the start of a gap.
+PhyslibColdAtoms.Simulation.TrackingBudget.recover	theorem	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Both reciprocal nearest neighbours and the unique candidate rule recover the same endpoint, even for schedules chosen from past readings.
+PhyslibColdAtoms.Simulation.TrackingBudget.chord	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Linear interpolation between the two returned positions.
+PhyslibColdAtoms.Simulation.TrackingBudget.chord_error	theorem	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Once the two entries have been matched, no field readings are needed inside the gap.
+PhyslibColdAtoms.Simulation.TrackingBudget.Pass	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Strict spacing and position tests for `n` uniform intervals of total duration `H`.
+PhyslibColdAtoms.Simulation.TrackingBudget.count	def	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Round up strictly, including when the larger ratio is an integer.
+PhyslibColdAtoms.Simulation.TrackingBudget.count_iff	theorem	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	
+PhyslibColdAtoms.Simulation.TrackingBudget.possible_iff	theorem	docs/PhyslibColdAtoms/Simulation/TrackingBudget.md	PhyslibColdAtoms/Simulation/TrackingBudget.lean	Characterise existence of finite correction and frame counts for the certificate.
 PhyslibColdAtoms.Simulation.VortexCell.step	def	docs/PhyslibColdAtoms/Simulation/VortexCell.md	PhyslibColdAtoms/Simulation/VortexCell.lean	Principal increment from phase `a` to phase `b`, in turns.
 PhyslibColdAtoms.Simulation.VortexCell.step_mem	theorem	docs/PhyslibColdAtoms/Simulation/VortexCell.md	PhyslibColdAtoms/Simulation/VortexCell.lean	Wrapping selects a difference in the interval from minus half a turn inclusive to plus half a turn exclusive.
 PhyslibColdAtoms.Simulation.VortexCell.step_lt_iff	theorem	docs/PhyslibColdAtoms/Simulation/VortexCell.md	PhyslibColdAtoms/Simulation/VortexCell.lean	A step of magnitude half a turn occurs exactly at antipodal endpoints.

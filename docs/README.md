@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5326 theorems and 1293 definitions (with structures and instances) in
-340 files.
+5359 theorems and 1322 definitions (with structures and instances) in
+343 files.
 
 **How to find something**
 
@@ -362,9 +362,11 @@ they are out of date.
 
 `Simulation/`
 
+- [Interpolating two measured field components](PhyslibColdAtoms/Simulation/FieldSampling.md): `PhyslibColdAtoms.Simulation.FieldSampling`, 6 theorems, 15 definitions
 - [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
 - [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
 - [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions
+- [Tracking a zero by corrections to a measured field](PhyslibColdAtoms/Simulation/NoisyTracking.md): `PhyslibColdAtoms.Simulation.NoisyTracking`, 23 theorems, 8 definitions
 - [Pair collisions of numbered atoms that depend on who is already there](PhyslibColdAtoms/Simulation/PairCollisions.md): `PhyslibColdAtoms.Simulation.PairCollisions`, 14 theorems, 6 definitions
 - [Moves of particles that keep the books exactly](PhyslibColdAtoms/Simulation/ParticleMoves.md): `PhyslibColdAtoms.Simulation.ParticleMoves`, 9 theorems, 7 definitions
 - [Changes of a score in two observations of a population](PhyslibColdAtoms/Simulation/PopulationBalance.md): `PhyslibColdAtoms.Simulation.PopulationBalance`, 9 theorems, 5 definitions
@@ -375,6 +377,7 @@ they are out of date.
 - [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
 - [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions
 - [The symmetric step of a unitary motion: error from the commutators](PhyslibColdAtoms/Simulation/SplitStepUnitary.md): `PhyslibColdAtoms.Simulation.SplitStepUnitary`, 10 theorems, 4 definitions
+- [Choosing the number of observations for a track](PhyslibColdAtoms/Simulation/TrackingBudget.md): `PhyslibColdAtoms.Simulation.TrackingBudget`, 4 theorems, 6 definitions
 - [Vortex winding through a spacetime cell](PhyslibColdAtoms/Simulation/VortexCell.md): `PhyslibColdAtoms.Simulation.VortexCell`, 12 theorems, 5 definitions
 - [Conservation of vortex winding on a spacetime grid](PhyslibColdAtoms/Simulation/VortexGrid.md): `PhyslibColdAtoms.Simulation.VortexGrid`, 12 theorems, 10 definitions
 - [Vortex paths and loops on a finite grid](PhyslibColdAtoms/Simulation/VortexPaths.md): `PhyslibColdAtoms.Simulation.VortexPaths`, 13 theorems, 5 definitions
