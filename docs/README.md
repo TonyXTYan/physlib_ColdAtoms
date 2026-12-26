@@ -97,11 +97,11 @@ they are out of date.
 - [Exchanging two simple zeros between identical observations](PhyslibColdAtoms/Condensate/ZeroExchange.md): `PhyslibColdAtoms.Condensate.ZeroExchange`, 12 theorems, 3 definitions
 - [A simple zero throughout a time interval](PhyslibColdAtoms/Condensate/ZeroInterval.md): `PhyslibColdAtoms.Condensate.ZeroInterval`, 9 theorems, 1 definition
 - [Motion of a simple zero in the plane](PhyslibColdAtoms/Condensate/ZeroMotion.md): `PhyslibColdAtoms.Condensate.ZeroMotion`, 11 theorems, 7 definitions
+- [Observing the orientation of a simple zero](PhyslibColdAtoms/Condensate/ZeroObservation.md): `PhyslibColdAtoms.Condensate.ZeroObservation`, 11 theorems, 2 definitions
+- [Winding around a simple zero](PhyslibColdAtoms/Condensate/ZeroOrientation.md): `PhyslibColdAtoms.Condensate.ZeroOrientation`, 18 theorems, 6 definitions
 
 `Correlations/`
 
-- [Observing the orientation of a simple zero](PhyslibColdAtoms/Condensate/ZeroObservation.md): `PhyslibColdAtoms.Condensate.ZeroObservation`, 11 theorems, 2 definitions
-- [Winding around a simple zero](PhyslibColdAtoms/Condensate/ZeroOrientation.md): `PhyslibColdAtoms.Condensate.ZeroOrientation`, 18 theorems, 6 definitions
 - [The back-to-back and collinear peaks of a collision halo](PhyslibColdAtoms/Correlations/HaloPeaks.md): `PhyslibColdAtoms.Correlations.HaloPeaks`, 35 theorems, 11 definitions
 - [Hanbury Brown and Twiss correlations of a gas released from a trap](PhyslibColdAtoms/Correlations/TrappedGas.md): `PhyslibColdAtoms.Correlations.TrappedGas`, 34 theorems, 10 definitions
 
