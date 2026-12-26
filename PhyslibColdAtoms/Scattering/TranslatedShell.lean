@@ -12,14 +12,15 @@ import PhyslibColdAtoms.Scattering.PlaceRate
 ## Overview
 
 A translation changes kinetic energy across the accepted momenta. On
-the thin window the two squared wave numbers differ by at most 10⁻¹¹.
+the central window the two squared wave numbers differ by at most 10⁻¹¹.
 Even after a flight of 10⁹ model time units this costs at most 0.01
 radians of phase. The hard-sphere phase and radial amplitude also vary.
 
 ## Key results
 
-* `translated_reference` bounds the pointwise difference of the two
-  outgoing reference amplitudes including the free phases.
+* `translated_reference_mod` bounds the complex amplitude difference
+  when the two free phases agree to within 0.01 radians modulo 2π.
+* `translated_reference` applies the zero-turn case to the central window.
 * `translated_settling` controls the actual momentum state in squared
   L² distance from that reference.
 
@@ -28,8 +29,8 @@ radians of phase. The hard-sphere phase and radial amplitude also vary.
 The hard sphere has radius one and kinetic coefficient one. The reference
 is the outgoing state of the radial shell beam. The settling estimate
 permits an absolute L² preparation error of 10⁻⁹ from that input. The
-phase bound needs an upper time limit and the settling bound needs a
-lower one.
+central window requires an upper time limit. For other selections the
+phase condition is imposed modulo 2π. Settling needs a lower time limit.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -68,43 +69,55 @@ private lemma cube_change {x y : ℝ} (hx : 0 ≤ x ∧ x ≤ 1) (hy : 0 ≤ y �
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   nlinarith [hx.1, hx.2, hy.1, hy.2, mul_le_of_le_one_right hx.1 hy.2]
 
-/-- Small change of kinetic and scattering phase across the paired modes. -/
-theorem translated_reference {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1000000000)
-    {k : Space3} (hk : k ∈ kickWindow) :
-    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ 0.011 := by
+private lemma ph_turn (x : ℝ) (m : ℤ) : ph (x + 2 * Real.pi * m) = ph x := by
+  rw [ph_add, show ph (2 * Real.pi * m) = 1 from ?_, mul_one]
+  unfold ph
+  push_cast
+  convert Complex.exp_int_mul_two_pi_mul_I m using 2
+  ring
+
+/-- Close free phases modulo a whole number of turns suffice even when
+the unreduced kinetic phases differ greatly. The energy bound controls
+the radial profile and the extra hard-sphere phase. -/
+theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
+    (hE : |‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2| ≤ 0.00000283) {t : ℝ} {m : ℤ}
+    (hturn : |t * (‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2) - 2 * Real.pi * m| ≤ 0.01) :
+    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ 0.0101 := by
   let r := ‖k‖
   let s := ‖k + kickQ‖
-  obtain ⟨hr, hs⟩ := kickWindow_norm hk
-  have hE : |r ^ 2 - s ^ 2| ≤ 1 / 100000000000 := kickWindow_energy hk
-  have hdiff : |r - s| ≤ 1 / 10000000000 := by
-    have hsum : 1 / 10 ≤ |r + s| := by
-      apply le_trans _ (le_abs_self _)
-      change |r - 1/4| ≤ _ at hr
-      change |s - 1/4| ≤ _ at hs
-      linarith [(abs_le.mp hr).1, (abs_le.mp hs).1]
+  obtain ⟨hr, hs⟩ := transverse_kick_norm hk
+  change |r - 1/4| ≤ _ at hr
+  change |s - 1/4| ≤ _ at hs
+  change |r ^ 2 - s ^ 2| ≤ _ at hE
+  have hdiff : |r - s| ≤ 0.0000065 := by
+    have hsum : 7 / 16 ≤ |r + s| :=
+      le_trans (by linarith [(abs_le.mp hr).1, (abs_le.mp hs).1]) (le_abs_self _)
     rw [sq_sub_sq, abs_mul] at hE
-    linarith [mul_le_mul_of_nonneg_left hsum (abs_nonneg (r-s))]
+    linarith only [hE, mul_le_mul_of_nonneg_left hsum (abs_nonneg (r-s))]
   have hn : ‖shellBeam k‖ ≤ 1 := by
     change ‖((max 0 (1 - (8 * r - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ≤ 1
     rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), max_eq_right (profile_one hr).1]
     exact pow_le_one₀ (profile_one hr).1 (profile_one hr).2
-  have hshape : ‖shellBeam k - shellBeam (k + kickQ)‖ ≤ 0.0001 := by
+  have hshape : ‖shellBeam k - shellBeam (k + kickQ)‖ ≤ 0.000078 := by
     change ‖((max 0 (1 - (8 * r - 2) ^ 2) ^ 3 : ℝ) : ℂ) -
       ((max 0 (1 - (8 * s - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ≤ _
     rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
       max_eq_right (profile_one hr).1, max_eq_right (profile_one hs).1]
     refine (cube_change (profile_one hr) (profile_one hs)).trans ?_
-    have he : |(1 - (8*r-2)^2) - (1 - (8*s-2)^2)| ≤ 0.00001 := by
-      rw [abs_le]
-      constructor <;> linarith only [(abs_le.mp hE).1, (abs_le.mp hE).2,
-        (abs_le.mp hdiff).1, (abs_le.mp hdiff).2]
-    linarith
-  have hp : ‖ph (-(r ^ 2 * t + 2*r)) - ph (-(s ^ 2 * t + 2*s))‖ ≤ 0.0109 := by
+    have hsum : |(8*r-2) + (8*s-2)| ≤ 1 / 2 := by
+      rw [abs_le] at hr hs ⊢
+      constructor <;> linarith
+    rw [show (1 - (8*r-2)^2) - (1 - (8*s-2)^2) =
+        8 * (s-r) * ((8*r-2) + (8*s-2)) by ring,
+      abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 8), abs_sub_comm s r]
+    refine le_trans (b := (8 : ℝ) * 0.0000065 * (1 / 2) * 3) ?_ (by norm_num)
+    gcongr
+  have hp : ‖ph (-(r ^ 2 * t + 2*r)) - ph (-(s ^ 2 * t + 2*s))‖ ≤ 0.010013 := by
+    rw [← ph_turn (-(r ^ 2 * t + 2*r)) m]
     apply (norm_ph_sub_le _ _).trans
-    have h := mul_le_mul hE hu ht (by norm_num)
-    rw [← abs_of_nonneg ht, ← abs_mul, abs_le] at h
-    rw [abs_le]
-    constructor <;> linarith only [h.1, h.2, (abs_le.mp hdiff).1, (abs_le.mp hdiff).2]
+    change |t * (r ^ 2 - s ^ 2) - 2 * Real.pi * m| ≤ _ at hturn
+    rw [abs_le] at hturn hdiff ⊢
+    constructor <;> linarith only [hturn.1, hturn.2, hdiff.1, hdiff.2]
   rw [shellReference_eq, shellReference_eq]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (ph (-(s ^ 2 * t + 2*s)) * shellBeam k) _).trans ?_
   change ‖ph (-(r ^ 2 * t + 2*r)) * shellBeam k - _‖ +
@@ -112,9 +125,18 @@ theorem translated_reference {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1000000000)
   rw [← sub_mul, ← mul_sub, norm_mul, norm_mul, norm_ph, one_mul]
   linarith only [hshape, (mul_le_of_le_one_right (norm_nonneg _) hn).trans hp]
 
+/-- Small change of kinetic and scattering phase across the paired modes. -/
+theorem translated_reference {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1000000000)
+    {k : Space3} (hk : k ∈ kickWindow) :
+    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ 0.011 := by
+  have he := kickWindow_energy hk
+  refine le_trans (translated_reference_mod (kickWindow_subset hk) (by linarith)
+    (t := t) (m := 0) ?_) (by norm_num)
+  rw [Int.cast_zero, mul_zero, sub_zero, abs_mul, abs_of_nonneg ht]
+  exact (mul_le_mul hu he (abs_nonneg _) (by norm_num)).trans (by norm_num)
 
-/-- In the stated interval, the integrated squared discrepancy is small
-compared with the weight even of this narrow window. -/
+/-- From time 10⁸ onwards the integrated squared discrepancy from the
+outgoing reference is small even on the scale of the narrow window. -/
 theorem translated_settling {t : ℝ} (ht : 100000000 ≤ t) {g : SquareIntegrable}
     (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
     MemLp (shellReference t) 2 volume ∧

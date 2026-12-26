@@ -161,22 +161,25 @@ theorem kickWindow_volume : volume.real kickWindow = 1 / 62500000000000 := by
     ENNReal.toReal_mul, ENNReal.toReal_pow]
   norm_num
 
+/-- Lower bound for the squared shell profile on either transverse input. -/
+theorem shellBeam_sq_lower {k : Space3} (hk : |‖k‖ - 1 / 4| ≤ 1 / 32) :
+    ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖shellBeam k‖ ^ 2 := by
+  have hd := abs_le.mp hk
+  have hp : (15 / 16 : ℝ) ≤ max 0 (1 - (8 * ‖k‖ - 2) ^ 2) := by
+    apply le_max_of_le_right
+    nlinarith [hd.1, hd.2]
+  change _ ≤ ‖((max 0 (1 - (8 * ‖k‖ - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ^ 2
+  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  gcongr
+
 /-- The shell profile gives a uniform lower bound on the incident weight
 of any measurable part of the first ball. -/
 theorem shell_weight_on_subset {W : Set Space3} (hm : MeasurableSet W) (hs : W ⊆ transverseRegion) :
     volume.real W * ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ∫ k in W, ‖shellBeam k‖ ^ 2 := by
-  have hbound (k : Space3) (hk : k ∈ W) :
-      ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖shellBeam k‖ ^ 2 := by
-    have hd := abs_le.mp (transverse_kick_norm (hs hk)).1
-    have hp : (15 / 16 : ℝ) ≤ max 0 (1 - (8 * ‖k‖ - 2) ^ 2) := by
-      apply le_max_of_le_right
-      nlinarith [hd.1, hd.2]
-    change _ ≤ ‖((max 0 (1 - (8 * ‖k‖ - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ^ 2
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-    gcongr
   have hf := (measure_mono hs).trans_lt volume_transverseRegion_lt_top
   refine le_trans ?_ (setIntegral_mono_on (integrableOn_const hf.ne)
-    shellBeam_isPacket.integrable_norm_sq.integrableOn hm hbound)
+    shellBeam_isPacket.integrable_norm_sq.integrableOn hm
+    (fun _ hk => shellBeam_sq_lower (transverse_kick_norm (hs hk)).1))
   rw [setIntegral_const, smul_eq_mul]
 
 /-- The squared amplitude on the first window is large enough to survive

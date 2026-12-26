@@ -3,14 +3,15 @@
 ## Where to resume
 
 Resume [#100](https://github.com/TonyXTYan/physlib_ColdAtoms/issues/100)
-at the phase and weight estimates on top of `formalise/phase-strips`.
+at the detector calculation on top of `formalise/strip-weight`.
 [PR #96](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/96) on
 `formalise/bragg-pairs` contains the proof at [9361333](https://github.com/TonyXTYan/physlib_ColdAtoms/commit/936133351aa37994993f10fd8ccf3e6bfe4e1c7f).
 The PR stack was open at handoff, in order
 [#88](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/88) →
 [#90](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/90) →
 [#91](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/91) →
-[#93](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/93) → #96.
+[#93](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/93) → #96 →
+[#104](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/104).
 Check the current base before branching. The [Lake pin](../../../lakefile.toml)
 is the proof commit `e6a3d0a` from [QuantumMechanics #28](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/28).
 
@@ -54,18 +55,39 @@ The 9,199-job build passed. The audit reported
 
 `checked 9167 declarations; standard axioms only: true`
 
-## Next proofs
+## Stage 2 of #100
 
-1. Adapt [translated_reference](../../../PhyslibColdAtoms/Scattering/TranslatedShell.lean)
-   to match free phases modulo 2π. Bound the radial and scattering changes
-   separately. Use `mem_phaseWindow`, `mem_phaseStrip`, `phaseWindow_energy`
-   and `transverse_kick_norm`. Reprove [kickWindow_pair](../../../PhyslibColdAtoms/Scattering/TranslatedWeight.lean#L94)
-   on the union. Extra volume alone does not establish a probability gain.
-2. Generalise the single-window integrals in the readout and table. For
-   integrated squared mismatch D ≤ 0.004 T with admitted weight T,
-   `braggCHSH_margin` gives an excess of at least 0.05958 times the admitted
-   fraction. The proposed target S > 2 + 2.9 × 10⁻¹² remains open. Preserve
-   the original interval theorem.
+[PhaseStripWeight](../../../PhyslibColdAtoms/Scattering/PhaseStripWeight.lean)
+applies to the post-collision state at t = 10⁹ with the original absolute
+L² preparation tolerance of 10⁻⁹. Each strip supplies its own integer
+turn to `translated_reference_mod`. This leaves a reference amplitude
+difference at most 0.0101, including the hard-sphere phase and profile.
+The two disjoint inputs share one global squared error allowance.
+
+- `phaseWindow_pair` proves T ≥ 1.93 × 10⁻¹¹ and D ≤ 0.0001 T for the
+  combined unnormalised weight and integrated squared mismatch.
+- `phaseWindow_admission` proves positive full weight and an admitted
+  fraction greater than 2.75 × 10⁻¹⁰ before detection.
+
+The 9,201-job build passed. The audit reported
+
+`checked 9179 declarations; standard axioms only: true`
+
+## Next proof
+
+1. Generalise [KickReadout](../../../PhyslibColdAtoms/Scattering/KickReadout.lean).
+   In particular, `KickSetting.offset` currently vanishes outside the central
+   window. Use the actual strip detuning on all of `phaseWindow` and verify
+   measurability and the physical frequencies on each rung.
+2. Generalise [KickTable](../../../PhyslibColdAtoms/Scattering/KickTable.lean)
+   using `pairedRegion`, `pairedWeight_union` and `measurableSet_pairedRegion`
+   from [TranslatedWeight](../../../PhyslibColdAtoms/Scattering/TranslatedWeight.lean).
+   Keep double rejections, all misses, leakage and the local marginals.
+3. Extend the score estimate in [EveryBraggPair](../../../PhyslibColdAtoms/Scattering/EveryBraggPair.lean).
+   If the existing coefficients carry over, the new bounds would give
+   (0.0698 − 2.555 × 0.0001) × 2.75 × 10⁻¹⁰ > 1.9 × 10⁻¹¹
+   for the excess. This is a Stage 3 target, still open. Preserve the
+   original single-window interval theorem.
 
 [QuantumMechanics #31](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/31)
 and [QuantumOptics #17](https://github.com/TonyXTYan/physlib_QuantumOptics/issues/17)

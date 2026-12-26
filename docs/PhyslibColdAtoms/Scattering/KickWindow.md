@@ -191,6 +191,20 @@ theorem PhyslibColdAtoms.Scattering.kickWindow_volume :
   MeasureTheory.volume.real PhyslibColdAtoms.Scattering.kickWindow = 1 / 62500000000000
 ```
 
+### `PhyslibColdAtoms.Scattering.shellBeam_sq_lower`
+
+Lower bound for the squared shell profile on either transverse input.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.shellBeam_sq_lower {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : |‖k‖ - 1 / 4| ≤ 1 / 32) :
+  ((15 / 16) ^ 3) ^ 2 ≤ ‖PhyslibColdAtoms.Scattering.shellBeam k‖ ^ 2
+```
+
+Hypotheses:
+
+- `hk : |‖k‖ - 1 / 4| ≤ 1 / 32`
+
 ### `PhyslibColdAtoms.Scattering.shell_weight_on_subset`
 
 The shell profile gives a uniform lower bound on the incident weight

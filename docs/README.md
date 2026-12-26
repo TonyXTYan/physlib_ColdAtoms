@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5327 theorems and 1272 definitions (with structures and instances) in
-364 files.
+5336 theorems and 1274 definitions (with structures and instances) in
+365 files.
 
 **How to find something**
 
@@ -225,7 +225,7 @@ they are out of date.
 - [No signalling at a fixed momentum offset](PhyslibColdAtoms/Scattering/KickMarginals.md): `PhyslibColdAtoms.Scattering.KickMarginals`, 2 theorems, 0 definitions
 - [A calibrated pulse over a continuum of momenta](PhyslibColdAtoms/Scattering/KickReadout.md): `PhyslibColdAtoms.Scattering.KickReadout`, 4 theorems, 5 definitions
 - [Nine recorded outcomes for a pair of Bragg observations](PhyslibColdAtoms/Scattering/KickTable.md): `PhyslibColdAtoms.Scattering.KickTable`, 7 theorems, 3 definitions
-- [Two narrow momentum windows joined by a fixed kick](PhyslibColdAtoms/Scattering/KickWindow.md): `PhyslibColdAtoms.Scattering.KickWindow`, 14 theorems, 2 definitions
+- [Two narrow momentum windows joined by a fixed kick](PhyslibColdAtoms/Scattering/KickWindow.md): `PhyslibColdAtoms.Scattering.KickWindow`, 15 theorems, 2 definitions
 - [An atom at a known place has a solution in any lasers](PhyslibColdAtoms/Scattering/KnownPlace.md): `PhyslibColdAtoms.Scattering.KnownPlace`, 23 theorems, 8 definitions
 - [One atom on its ladder of momentum states](PhyslibColdAtoms/Scattering/LadderAtom.md): `PhyslibColdAtoms.Scattering.LadderAtom`, 21 theorems, 11 definitions
 - [A laser beam that reaches a whole ladder of momentum states](PhyslibColdAtoms/Scattering/LadderBeam.md): `PhyslibColdAtoms.Scattering.LadderBeam`, 14 theorems, 8 definitions
@@ -298,6 +298,7 @@ they are out of date.
 - [Two long flights compared place by place](PhyslibColdAtoms/Scattering/PathBounds.md): `PhyslibColdAtoms.Scattering.PathBounds`, 18 theorems, 2 definitions
 - [An atom whose two paths see different laser strengths](PhyslibColdAtoms/Scattering/PathPulses.md): `PhyslibColdAtoms.Scattering.PathPulses`, 18 theorems, 8 definitions
 - [A radial integral for the inverse phase gradient](PhyslibColdAtoms/Scattering/PhaseIntegral.md): `PhyslibColdAtoms.Scattering.PhaseIntegral`, 6 theorems, 1 definition
+- [Post-collision weight and mismatch across 901 phase strips](PhyslibColdAtoms/Scattering/PhaseStripWeight.md): `PhyslibColdAtoms.Scattering.PhaseStripWeight`, 3 theorems, 0 definitions
 - [Momentum strips separated by full turns of the free phase](PhyslibColdAtoms/Scattering/PhaseStrips.md): `PhyslibColdAtoms.Scattering.PhaseStrips`, 15 theorems, 2 definitions
 - [Photons with the frequency `ω = c k`](PhyslibColdAtoms/Scattering/PhotonDispersion.md): `PhyslibColdAtoms.Scattering.PhotonDispersion`, 6 theorems, 1 definition
 - [After a long flight the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceOfMomentum.md): `PhyslibColdAtoms.Scattering.PlaceOfMomentum`, 39 theorems, 5 definitions
@@ -364,8 +365,8 @@ they are out of date.
 - [The potential far out times a function of `kr`](PhyslibColdAtoms/Scattering/TailKernel.md): `PhyslibColdAtoms.Scattering.TailKernel`, 9 theorems, 2 definitions
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions
 - [How far the total momentum of two Gaussian atoms spreads](PhyslibColdAtoms/Scattering/TotalMoments.md): `PhyslibColdAtoms.Scattering.TotalMoments`, 10 theorems, 1 definition
-- [Comparing the two branches joined by one fixed Bragg kick](PhyslibColdAtoms/Scattering/TranslatedShell.md): `PhyslibColdAtoms.Scattering.TranslatedShell`, 3 theorems, 1 definition
-- [Momentum weight of a pair of translated windows](PhyslibColdAtoms/Scattering/TranslatedWeight.md): `PhyslibColdAtoms.Scattering.TranslatedWeight`, 6 theorems, 4 definitions
+- [Comparing the two branches joined by one fixed Bragg kick](PhyslibColdAtoms/Scattering/TranslatedShell.md): `PhyslibColdAtoms.Scattering.TranslatedShell`, 4 theorems, 1 definition
+- [Momentum weight of a pair of translated windows](PhyslibColdAtoms/Scattering/TranslatedWeight.md): `PhyslibColdAtoms.Scattering.TranslatedWeight`, 10 theorems, 6 definitions
 - [A sufficient time to measure two transverse regions](PhyslibColdAtoms/Scattering/TransverseClock.md): `PhyslibColdAtoms.Scattering.TransverseClock`, 3 theorems, 0 definitions
 - [A transverse momentum selection for the shell beam](PhyslibColdAtoms/Scattering/TransverseRegion.md): `PhyslibColdAtoms.Scattering.TransverseRegion`, 6 theorems, 1 definition
 - [A finite-time Bell margin for a pair of transverse balls](PhyslibColdAtoms/Scattering/TransverseSettling.md): `PhyslibColdAtoms.Scattering.TransverseSettling`, 3 theorems, 0 definitions
