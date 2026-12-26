@@ -86,7 +86,8 @@ theorem step_add_int (a b : ℝ) (j k : ℤ) : step (a + j) (b + k) = step a b :
   push_cast
   abel
 
-private theorem reverse_round {a b : ℝ} (h : |step a b| < 1 / 2) :
+/-- Reversing an edge negates its integer branch correction away from a half-turn tie. -/
+theorem reverse_round {a b : ℝ} (h : |step a b| < 1 / 2) :
     round (a - b) = -round (b - a) := by
   obtain ⟨hl, hu⟩ := abs_lt.mp h
   unfold step at hl hu

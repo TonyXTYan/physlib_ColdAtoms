@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5117 theorems and 1222 definitions (with structures and instances) in
-322 files.
+5154 theorems and 1241 definitions (with structures and instances) in
+325 files.
 
 **How to find something**
 
@@ -360,7 +360,10 @@ they are out of date.
 - [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
 - [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions
 - [The symmetric step of a unitary motion: error from the commutators](PhyslibColdAtoms/Simulation/SplitStepUnitary.md): `PhyslibColdAtoms.Simulation.SplitStepUnitary`, 10 theorems, 4 definitions
-- [Vortex winding through a spacetime cell](PhyslibColdAtoms/Simulation/VortexCell.md): `PhyslibColdAtoms.Simulation.VortexCell`, 11 theorems, 5 definitions
+- [Vortex winding through a spacetime cell](PhyslibColdAtoms/Simulation/VortexCell.md): `PhyslibColdAtoms.Simulation.VortexCell`, 12 theorems, 5 definitions
+- [Conservation of vortex winding on a spacetime grid](PhyslibColdAtoms/Simulation/VortexGrid.md): `PhyslibColdAtoms.Simulation.VortexGrid`, 12 theorems, 10 definitions
+- [Vortex paths and loops on a finite grid](PhyslibColdAtoms/Simulation/VortexPaths.md): `PhyslibColdAtoms.Simulation.VortexPaths`, 13 theorems, 5 definitions
+- [When vertex samples recover the winding of a field](PhyslibColdAtoms/Simulation/VortexSampling.md): `PhyslibColdAtoms.Simulation.VortexSampling`, 11 theorems, 4 definitions
 
 `TimeOfFlight/`
 

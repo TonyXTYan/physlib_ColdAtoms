@@ -76,6 +76,19 @@ theorem PhyslibColdAtoms.Simulation.VortexCell.step_add_int (a b : ℝ) (j k : �
     PhyslibColdAtoms.Simulation.VortexCell.step a b
 ```
 
+### `PhyslibColdAtoms.Simulation.VortexCell.reverse_round`
+
+Reversing an edge negates its integer branch correction away from a half-turn tie.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.VortexCell.reverse_round {a b : ℝ}
+  (h : |PhyslibColdAtoms.Simulation.VortexCell.step a b| < 1 / 2) : round (a - b) = -round (b - a)
+```
+
+Hypotheses:
+
+- `h : |PhyslibColdAtoms.Simulation.VortexCell.step a b| < 1 / 2`
+
 ### `PhyslibColdAtoms.Simulation.VortexCell.Regular`
 
 A face is regular when none of its four phase changes is a half turn.
