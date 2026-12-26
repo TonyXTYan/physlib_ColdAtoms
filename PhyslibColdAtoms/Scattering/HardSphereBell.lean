@@ -23,6 +23,9 @@ twice the other in magnitude. This gives contrast at least `4/5` even at the upp
   caps of chord radius `1/4` around the other two axes. Reflection pairs the directions in the
   two caps and preserves solid angle. At 85% efficiency the settings `(0, π/2)` and
   `(3π/4, 5π/4)` give `S > 2` after integration over the cap.
+* `hardSphere_transverse_free` keeps these settings at every free flight time.
+  `hardSphere_transverse_flight` allows a relative phase error of up to a quarter radian
+  at each direction in the cap.
 
 ## Hypotheses
 
@@ -30,8 +33,9 @@ The model prepares one pair in two selected branches before the settings are cho
 number is sharp. For the caps each ideal local splitter mixes corresponding modes related by a
 reflection, with the same phase throughout. A single fixed momentum kick need not implement this
 operation. Detection is independent with the same efficiency for both outcomes and settings.
-A missing atom scores `+1`, so all trials of this prepared pair are kept. The result gives no
-preparation rate per incoming pair or bound on the flight time of a packet.
+A missing atom scores `+1`, so all trials of this prepared pair are kept. The flight starts
+with the prepared outgoing amplitudes. This gives no preparation rate per incoming pair or
+bound on how long the scattering takes to settle.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -98,12 +102,12 @@ noncomputable def packetTrialS {X : Type*} [MeasurableSpace X] (ν : Measure X)
     (packetTable ν (fun _ => splitter a) (fun _ => splitter b) u w))
     α (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 
-/-- The detected pairs contribute `2√2 η² 𝒱` and the pairs missed on both sides contribute
-`2(1 - η)²` when the first phase matches the phase of the overlap. -/
-theorem packetTrialS_eq {X : Type*} [MeasurableSpace X] {ν : Measure X} {u w : X → ℂ}
-    (hu : MemLp u 2 ν) (hw : MemLp w 2 ν) (hP : 0 < branchWeight ν u w) (η : ℝ) :
-    packetTrialS ν u w η (branchPhase ν u w) =
-      η ^ 2 * visibility ν u w * (2 * Real.sqrt 2) + 2 * (1 - η) ^ 2 := by
+/-- A phase mismatch reduces the contribution of the detected pairs by its cosine. -/
+theorem packetTrialS_phase {X : Type*} [MeasurableSpace X] {ν : Measure X} {u w : X → ℂ}
+    (hu : MemLp u 2 ν) (hw : MemLp w 2 ν) (hP : 0 < branchWeight ν u w) (η α : ℝ) :
+    packetTrialS ν u w η α =
+      η ^ 2 * visibility ν u w * (2 * Real.sqrt 2 * Real.cos (α - branchPhase ν u w)) +
+        2 * (1 - η) ^ 2 := by
   have E : ∀ a b, trialCorr η η 1 (packetTable ν (fun _ => splitter a) (fun _ => splitter b) u w) =
       η ^ 2 * visibility ν u w * -Real.cos (a + b - branchPhase ν u w) + (1 - η) ^ 2 := by
     intro a b
@@ -117,7 +121,54 @@ theorem packetTrialS_eq {X : Type*} [MeasurableSpace X] {ν : Measure X} {u w : 
   rw [show (fun a b => trialCorr η η 1
         (packetTable ν (fun _ => splitter a) (fun _ => splitter b) u w)) =
       (fun a b => η ^ 2 * visibility ν u w * -Real.cos (a + b - branchPhase ν u w) +
-        (1 - η) ^ 2) from funext (fun a => funext (E a)), bellS_affine, bellS_cos_max]
+        (1 - η) ^ 2) from funext (fun a => funext (E a)), bellS_affine]
+  have a : 3 * Real.pi / 4 = Real.pi - Real.pi / 4 := by ring
+  have b : 5 * Real.pi / 4 = Real.pi / 4 + Real.pi := by ring
+  simp only [bellS, a, b, Real.cos_sub, Real.sin_sub, Real.cos_add, Real.sin_add,
+    Real.sin_pi, Real.cos_pi, Real.sin_pi_div_two, Real.cos_pi_div_two,
+    Real.sin_pi_div_four, Real.cos_pi_div_four]
+  ring
+
+/-- The detected pairs contribute `2√2 η² 𝒱` and the pairs missed on both sides contribute
+`2(1 - η)²` when the first phase matches the phase of the overlap. -/
+theorem packetTrialS_eq {X : Type*} [MeasurableSpace X] {ν : Measure X} {u w : X → ℂ}
+    (hu : MemLp u 2 ν) (hw : MemLp w 2 ν) (hP : 0 < branchWeight ν u w) (η : ℝ) :
+    packetTrialS ν u w η (branchPhase ν u w) =
+      η ^ 2 * visibility ν u w * (2 * Real.sqrt 2) + 2 * (1 - η) ^ 2 := by
+  rw [packetTrialS_phase hu hw hP, sub_self, Real.cos_zero, mul_one]
+
+/-- At 85% efficiency no retuning is needed when the branches differ only by phases
+of at most a quarter radian. The in-phase part of the overlap retains at least `31/32`. -/
+theorem packetTrialS_dephased {X : Type*} [MeasurableSpace X] {ν : Measure X} {u : X → ℂ}
+    (hu : MemLp u 2 ν) (hP : 0 < branchWeight ν u u) {θ : X → ℝ} (mθ : Measurable θ)
+    (hθ : ∀ᵐ x ∂ν, |θ x| ≤ 1 / 4) :
+    2 < packetTrialS ν u (fun x => ph (θ x) * u x) (17 / 20) 0 := by
+  let w := fun x => ph (θ x) * u x
+  have mp : Measurable fun x => ph (θ x) := by unfold ph; fun_prop
+  have hw : MemLp w 2 ν :=
+    hu.of_le (mp.aestronglyMeasurable.mul hu.aestronglyMeasurable) (ae_of_all _ fun x => by
+      simp only [w, norm_mul, norm_ph, one_mul, le_refl])
+  have hp : 0 < branchWeight ν u w := by
+    simpa only [branchWeight, w, norm_mul, norm_ph, one_mul] using hP
+  have hV : 31 / 32 ≤ visibility ν u w * Real.cos (branchPhase ν u w) := by
+    rw [visibility, branchPhase, div_mul_eq_mul_div, mul_assoc, Complex.norm_mul_cos_arg,
+      le_div_iff₀ hp, branchWeight, branchOverlap]
+    have hr := integral_re (integrable_overlap hu hw)
+    simp only [RCLike.re_eq_complex_re] at hr
+    rw [← hr, ← integral_const_mul, ← integral_const_mul]
+    refine integral_mono_ae ((integrable_weight hu hw).const_mul _)
+      ((integrable_overlap hu hw).re.const_mul _) ?_
+    filter_upwards [hθ] with x hx
+    have hc : 31 / 32 ≤ Real.cos (θ x) := by
+      apply le_trans _ Real.one_sub_sq_div_two_le_cos
+      nlinarith [sq_le_sq.mpr (hx.trans (le_abs_self _))]
+    simp only [w, norm_mul, norm_ph, one_mul, mul_left_comm _ (ph _),
+      ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, Complex.re_mul_ofReal, ph_re]
+    linarith [mul_le_mul_of_nonneg_right hc (sq_nonneg ‖u x‖)]
+  rw [packetTrialS_phase hu hw hp, zero_sub, Real.cos_neg]
+  have hr : (7 : ℝ) / 5 < Real.sqrt 2 := by
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
+  linarith [mul_le_mul_of_nonneg_right hV (Real.sqrt_nonneg 2)]
 
 /-- **A finite wave-number band** with all partial waves. At 95% detection efficiency and
 matched phases, two distinct selected modes give `S > 2`. -/
@@ -186,16 +237,17 @@ theorem fullAmplitude_transverse (S : ShortRange) (k : ℝ) :
     rw [coe_turn, ← hz, swapTransverse.inner_map_map, hz]
   simp only [Function.comp_apply, ShortRange.fullAmplitude, ShortRange.waveOf, he]
 
-/-- **Finite angular aperture and fixed settings.** For a unit hard sphere at `k = 1/2`, prepare
-the pair in the two caps of `transverse_caps`. Under ideal reflected-mode mixing, unresolved
-angle within the cap costs no contrast. Both positive weight and `S > 2` at 85% efficiency are
-conclusions. -/
-theorem hardSphere_transverse :
+/-- **Flight with a frequency mismatch.** The prepared pair accumulates phases at rates `ω`
+and `ω + δω n` in the modes paired by reflection. A quarter radian of relative drift across
+each pair of modes is tolerable at 85% efficiency without changing the settings. -/
+theorem hardSphere_transverse_flight (t ω : ℝ) {δω : Direction → ℝ} (hm : Measurable δω)
+    (hd : ∀ n ∈ Metric.ball (haloAxis 0) (1 / 4), |t| * |δω n| ≤ 1 / 4) :
     let F := (hardSphere 1 (by norm_num)).fullAmplitude (1 / 2) (haloAxis 2)
     let ν := solidAngle.restrict (Metric.ball (haloAxis 0) (1 / 4))
-    0 < branchWeight ν F (F ∘ turn swapTransverse) ∧
-    2 < packetTrialS ν F (F ∘ turn swapTransverse) (17 / 20) 0 := by
-  intro F ν
+    let u := fun n => ph (-(t * ω)) * F n
+    let w := fun n => ph (-(t * (ω + δω n))) * F (turn swapTransverse n)
+    0 < branchWeight ν u w ∧ 2 < packetTrialS ν u w (17 / 20) 0 := by
+  intro F ν u w
   have he : ‖(haloAxis 2 : Space3)‖ = 1 := by simp
   have hc : Continuous F := ShortRange.continuous_fullAmplitude (m := 0)
     (S := hardSphere 1 (by norm_num)) (k := 1 / 2) (by norm_num) (by simp) (by norm_num) he
@@ -215,18 +267,48 @@ theorem hardSphere_transverse :
     rw [Function.support_eq_univ (fun n => by have := hpos n; positivity),
       Measure.restrict_apply_univ]
     exact Metric.measure_ball_pos _ _ (by norm_num)
-  have hα : branchPhase ν F F = 0 := by
-    simp only [branchPhase, branchOverlap, ← Complex.normSq_eq_conj_mul_self,
-      Complex.normSq_eq_norm_sq, integral_complex_ofReal]
-    exact Complex.arg_ofReal_of_nonneg (integral_nonneg fun n => sq_nonneg _)
-  have hV := visibility_eq_one_of_ae_eq hu (Filter.EventuallyEq.rfl) hp
-  have hv := packetTrialS_eq hu hu hp (17 / 20)
-  rw [hα, hV] at hv
   have hsym : F ∘ turn swapTransverse = F := fullAmplitude_transverse _ _
-  rw [hsym, hv]
-  refine ⟨hp, ?_⟩
-  have hr : (7 : ℝ) / 5 < Real.sqrt 2 := by
-    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
-  linarith
+  have hw : w = fun n => ph (-(t * δω n)) * u n := by
+    funext n
+    have hn : F (turn swapTransverse n) = F n := congrFun hsym n
+    simp only [w, u, hn, show -(t * (ω + δω n)) = -(t * δω n) + -(t * ω) by ring,
+      ph_add, mul_assoc]
+  have hu' : MemLp u 2 ν := hu.const_mul _
+  have hp' : 0 < branchWeight ν u u := by
+    simpa only [branchWeight, u, norm_mul, norm_ph, one_mul] using hp
+  rw [hw]
+  refine ⟨by simpa only [branchWeight, norm_mul, norm_ph, one_mul] using hp',
+    packetTrialS_dephased hu' hp' (by fun_prop) ?_⟩
+  filter_upwards [ae_restrict_mem (μ := solidAngle)
+    (s := Metric.ball (haloAxis 0) (1 / 4)) measurableSet_ball] with n hn
+  rw [abs_neg, abs_mul]
+  exact hd n hn
+
+/-- **Any free flight time.** With kinetic angular frequency `c ‖k‖²`, the reflected
+wave vectors have the same energy. Time starts when the outgoing pair has been prepared.
+This gives no bound on the time taken for scattering to settle. -/
+theorem hardSphere_transverse_free (t c : ℝ) :
+    let F := (hardSphere 1 (by norm_num)).fullAmplitude (1 / 2) (haloAxis 2)
+    let ν := solidAngle.restrict (Metric.ball (haloAxis 0) (1 / 4))
+    let G := fun n : Direction => ph (-(t * (c * ‖(1 / 2 : ℝ) • (n : Space3)‖ ^ 2))) * F n
+    0 < branchWeight ν G (G ∘ turn swapTransverse) ∧
+    2 < packetTrialS ν G (G ∘ turn swapTransverse) (17 / 20) 0 := by
+  have hnorm (n : Direction) : ‖(1 / 2 : ℝ) • (n : Space3)‖ = 1 / 2 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+    simp
+  simpa only [Function.comp_def, hnorm, add_zero] using
+    hardSphere_transverse_flight t (c * (1 / 2) ^ 2) (δω := fun _ => 0)
+      measurable_const (by intro n hn; simp)
+
+/-- **Finite angular aperture and fixed settings.** For a unit hard sphere at `k = 1/2`, prepare
+the pair in the two caps of `transverse_caps`. Under ideal reflected-mode mixing, unresolved
+angle within the cap costs no contrast. Both positive weight and `S > 2` at 85% efficiency are
+conclusions. -/
+theorem hardSphere_transverse :
+    let F := (hardSphere 1 (by norm_num)).fullAmplitude (1 / 2) (haloAxis 2)
+    let ν := solidAngle.restrict (Metric.ball (haloAxis 0) (1 / 4))
+    0 < branchWeight ν F (F ∘ turn swapTransverse) ∧
+    2 < packetTrialS ν F (F ∘ turn swapTransverse) (17 / 20) 0 := by
+  simpa only [zero_mul, neg_zero, ph_zero, one_mul] using hardSphere_transverse_free 0 1
 
 end PhyslibColdAtoms.Scattering
