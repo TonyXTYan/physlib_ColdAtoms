@@ -54,23 +54,23 @@ lemma model_best {A₁ A₂ : FlyingAtom} {B σ ρ₀ ρ' ε : ℝ} (I : InTime 
     rw [add_assoc _ _ (∫ κ, modelCount A₁ A₂ φ₁ φ₂ (fun n => f n) 0 1 1 κ), s]; exact this.ne'
   exact ge_of_tendsto (tendsto_countCHSH k pos a₀ a₁ b₀ b₁) (near.mono fun _ h => h.le)
 
-/-- The same as `eventually_square`, from flights of the two states alone that end with almost `S = 2√2`. -/
-theorem eventually_square_of_two {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {B X K Y σ ρ₀ ρ' : ℝ} {D : Set (Both Space3 Space3)}
-    (Q : Sequence A₁ A₂ r₁ r₂ B X K Y σ ρ₀ ρ' D) (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f)
-    {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5) (off : offBy B X K Y ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+/-- The same as `AtomLasers.eventually_square`, from flights of the two states alone that end with almost `S = 2√2`. -/
+theorem AtomLasers.eventually_square_of_two {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : FlyingAtom} {C₁ C₂ : Type} {B B₁ B₂ z σ ρ₀ ρ' : ℝ} {k₁ : AtomLasers A₁ ρ₁ C₁ B₁} {k₂ : AtomLasers A₂ ρ₂ C₂ B₂}
+    {D : Set (Both Space3 Space3)} (N : k₁.Near k₂ D σ ρ₀ ρ' z) (z0 : 0 ≤ z) (I : InTime A₁ A₂ B σ ρ₀ ρ') (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f)
+    {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5) (off : z ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ} {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0))
     (two : ∀ {a b : ℝ → ℝ → ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, (∀ φ₁ φ₂ m, PairFlight A₁ A₂ (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) → (∀ φ₁ φ₂ m, a φ₁ φ₂ m 0 = ψ m) →
       ∀ᶠ m in atTop, 2 * √2 - δ / 5000 < countCHSH (fun φ₁ φ₂ i j => countIn D (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁ b₀ b₁) {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
-    {d₁ d₂ : ℝ → ℕ → Ω → Drift} (hW : ∀ φ₁ φ₂ m ω, ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)).Within A₁ A₂ Y) {a b : ℝ → ℝ → ℕ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
-    (fly : ∀ φ₁ φ₂ m ω, SweptFlight A₁ A₂ r₁ r₂ ((d₁ φ₁ m ω).both (d₂ φ₂ m ω)) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω)) (begins : ∀ φ₁ φ₂ m ω, a φ₁ φ₂ m ω 0 = extend (ψ m))
+    {d₁ : ℝ → ℕ → Ω → C₁} {d₂ : ℝ → ℕ → Ω → C₂} {a b : ℝ → ℝ → ℕ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
+    (fly : ∀ φ₁ φ₂ m ω, k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω)) (begins : ∀ φ₁ φ₂ m ω, a φ₁ φ₂ m ω 0 = extend (ψ m))
     (meas : ∀ φ₁ φ₂ m i j, AEStronglyMeasurable (fun ω => countIn D (b φ₁ φ₂ m ω ρ' (rung₂ (i, j)))) ν) :
     ∀ᶠ m in atTop, 2 * √2 - δ < countCHSH (fun φ₁ φ₂ i j => ∫ ω, countIn D (b φ₁ φ₂ m ω ρ' (rung₂ (i, j))) ∂ν) a₀ a₁ b₀ b₁ := by
-  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans Q.time.mirror₁
-  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, Q.time.before₁, Q.time.after₁]
-  choose a₂ b₂ fly₂ first using fun φ₁ φ₂ m => exists_pairFlight A₁ A₂ Q.time.beam (t m) T0 R0 φ₁ φ₂ (ψ m)
-  have best := model_best Q.time mD hf f0 ht fly₂ (fun φ₁ φ₂ => by simpa only [first] using hψ) (two fly₂ first)
-  filter_upwards [eventually_square Q mD hf f0 δ0 δ1 off best ht hψ] with m hm
-  exact hm ν (fun φ₁ φ₂ ω => hW φ₁ φ₂ m ω) (fun φ₁ φ₂ ω => fly φ₁ φ₂ m ω) (fun φ₁ φ₂ ω => begins φ₁ φ₂ m ω) fun φ₁ φ₂ i j => meas φ₁ φ₂ m i j
+  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans I.mirror₁
+  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, I.before₁, I.after₁]
+  choose a₂ b₂ fly₂ first using fun φ₁ φ₂ m => exists_pairFlight A₁ A₂ I.beam (t m) T0 R0 φ₁ φ₂ (ψ m)
+  have best := model_best I mD hf f0 ht fly₂ (fun φ₁ φ₂ => by simpa only [first] using hψ) (two fly₂ first)
+  filter_upwards [AtomLasers.eventually_square N z0 I mD hf f0 δ0 δ1 off best ht hψ] with m hm
+  exact hm ν (fun φ₁ φ₂ ω => fly φ₁ φ₂ m ω) (fun φ₁ φ₂ ω => begins φ₁ φ₂ m ω) fun φ₁ φ₂ i j => meas φ₁ φ₂ m i j
 
 namespace LongTail
 
@@ -97,6 +97,43 @@ lemma exists_final (P₀ p p' : Space3) {w η : ℝ} (held : 0 < ∫ P in Metric
   filter_upwards [fG i, Lp.coeFn_zero ℂ 2 (volume : Measure (Both Space3 Space3))] with κ h1 h2
   rw [← h1, fi]; exact h2
 
+/-- **`S` of a colliding pair with any lasers that are near ideal.** When all flights of the two states alone end with almost `S = 2√2` (`two`), the real lasers give `S > 2√2 - δ`, if they change the amplitudes by at most the part `z` and its
+square is at most `δ/50`. -/
+theorem lasers_square_chsh (B : BraggBeams) {C B₁ B₂ z : ℝ} (P₀ : Space3) {p p' : Space3} (hp : p ≠ p') {T₁ T₂ σ ρ₀ ρ' : ℝ} {C₁ C₂ : Type} {k₁ : AtomLasers (B.flying₁ M P₀ p p' T₁) ρ₁ C₁ B₁} {k₂ : AtomLasers (B.flying₂ M P₀ p p' T₂) ρ₂ C₂ B₂} (z0 : 0 ≤ z)
+    (hC : ∀ κ, (B.flying₁ M P₀ p p' T₁).mirrorBeam.strength κ ≤ C ∧ (B.flying₁ M P₀ p p' T₁).splitBeam.strength κ ≤ C ∧ (B.flying₂ M P₀ p p' T₂).mirrorBeam.strength κ ≤ C ∧
+      (B.flying₂ M P₀ p p' T₂).splitBeam.strength κ ≤ C) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) (off : z ^ 2 ≤ δ / 50)
+    (g₁ : B.lasers.mirror₁.duration ≤ σ) (g₂ : B.lasers.mirror₂.duration ≤ σ)
+    (j₁ : ρ₀ ≤ B.lasers.mirror₁.duration + T₁) (j₂ : ρ₀ ≤ B.lasers.mirror₂.duration + T₂) (g₃ : B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ')
+    (g₄ : B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ') {w η : ℝ} (N : k₁.Near k₂ (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) σ ρ₀ ρ' z)
+    (held : 0 < ∫ P in Metric.ball P₀ w, selWeight p p' (Metric.ball 0 η) (scatteringOperator hR hD (F P))) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    {Φ : ℕ → Space3 → Space3 → ℂ} (hΦ : ∀ n, IsWaveOfPair M (t n) (fun P => flight hR hD M.c_pos (t n) (F P)) (Φ n)) {a₀ a₁ b₀ b₁ : ℝ}
+    (two : ∀ {a b : ℝ → ℝ → ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, (∀ φ₁ φ₂ m, PairFlight (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) →
+      (∀ φ₁ φ₂ m i, a φ₁ φ₂ m 0 i =ᵐ[volume] fun κ => ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
+        nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) →
+      ∀ᶠ m in atTop, 2 * √2 - δ / 5000 < countCHSH (fun φ₁ φ₂ i j => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ρ' (i, j))) a₀ a₁ b₀ b₁)
+    {Ω : Type} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] {d₁ : ℝ → ℕ → Ω → C₁} {d₂ : ℝ → ℕ → Ω → C₂}
+    {a b : ℝ → ℝ → ℕ → Ω → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
+    (fly : ∀ φ₁ φ₂ m ω, k₁.Flight k₂ (d₁ φ₁ m ω) (d₂ φ₂ m ω) (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m ω) (b φ₁ φ₂ m ω))
+    (start : ∀ φ₁ φ₂ m ω i, a φ₁ φ₂ m ω 0 (rung₂ i) =ᵐ[volume] fun κ => ph (t m * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
+      nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) (empty : ∀ φ₁ φ₂ m ω j, (∀ i, j ≠ rung₂ i) → a φ₁ φ₂ m ω 0 j = 0)
+    (meas : ∀ φ₁ φ₂ m i j, AEStronglyMeasurable (fun ω => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ω ρ' (rung₂ (i, j)))) ν) :
+    ∀ᶠ m in atTop, 2 * √2 - δ < countCHSH (fun φ₁ φ₂ i j => ∫ ω, countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ω ρ' (rung₂ (i, j))) ∂ν) a₀ a₁ b₀ b₁ := by
+  have T0 : 0 ≤ σ := B.lasers.mirror₁.duration_nonneg.trans g₁
+  have R0 : ρ₀ ≤ ρ' := by linarith [B.lasers.split₁.duration_nonneg]
+  have mE := measurableSet_selected M (measurableSet_ball (x := P₀) (ε := w)) (measurableSet_ball (x := (0 : Space3)) (ε := η))
+  have mD := measurableSet_bothIn mE
+  obtain ⟨ω₀⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure ν
+  have I : InTime (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) C σ ρ₀ ρ' := ⟨hp, fun h => hp (neg_injective h), hC, g₁, g₂, j₁, j₂, g₃, g₄⟩
+  -- the start
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3), ψ = fun m i => a 0 0 m ω₀ 0 (rung₂ i) := ⟨_, rfl⟩
+  have begins : ∀ φ₁ φ₂ m ω, a φ₁ φ₂ m ω 0 = extend (ψ m) := fun φ₁ φ₂ m ω => funext fun j => by
+    rcases extend_cases (ψ m) j with ⟨i, rfl, e⟩ | ⟨hj, e⟩
+    · rw [e, hψ]; exact Lp.ext ((start φ₁ φ₂ m ω i).trans (start 0 0 m ω₀ i).symm)
+    · rw [e]; exact empty φ₁ φ₂ m ω j hj
+  obtain ⟨f, hf, offD, f0⟩ := exists_final hR hD M hF2 hG P₀ p p' held mE
+  have lim := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (a₀ := ψ) (fun m i => by rw [hψ]; exact start 0 0 m ω₀ i) hf
+  exact AtomLasers.eventually_square_of_two N z0 I mD offD f0 hδ hδ' off ht lim (fun {a b} h h0 => two h fun φ₁ φ₂ m i => by rw [h0, hψ]; exact start 0 0 m ω₀ i) ν fly begins meas
+
 /-- **`S` of a colliding pair with real pulses.** When all flights of the two states alone end with almost `S = 2√2` (`two`), the real pulses give `S > 2√2 - δ`, if they change the amplitudes by at most the part `offBy` and its
 square is at most `δ/50`. -/
 theorem square_chsh (B : BraggBeams) {C X K Y : ℝ} (P₀ : Space3) {p p' : Space3} (hp : p ≠ p') {T₁ T₂ σ ρ₀ ρ' : ℝ} (c₁ : (B.flying₁ M P₀ p p' T₁).Careful r₁ C X K)
@@ -118,25 +155,14 @@ theorem square_chsh (B : BraggBeams) {C X K Y : ℝ} (P₀ : Space3) {p p' : Spa
       nearSelected p p' (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)) (Φ m) i κ) (empty : ∀ φ₁ φ₂ m ω j, (∀ i, j ≠ rung₂ i) → a φ₁ φ₂ m ω 0 j = 0)
     (meas : ∀ φ₁ φ₂ m i j, AEStronglyMeasurable (fun ω => countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ω ρ' (rung₂ (i, j)))) ν) :
     ∀ᶠ m in atTop, 2 * √2 - δ < countCHSH (fun φ₁ φ₂ i j => ∫ ω, countIn (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (b φ₁ φ₂ m ω ρ' (rung₂ (i, j))) ∂ν) a₀ a₁ b₀ b₁ := by
-  have T0 : 0 ≤ σ := B.lasers.mirror₁.duration_nonneg.trans g₁
-  have R0 : ρ₀ ≤ ρ' := by linarith [B.lasers.split₁.duration_nonneg]
-  have mE := measurableSet_selected M (measurableSet_ball (x := P₀) (ε := w)) (measurableSet_ball (x := (0 : Space3)) (ε := η))
-  have mD := measurableSet_bothIn mE
   obtain ⟨ω₀⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure ν
   have Y0 : 0 ≤ Y := le_trans (intervalIntegral.integral_nonneg (by change (0 : ℝ) ≤ 0 + B.lasers.mirror₁.duration; linarith [B.lasers.mirror₁.duration_nonneg]) fun s _ => mul_nonneg (B.lasers.mirror₁.nonneg _) (abs_nonneg _)) (hW 0 0 0 ω₀).mirror₁_le
   obtain ⟨R₁, R₂⟩ := recoil_pos B M (P₀ := P₀) (T₁ := T₁) (T₂ := T₂) hp
   have Q : Sequence (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) r₁ r₂ C X K Y σ ρ₀ ρ'
       (bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) :=
     ⟨⟨hp, fun h => hp (neg_injective h), fun κ => ⟨c₁.mirror_le κ, c₁.split_le κ, c₂.mirror_le κ, c₂.split_le κ⟩, g₁, g₂, j₁, j₂, g₃, g₄⟩, c₁, c₂, R₁, R₂, X0, X1, Y0, fun κ hκ => window_detuning B M hη2 hκ⟩
-  -- the start
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3), ψ = fun m i => a 0 0 m ω₀ 0 (rung₂ i) := ⟨_, rfl⟩
-  have begins : ∀ φ₁ φ₂ m ω, a φ₁ φ₂ m ω 0 = extend (ψ m) := fun φ₁ φ₂ m ω => funext fun j => by
-    rcases extend_cases (ψ m) j with ⟨i, rfl, e⟩ | ⟨hj, e⟩
-    · rw [e, hψ]; exact Lp.ext ((start φ₁ φ₂ m ω i).trans (start 0 0 m ω₀ i).symm)
-    · rw [e]; exact empty φ₁ φ₂ m ω j hj
-  obtain ⟨f, hf, offD, f0⟩ := exists_final hR hD M hF2 hG P₀ p p' held mE
-  have lim := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (a₀ := ψ) (fun m i => by rw [hψ]; exact start 0 0 m ω₀ i) hf
-  exact eventually_square_of_two Q mD offD f0 hδ hδ' off ht lim (fun {a b} h h0 => two h fun φ₁ φ₂ m i => by rw [h0, hψ]; exact start 0 0 m ω₀ i) ν hW fly begins meas
+  exact lasers_square_chsh hR hD M hF hF2 hG B P₀ hp Q.offBy_nonneg Q.time.beam hδ hδ' off g₁ g₂ j₁ j₂ g₃ g₄ Q.near held ht hΦ two ν (d₁ := fun φ m ω => ⟨d₁ φ m ω, (hW φ 0 m ω).first⟩)
+    (d₂ := fun φ m ω => ⟨d₂ φ m ω, (hW 0 φ m ω).second⟩) (fun φ₁ φ₂ m ω => (fly φ₁ φ₂ m ω).pulses) start empty meas
 
 end LongTail
 

@@ -108,6 +108,7 @@ import PhyslibColdAtoms.Scattering.DerivedTrials
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
+import PhyslibColdAtoms.Scattering.Elimination
 import PhyslibColdAtoms.Scattering.EnergyAverage
 import PhyslibColdAtoms.Scattering.EnergyRange
 import PhyslibColdAtoms.Scattering.EnergySlopes
@@ -140,6 +141,7 @@ import PhyslibColdAtoms.Scattering.HighWaveSeries
 import PhyslibColdAtoms.Scattering.HighWaveSizes
 import PhyslibColdAtoms.Scattering.HighWaves
 import PhyslibColdAtoms.Scattering.HigherWaves
+import PhyslibColdAtoms.Scattering.KnownPlace
 import PhyslibColdAtoms.Scattering.LadderAtom
 import PhyslibColdAtoms.Scattering.LadderBeam
 import PhyslibColdAtoms.Scattering.LadderBell
@@ -151,6 +153,11 @@ import PhyslibColdAtoms.Scattering.LadderPairBell
 import PhyslibColdAtoms.Scattering.LaserBeams
 import PhyslibColdAtoms.Scattering.Legendre
 import PhyslibColdAtoms.Scattering.LegendreProjections
+import PhyslibColdAtoms.Scattering.LightAtom
+import PhyslibColdAtoms.Scattering.LightBeams
+import PhyslibColdAtoms.Scattering.LightBeamsExist
+import PhyslibColdAtoms.Scattering.LightBell
+import PhyslibColdAtoms.Scattering.LightPulse
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
@@ -189,6 +196,7 @@ import PhyslibColdAtoms.Scattering.PairMomentum
 import PhyslibColdAtoms.Scattering.PairMotion
 import PhyslibColdAtoms.Scattering.PairSettings
 import PhyslibColdAtoms.Scattering.PartialWaves
+import PhyslibColdAtoms.Scattering.PathBounds
 import PhyslibColdAtoms.Scattering.PathPulses
 import PhyslibColdAtoms.Scattering.PlaceOfMomentum
 import PhyslibColdAtoms.Scattering.PlaceRate

@@ -255,6 +255,59 @@ noncomputable def pathPart (W : ι → S → Matrix ι ι ℂ) (W' : ι × ι �
   mult (fun κ => W' c κ i c.2) (mult (fun κ => W c.1 κ c.2 c.1) (f c.1))
 ```
 
+### `PhyslibColdAtoms.Scattering.tendsto_between`
+
+**An atom between two pulses with a long flight before each of them.** It splits up into parts, one for each start `c.1` and each state `c.2` between the pulses, and each part has a place of its own.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.tendsto_between.{u_1, u_2} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] [DecidableEq ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hA : 0 ≤ A)
+  (hL : L.Regular A B) {v : ι → S → S} (fly : L.Flies v) {t : ℕ → ℝ}
+  (ht : Filter.Tendsto t Filter.atTop Filter.atTop) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
+  {W : ι → ℝ → S → Matrix ι ι ℂ} (hW : ∀ (j : ι), L.Turns (v j) s₀ s₁ (W j))
+  (W0 : ∀ (j : ι) (κ : S), W j s₀ κ = 1) (f : ι → ↥(PhyslibColdAtoms.Scattering.Packet S))
+  {a : ℕ → ℝ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)}
+  (ha : ∀ (n : ℕ), L.Moves (t n) s₀ s₁ (a n))
+  (start :
+    Filter.Tendsto
+      (fun n =>
+        ‖a n s₀ - fun i =>
+            (PhyslibColdAtoms.Scattering.mult fun κ =>
+                PhyslibQuantumMechanics.Bragg.ph (-(t n * L.energy i κ)))
+              (f i)‖)
+      Filter.atTop (nhds 0))
+  {b : ℕ → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)}
+  (flight :
+    ∀ (n : ℕ) (i : ι),
+      b n i =
+        (PhyslibColdAtoms.Scattering.mult fun κ =>
+            PhyslibQuantumMechanics.Bragg.ph (-(t n * L.energy i κ)))
+          (a n s₁ i)) :
+  Filter.Tendsto
+    (fun n =>
+      ‖b n -
+          PhyslibColdAtoms.Scattering.branchSum (fun c κ => t n * (L.energy c.1 κ + L.energy c.2 κ))
+            fun c =>
+            Pi.single c.2 ((PhyslibColdAtoms.Scattering.mult fun κ => W c.1 s₁ κ c.2 c.1) (f c.1))‖)
+    Filter.atTop (nhds 0)
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hA : 0 ≤ A`
+- `hL : L.Regular A B`
+- `fly : L.Flies v`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `hs : s₀ ≤ s₁`
+- `hW : ∀ (j : ι), L.Turns (v j) s₀ s₁ (W j)`
+- `W0 : ∀ (j : ι) (κ : S), W j s₀ κ = 1`
+- `ha : ∀ (n : ℕ), L.Moves (t n) s₀ s₁ (a n)`
+- `start : Filter.Tendsto (fun n => ‖a n s₀ - fun i => (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (-(t n * L.energy i κ))) (f i)‖) Filter.atTop (nhds 0)`
+- `flight : ∀ (n : ℕ) (i : ι), b n i = (PhyslibColdAtoms.Scattering.mult fun κ => PhyslibQuantumMechanics.Bragg.ph (-(t n * L.energy i κ))) (a n s₁ i)`
+
 ### `PhyslibColdAtoms.Scattering.eventually_two_pulses`
 
 **An atom during the second of two pulses with a long flight before each of them**, at all times of the pulse at once. The first pulse `L` comes at the time `t` after the collision, the second one `L'` at the time `2t`,

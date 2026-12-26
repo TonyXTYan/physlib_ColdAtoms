@@ -19,7 +19,9 @@ at most the order `Z`. Near `2√2` such vectors lose only the order `Z²`.
 ## Key results
 
 * `eventually_swept_close` : how far the amplitudes on all rungs are off.
-* `eventually_square` : **`S > 2√2 - δ` for `Z² ≤ δ/50`**, for `S` from the mean counts over all trials.
+* `AtomLasers` : the lasers of one atom with any number of states. `AtomLasers.Near` says that they are near ideal.
+* `AtomLasers.eventually_few_lost`, `AtomLasers.eventually_start_close` : what near ideal lasers do to a pair.
+* `Sequence.near` : lasers whose phase wanders are near ideal.
 
 ## Hypotheses
 
@@ -56,6 +58,46 @@ lemma swept_oneAtom {A : FlyingAtom} {r : ρ₁ → ℤ} {B X K : ℝ} (c : A.Ca
     simp only [swept, hop_eq_zero (show rungs r i ≠ rungs r i + 1 by omega) (show rungs r i ≠ rungs r i + 1 by omega), zero_mul]
   exact ⟨a1 + a2, ⟨⟨(swept_regular q1).mono (by linarith) le_rfl, by linarith, swept_hermitian, switched_swept h⟩, B0, d _ _ _ _ _ _⟩,
     ⟨⟨(swept_regular q2).mono (by linarith) le_rfl, by linarith, swept_hermitian, switched_swept h'⟩, B0, d _ _ _ _ _ _⟩⟩
+
+/-- **The lasers of one atom**, with all its states: the two of an ideal pulse, and others. There may be a choice `c` of the lasers, such as a wander of their phase, and the splitting pulse has the laser phase `φ`.
+`turn` is a phase that the pulses give to all states together. -/
+structure AtomLasers (A : FlyingAtom) (ρ : Type) [Fintype ρ] (C : Type) (B : ℝ) where
+  energy : Fin 2 ⊕ ρ → Space3 → ℝ
+  continuous_energy : ∀ i, Continuous (energy i)
+  energy_two : ∀ i, energy (.inl i) = A.energy i
+  mirror : C → Lasers (Fin 2 ⊕ ρ) Space3
+  split : C → ℝ → Lasers (Fin 2 ⊕ ρ) Space3
+  mirror_energy : ∀ c, (mirror c).energy = energy
+  split_energy : ∀ c φ, (split c φ).energy = energy
+  one : ∀ c φ, ∃ M, (mirror c).OneAtom M B ∧ (split c φ).OneAtom M B
+  turn : C → ℝ → ℂ
+  norm_turn : ∀ c φ, ‖turn c φ‖ = 1
+
+section Kits
+
+variable {A₁ A₂ : FlyingAtom} {C₁ C₂ : Type} {B₁ B₂ : ℝ} (k₁ : AtomLasers A₁ ρ₁ C₁ B₁) (k₂ : AtomLasers A₂ ρ₂ C₂ B₂)
+
+/-- The flight of a pair through the lasers of its two atoms. -/
+abbrev AtomLasers.Flight (c₁ : C₁) (c₂ : C₂) (t σ ρ₀ ρ' φ₁ φ₂ : ℝ) (a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) : Prop :=
+  PairPulses (k₁.mirror c₁) (k₁.split c₁ φ₁) (k₂.mirror c₂) (k₂.split c₂ φ₂) t (2 * t) σ ρ₀ ρ' a b
+
+/-- Every start has a flight. -/
+theorem AtomLasers.exists_flight (c₁ : C₁) (c₂ : C₂) (t : ℝ) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (φ₁ φ₂ : ℝ) (x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) :
+    ∃ a b, k₁.Flight k₂ c₁ c₂ t σ ρ₀ ρ' φ₁ φ₂ a b ∧ a 0 = x := by
+  obtain ⟨_, m₁, n₁⟩ := k₁.one c₁ φ₁
+  obtain ⟨_, m₂, n₂⟩ := k₂.one c₂ φ₂
+  obtain ⟨a, ha, a0⟩ := Lasers.solvable (sound_pair m₁ m₂).regular (sound_pair m₁ m₂).switched t hσ x
+  obtain ⟨b, hb, b0⟩ := Lasers.solvable (sound_pair n₁ n₂).regular (sound_pair n₁ n₂).switched (2 * t) hρ (fun n => mult (fun κ => ph (-(t * (pairLasers (k₁.mirror c₁) (k₂.mirror c₂)).energy n κ))) (a σ n))
+  exact ⟨a, b, ⟨ha, hb, fun n => congrFun b0 n⟩, a0⟩
+
+/-- **The lasers are near ideal**: long after the collision, a pair with momenta in `D` has almost the amplitudes of an ideal flight after both pulses, up to the part `z` of the whole and a phase that all share. -/
+def AtomLasers.Near (D : Set (Both Space3 Space3)) (σ ρ₀ ρ' z : ℝ) : Prop :=
+  ∀ {t : ℕ → ℝ}, Tendsto t atTop atTop → ∀ {φ₁ φ₂ : ℝ} {x : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, (∀ i, ∀ᵐ κ, κ ∉ D → x i κ = 0) →
+    ∀ {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, (∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n)) →
+      Tendsto (fun n => ‖a₂ n 0 - freeStart A₁ A₂ (t n) x‖) atTop (𝓝 0) → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ n in atTop, ∀ {c₁ : C₁} {c₂ : C₂} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)},
+        k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = extend (a₂ n 0) → sizeOf₂ (b ρ' - (k₁.turn c₁ φ₁ * k₂.turn c₂ φ₂) • extend (b₂ n ρ')) ≤ z * sizeOf₂ x + ε
+
+end Kits
 
 section Flight
 
@@ -154,7 +196,151 @@ lemma size_ends_le {c : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℂ} (hc : �
   rw [split, ← hw]
   refine (sizeOf₂_add_le _ _).trans (add_le_add ((sizeOf₂_add_le _ _).trans (add_le_add (sizeOf₂_smul_le hc w) (by rw [sizeOf₂_extend]))) (by rw [sizeOf₂_sub_comm]))
 
+omit [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] in
+lemma extend_smul_packet (c : ℂ) (x : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) : extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) (c • x) = c • extend x := by
+  funext j; obtain ⟨a | q, b | q'⟩ := j <;> simp [extend]
+
+lemma sizeOf₂_smul {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] [Fintype ι] (c : ℂ) (x : ι → Packet S) :
+    sizeOf₂ (c • x) = ‖c‖ * sizeOf₂ x := by
+  rw [sizeOf₂_eq_norm, sizeOf₂_eq_norm, WithLp.toLp_smul, norm_smul]
+
 end Flight
+
+/-! ## C. Lasers that are near ideal -/
+
+section General
+
+variable {A₁ A₂ : FlyingAtom} {C₁ C₂ : Type} {B B₁ B₂ : ℝ} {k₁ : AtomLasers A₁ ρ₁ C₁ B₁} {k₂ : AtomLasers A₂ ρ₂ C₂ B₂} {D : Set (Both Space3 Space3)} {σ ρ₀ ρ' z : ℝ} (N : k₁.Near k₂ D σ ρ₀ ρ' z) (z0 : 0 ≤ z)
+  (I : InTime A₁ A₂ B σ ρ₀ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {φ₁ φ₂ : ℝ}
+include N z0 I ht
+
+/-- **Most pairs stay in the two states and keep the selected momenta.** The others are a part of the order `Z²`. -/
+theorem AtomLasers.eventually_few_lost (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f) {Z : ℝ} (hZ : z < Z)
+    {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n))
+    (start : Tendsto (fun n => ‖a₂ n 0 - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) :
+    ∀ᶠ n in atTop, ∀ {c₁ : C₁} {c₂ : C₂} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
+      a 0 = extend (a₂ n 0) → sizeOf₂ f ^ 2 - ∑ i, ‖b ρ' (rung₂ i)‖ ^ 2 ≤ Z ^ 2 * sizeOf₂ f ^ 2 ∧ ∑ i, countIn Dᶜ (b ρ' (rung₂ i)) ≤ Z ^ 2 * sizeOf₂ f ^ 2 := by
+  classical
+  obtain ⟨T, hT⟩ : ∃ T, T = sizeOf₂ f := ⟨_, rfl⟩
+  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans I.mirror₁
+  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, I.before₁, I.after₁]
+  rw [← hT] at f0
+  have gap : 0 < (Z - z) * T := mul_pos (by linarith) f0
+  have gap2 : 0 < (Z ^ 2 - (z + (Z - z) / 2) ^ 2) * T ^ 2 := by
+    refine mul_pos ?_ (by positivity)
+    have : Z ^ 2 - (z + (Z - z) / 2) ^ 2 = (Z - z) / 2 * (Z + z + (Z - z) / 2) := by ring
+    rw [this]; exact mul_pos (by linarith) (by linarith)
+  have k1 := N ht hf h start (half_pos gap)
+  have k2 := ((tendsto_sizeOf₂ start fun n => sizeOf₂_freeStart (t n) f).pow 2).eventually (lt_mem_nhds (show T ^ 2 - (Z ^ 2 - (z + (Z - z) / 2) ^ 2) * T ^ 2 < sizeOf₂ f ^ 2 by rw [← hT]; linarith))
+  -- outside the selected momenta
+  obtain ⟨P, hP⟩ : ∃ P : Packet (Both Space3 Space3) →L[ℂ] Packet (Both Space3 Space3), P = mult (Dᶜ.indicator fun _ => (1 : ℂ)) := ⟨_, rfl⟩
+  have eP : ∀ g, countIn Dᶜ g = ‖P g‖ ^ 2 := fun g => by rw [hP, countIn_eq mD.compl]
+  have nP : ∀ g, ‖P g‖ ≤ ‖g‖ := fun g => by
+    rw [hP]
+    exact (norm_mult_le (measurable_const.indicator mD.compl) (C := 1) (fun x => by by_cases h : x ∈ Dᶜ <;> simp [h]) g).trans_eq (one_mul _)
+  have k3 : Tendsto (fun n => sizeOf₂ fun i => P (b₂ n ρ' i)) atTop (𝓝 0) := by
+    have s := tendsto_finsetSum (Finset.univ : Finset (Fin 2 × Fin 2)) fun i _ => tendsto_outside I ht mD hf h start i.1 i.2
+    simp only [Finset.sum_const_zero, eP] at s
+    simpa only [Real.sqrt_zero, sizeOf₂] using s.sqrt
+  filter_upwards [k1, k2, k3.eventually (gt_mem_nhds (half_pos gap))] with n h1 h2 h3 c₁ c₂ a b hs h0
+  have close := h1 hs h0
+  obtain ⟨γ, hγ⟩ : ∃ γ, γ = k₁.turn c₁ φ₁ * k₂.turn c₂ φ₂ := ⟨_, rfl⟩
+  have γ1 : ‖γ‖ = 1 := by rw [hγ, norm_mul, k₁.norm_turn, k₂.norm_turn, one_mul]
+  rw [← hγ, ← hT, ← extend_smul_packet] at close
+  obtain ⟨M₁, m₁, n₁⟩ := k₁.one c₁ φ₁
+  obtain ⟨M₂, m₂, n₂⟩ := k₂.one c₂ φ₂
+  have same := hs.size_eq m₁ n₁ m₂ n₂ T0 R0
+  rw [h0, sizeOf₂_extend] at same
+  have two := sum_two_ge (b ρ') (γ • b₂ n ρ')
+  rw [same] at two
+  have c1 := pow_le_pow_left₀ (sizeOf₂_nonneg _) close 2
+  have e1 : (z * T + (Z - z) * T / 2) ^ 2 = (z + (Z - z) / 2) ^ 2 * T ^ 2 := by ring
+  rw [e1] at c1
+  rw [← hT]
+  refine ⟨by linarith, ?_⟩
+  have h3' : sizeOf₂ (fun i => P ((γ • b₂ n ρ') i)) < (Z - z) * T / 2 := by
+    have e : (fun i => P ((γ • b₂ n ρ') i)) = γ • fun i => P (b₂ n ρ' i) := funext fun i => P.map_smul _ _
+    rwa [e, sizeOf₂_smul, γ1, one_mul]
+  have out : sizeOf₂ (fun i => P (b ρ' (rung₂ i))) ≤ Z * T := (size_part_le nP (b ρ') (γ • b₂ n ρ')).trans (by linarith)
+  have o := pow_le_pow_left₀ (sizeOf₂_nonneg _) out 2
+  rw [sizeOf₂_sq, mul_pow] at o
+  simpa only [eP] using o
+
+/-- A start `u` that ends as the pair with the numbers `c` for its outcomes is near the start `q` that does so for ideal pulses. -/
+theorem AtomLasers.eventually_start_close {f q : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (hq : ∀ i, ∀ᵐ κ, κ ∉ D → q i κ = 0) (f0 : 0 < sizeOf₂ f) {Z : ℝ} (hZ : z < Z)
+    {a₂ b₂ a₃ b₃ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n))
+    (start : Tendsto (fun n => ‖a₂ n 0 - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) (h' : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₃ n) (b₃ n)) (start' : ∀ n, a₃ n 0 = freeStart A₁ A₂ (t n) q)
+    {c : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℂ} (hc : ∀ j, ‖c j‖ ≤ 1) {s : Fin 2 × Fin 2 → ℂ} (cs : ∀ i, c (rung₂ i) = s i)
+    (lim : Tendsto (fun n => sizeOf₂ ((fun i => s i • b₂ n ρ' i) - b₃ n ρ') ^ 2) atTop (𝓝 (sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2))) :
+    sizeOf₂ q ^ 2 ≤ sizeOf₂ f ^ 2 ∧
+    ∀ᶠ n in atTop, ∀ {c₁ : C₁} {c₂ : C₂} {a b a' b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
+      k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a' b' → a 0 = extend (a₂ n 0) → (∀ j, b' ρ' j = c j • b ρ' j) →
+        ‖asVector (a' 0) - startVector A₁ A₂ ρ₁ ρ₂ (t n) q‖ ≤ √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) + 2 * Z * sizeOf₂ f := by
+  have qf : 0 ≤ sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2 := ge_of_tendsto' lim fun n => sq_nonneg _
+  refine ⟨by linarith, ?_⟩
+  obtain ⟨T, hT⟩ : ∃ T, T = sizeOf₂ f := ⟨_, rfl⟩
+  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans I.mirror₁
+  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, I.before₁, I.after₁]
+  have qT : sizeOf₂ q ≤ T := by rw [hT]; exact le_of_sq_le_sq (by linarith) (sizeOf₂_nonneg _)
+  rw [← hT] at f0
+  have gap : 0 < (Z - z) * T := mul_pos (by linarith) f0
+  have gap3 : 0 < (Z - z) * T / 2 := half_pos gap
+  have s' : Tendsto (fun n => ‖a₃ n 0 - freeStart A₁ A₂ (t n) q‖) atTop (𝓝 0) := by simp [start']
+  have k1 := N ht hf h start gap3
+  have k2 := N ht hq h' s' gap3
+  have k3 := (lim.sqrt).eventually (gt_mem_nhds (show √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) < √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) + (Z - z) * T by linarith))
+  filter_upwards [k1, k2, k3] with n h1 h2 h3 c₁ c₂ a b a' b' hs hs' h0 ends
+  rw [Real.sqrt_sq (sizeOf₂_nonneg _)] at h3
+  obtain ⟨γ, hγ⟩ : ∃ γ, γ = k₁.turn c₁ φ₁ * k₂.turn c₂ φ₂ := ⟨_, rfl⟩
+  have γ1 : ‖γ‖ = 1 := by rw [hγ, norm_mul, k₁.norm_turn, k₂.norm_turn, one_mul]
+  obtain ⟨M₁, m₁, n₁⟩ := k₁.one c₁ φ₁
+  obtain ⟨M₂, m₂, n₂⟩ := k₂.one c₂ φ₂
+  obtain ⟨g, e, hg, g0⟩ := k₁.exists_flight k₂ c₁ c₂ (t n) T0 R0 φ₁ φ₂ (extend (freeStart A₁ A₂ (t n) q))
+  have l1 := h1 hs h0
+  have l2 := h2 hg (by rw [g0, start'])
+  rw [← hγ, ← extend_smul_packet] at l1 l2
+  have same := (hs'.sub hg).size_eq m₁ n₁ m₂ n₂ T0 R0
+  simp only [Pi.sub_apply] at same
+  rw [startVector, ← asVector_sub, norm_asVector, ← g0, ← same]
+  have p := size_ends_le (e := e ρ') hc cs ends (γ • b₂ n ρ') (γ • b₃ n ρ')
+  have e3 : ((fun i => s i • (γ • b₂ n ρ') i) - γ • b₃ n ρ') = γ • ((fun i => s i • b₂ n ρ' i) - b₃ n ρ') := by
+    funext i; simp only [Pi.sub_apply, Pi.smul_apply, smul_sub, smul_comm γ (s i)]
+  rw [e3, sizeOf₂_smul, γ1, one_mul] at p
+  have p4 := mul_le_mul_of_nonneg_left qT z0
+  rw [← hT] at l1 h3 ⊢
+  linarith
+
+end General
+
+/-! ## D. Lasers whose phase wanders -/
+
+/-- The laser phases of one atom change continuously, and the area `∫ Ω|ϑ|` of each pulse with its wander is at most `Y`. -/
+structure Drift.Within (d : Drift) (A : FlyingAtom) (Y : ℝ) : Prop where
+  mirror : Continuous d.mirror
+  split : Continuous d.split
+  mirror_le : wanderArea A.mirror 0 d.mirror ≤ Y
+  split_le : wanderArea A.split (A.mirror.duration + A.delay) d.split ≤ Y
+
+lemma Drift.within_both {d₁ d₂ : Drift} {A₁ A₂ : FlyingAtom} {Y : ℝ} (h₁ : d₁.Within A₁ Y) (h₂ : d₂.Within A₂ Y) : (d₁.both d₂).Within A₁ A₂ Y :=
+  ⟨⟨h₁.mirror, h₂.mirror, h₁.split, h₂.split⟩, h₁.mirror_le, h₂.mirror_le, h₁.split_le, h₂.split_le⟩
+
+lemma Wander.Within.first {d₁ d₂ : Drift} {A₁ A₂ : FlyingAtom} {Y : ℝ} (h : (d₁.both d₂).Within A₁ A₂ Y) : d₁.Within A₁ Y := ⟨h.cont.1, h.cont.2.2.1, h.mirror₁_le, h.split₁_le⟩
+
+lemma Wander.Within.second {d₁ d₂ : Drift} {A₁ A₂ : FlyingAtom} {Y : ℝ} (h : (d₁.both d₂).Within A₁ A₂ Y) : d₂.Within A₂ Y := ⟨h.cont.2.1, h.cont.2.2.2, h.mirror₂_le, h.split₂_le⟩
+
+omit [DecidableEq ρ₁] in
+/-- The lasers of an atom on its ladder, for each wander of their phase. -/
+noncomputable def FlyingAtom.Careful.sweptLasers {A : FlyingAtom} {r : ρ₁ → ℤ} {B X K : ℝ} (c : A.Careful r B X K) (Y : ℝ) : AtomLasers A ρ₁ {d : Drift // d.Within A Y} B where
+  energy := A.rungEnergy r
+  continuous_energy := A.continuous_rungEnergy r
+  energy_two := A.rungEnergy_inl r
+  mirror d := A.mirrorSwept r d.1.mirror
+  split d φ := A.splitSwept r φ d.1.split
+  mirror_energy _ := rfl
+  split_energy _ _ := rfl
+  one d φ := swept_oneAtom c φ d.2.mirror d.2.split
+  turn _ _ := 1
+  norm_turn _ _ := norm_one
 
 section Close
 
@@ -197,107 +383,30 @@ theorem eventually_swept_close {x : Fin 2 × Fin 2 → Packet (Both Space3 Space
   rw [e, offBy, add_mul]
   exact (sizeOf₂_add_le _ _).trans (by linarith [h1.2])
 
+omit ht [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] in
+lemma Sequence.offBy_nonneg : 0 ≤ offBy B X K Y := by
+  have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (Q.first.mirror_le 0)
+  obtain ⟨m, m', g, -, k⟩ := Q.first.mirror
+  have K0 : 0 ≤ K := le_trans (mul_nonneg B0 (mul_nonneg g.nonneg A₁.mirror.duration_nonneg)) k
+  have := Q.spill_nonneg; have := Q.area_nonneg
+  rw [offBy]; positivity
+
+omit ht in
+/-- The lasers whose phase wanders are near ideal. -/
+theorem Sequence.near : (Q.first.sweptLasers Y).Near (Q.second.sweptLasers Y) D σ ρ₀ ρ' (offBy B X K Y) := by
+  intro t ht φ₁ φ₂ x hx a₂ b₂ h start ε hε
+  filter_upwards [eventually_swept_close Q ht hx h start hε] with n hn c₁ c₂ a b hs h0
+  have k := hn (Drift.within_both c₁.2 c₂.2) (W := c₁.1.both c₂.1) ⟨hs.mirror, hs.split, hs.flight⟩ h0
+  simpa only [FlyingAtom.Careful.sweptLasers, one_mul, one_smul] using k
+
 /-- **Most pairs stay in the two states and keep the selected momenta.** The others are a part of the order `Z²`. -/
 theorem eventually_few_lost (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (f0 : 0 < sizeOf₂ f) {Z : ℝ} (hZ : offBy B X K Y < Z)
     {a₂ b₂ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n))
     (start : Tendsto (fun n => ‖a₂ n 0 - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) :
     ∀ᶠ n in atTop, ∀ {d₁ d₂ : Drift} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, (d₁.both d₂).Within A₁ A₂ Y → SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
       a 0 = extend (a₂ n 0) → sizeOf₂ f ^ 2 - ∑ i, ‖b ρ' (rung₂ i)‖ ^ 2 ≤ Z ^ 2 * sizeOf₂ f ^ 2 ∧ ∑ i, countIn Dᶜ (b ρ' (rung₂ i)) ≤ Z ^ 2 * sizeOf₂ f ^ 2 := by
-  classical
-  obtain ⟨T, hT⟩ : ∃ T, T = sizeOf₂ f := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = offBy B X K Y := ⟨_, rfl⟩
-  rw [← hz] at hZ
-  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans Q.time.mirror₁
-  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, Q.time.before₁, Q.time.after₁]
-  have z0 : 0 ≤ z := by
-    have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (Q.first.mirror_le 0)
-    obtain ⟨m, m', g, -, k⟩ := Q.first.mirror
-    have K0 : 0 ≤ K := le_trans (mul_nonneg B0 (mul_nonneg g.nonneg A₁.mirror.duration_nonneg)) k
-    have := Q.spill_nonneg; have := Q.area_nonneg
-    rw [hz, offBy]; positivity
-  rw [← hT] at f0
-  have gap : 0 < (Z - z) * T := mul_pos (by linarith) f0
-  have gap2 : 0 < (Z ^ 2 - (z + (Z - z) / 2) ^ 2) * T ^ 2 := by
-    refine mul_pos ?_ (by positivity)
-    have : Z ^ 2 - (z + (Z - z) / 2) ^ 2 = (Z - z) / 2 * (Z + z + (Z - z) / 2) := by ring
-    rw [this]; exact mul_pos (by linarith) (by linarith)
-  have k1 := eventually_swept_close Q ht hf h start (half_pos gap)
-  have k2 := ((tendsto_sizeOf₂ start fun n => sizeOf₂_freeStart (t n) f).pow 2).eventually (lt_mem_nhds (show T ^ 2 - (Z ^ 2 - (z + (Z - z) / 2) ^ 2) * T ^ 2 < sizeOf₂ f ^ 2 by rw [← hT]; linarith))
-  -- outside the selected momenta
-  obtain ⟨P, hP⟩ : ∃ P : Packet (Both Space3 Space3) →L[ℂ] Packet (Both Space3 Space3), P = mult (Dᶜ.indicator fun _ => (1 : ℂ)) := ⟨_, rfl⟩
-  have eP : ∀ g, countIn Dᶜ g = ‖P g‖ ^ 2 := fun g => by rw [hP, countIn_eq mD.compl]
-  have nP : ∀ g, ‖P g‖ ≤ ‖g‖ := fun g => by
-    rw [hP]
-    exact (norm_mult_le (measurable_const.indicator mD.compl) (C := 1) (fun x => by by_cases h : x ∈ Dᶜ <;> simp [h]) g).trans_eq (one_mul _)
-  have k3 : Tendsto (fun n => sizeOf₂ fun i => P (b₂ n ρ' i)) atTop (𝓝 0) := by
-    have s := tendsto_finsetSum (Finset.univ : Finset (Fin 2 × Fin 2)) fun i _ => tendsto_outside Q.time ht mD hf h start i.1 i.2
-    simp only [Finset.sum_const_zero, eP] at s
-    simpa only [Real.sqrt_zero, sizeOf₂] using s.sqrt
-  filter_upwards [k1, k2, k3.eventually (gt_mem_nhds (half_pos gap))] with n h1 h2 h3 d₁ d₂ a b hW hs h0
-  have close := h1 hW hs h0
-  rw [← hz, ← hT] at close
-  obtain ⟨M₁, m₁, n₁⟩ := swept_oneAtom Q.first φ₁ hW.cont.1 hW.cont.2.2.1
-  obtain ⟨M₂, m₂, n₂⟩ := swept_oneAtom Q.second φ₂ hW.cont.2.1 hW.cont.2.2.2
-  have same := hs.pulses.size_eq m₁ n₁ m₂ n₂ T0 R0
-  rw [h0, sizeOf₂_extend] at same
-  have two := sum_two_ge (b ρ') (b₂ n ρ')
-  rw [same] at two
-  have c1 := pow_le_pow_left₀ (sizeOf₂_nonneg _) close 2
-  have e1 : (z * T + (Z - z) * T / 2) ^ 2 = (z + (Z - z) / 2) ^ 2 * T ^ 2 := by ring
-  rw [e1] at c1
-  rw [← hT]
-  refine ⟨by linarith, ?_⟩
-  have out : sizeOf₂ (fun i => P (b ρ' (rung₂ i))) ≤ Z * T := (size_part_le nP (b ρ') (b₂ n ρ')).trans (by linarith)
-  have o := pow_le_pow_left₀ (sizeOf₂_nonneg _) out 2
-  rw [sizeOf₂_sq, mul_pow] at o
-  simpa only [eP] using o
-
-/-- A start `u` that ends as the pair with the numbers `c` for its outcomes is near the start `q` that does so for ideal pulses. -/
-theorem eventually_start_close {f q : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : ∀ i, ∀ᵐ κ, κ ∉ D → f i κ = 0) (hq : ∀ i, ∀ᵐ κ, κ ∉ D → q i κ = 0) (f0 : 0 < sizeOf₂ f) {Z : ℝ} (hZ : offBy B X K Y < Z)
-    {a₂ b₂ a₃ b₃ : ℕ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₂ n) (b₂ n))
-    (start : Tendsto (fun n => ‖a₂ n 0 - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) (h' : ∀ n, PairFlight A₁ A₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a₃ n) (b₃ n)) (start' : ∀ n, a₃ n 0 = freeStart A₁ A₂ (t n) q)
-    {c : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ℂ} (hc : ∀ j, ‖c j‖ ≤ 1) {s : Fin 2 × Fin 2 → ℂ} (cs : ∀ i, c (rung₂ i) = s i)
-    (lim : Tendsto (fun n => sizeOf₂ ((fun i => s i • b₂ n ρ' i) - b₃ n ρ') ^ 2) atTop (𝓝 (sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2))) :
-    sizeOf₂ q ^ 2 ≤ sizeOf₂ f ^ 2 ∧
-    ∀ᶠ n in atTop, ∀ {d₁ d₂ : Drift} {a b a' b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, (d₁.both d₂).Within A₁ A₂ Y → SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
-      SweptFlight A₁ A₂ r₁ r₂ (d₁.both d₂) (t n) σ ρ₀ ρ' φ₁ φ₂ a' b' → a 0 = extend (a₂ n 0) → (∀ j, b' ρ' j = c j • b ρ' j) →
-        ‖asVector (a' 0) - startVector A₁ A₂ ρ₁ ρ₂ (t n) q‖ ≤ √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) + 2 * Z * sizeOf₂ f := by
-  have qf : 0 ≤ sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2 := ge_of_tendsto' lim fun n => sq_nonneg _
-  refine ⟨by linarith, ?_⟩
-  obtain ⟨T, hT⟩ : ∃ T, T = sizeOf₂ f := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = offBy B X K Y := ⟨_, rfl⟩
-  have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans Q.time.mirror₁
-  have R0 : ρ₀ ≤ ρ' := by linarith [A₁.split.duration_nonneg, Q.time.before₁, Q.time.after₁]
-  have qT : sizeOf₂ q ≤ T := by rw [hT]; exact le_of_sq_le_sq (by linarith) (sizeOf₂_nonneg _)
-  have z0 : 0 ≤ z := by
-    have B0 : 0 ≤ B := (A₁.mirrorBeam.nonneg 0).trans (Q.first.mirror_le 0)
-    obtain ⟨m, m', g, -, k⟩ := Q.first.mirror
-    have K0 : 0 ≤ K := le_trans (mul_nonneg B0 (mul_nonneg g.nonneg A₁.mirror.duration_nonneg)) k
-    have := Q.spill_nonneg; have := Q.area_nonneg
-    rw [hz, offBy]; positivity
-  rw [← hz] at hZ
-  rw [← hT] at f0
-  have gap : 0 < (Z - z) * T := mul_pos (by linarith) f0
-  have gap3 : 0 < (Z - z) * T / 2 := half_pos gap
-  have s' : Tendsto (fun n => ‖a₃ n 0 - freeStart A₁ A₂ (t n) q‖) atTop (𝓝 0) := by simp [start']
-  have k1 := eventually_swept_close Q ht hf h start gap3
-  have k2 := eventually_swept_close Q ht hq h' s' gap3
-  have k3 := (lim.sqrt).eventually (gt_mem_nhds (show √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) < √(sizeOf₂ f ^ 2 - sizeOf₂ q ^ 2) + (Z - z) * T by linarith))
-  filter_upwards [k1, k2, k3] with n h1 h2 h3 d₁ d₂ a b a' b' hW hs hs' h0 ends
-  rw [Real.sqrt_sq (sizeOf₂_nonneg _)] at h3
-  obtain ⟨M₁, m₁, n₁⟩ := swept_oneAtom Q.first φ₁ hW.cont.1 hW.cont.2.2.1
-  obtain ⟨M₂, m₂, n₂⟩ := swept_oneAtom Q.second φ₂ hW.cont.2.1 hW.cont.2.2.2
-  obtain ⟨g, e, hg, g0⟩ := exists_sweptFlight Q.first Q.second hW (t n) T0 R0 φ₁ φ₂ (extend (freeStart A₁ A₂ (t n) q))
-  have l1 := h1 hW hs h0
-  have l2 := h2 hW hg (by rw [g0, start'])
-  have same := (hs'.pulses.sub hg.pulses).size_eq m₁ n₁ m₂ n₂ T0 R0
-  simp only [Pi.sub_apply] at same
-  rw [startVector, ← asVector_sub, norm_asVector, ← g0, ← same]
-  have p := size_ends_le (e := e ρ') hc cs ends (b₂ n ρ') (b₃ n ρ')
-  have p4 := mul_le_mul_of_nonneg_left qT z0
-  rw [← hz] at l1 l2
-  rw [← hT] at l1 h3 ⊢
-  linarith
+  filter_upwards [AtomLasers.eventually_few_lost (Q.near) Q.offBy_nonneg Q.time ht mD hf f0 hZ h start] with n hn d₁ d₂ a b hW hs h0
+  exact hn (c₁ := ⟨d₁, hW.first⟩) (c₂ := ⟨d₂, hW.second⟩) hs.pulses h0
 
 end Close
 
