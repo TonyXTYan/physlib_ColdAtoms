@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5157 theorems and 1245 definitions (with structures and instances) in
-327 files.
+5178 theorems and 1255 definitions (with structures and instances) in
+331 files.
 
 **How to find something**
 
@@ -139,8 +139,10 @@ they are out of date.
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
 - [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
 - [Finite-time scattering in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/ContactTransition.md): `PhyslibColdAtoms.Mixtures.ContactTransition`, 6 theorems, 4 definitions
+- [The rate coefficient from finite contact Hamiltonians](PhyslibColdAtoms/Mixtures/FiniteRates.md): `PhyslibColdAtoms.Mixtures.FiniteRates`, 10 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
+- [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
 
 `Scattering/`
 
@@ -156,6 +158,7 @@ they are out of date.
 - [The flight time from the beam alone](PhyslibColdAtoms/Scattering/BeamFlight.md): `PhyslibColdAtoms.Scattering.BeamFlight`, 2 theorems, 0 definitions
 - [The equation of motion of an atom in a pulsed laser beam](PhyslibColdAtoms/Scattering/BeamMotion.md): `PhyslibColdAtoms.Scattering.BeamMotion`, 8 theorems, 5 definitions
 - [Bounds for many quantum fields at once](PhyslibColdAtoms/Scattering/BoundedField.md): `PhyslibColdAtoms.Scattering.BoundedField`, 6 theorems, 1 definition
+- [Taking the large-box limit of the leading collision rate](PhyslibColdAtoms/Scattering/BoxRate.md): `PhyslibColdAtoms.Scattering.BoxRate`, 3 theorems, 2 definitions
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
@@ -337,6 +340,7 @@ they are out of date.
 - [The potential far out times a function of `kr`](PhyslibColdAtoms/Scattering/TailKernel.md): `PhyslibColdAtoms.Scattering.TailKernel`, 9 theorems, 2 definitions
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions
 - [How far the total momentum of two Gaussian atoms spreads](PhyslibColdAtoms/Scattering/TotalMoments.md): `PhyslibColdAtoms.Scattering.TotalMoments`, 10 theorems, 1 definition
+- [Sums over nonzero momentum transfers](PhyslibColdAtoms/Scattering/TransferSum.md): `PhyslibColdAtoms.Scattering.TransferSum`, 2 theorems, 2 definitions
 - [`S` from whole trials, with several pairs and detectors that miss atoms](PhyslibColdAtoms/Scattering/TrialBell.md): `PhyslibColdAtoms.Scattering.TrialBell`, 13 theorems, 5 definitions
 - [Whole trials with pairs that obey the equation of motion](PhyslibColdAtoms/Scattering/TrialLaw.md): `PhyslibColdAtoms.Scattering.TrialLaw`, 8 theorems, 4 definitions
 - [`S` of whole trials from the counts of one pair](PhyslibColdAtoms/Scattering/TrialMeans.md): `PhyslibColdAtoms.Scattering.TrialMeans`, 2 theorems, 1 definition
