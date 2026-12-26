@@ -558,6 +558,60 @@ Hypotheses:
 - `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
 - `mE : MeasurableSet E`
 
+### `PhyslibColdAtoms.Scattering.LongTail.ofReal_norm_near_sub_le`
+
+**How far each of the four waves near the selected momenta is from its final form**: at most as far as the whole wave of the pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.ofReal_norm_near_sub_le
+  {L : PhyslibColdAtoms.Scattering.LongTail} {D R : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (M : PhyslibColdAtoms.Scattering.TwoMasses)
+  {F : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume)
+  {G : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G)
+  (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
+  (T₁ T₂ : ℝ)
+  {E :
+    Fin 2 × Fin 2 → Set (PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3)}
+  (mE : ∀ (i : Fin 2 × Fin 2), MeasurableSet (E i)) {t : ℝ}
+  {Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
+  (hΦ :
+    PhyslibColdAtoms.Scattering.IsWaveOfPair M t
+      (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) Φ)
+  {ψ :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (hψ :
+    ∀ (i : Fin 2 × Fin 2),
+      ↑↑(ψ i) =ᵐ[MeasureTheory.volume] PhyslibColdAtoms.Scattering.nearSelected p p' (E i) Φ i)
+  (i : Fin 2 × Fin 2) :
+  ENNReal.ofReal
+      (‖ψ i -
+            (PhyslibColdAtoms.Scattering.mult fun κ =>
+                PhyslibQuantumMechanics.Bragg.ph
+                    (-(t * (B.flying₁ M P₀ p p' T₁).kinetic i.1 (WithLp.fst κ))) *
+                  PhyslibQuantumMechanics.Bragg.ph
+                    (-(t * (B.flying₂ M P₀ p p' T₂).kinetic i.2 (WithLp.snd κ))))
+              (MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' (E i) G i)
+                ⋯)‖ ^
+        2) ≤
+    ∫⁻ (y : PhyslibColdAtoms.Scattering.Space3 × PhyslibColdAtoms.Scattering.Space3),
+      ‖PhyslibColdAtoms.Scattering.LongTail.waveGap M t Φ G (M.split y).1 (M.split y).2‖ₑ ^ 2
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hF2 : MeasureTheory.Integrable (fun P => ‖F P‖ ^ 2) MeasureTheory.volume`
+- `hG : PhyslibColdAtoms.Scattering.LongTail.IsFinal hR hD M F G`
+- `mE : ∀ (i : Fin 2 × Fin 2), MeasurableSet (E i)`
+- `hΦ : PhyslibColdAtoms.Scattering.IsWaveOfPair M t (fun P => ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P))) Φ`
+- `hψ : ∀ (i : Fin 2 × Fin 2), ↑↑(ψ i) =ᵐ[MeasureTheory.volume] PhyslibColdAtoms.Scattering.nearSelected p p' (E i) Φ i`
+
 ### `PhyslibColdAtoms.Scattering.LongTail.tendsto_near`
 
 **Long after the collision the four waves near the selected momenta have fixed momenta and free phases.**

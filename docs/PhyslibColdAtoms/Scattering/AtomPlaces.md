@@ -12,6 +12,7 @@ file proves that the counts of a pair after both pulses settle to those of the m
 * `FlyingAtom` : an atom with its two states, its two beams and the delay of its splitting pulse.
 * `FlyingAtom.way_place` : the paths to one place add up to the matrix of the model.
 * `PairFlight` : **the equation of motion of a pair** from the start of the mirror pulses to the end of the splitting pulses.
+* `sum_countIn_places` : the parts of a pair, counted place by place, are what the model says.
 * `tendsto_pair_counts` : **the counts settle to those of the model.** Each path sees the beam at its own place, and what the mirror pulses miss doesn't interfere.
 
 ## Hypotheses
@@ -654,6 +655,268 @@ structure PairFlight (t σ ρ₀ ρ₁ φ₁ φ₂ : ℝ) (a b : ℝ → Fin 2 �
   split : (pairSplit A₁ A₂ φ₁ φ₂).Moves (2 * t) ρ₀ ρ₁ b
   flight : ∀ n, b ρ₀ n = mult (fun κ => ph (-(t * (pairMirror A₁ A₂).energy n κ))) (a σ n)
 ```
+
+### `PhyslibColdAtoms.Scattering.pairVelocity`
+
+The velocities of both atoms.
+
+```lean
+def PhyslibColdAtoms.Scattering.pairVelocity (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom)
+  (i : Fin 2 × Fin 2)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+    PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def pairVelocity (i : Fin 2 × Fin 2) (κ : Both Space3 Space3) : Both Space3 Space3 := WithLp.toLp 2 (A₁.velocity i.1 κ.fst, A₂.velocity i.2 κ.snd)
+```
+
+### `PhyslibColdAtoms.Scattering.pairMirrorTurn`
+
+What the mirror pulses do to a pair from the states `c`.
+
+```lean
+def PhyslibColdAtoms.Scattering.pairMirrorTurn (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom)
+  (c : Fin 2 × Fin 2) (s : ℝ)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def pairMirrorTurn (c : Fin 2 × Fin 2) (s : ℝ) (κ : Both Space3 Space3) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun i j => A₁.mirrorTurn c.1 s κ.fst i.1 j.1 * A₂.mirrorTurn c.2 s κ.snd i.2 j.2
+```
+
+### `PhyslibColdAtoms.Scattering.pairSplitTurn`
+
+What the splitting pulses do to the part of a pair that goes from `c.1` to `c.2`.
+
+```lean
+def PhyslibColdAtoms.Scattering.pairSplitTurn (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom)
+  (φ₁ φ₂ : ℝ) (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2) (s : ℝ)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def pairSplitTurn (φ₁ φ₂ : ℝ) (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (s : ℝ) (κ : Both Space3 Space3) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun i j => A₁.splitTurn φ₁ (c.1.1, c.2.1) s κ.fst i.1 j.1 * A₂.splitTurn φ₂ (c.1.2, c.2.2) s κ.snd i.2 j.2
+```
+
+### `PhyslibColdAtoms.Scattering.pairMirror_turns`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pairMirror_turns {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (c : Fin 2 × Fin 2) (σ₀ σ₁ : ℝ) :
+  (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).Turns
+    (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c) σ₀ σ₁
+    (PhyslibColdAtoms.Scattering.pairMirrorTurn A₁ A₂ c)
+```
+
+### `PhyslibColdAtoms.Scattering.pairSplit_turns`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pairSplit_turns {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (φ₁ φ₂ : ℝ) (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2) (σ₀ σ₁ : ℝ) :
+  (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Turns
+    (fun κ =>
+      (1 / 2) •
+        (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.1 κ +
+          PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.2 κ))
+    σ₀ σ₁ (PhyslibColdAtoms.Scattering.pairSplitTurn A₁ A₂ φ₁ φ₂ c)
+```
+
+### `PhyslibColdAtoms.Scattering.pair_one`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pair_one (x y : Fin 2 × Fin 2) : 1 x.1 y.1 * 1 x.2 y.2 = 1 x y
+```
+
+### `PhyslibColdAtoms.Scattering.pairMirrorTurn_start`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pairMirrorTurn_start {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (c : Fin 2 × Fin 2)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.pairMirrorTurn A₁ A₂ c 0 κ = 1
+```
+
+### `PhyslibColdAtoms.Scattering.pairSplitTurn_start`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pairSplitTurn_start {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {φ₁ φ₂ ρ₀ : ℝ} (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay)
+  (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₀ κ = 1
+```
+
+Hypotheses:
+
+- `j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay`
+- `j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay`
+
+### `PhyslibColdAtoms.Scattering.pairMeet`
+
+The place of a pair: the places of both atoms.
+
+```lean
+def PhyslibColdAtoms.Scattering.pairMeet (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2) : Fin 3 × Fin 3
+```
+
+Definition:
+
+```lean
+def pairMeet (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) : Fin 3 × Fin 3 := (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2))
+```
+
+### `PhyslibColdAtoms.Scattering.sum_countIn_places`
+
+**The parts of a pair, counted place by place, are what the model says.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sum_countIn_places {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (φ₁ φ₂ : ℝ) {σ ρ₀ ρ₁ : ℝ} (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ₁) (h₁ : A₁.mirror.duration ≤ σ)
+  (h₂ : A₂.mirror.duration ≤ σ) (k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ₁)
+  (k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ₁)
+  (f :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3)))
+  {D :
+    Set
+      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3)}
+  (mD : MeasurableSet D) (i j : Fin 2) (τ : ℝ) :
+  ∑ l,
+      PhyslibColdAtoms.Scattering.countIn D
+        (∑ c with PhyslibColdAtoms.Scattering.pairMeet c = l,
+          PhyslibColdAtoms.Scattering.pathPart
+            (fun j => PhyslibColdAtoms.Scattering.pairMirrorTurn A₁ A₂ j σ)
+            (fun c => PhyslibColdAtoms.Scattering.pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₁) f (i, j) c) =
+    ∫ (κ :
+      PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+        PhyslibColdAtoms.Scattering.Space3) in
+      D, PhyslibColdAtoms.Scattering.modelCount A₁ A₂ φ₁ φ₂ (fun n => ↑↑(f n)) τ i j κ
+```
+
+Hypotheses:
+
+- `T0 : 0 ≤ σ`
+- `R0 : ρ₀ ≤ ρ₁`
+- `h₁ : A₁.mirror.duration ≤ σ`
+- `h₂ : A₂.mirror.duration ≤ σ`
+- `k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ₁`
+- `k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ₁`
+- `mD : MeasurableSet D`
+
+### `PhyslibColdAtoms.Scattering.placePhase`
+
+The phase of all paths that end at the place `l`.
+
+```lean
+def PhyslibColdAtoms.Scattering.placePhase (A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom)
+  (l : Fin 3 × Fin 3)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def placePhase (l : Fin 3 × Fin 3) (κ : Both Space3 Space3) : ℝ := A₁.placeEnergy l.1 κ.fst + A₂.placeEnergy l.2 κ.snd
+```
+
+### `PhyslibColdAtoms.Scattering.measurable_placePhase`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.measurable_placePhase {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (l : Fin 3 × Fin 3) : Measurable (PhyslibColdAtoms.Scattering.placePhase A₁ A₂ l)
+```
+
+### `PhyslibColdAtoms.Scattering.pair_energy_eq`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.pair_energy_eq {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2)
+  (κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ +
+      (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ =
+    PhyslibColdAtoms.Scattering.placePhase A₁ A₂ (PhyslibColdAtoms.Scattering.pairMeet c) κ
+```
+
+### `PhyslibColdAtoms.Scattering.sum_paths_eq`
+
+The paths of a pair, place by place.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.sum_paths_eq {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} (t : ℝ)
+  (X :
+    (Fin 2 × Fin 2) × Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))) :
+  ∑ c,
+      (PhyslibColdAtoms.Scattering.mult fun κ =>
+          PhyslibQuantumMechanics.Bragg.ph
+            (-(t *
+                ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ +
+                  (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ))))
+        (X c) =
+    ∑ l,
+      (PhyslibColdAtoms.Scattering.mult fun κ =>
+          PhyslibQuantumMechanics.Bragg.ph
+            (-(t * PhyslibColdAtoms.Scattering.placePhase A₁ A₂ l κ)))
+        (∑ c with PhyslibColdAtoms.Scattering.pairMeet c = l, X c)
+```
+
+### `PhyslibColdAtoms.Scattering.places_apart`
+
+The energies at two places part with at least the velocity `w₀`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.places_apart {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {w₀ : ℝ}
+  (h₁ : w₀ ≤ 2 * A₁.c * ‖A₁.p - A₁.p'‖) (h₂ : w₀ ≤ 2 * A₂.c * ‖A₂.p - A₂.p'‖) (l l' : Fin 3 × Fin 3)
+  (hl : l ≠ l') :
+  ∃ w,
+    w₀ ≤ ‖w‖ ∧
+      ∃ e,
+        ∀
+          (κ :
+            PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3),
+          PhyslibColdAtoms.Scattering.placePhase A₁ A₂ l κ -
+              PhyslibColdAtoms.Scattering.placePhase A₁ A₂ l' κ =
+            inner ℝ κ w + e
+```
+
+Hypotheses:
+
+- `h₁ : w₀ ≤ 2 * A₁.c * ‖A₁.p - A₁.p'‖`
+- `h₂ : w₀ ≤ 2 * A₂.c * ‖A₂.p - A₂.p'‖`
+- `hl : l ≠ l'`
 
 ### `PhyslibColdAtoms.Scattering.tendsto_pair_counts`
 

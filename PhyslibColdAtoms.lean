@@ -110,6 +110,8 @@ import PhyslibColdAtoms.Scattering.EnergyRange
 import PhyslibColdAtoms.Scattering.EnergySpace
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.FlightSize
+import PhyslibColdAtoms.Scattering.FlightTime
+import PhyslibColdAtoms.Scattering.FlightTimeBell
 import PhyslibColdAtoms.Scattering.FlightsInFlow
 import PhyslibColdAtoms.Scattering.FreeEnvelope
 import PhyslibColdAtoms.Scattering.FreeWaves
@@ -177,9 +179,11 @@ import PhyslibColdAtoms.Scattering.PairSettings
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PathPulses
 import PhyslibColdAtoms.Scattering.PlaceOfMomentum
+import PhyslibColdAtoms.Scattering.PlaceRate
 import PhyslibColdAtoms.Scattering.PlaneWave
 import PhyslibColdAtoms.Scattering.PolarFirst
 import PhyslibColdAtoms.Scattering.PulseMotion
+import PhyslibColdAtoms.Scattering.PulseSlope
 import PhyslibColdAtoms.Scattering.PulseSolutions
 import PhyslibColdAtoms.Scattering.PulsedCollision
 import PhyslibColdAtoms.Scattering.PulsedGaussianBell

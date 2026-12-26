@@ -66,6 +66,11 @@ noncomputable def beam (energy : Fin 2 → S → ℝ) (P : PulseShape) (s₀ : �
   strength i j s := !![0, ph (-φ); ph φ, 0] i j * ((if s ∈ Ico s₀ (s₀ + P.duration) then P.strength (s - s₀) / 2 else 0 : ℝ) : ℂ)
   profile _ _ v := g v
 
+omit [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] in
+/-- A beam never leaves an atom in its state and only changes its phase. -/
+lemma beam_diagonal (energy : Fin 2 → S → ℝ) (P : PulseShape) (s₀ : ℝ) (g : S → ℝ) (φ : ℝ) (i : Fin 2) (s : ℝ) : (beam energy P s₀ g φ).strength i i s = 0 := by
+  fin_cases i <;> simp [beam]
+
 /-- The time in the pulse. -/
 noncomputable def pulseTime (P : PulseShape) (s₀ s : ℝ) : ℝ := max 0 (min (s - s₀) P.duration)
 

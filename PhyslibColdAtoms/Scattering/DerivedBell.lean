@@ -338,6 +338,40 @@ lemma memLp_near_final (p p' : Space3) {E : Set (Space3 × Space3)} (mE : Measur
   rw [e]
   exact (hasFiniteIntegral_iff_ofReal (ae_of_all _ fun _ => sq_nonneg _)).1 hF2.2
 
+omit hF in
+/-- **How far each of the four waves near the selected momenta is from its final form**: at most as far as the whole wave of the pair. -/
+lemma ofReal_norm_near_sub_le (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i)) {t : ℝ}
+    {Φ : Space3 → Space3 → ℂ} (hΦ : IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ)
+    {ψ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hψ : ∀ i, ψ i =ᵐ[volume] nearSelected p p' (E i) Φ i) (i : Fin 2 × Fin 2) :
+    ENNReal.ofReal (‖ψ i - mult (fun κ => ph (-(t * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)))
+      ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)‖ ^ 2) ≤
+      ∫⁻ y : Space3 × Space3, ‖waveGap M t Φ G (M.split y).1 (M.split y).2‖ₑ ^ 2 := by
+  obtain ⟨m1, m2⟩ := measurable_both (S₁ := Space3) (S₂ := Space3)
+  have mw : Measurable (Function.uncurry (waveGap M t Φ G)) := by
+    have a : Measurable fun y : Space3 × Space3 => Φ y.1 y.2 := hΦ.measurable
+    have b : Measurable fun y : Space3 × Space3 => G y.1 y.2 := hG.measurable
+    have c : Measurable fun y : Space3 × Space3 => ph (-(t * (M.ħ / (2 * M.m₁) * ‖y.1‖ ^ 2))) * ph (-(t * (M.ħ / (2 * M.m₂) * ‖y.2‖ ^ 2))) := by unfold ph; fun_prop
+    exact a.sub (c.mul b)
+  refine le_trans (le_of_eq ?_) (lintegral_near_le M p p' (E i) mw i)
+  have tm : Tame fun κ : Both Space3 Space3 => ph (-(t * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)) :=
+    Tame.mul (tame_ph (by unfold FlyingAtom.kinetic; fun_prop)) (tame_ph (by unfold FlyingAtom.kinetic; fun_prop))
+  rw [ofReal_norm_sq_packet]
+  refine lintegral_congr_ae ?_
+  filter_upwards [Lp.coeFn_sub (ψ i) (mult (fun κ => ph (-(t * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)))
+    ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)), hψ i, coeFn_mult tm ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _),
+    (memLp_near_final hR hD M hF2 hG p p' (mE i) i).coeFn_toLp] with κ a1 a2 a3 a4
+  rw [a1, Pi.sub_apply, a2, a3, a4]
+  congr 2
+  have s1 : (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst = M.ħ / (2 * M.m₁) * ‖site p p' i.1 + κ.fst‖ ^ 2 := by rw [add_comm]; rfl
+  have s2 : (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd = M.ħ / (2 * M.m₂) * ‖-site p p' i.2 + κ.snd‖ ^ 2 := by
+    have : (B.flying₂ M P₀ p p' T₂).site i.2 = -site p p' i.2 := by
+      obtain ⟨i, j⟩ := i
+      fin_cases j <;> rfl
+    rw [FlyingAtom.kinetic, this, add_comm]; rfl
+  by_cases hκ : κ ∈ bothIn (E i)
+  · rw [near_of_mem _ _ hκ, near_of_mem _ _ hκ, near_of_mem _ _ hκ, waveGap, s1, s2]
+  · rw [near_of_notMem _ _ hκ, near_of_notMem _ _ hκ, near_of_notMem _ _ hκ, mul_zero, sub_zero]
+
 /-- **Long after the collision the four waves near the selected momenta have fixed momenta and free phases.** -/
 theorem tendsto_near (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i)) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     {Φ : ℕ → Space3 → Space3 → ℂ} (hΦ : ∀ n, IsWaveOfPair M (t n) (fun P => flight hR hD M.c_pos (t n) (F P)) (Φ n))
@@ -345,33 +379,7 @@ theorem tendsto_near (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E 
     Tendsto (fun n => ‖ψ n - fun i => mult (pairPhase (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) (t n) i)
       ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)‖) atTop (𝓝 0) := by
   have key := tendsto_waveGap hR hD M hF hF2 hG ht hΦ
-  obtain ⟨m1, m2⟩ := measurable_both (S₁ := Space3) (S₂ := Space3)
-  have b : ∀ n i, ENNReal.ofReal (‖ψ n i - mult (fun κ => ph (-(t n * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t n * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)))
-      ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)‖ ^ 2) ≤ ∫⁻ y : Space3 × Space3, ‖waveGap M (t n) (Φ n) G (M.split y).1 (M.split y).2‖ₑ ^ 2 := fun n i => by
-    have mw : Measurable (Function.uncurry (waveGap M (t n) (Φ n) G)) := by
-      have a : Measurable fun y : Space3 × Space3 => Φ n y.1 y.2 := (hΦ n).measurable
-      have b : Measurable fun y : Space3 × Space3 => G y.1 y.2 := hG.measurable
-      have c : Measurable fun y : Space3 × Space3 => ph (-(t n * (M.ħ / (2 * M.m₁) * ‖y.1‖ ^ 2))) * ph (-(t n * (M.ħ / (2 * M.m₂) * ‖y.2‖ ^ 2))) := by unfold ph; fun_prop
-      exact a.sub (c.mul b)
-    refine le_trans (le_of_eq ?_) (lintegral_near_le M p p' (E i) mw i)
-    have tm : Tame fun κ : Both Space3 Space3 => ph (-(t n * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t n * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)) :=
-      Tame.mul (tame_ph (by unfold FlyingAtom.kinetic; fun_prop)) (tame_ph (by unfold FlyingAtom.kinetic; fun_prop))
-    rw [ofReal_norm_sq_packet]
-    refine lintegral_congr_ae ?_
-    filter_upwards [Lp.coeFn_sub (ψ n i) (mult (fun κ => ph (-(t n * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t n * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)))
-      ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)), hψ n i, coeFn_mult tm ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _),
-      (memLp_near_final hR hD M hF2 hG p p' (mE i) i).coeFn_toLp] with κ a1 a2 a3 a4
-    rw [a1, Pi.sub_apply, a2, a3, a4]
-    congr 2
-    have s1 : (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst = M.ħ / (2 * M.m₁) * ‖site p p' i.1 + κ.fst‖ ^ 2 := by rw [add_comm]; rfl
-    have s2 : (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd = M.ħ / (2 * M.m₂) * ‖-site p p' i.2 + κ.snd‖ ^ 2 := by
-      have : (B.flying₂ M P₀ p p' T₂).site i.2 = -site p p' i.2 := by
-        obtain ⟨i, j⟩ := i
-        fin_cases j <;> rfl
-      rw [FlyingAtom.kinetic, this, add_comm]; rfl
-    by_cases hκ : κ ∈ bothIn (E i)
-    · rw [near_of_mem _ _ hκ, near_of_mem _ _ hκ, near_of_mem _ _ hκ, waveGap, s1, s2]
-    · rw [near_of_notMem _ _ hκ, near_of_notMem _ _ hκ, near_of_notMem _ _ hκ, mul_zero, sub_zero]
+  have b := fun n i => ofReal_norm_near_sub_le hR hD M hF2 hG B P₀ p p' T₁ T₂ mE (hΦ n) (hψ n) i
   have one : ∀ i, Tendsto (fun n => ‖ψ n i - mult (fun κ => ph (-(t n * (B.flying₁ M P₀ p p' T₁).kinetic i.1 κ.fst)) * ph (-(t n * (B.flying₂ M P₀ p p' T₂).kinetic i.2 κ.snd)))
       ((memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _)‖) atTop (𝓝 0) := fun i => by
     have k := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds key (fun n => zero_le) (fun n => b n i)

@@ -18,6 +18,7 @@ momentum by itself, with the strength of the beam at the place of this momentum.
 * `Lasers`, `Lasers.push` : the lasers and the right side of the equation of motion.
 * `Lasers.Moves` : **a solution of the equation of motion** during a pulse.
 * `Lasers.Turns` : the same for an atom at a known place, a matrix for each momentum.
+* `hasDerivWithinAt_branchSum` : the matrices nearly solve the equation of motion, up to `Lasers.placeError`.
 * `Lasers.Moves.tendsto_branches` : **the solution tends to what the matrices give**, uniformly during the pulse. The atom may consist of several parts with other
   phases, and each part sees the beam at its own place.
 
@@ -289,6 +290,40 @@ lemma push_term {g : S → ℂ} (cg : Continuous g) {B : ℝ} (hB : ∀ x, ‖g 
     rw [show s * (e κ - e' κ) = s * e κ + -(s * e' κ) by ring, ph_add]; ring
   rw [a1, a2]
 
+/-- What is missing in the equation of motion when the places are read off from the momenta. -/
+noncomputable def Lasers.placeError (L : Lasers ι S) (u : β → S → S) (T : ℝ) (Θ : β → S → ℝ) (s : ℝ) (G : β → ι → Packet S) (i : ι) : Packet S :=
+  Complex.I • ∑ b, ∑ k, L.strength i k s • mult (fun κ => ph (s * L.energy i κ)) (placeGap (L.profile i k) (u b) T (Θ b) (mult (fun κ => ph (-(s * L.energy k κ))) (G b k)))
+
+/-- **The amplitudes of the model nearly solve the equation of motion.** -/
+theorem hasDerivWithinAt_branchSum {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) (T : ℝ) {Θ : β → S → ℝ} (cΘ : ∀ b, Measurable (Θ b))
+    {u : β → S → S} (cu : ∀ b, Measurable (u b)) {s₀ s₁ : ℝ} {W : β → ℝ → S → Matrix ι ι ℂ} (hW : ∀ b, L.Turns (u b) s₀ s₁ (W b)) (F : β → ι → Packet S)
+    {s : ℝ} (hs : s ∈ Ico s₀ s₁) :
+    HasDerivWithinAt (fun s => branchSum Θ fun b => turned (W b s) (F b))
+      (L.push T s (branchSum Θ fun b => turned (W b s) (F b)) + L.placeError u T Θ s fun b => turned (W b s) (F b)) (Ici s) s := by
+  have mE := fun i => (hL.energy i).measurable
+  refine hasDerivWithinAt_pi.2 fun i => ?_
+  have d := HasDerivWithinAt.fun_sum (u := Finset.univ) fun b _ => ((mult (fun κ => ph (-Θ b κ))).restrictScalars ℝ).hasFDerivAt.comp_hasDerivWithinAt s
+    ((hW b).hasDerivWithinAt_turned hL hA (cu b) (F b) hs i)
+  refine d.congr_deriv ?_
+  have e1 := fun b k => push_term (hL.profile i k) (hL.profile_le i k) (cu b) T s (cΘ b) (mE i) (mE k) (turned (W b s) (F b) k)
+  rw [Pi.add_apply, Lasers.placeError]
+  simp only [← e1, smul_sub, Finset.sum_sub_distrib]
+  rw [Lasers.push]
+  simp only [branchSum, map_sum, map_smul, Finset.smul_sum, ContinuousLinearMap.coe_restrictScalars']
+  rw [Finset.sum_comm (s := Finset.univ (α := ι)) (t := Finset.univ (α := β))]
+  simp only [neg_smul, Finset.sum_neg_distrib]
+  abel
+
+omit [DecidableEq ι] in
+lemma norm_placeError_le {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (u : β → S → S) (T : ℝ) (Θ : β → S → ℝ) (s : ℝ) (G : β → ι → Packet S) (i : ι) :
+    ‖L.placeError u T Θ s G i‖ ≤ A * ∑ b, ∑ k, ‖placeGap (L.profile i k) (u b) T (Θ b) (mult (fun κ => ph (-(s * L.energy k κ))) (G b k))‖ := by
+  rw [Lasers.placeError, norm_smul, Complex.norm_I, one_mul, Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+  rw [Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  rw [norm_smul, norm_mult_ph (θ := fun κ => s * L.energy i κ) ((hL.energy i).measurable.const_mul s)]
+  exact mul_le_mul_of_nonneg_right (hL.strength_le i k s) (norm_nonneg _)
+
 /-- **What a pulse does to an atom after a long flight**, at all times of the pulse at once. The atom may be at several places `b`, with a packet `e^{-iΘ_b}F_b` at each. At the place `b` the pulse
 acts as the matrix `W b` for an atom that rests there. The packets of all places add up. -/
 theorem Lasers.Moves.eventually_branches {L : Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) {T : ℕ → ℝ} (hT : Tendsto T atTop atTop) {Θ : β → ℕ → S → ℝ}
@@ -305,33 +340,18 @@ theorem Lasers.Moves.eventually_branches {L : Lasers ι S} {A B : ℝ} (hL : L.R
   obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ → ι → Packet S, c = fun n s => branchSum (fun b => Θ b n) fun b => turned (W b s) (F b) := ⟨_, rfl⟩
   obtain ⟨γ, hγ⟩ : ∃ γ : β → ι → ℝ → Packet S, γ = fun b k s => mult (fun κ => ph (-(s * L.energy k κ))) (turned (W b s) (F b) k) := ⟨_, rfl⟩
   -- the sum of the packets nearly solves the equation of motion
-  obtain ⟨c', hc'⟩ : ∃ c' : ℕ → ℝ → ι → Packet S, c' = fun n s i => ∑ b, mult (fun κ => ph (-Θ b n κ))
-    (-Complex.I • ∑ k, L.strength i k s • mult (fun κ => L.profile i k (u b κ) * ph (s * (L.energy i κ - L.energy k κ))) (turned (W b s) (F b) k)) := ⟨_, rfl⟩
+  obtain ⟨c', hc'⟩ : ∃ c' : ℕ → ℝ → ι → Packet S, c' = fun n s => L.push (T n) s (c n s) + L.placeError u (T n) (fun b => Θ b n) s fun b => turned (W b s) (F b) := ⟨_, rfl⟩
   have dc : ∀ n, ∀ r ∈ Ico s₀ s₁, HasDerivWithinAt (c n) (c' n r) (Ici r) r := fun n r hr => by
-    refine hasDerivWithinAt_pi.2 fun i => ?_
-    rw [hc, hc']
-    exact HasDerivWithinAt.fun_sum fun b _ => ((mult (fun κ => ph (-Θ b n κ))).restrictScalars ℝ).hasFDerivAt.comp_hasDerivWithinAt r
-      ((hW b).hasDerivWithinAt_turned hL hA (cu b) (F b) hr i)
+    have h := hasDerivWithinAt_branchSum hL hA (T n) (fun b => cΘ b n) cu hW F hr
+    simpa only [hc, hc'] using h
   have cc : ∀ n, ContinuousOn (c n) (Icc s₀ s₁) := fun n => by
     refine continuousOn_pi.2 fun i => ?_
     rw [hc]
     exact continuousOn_finsetSum _ fun b _ => (mult (fun κ => ph (-Θ b n κ))).continuous.comp_continuousOn (continuousOn_pi.1 ((hW b).continuousOn_turned (F b)) i)
   have res : ∀ n r i, ‖c' n r i - L.push (T n) r (c n r) i‖ ≤ A * ∑ b, ∑ k, ‖placeGap (L.profile i k) (u b) (T n) (Θ b n) (γ b k r)‖ := fun n r i => by
-    have e : c' n r i - L.push (T n) r (c n r) i = Complex.I • ∑ b, ∑ k, L.strength i k r • mult (fun κ => ph (r * L.energy i κ))
-        (placeGap (L.profile i k) (u b) (T n) (Θ b n) (γ b k r)) := by
-      have e1 := fun b k => push_term (hL.profile i k) (hL.profile_le i k) (cu b) (T n) r (cΘ b n) (mE i) (mE k) (turned (W b r) (F b) k)
-      simp only [hγ, ← e1, smul_sub, Finset.sum_sub_distrib]
-      rw [hc', hc, Lasers.push]
-      simp only [branchSum, map_sum, map_smul, Finset.smul_sum]
-      rw [Finset.sum_comm (s := Finset.univ (α := ι)) (t := Finset.univ (α := β))]
-      simp only [neg_smul, Finset.sum_neg_distrib]
-      abel
-    rw [e, norm_smul, Complex.norm_I, one_mul, Finset.mul_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
-    rw [Finset.mul_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-    rw [norm_smul, norm_mult_ph (θ := fun κ => r * L.energy i κ) ((mE i).const_mul r)]
-    exact mul_le_mul_of_nonneg_right (hL.strength_le i k r) (norm_nonneg _)
+    have h := norm_placeError_le hL u (T n) (fun b => Θ b n) r (fun b => turned (W b r) (F b)) i
+    rw [hc']; simp only [Pi.add_apply, add_sub_cancel_left]
+    simpa only [hγ] using h
   -- the distance stays small
   obtain ⟨K, hK⟩ : ∃ K : NNReal, (K : ℝ) = Fintype.card ι * (A * B) + 1 := ⟨⟨_, by positivity⟩, rfl⟩
   have K0 : 0 < (K : ℝ) := by rw [hK]; positivity
