@@ -84,6 +84,23 @@ Hypotheses:
 
 - `hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow`
 
+### `PhyslibColdAtoms.Scattering.transverse_box`
+
+A box containing the resonant window and small shifts along the first axis
+still fits inside the transverse ball.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.transverse_box {k : PhyslibColdAtoms.Scattering.Space3}
+  (hx : |k.ofLp 0 - 1 / 4| ≤ 1 / 80) (hy : |k.ofLp 1| ≤ 1 / 100) (hz : |k.ofLp 2| ≤ 1 / 100) :
+  k ∈ PhyslibColdAtoms.Scattering.transverseRegion
+```
+
+Hypotheses:
+
+- `hx : |k.ofLp 0 - 1 / 4| ≤ 1 / 80`
+- `hy : |k.ofLp 1| ≤ 1 / 100`
+- `hz : |k.ofLp 2| ≤ 1 / 100`
+
 ### `PhyslibColdAtoms.Scattering.kickWindow_subset`
 
 The entire first window fits in the ball about the first centre.
@@ -92,6 +109,21 @@ The entire first window fits in the ball about the first centre.
 theorem PhyslibColdAtoms.Scattering.kickWindow_subset :
   PhyslibColdAtoms.Scattering.kickWindow ⊆ PhyslibColdAtoms.Scattering.transverseRegion
 ```
+
+### `PhyslibColdAtoms.Scattering.transverse_kick`
+
+One kick translates any point of the first ball into the second.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.transverse_kick {k : PhyslibColdAtoms.Scattering.Space3}
+  (ht : k ∈ PhyslibColdAtoms.Scattering.transverseRegion) :
+  k + PhyslibColdAtoms.Scattering.kickQ ∈
+    ⇑PhyslibColdAtoms.Scattering.swapTransverse '' PhyslibColdAtoms.Scattering.transverseRegion
+```
+
+Hypotheses:
+
+- `ht : k ∈ PhyslibColdAtoms.Scattering.transverseRegion`
 
 ### `PhyslibColdAtoms.Scattering.kickWindow_shift_subset`
 
@@ -113,9 +145,23 @@ theorem PhyslibColdAtoms.Scattering.kickWindow_disjoint :
     ((fun k => k + PhyslibColdAtoms.Scattering.kickQ) '' PhyslibColdAtoms.Scattering.kickWindow)
 ```
 
-### `PhyslibColdAtoms.Scattering.kickWindow_norm`
+### `PhyslibColdAtoms.Scattering.transverse_kick_norm`
 
 Both radial momenta lie within a thirty-second of the shell centre.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.transverse_kick_norm {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion) :
+  |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + PhyslibColdAtoms.Scattering.kickQ‖ - 1 / 4| ≤ 1 / 32
+```
+
+Hypotheses:
+
+- `hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion`
+
+### `PhyslibColdAtoms.Scattering.kickWindow_norm`
+
+Both inputs of the central window satisfy the radial bounds.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.kickWindow_norm {k : PhyslibColdAtoms.Scattering.Space3}
@@ -144,6 +190,23 @@ The shear preserves volume, so the three widths multiply.
 theorem PhyslibColdAtoms.Scattering.kickWindow_volume :
   MeasureTheory.volume.real PhyslibColdAtoms.Scattering.kickWindow = 1 / 62500000000000
 ```
+
+### `PhyslibColdAtoms.Scattering.shell_weight_on_subset`
+
+The shell profile gives a uniform lower bound on the incident weight
+of any measurable part of the first ball.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.shell_weight_on_subset {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hm : MeasurableSet W) (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion) :
+  MeasureTheory.volume.real W * ((15 / 16) ^ 3) ^ 2 ≤
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in W, ‖PhyslibColdAtoms.Scattering.shellBeam k‖ ^ 2
+```
+
+Hypotheses:
+
+- `hm : MeasurableSet W`
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
 
 ### `PhyslibColdAtoms.Scattering.kickWindow_weight`
 

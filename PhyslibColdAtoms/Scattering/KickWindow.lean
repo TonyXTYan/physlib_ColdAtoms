@@ -62,13 +62,10 @@ theorem kickWindow_energy {k : Space3} (hk : k ∈ kickWindow) :
   rw [kickQ_energy_diff, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   linarith only [hk.1]
 
-/-- The entire first window fits in the ball about the first centre. -/
-theorem kickWindow_subset : kickWindow ⊆ transverseRegion := by
-  intro k hk
-  obtain ⟨hu, hy, hz⟩ := hk
-  have hx : |k 0 - 1 / 4| ≤ 1 / 80 := by
-    rw [abs_le] at hu hy ⊢
-    constructor <;> linarith
+/-- A box containing the resonant window and small shifts along the first axis
+still fits inside the transverse ball. -/
+theorem transverse_box {k : Space3} (hx : |k 0 - 1 / 4| ≤ 1 / 80)
+    (hy : |k 1| ≤ 1 / 100) (hz : |k 2| ≤ 1 / 100) : k ∈ transverseRegion := by
   have h₁ := pow_le_pow_left₀ (abs_nonneg _) hx 2
   have h₂ := pow_le_pow_left₀ (abs_nonneg _) hy 2
   have h₃ := pow_le_pow_left₀ (abs_nonneg _) hz 2
@@ -78,23 +75,34 @@ theorem kickWindow_subset : kickWindow ⊆ transverseRegion := by
   norm_num [norm_sq_three, haloAxis, PiLp.single_apply]
   linarith only [h₁, h₂, h₃]
 
-/-- The translated window fits in the ball about the second centre. -/
-theorem kickWindow_shift_subset :
-    ((fun k => k + kickQ) '' kickWindow) ⊆ swapTransverse '' transverseRegion := by
+/-- The entire first window fits in the ball about the first centre. -/
+theorem kickWindow_subset : kickWindow ⊆ transverseRegion := by
+  rintro k ⟨hu, hy, hz⟩
+  refine transverse_box ?_ hy hz
+  rw [abs_le] at hu hy ⊢
+  constructor <;> linarith
+
+/-- One kick translates any point of the first ball into the second. -/
+theorem transverse_kick {k : Space3} (ht : k ∈ transverseRegion) :
+    k + kickQ ∈ swapTransverse '' transverseRegion := by
   rw [transverseRegion_image]
-  rintro _ ⟨k, hk, rfl⟩
-  have ht := kickWindow_subset hk
   rw [transverseRegion, Metric.mem_ball, dist_eq_norm] at ht
   rw [Metric.mem_ball, dist_eq_norm, kickQ, add_sub_assoc, sub_right_comm, sub_self,
     zero_sub, ← sub_eq_add_neg]
   exact ht
+
+/-- The translated window fits in the ball about the second centre. -/
+theorem kickWindow_shift_subset :
+    ((fun k => k + kickQ) '' kickWindow) ⊆ swapTransverse '' transverseRegion := by
+  rintro _ ⟨k, hk, rfl⟩
+  exact transverse_kick (kickWindow_subset hk)
 
 /-- A momentum cannot be in both input windows. -/
 theorem kickWindow_disjoint : Disjoint kickWindow ((fun k => k + kickQ) '' kickWindow) :=
   transverseRegion_disjoint.mono kickWindow_subset kickWindow_shift_subset
 
 /-- Both radial momenta lie within a thirty-second of the shell centre. -/
-theorem kickWindow_norm {k : Space3} (hk : k ∈ kickWindow) :
+theorem transverse_kick_norm {k : Space3} (hk : k ∈ transverseRegion) :
     |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + kickQ‖ - 1 / 4| ≤ 1 / 32 := by
   have bound {x : Space3} {i : Fin 3}
       (h : x ∈ Metric.ball ((1 / 4 : ℝ) • (haloAxis i : Space3)) (1 / 32)) :
@@ -102,9 +110,14 @@ theorem kickWindow_norm {k : Space3} (hk : k ∈ kickWindow) :
     rw [Metric.mem_ball, dist_eq_norm] at h
     have hh := (abs_norm_sub_norm_le _ _).trans h.le
     simpa [norm_smul] using hh
-  have hb := kickWindow_shift_subset (mem_image_of_mem (fun k => k + kickQ) hk)
+  have hb := transverse_kick hk
   rw [transverseRegion_image] at hb
-  exact ⟨bound (kickWindow_subset hk), bound hb⟩
+  exact ⟨bound hk, bound hb⟩
+
+/-- Both inputs of the central window satisfy the radial bounds. -/
+theorem kickWindow_norm {k : Space3} (hk : k ∈ kickWindow) :
+    |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + kickQ‖ - 1 / 4| ≤ 1 / 32 :=
+  transverse_kick_norm (kickWindow_subset hk)
 
 private noncomputable def kickFrame (k : Space3) : (Fin 2 → ℝ) × ℝ :=
   (fun i => k i.succ, k 0 + (-(k 1) - 1 / 4))
@@ -148,23 +161,30 @@ theorem kickWindow_volume : volume.real kickWindow = 1 / 62500000000000 := by
     ENNReal.toReal_mul, ENNReal.toReal_pow]
   norm_num
 
-/-- The squared amplitude on the first window is large enough to survive
-a small absolute perturbation of the packet. -/
-theorem kickWindow_weight :
-    (1 / 100000000000000 : ℝ) ≤ ∫ k in kickWindow, ‖shellBeam k‖ ^ 2 := by
-  have hbound (k : Space3) (hk : k ∈ kickWindow) :
+/-- The shell profile gives a uniform lower bound on the incident weight
+of any measurable part of the first ball. -/
+theorem shell_weight_on_subset {W : Set Space3} (hm : MeasurableSet W) (hs : W ⊆ transverseRegion) :
+    volume.real W * ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ∫ k in W, ‖shellBeam k‖ ^ 2 := by
+  have hbound (k : Space3) (hk : k ∈ W) :
       ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖shellBeam k‖ ^ 2 := by
-    have hd := abs_le.mp (kickWindow_norm hk).1
+    have hd := abs_le.mp (transverse_kick_norm (hs hk)).1
     have hp : (15 / 16 : ℝ) ≤ max 0 (1 - (8 * ‖k‖ - 2) ^ 2) := by
       apply le_max_of_le_right
       nlinarith [hd.1, hd.2]
     change _ ≤ ‖((max 0 (1 - (8 * ‖k‖ - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ^ 2
     rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     gcongr
-  have hf := (measure_mono kickWindow_subset).trans_lt volume_transverseRegion_lt_top
+  have hf := (measure_mono hs).trans_lt volume_transverseRegion_lt_top
   refine le_trans ?_ (setIntegral_mono_on (integrableOn_const hf.ne)
-    shellBeam_isPacket.integrable_norm_sq.integrableOn measurableSet_kickWindow hbound)
-  rw [setIntegral_const, smul_eq_mul, kickWindow_volume]
+    shellBeam_isPacket.integrable_norm_sq.integrableOn hm hbound)
+  rw [setIntegral_const, smul_eq_mul]
+
+/-- The squared amplitude on the first window is large enough to survive
+a small absolute perturbation of the packet. -/
+theorem kickWindow_weight :
+    (1 / 100000000000000 : ℝ) ≤ ∫ k in kickWindow, ‖shellBeam k‖ ^ 2 := by
+  refine le_trans ?_ (shell_weight_on_subset measurableSet_kickWindow kickWindow_subset)
+  rw [kickWindow_volume]
   norm_num
 
 end PhyslibColdAtoms.Scattering

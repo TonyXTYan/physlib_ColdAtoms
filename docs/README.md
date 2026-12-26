@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5306 theorems and 1270 definitions (with structures and instances) in
-363 files.
+5327 theorems and 1272 definitions (with structures and instances) in
+364 files.
 
 **How to find something**
 
@@ -220,12 +220,12 @@ they are out of date.
 - [All partial waves together](PhyslibColdAtoms/Scattering/HigherWaves.md): `PhyslibColdAtoms.Scattering.HigherWaves`, 23 theorems, 3 definitions
 - [An atom with further states](PhyslibColdAtoms/Scattering/JoinedAtom.md): `PhyslibColdAtoms.Scattering.JoinedAtom`, 11 theorems, 3 definitions
 - [Detector outcomes for two Bragg pulses at one momentum offset](PhyslibColdAtoms/Scattering/KickDistribution.md): `PhyslibColdAtoms.Scattering.KickDistribution`, 3 theorems, 1 definition
-- [The kinetic energies of the two Bragg ladders](PhyslibColdAtoms/Scattering/KickEnergy.md): `PhyslibColdAtoms.Scattering.KickEnergy`, 7 theorems, 1 definition
+- [The kinetic energies of the two Bragg ladders](PhyslibColdAtoms/Scattering/KickEnergy.md): `PhyslibColdAtoms.Scattering.KickEnergy`, 9 theorems, 1 definition
 - [Measurability of a Bragg output across a momentum window](PhyslibColdAtoms/Scattering/KickLimit.md): `PhyslibColdAtoms.Scattering.KickLimit`, 2 theorems, 0 definitions
 - [No signalling at a fixed momentum offset](PhyslibColdAtoms/Scattering/KickMarginals.md): `PhyslibColdAtoms.Scattering.KickMarginals`, 2 theorems, 0 definitions
 - [A calibrated pulse over a continuum of momenta](PhyslibColdAtoms/Scattering/KickReadout.md): `PhyslibColdAtoms.Scattering.KickReadout`, 4 theorems, 5 definitions
 - [Nine recorded outcomes for a pair of Bragg observations](PhyslibColdAtoms/Scattering/KickTable.md): `PhyslibColdAtoms.Scattering.KickTable`, 7 theorems, 3 definitions
-- [Two narrow momentum windows joined by a fixed kick](PhyslibColdAtoms/Scattering/KickWindow.md): `PhyslibColdAtoms.Scattering.KickWindow`, 10 theorems, 2 definitions
+- [Two narrow momentum windows joined by a fixed kick](PhyslibColdAtoms/Scattering/KickWindow.md): `PhyslibColdAtoms.Scattering.KickWindow`, 14 theorems, 2 definitions
 - [An atom at a known place has a solution in any lasers](PhyslibColdAtoms/Scattering/KnownPlace.md): `PhyslibColdAtoms.Scattering.KnownPlace`, 23 theorems, 8 definitions
 - [One atom on its ladder of momentum states](PhyslibColdAtoms/Scattering/LadderAtom.md): `PhyslibColdAtoms.Scattering.LadderAtom`, 21 theorems, 11 definitions
 - [A laser beam that reaches a whole ladder of momentum states](PhyslibColdAtoms/Scattering/LadderBeam.md): `PhyslibColdAtoms.Scattering.LadderBeam`, 14 theorems, 8 definitions
@@ -298,6 +298,7 @@ they are out of date.
 - [Two long flights compared place by place](PhyslibColdAtoms/Scattering/PathBounds.md): `PhyslibColdAtoms.Scattering.PathBounds`, 18 theorems, 2 definitions
 - [An atom whose two paths see different laser strengths](PhyslibColdAtoms/Scattering/PathPulses.md): `PhyslibColdAtoms.Scattering.PathPulses`, 18 theorems, 8 definitions
 - [A radial integral for the inverse phase gradient](PhyslibColdAtoms/Scattering/PhaseIntegral.md): `PhyslibColdAtoms.Scattering.PhaseIntegral`, 6 theorems, 1 definition
+- [Momentum strips separated by full turns of the free phase](PhyslibColdAtoms/Scattering/PhaseStrips.md): `PhyslibColdAtoms.Scattering.PhaseStrips`, 15 theorems, 2 definitions
 - [Photons with the frequency `ω = c k`](PhyslibColdAtoms/Scattering/PhotonDispersion.md): `PhyslibColdAtoms.Scattering.PhotonDispersion`, 6 theorems, 1 definition
 - [After a long flight the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceOfMomentum.md): `PhyslibColdAtoms.Scattering.PlaceOfMomentum`, 39 theorems, 5 definitions
 - [How fast the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceRate.md): `PhyslibColdAtoms.Scattering.PlaceRate`, 17 theorems, 7 definitions

@@ -98,10 +98,28 @@ theorem PhyslibColdAtoms.Scattering.kick_energy_neg (k : PhyslibColdAtoms.Scatte
       (-PhyslibColdAtoms.Scattering.kickDetuning k / 4) n
 ```
 
-### `PhyslibColdAtoms.Scattering.kick_rung_unique`
+### `PhyslibColdAtoms.Scattering.transverse_rung_unique`
 
 Distinct ladder labels cannot name the same momentum. Two starting
 points are less than 1/16 apart, while one kick already exceeds that.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.transverse_rung_unique {k l : PhyslibColdAtoms.Scattering.Space3}
+  {n m : ℤ} (hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion)
+  (hl : l ∈ PhyslibColdAtoms.Scattering.transverseRegion)
+  (h : k + ↑n • PhyslibColdAtoms.Scattering.kickQ = l + ↑m • PhyslibColdAtoms.Scattering.kickQ) :
+  k = l ∧ n = m
+```
+
+Hypotheses:
+
+- `hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion`
+- `hl : l ∈ PhyslibColdAtoms.Scattering.transverseRegion`
+- `h : k + ↑n • PhyslibColdAtoms.Scattering.kickQ = l + ↑m • PhyslibColdAtoms.Scattering.kickQ`
+
+### `PhyslibColdAtoms.Scattering.kick_rung_unique`
+
+The central window inherits uniqueness of the momentum ladder labels.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.kick_rung_unique {k l : PhyslibColdAtoms.Scattering.Space3} {n m : ℤ}
@@ -117,9 +135,27 @@ Hypotheses:
 - `hl : l ∈ PhyslibColdAtoms.Scattering.kickWindow`
 - `h : k + ↑n • PhyslibColdAtoms.Scattering.kickQ = l + ↑m • PhyslibColdAtoms.Scattering.kickQ`
 
-### `PhyslibColdAtoms.Scattering.kick_rung_mem_iff`
+### `PhyslibColdAtoms.Scattering.transverse_rung_mem_iff`
 
 A mode of a ladder belongs to the two input windows precisely at rungs zero and one.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.transverse_rung_mem_iff {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion) {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : k ∈ W) (n : ℤ) :
+  k + ↑n • PhyslibColdAtoms.Scattering.kickQ ∈
+      W ∪ (fun l => l + PhyslibColdAtoms.Scattering.kickQ) '' W ↔
+    n = 0 ∨ n = 1
+```
+
+Hypotheses:
+
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
+- `hk : k ∈ W`
+
+### `PhyslibColdAtoms.Scattering.kick_rung_mem_iff`
+
+Only rungs zero and one lie in the two central input windows.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.kick_rung_mem_iff {k : PhyslibColdAtoms.Scattering.Space3}

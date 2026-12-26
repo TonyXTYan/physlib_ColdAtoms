@@ -72,10 +72,11 @@ theorem kick_energy_neg (k : Space3) (n : ℤ) :
 
 /-- Distinct ladder labels cannot name the same momentum. Two starting
 points are less than 1/16 apart, while one kick already exceeds that. -/
-theorem kick_rung_unique {k l : Space3} {n m : ℤ} (hk : k ∈ kickWindow) (hl : l ∈ kickWindow)
+theorem transverse_rung_unique {k l : Space3} {n m : ℤ}
+    (hk : k ∈ transverseRegion) (hl : l ∈ transverseRegion)
     (h : k + (n : ℝ) • kickQ = l + (m : ℝ) • kickQ) : k = l ∧ n = m := by
-  have h₁ := Metric.mem_ball.mp (kickWindow_subset hk)
-  have h₂ := Metric.mem_ball.mp (kickWindow_subset hl)
+  have h₁ := Metric.mem_ball.mp hk
+  have h₂ := Metric.mem_ball.mp hl
   have hd : ‖k - l‖ < 1 / 16 := by
     rw [← dist_eq_norm]
     exact (dist_triangle_right k l ((1 / 4 : ℝ) • (haloAxis 0 : Space3))).trans_lt (by linarith only [h₁, h₂])
@@ -92,17 +93,28 @@ theorem kick_rung_unique {k l : Space3} {n m : ℤ} (hk : k ∈ kickWindow) (hl 
   rw [hnm] at h
   exact ⟨add_right_cancel h, hnm⟩
 
+/-- The central window inherits uniqueness of the momentum ladder labels. -/
+theorem kick_rung_unique {k l : Space3} {n m : ℤ} (hk : k ∈ kickWindow) (hl : l ∈ kickWindow)
+    (h : k + (n : ℝ) • kickQ = l + (m : ℝ) • kickQ) : k = l ∧ n = m :=
+  transverse_rung_unique (kickWindow_subset hk) (kickWindow_subset hl) h
+
 /-- A mode of a ladder belongs to the two input windows precisely at rungs zero and one. -/
-theorem kick_rung_mem_iff {k : Space3} (hk : k ∈ kickWindow) (n : ℤ) :
-    k + (n : ℝ) • kickQ ∈ kickWindow ∪ (fun l => l + kickQ) '' kickWindow ↔ n = 0 ∨ n = 1 := by
+theorem transverse_rung_mem_iff {W : Set Space3} (hs : W ⊆ transverseRegion)
+    {k : Space3} (hk : k ∈ W) (n : ℤ) :
+    k + (n : ℝ) • kickQ ∈ W ∪ (fun l => l + kickQ) '' W ↔ n = 0 ∨ n = 1 := by
   constructor
   · rintro (h | ⟨l, hl, he⟩)
-    · exact Or.inl (kick_rung_unique (m := 0) hk h (by simp)).2
-    · exact Or.inr (kick_rung_unique (m := 1) hk hl (by simpa using he.symm)).2
+    · exact Or.inl (transverse_rung_unique (m := 0) (hs hk) (hs h) (by simp)).2
+    · exact Or.inr (transverse_rung_unique (m := 1) (hs hk) (hs hl) (by simpa using he.symm)).2
   · rintro (rfl | rfl)
     · left
       simpa using hk
     · right
       exact ⟨k, hk, by simp⟩
+
+/-- Only rungs zero and one lie in the two central input windows. -/
+theorem kick_rung_mem_iff {k : Space3} (hk : k ∈ kickWindow) (n : ℤ) :
+    k + (n : ℝ) • kickQ ∈ kickWindow ∪ (fun l => l + kickQ) '' kickWindow ↔ n = 0 ∨ n = 1 :=
+  transverse_rung_mem_iff kickWindow_subset hk n
 
 end PhyslibColdAtoms.Scattering

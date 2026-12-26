@@ -2,7 +2,8 @@
 
 ## Where to resume
 
-Start with [#100](https://github.com/TonyXTYan/physlib_ColdAtoms/issues/100).
+Resume [#100](https://github.com/TonyXTYan/physlib_ColdAtoms/issues/100)
+at the phase and weight estimates on top of `formalise/phase-strips`.
 [PR #96](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/96) on
 `formalise/bragg-pairs` contains the proof at [9361333](https://github.com/TonyXTYan/physlib_ColdAtoms/commit/936133351aa37994993f10fd8ccf3e6bfe4e1c7f).
 The PR stack was open at handoff, in order
@@ -41,17 +42,26 @@ links. Both GitHub checks passed on the proof commit.
 The [window chart, data and reproduction archive](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/4bf768d279a3b025d4708fca71ab8a73f9ff0808/scattering/bragg-pairs)
 live on the separate `assets-only` branch.
 
-## Next proof
+## Stage 1 of #100
 
-1. At fixed t = 10⁹, try the 901 strips in #100 with the same kick.
-   First prove disjointness, volume and unique rung labels over the union.
-   Start from [KickWindow](../../../PhyslibColdAtoms/Scattering/KickWindow.lean)
-   and [KickEnergy](../../../PhyslibColdAtoms/Scattering/KickEnergy.lean).
-2. Adapt [translated_reference](../../../PhyslibColdAtoms/Scattering/TranslatedShell.lean)
+[PhaseStrips](../../../PhyslibColdAtoms/Scattering/PhaseStrips.lean) proves
+that the 901 strips at t = 10⁹ have disjoint labels, 901 times the original
+volume and scaled detuning below 0.000091 in magnitude. The first input has
+incident shell weight at least 9.01 × 10⁻¹². The central strip recovers the
+original window. The original Bell result above still uses that strip alone.
+
+The 9,199-job build passed. The audit reported
+
+`checked 9167 declarations; standard axioms only: true`
+
+## Next proofs
+
+1. Adapt [translated_reference](../../../PhyslibColdAtoms/Scattering/TranslatedShell.lean)
    to match free phases modulo 2π. Bound the radial and scattering changes
-   separately. Reprove [kickWindow_pair](../../../PhyslibColdAtoms/Scattering/TranslatedWeight.lean#L94)
+   separately. Use `mem_phaseWindow`, `mem_phaseStrip`, `phaseWindow_energy`
+   and `transverse_kick_norm`. Reprove [kickWindow_pair](../../../PhyslibColdAtoms/Scattering/TranslatedWeight.lean#L94)
    on the union. Extra volume alone does not establish a probability gain.
-3. Generalise the single-window integrals in the readout and table. For
+2. Generalise the single-window integrals in the readout and table. For
    integrated squared mismatch D ≤ 0.004 T with admitted weight T,
    `braggCHSH_margin` gives an excess of at least 0.05958 times the admitted
    fraction. The proposed target S > 2 + 2.9 × 10⁻¹² remains open. Preserve
