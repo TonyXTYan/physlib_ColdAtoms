@@ -243,6 +243,7 @@ import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PathBounds
 import PhyslibColdAtoms.Scattering.PathPulses
 import PhyslibColdAtoms.Scattering.PhaseIntegral
+import PhyslibColdAtoms.Scattering.PhaseStripBell
 import PhyslibColdAtoms.Scattering.PhaseStripWeight
 import PhyslibColdAtoms.Scattering.PhaseStrips
 import PhyslibColdAtoms.Scattering.PhotonDispersion

@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5336 theorems and 1274 definitions (with structures and instances) in
-365 files.
+5356 theorems and 1284 definitions (with structures and instances) in
+366 files.
 
 **How to find something**
 
@@ -175,7 +175,7 @@ they are out of date.
 - [The partial waves at a fixed distance as smooth functions of the energy](PhyslibColdAtoms/Scattering/EnergySlopes.md): `PhyslibColdAtoms.Scattering.EnergySlopes`, 18 theorems, 4 definitions
 - [The inverse of an energy that is at least one](PhyslibColdAtoms/Scattering/EnergySpace.md): `PhyslibColdAtoms.Scattering.EnergySpace`, 17 theorems, 14 definitions
 - [A packet of finite width scattered by a hard sphere](PhyslibColdAtoms/Scattering/EvenPacket.md): `PhyslibColdAtoms.Scattering.EvenPacket`, 12 theorems, 1 definition
-- [A finite flight followed by two fixed Bragg kicks](PhyslibColdAtoms/Scattering/EveryBraggPair.md): `PhyslibColdAtoms.Scattering.EveryBraggPair`, 4 theorems, 1 definition
+- [A finite flight followed by two fixed Bragg kicks](PhyslibColdAtoms/Scattering/EveryBraggPair.md): `PhyslibColdAtoms.Scattering.EveryBraggPair`, 6 theorems, 2 definitions
 - [A hard-sphere Bell violation with every incident pair counted](PhyslibColdAtoms/Scattering/EveryPair.md): `PhyslibColdAtoms.Scattering.EveryPair`, 6 theorems, 3 definitions
 - [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions
 - [Couplings between states with very different energies do little](PhyslibColdAtoms/Scattering/FarCouplings.md): `PhyslibColdAtoms.Scattering.FarCouplings`, 4 theorems, 3 definitions
@@ -223,8 +223,8 @@ they are out of date.
 - [The kinetic energies of the two Bragg ladders](PhyslibColdAtoms/Scattering/KickEnergy.md): `PhyslibColdAtoms.Scattering.KickEnergy`, 9 theorems, 1 definition
 - [Measurability of a Bragg output across a momentum window](PhyslibColdAtoms/Scattering/KickLimit.md): `PhyslibColdAtoms.Scattering.KickLimit`, 2 theorems, 0 definitions
 - [No signalling at a fixed momentum offset](PhyslibColdAtoms/Scattering/KickMarginals.md): `PhyslibColdAtoms.Scattering.KickMarginals`, 2 theorems, 0 definitions
-- [A calibrated pulse over a continuum of momenta](PhyslibColdAtoms/Scattering/KickReadout.md): `PhyslibColdAtoms.Scattering.KickReadout`, 4 theorems, 5 definitions
-- [Nine recorded outcomes for a pair of Bragg observations](PhyslibColdAtoms/Scattering/KickTable.md): `PhyslibColdAtoms.Scattering.KickTable`, 7 theorems, 3 definitions
+- [A calibrated pulse over a continuum of momenta](PhyslibColdAtoms/Scattering/KickReadout.md): `PhyslibColdAtoms.Scattering.KickReadout`, 10 theorems, 10 definitions
+- [Nine recorded outcomes for a pair of Bragg observations](PhyslibColdAtoms/Scattering/KickTable.md): `PhyslibColdAtoms.Scattering.KickTable`, 14 theorems, 6 definitions
 - [Two narrow momentum windows joined by a fixed kick](PhyslibColdAtoms/Scattering/KickWindow.md): `PhyslibColdAtoms.Scattering.KickWindow`, 15 theorems, 2 definitions
 - [An atom at a known place has a solution in any lasers](PhyslibColdAtoms/Scattering/KnownPlace.md): `PhyslibColdAtoms.Scattering.KnownPlace`, 23 theorems, 8 definitions
 - [One atom on its ladder of momentum states](PhyslibColdAtoms/Scattering/LadderAtom.md): `PhyslibColdAtoms.Scattering.LadderAtom`, 21 theorems, 11 definitions
@@ -298,6 +298,7 @@ they are out of date.
 - [Two long flights compared place by place](PhyslibColdAtoms/Scattering/PathBounds.md): `PhyslibColdAtoms.Scattering.PathBounds`, 18 theorems, 2 definitions
 - [An atom whose two paths see different laser strengths](PhyslibColdAtoms/Scattering/PathPulses.md): `PhyslibColdAtoms.Scattering.PathPulses`, 18 theorems, 8 definitions
 - [A radial integral for the inverse phase gradient](PhyslibColdAtoms/Scattering/PhaseIntegral.md): `PhyslibColdAtoms.Scattering.PhaseIntegral`, 6 theorems, 1 definition
+- [All-pair Bell score with 901 momentum strips](PhyslibColdAtoms/Scattering/PhaseStripBell.md): `PhyslibColdAtoms.Scattering.PhaseStripBell`, 5 theorems, 1 definition
 - [Post-collision weight and mismatch across 901 phase strips](PhyslibColdAtoms/Scattering/PhaseStripWeight.md): `PhyslibColdAtoms.Scattering.PhaseStripWeight`, 3 theorems, 0 definitions
 - [Momentum strips separated by full turns of the free phase](PhyslibColdAtoms/Scattering/PhaseStrips.md): `PhyslibColdAtoms.Scattering.PhaseStrips`, 15 theorems, 2 definitions
 - [Photons with the frequency `ω = c k`](PhyslibColdAtoms/Scattering/PhotonDispersion.md): `PhyslibColdAtoms.Scattering.PhotonDispersion`, 6 theorems, 1 definition

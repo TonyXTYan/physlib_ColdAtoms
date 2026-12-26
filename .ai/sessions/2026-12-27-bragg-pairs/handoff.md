@@ -3,21 +3,22 @@
 ## Where to resume
 
 Resume [#100](https://github.com/TonyXTYan/physlib_ColdAtoms/issues/100)
-at the detector calculation on top of `formalise/strip-weight`.
+with the independent numerical check of `formalise/strip-bell`.
 [PR #96](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/96) on
 `formalise/bragg-pairs` contains the proof at [9361333](https://github.com/TonyXTYan/physlib_ColdAtoms/commit/936133351aa37994993f10fd8ccf3e6bfe4e1c7f).
-The PR stack was open at handoff, in order
+The parent PRs in order are
 [#88](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/88) →
 [#90](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/90) →
 [#91](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/91) →
 [#93](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/93) → #96 →
-[#104](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/104).
+[#104](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/104) →
+[#105](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/105).
 Check the current base before branching. The [Lake pin](../../../lakefile.toml)
 is the proof commit `e6a3d0a` from [QuantumMechanics #28](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/28).
 
 ## What passed
 
-[everyBraggPair](../../../PhyslibColdAtoms/Scattering/EveryBraggPair.lean#L95)
+[everyBraggPair](../../../PhyslibColdAtoms/Scattering/EveryBraggPair.lean#L124)
 proves **S > 2 + 4 × 10⁻¹⁵** for 10⁸ ≤ t ≤ 10⁹ and absolute L² input
 error at most 10⁻⁹ from the correlated shell. Each trial starts with one
 distinguishable pair at zero total momentum. The two masses, sphere radius
@@ -73,21 +74,39 @@ The 9,201-job build passed. The audit reported
 
 `checked 9179 declarations; standard axioms only: true`
 
-## Next proof
+## Stage 3 of #100
 
-1. Generalise [KickReadout](../../../PhyslibColdAtoms/Scattering/KickReadout.lean).
-   In particular, `KickSetting.offset` currently vanishes outside the central
-   window. Use the actual strip detuning on all of `phaseWindow` and verify
-   measurability and the physical frequencies on each rung.
-2. Generalise [KickTable](../../../PhyslibColdAtoms/Scattering/KickTable.lean)
-   using `pairedRegion`, `pairedWeight_union` and `measurableSet_pairedRegion`
-   from [TranslatedWeight](../../../PhyslibColdAtoms/Scattering/TranslatedWeight.lean).
-   Keep double rejections, all misses, leakage and the local marginals.
-3. Extend the score estimate in [EveryBraggPair](../../../PhyslibColdAtoms/Scattering/EveryBraggPair.lean).
-   If the existing coefficients carry over, the new bounds would give
-   (0.0698 − 2.555 × 0.0001) × 2.75 × 10⁻¹⁰ > 1.9 × 10⁻¹¹
-   for the excess. This is a Stage 3 target, still open. Preserve the
-   original single-window interval theorem.
+[everyPhaseStripPair](../../../PhyslibColdAtoms/Scattering/PhaseStripBell.lean#L88)
+proves **S > 2 + 1.9 × 10⁻¹¹** at t = 10⁹ under the same preparation,
+pulse and detection assumptions as #96. The nominal shell and pulses
+give an explicit example. The certified excess at this time is 4,750
+times the single-window guarantee. The interval theorem still holds
+for the central strip alone.
+
+- [KickReadout](../../../PhyslibColdAtoms/Scattering/KickReadout.lean)
+  uses the kinetic frequencies on each selected ladder. A setting uses
+  one drive and one phase. The pulse on the central strip is unchanged.
+- [KickTable](../../../PhyslibColdAtoms/Scattering/KickTable.lean)
+  integrates the nine weights before dividing by the full packet weight.
+  Rejected pairs enter the double miss. Both local marginals are
+  independent of the remote setting.
+- [KickSelection.chsh_margin](../../../PhyslibColdAtoms/Scattering/EveryBraggPair.lean)
+  gives an excess of at least (0.0698 − 2.555 δ) times the admitted
+  fraction when D ≤ δ T. Stage 2 supplies δ = 0.0001.
+
+The 9,203-job build passed. The topic check found zero faults across
+10,912 links. The audit reported
+
+`checked 9224 declarations; standard axioms only: true`
+
+## Stage 4
+
+Independently check the constants for all 901 strips and compare the
+certified excess with the central strip at t = 10⁹. Distinguish numerical
+estimates from proved bounds. Put the chart, CSV and reproduction archive
+with script, instructions and licence on the separate `assets-only` branch.
+Use the [existing chart](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/4bf768d279a3b025d4708fca71ab8a73f9ff0808/scattering/bragg-pairs)
+as a reference.
 
 [QuantumMechanics #31](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/31)
 and [QuantumOptics #17](https://github.com/TonyXTYan/physlib_QuantumOptics/issues/17)

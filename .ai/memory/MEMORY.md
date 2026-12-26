@@ -14,4 +14,4 @@ Index of active memory files. One line per file.
 
 ## Session handoffs
 
-- [27 Dec 2026 · All-pair Bragg test](../sessions/2026-12-27-bragg-pairs/handoff.md) covers PR #96 and the proposed wider acceptance in #100.
+- [27 Dec 2026 · All-pair Bragg test](../sessions/2026-12-27-bragg-pairs/handoff.md) covers PR #96 and the 901-strip extension in #100.

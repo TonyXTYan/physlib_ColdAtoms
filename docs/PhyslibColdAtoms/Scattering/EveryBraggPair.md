@@ -13,10 +13,10 @@ per unit of weight. The denominator is the weight of the entire packet.
 
 ## Key results
 
-* `braggCHSH_lower` bounds the measured score of any packet in terms of
+* `KickSelection.chsh_lower` bounds the measured score of any packet in terms of
   its admitted weight and integrated branch discrepancy.
-* `braggCHSH_margin` gives the guaranteed excess as a multiple of
-  the admitted fraction for packets with small branch discrepancy.
+* `KickSelection.chsh_margin` gives the guaranteed excess in terms of
+  the admitted fraction and a relative discrepancy bound.
 * `everyBraggPair` gives a normalised probability law and a strict CHSH
   excess throughout a finite interval with input and pulse tolerances.
 * `nominalBraggPair` gives a concrete instance at the first allowed time.
@@ -30,6 +30,75 @@ pulses in stationary effective lattices. The filters preserve coherence,
 the settings are chosen independently of admission, and the two detectors
 have independent efficiency 85%. The bound is on the expectation. It gives
 neither an experimental rate nor a finite-sample significance.
+
+### `PhyslibColdAtoms.Scattering.KickSelection.chsh`
+
+CHSH from the four full detector tables, including all double misses.
+
+```lean
+def PhyslibColdAtoms.Scattering.KickSelection.chsh (S : PhyslibColdAtoms.Scattering.KickSelection)
+  (a : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
+  (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4))
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) : ℝ
+```
+
+Definition:
+
+```lean
+def chsh (x : SquareIntegrable) : ℝ :=
+  clickProduct (S.table a c x) + clickProduct (S.table a d x) +
+    clickProduct (S.table b c x) - clickProduct (S.table b d x)
+```
+
+### `PhyslibColdAtoms.Scattering.KickSelection.chsh_lower`
+
+Weight times the Bell score. The two missed windows contribute twice
+their weight, while the admitted score pays for the amplitude mismatch.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.chsh_lower (S : PhyslibColdAtoms.Scattering.KickSelection)
+  (a : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
+  (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4))
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) :
+  2 * ‖x‖ ^ 2 + 698e-4 * PhyslibColdAtoms.Scattering.pairedWeight S.labels x -
+      2.555 *
+        ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels,
+          PhyslibColdAtoms.Scattering.kickDefect x k ≤
+    S.chsh a b c d x * ‖x‖ ^ 2
+```
+
+Hypotheses:
+
+- `hx : 0 < ‖x‖ ^ 2`
+
+### `PhyslibColdAtoms.Scattering.KickSelection.chsh_margin`
+
+A relative bound δ on the integrated squared mismatch yields an excess
+proportional to the admitted fraction. This also covers zero admission.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.chsh_margin
+  (S : PhyslibColdAtoms.Scattering.KickSelection) (a : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
+  (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4))
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) {δ : ℝ}
+  (hd :
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels,
+        PhyslibColdAtoms.Scattering.kickDefect x k ≤
+      δ * PhyslibColdAtoms.Scattering.pairedWeight S.labels x) :
+  2 + (698e-4 - 2.555 * δ) * (PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2) ≤
+    S.chsh a b c d x
+```
+
+Hypotheses:
+
+- `hx : 0 < ‖x‖ ^ 2`
+- `hd : ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels, PhyslibColdAtoms.Scattering.kickDefect x k ≤ δ * PhyslibColdAtoms.Scattering.pairedWeight S.labels x`
 
 ### `PhyslibColdAtoms.Scattering.braggCHSH`
 

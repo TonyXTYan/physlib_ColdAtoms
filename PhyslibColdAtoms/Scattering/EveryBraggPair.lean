@@ -18,10 +18,10 @@ per unit of weight. The denominator is the weight of the entire packet.
 
 ## Key results
 
-* `braggCHSH_lower` bounds the measured score of any packet in terms of
+* `KickSelection.chsh_lower` bounds the measured score of any packet in terms of
   its admitted weight and integrated branch discrepancy.
-* `braggCHSH_margin` gives the guaranteed excess as a multiple of
-  the admitted fraction for packets with small branch discrepancy.
+* `KickSelection.chsh_margin` gives the guaranteed excess in terms of
+  the admitted fraction and a relative discrepancy bound.
 * `everyBraggPair` gives a normalised probability law and a strict CHSH
   excess throughout a finite interval with input and pulse tolerances.
 * `nominalBraggPair` gives a concrete instance at the first allowed time.
@@ -42,6 +42,59 @@ namespace PhyslibColdAtoms.Scattering
 open MeasureTheory PhyslibQuantumMechanics.Bell
 noncomputable section
 
+namespace KickSelection
+
+variable (S : KickSelection)
+variable (a : KickSetting 0) (b : KickSetting (Real.pi / 2))
+  (c : KickSetting (3 * Real.pi / 4)) (d : KickSetting (5 * Real.pi / 4))
+
+/-- CHSH from the four full detector tables, including all double misses. -/
+def chsh (x : SquareIntegrable) : ℝ :=
+  clickProduct (S.table a c x) + clickProduct (S.table a d x) +
+    clickProduct (S.table b c x) - clickProduct (S.table b d x)
+
+/-- Weight times the Bell score. The two missed windows contribute twice
+their weight, while the admitted score pays for the amplitude mismatch. -/
+theorem chsh_lower (x : SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) :
+    2 * ‖x‖ ^ 2 + 0.0698 * pairedWeight S.labels x - 2.555 * (∫ k in S.labels, kickDefect x k) ≤
+      S.chsh a b c d x * ‖x‖ ^ 2 := by
+  have hi := (integrable_kickInput x).integrableOn (s := S.labels)
+  have hj := (integrable_kickDefect x).integrableOn (s := S.labels)
+  have hac := S.integrable_corr a c x
+  have had := S.integrable_corr a d x
+  have hbc := S.integrable_corr b c x
+  have hbd := S.integrable_corr b d x
+  have h₁ : IntegrableOn (fun k => S.corr a c x k + S.corr a d x k) S.labels :=
+    hac.add had
+  have h₂ : IntegrableOn (fun k => S.corr a c x k + S.corr a d x k + S.corr b c x k)
+      S.labels := h₁.add hbc
+  have h (k : Space3) :
+      2.0698 * kickInput x k - 2.555 * kickDefect x k ≤
+        S.corr a c x k + S.corr a d x k + S.corr b c x k - S.corr b d x k := by
+    simp only [corr, counts_score, kickInput, kickDefect]
+    exact ladderScore_lower _ _ _ _ _ _
+  have he := integral_mono ((hi.const_mul 2.0698).sub (hj.const_mul 2.555))
+    (((hac.add had).add hbc).sub hbd) h
+  simp only [Pi.sub_apply, Pi.add_apply] at he
+  rw [integral_sub (hi.const_mul _) (hj.const_mul _), integral_const_mul, integral_const_mul,
+    integral_sub h₂ hbd, integral_add h₁ hbc,
+    integral_add hac had] at he
+  simp only [chsh, clickProduct_table, ← add_div, ← sub_div, div_mul_cancel₀ _ hx.ne']
+  have hw := S.weight_add_outside x
+  unfold pairedWeight at hw ⊢
+  linarith only [he, hw]
+
+/-- A relative bound δ on the integrated squared mismatch yields an excess
+proportional to the admitted fraction. This also covers zero admission. -/
+theorem chsh_margin (x : SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) {δ : ℝ}
+    (hd : (∫ k in S.labels, kickDefect x k) ≤ δ * pairedWeight S.labels x) :
+    2 + (0.0698 - 2.555 * δ) * (pairedWeight S.labels x / ‖x‖ ^ 2) ≤
+      S.chsh a b c d x := by
+  rw [← mul_div_assoc, ← le_sub_iff_add_le', div_le_iff₀ hx]
+  linarith only [S.chsh_lower a b c d x hx, hd]
+
+end KickSelection
+
 variable (a : KickSetting 0) (b : KickSetting (Real.pi / 2))
   (c : KickSetting (3 * Real.pi / 4)) (d : KickSetting (5 * Real.pi / 4))
 
@@ -54,40 +107,16 @@ def braggCHSH (x : SquareIntegrable) : ℝ :=
 their weight, while the admitted score pays for the amplitude mismatch. -/
 theorem braggCHSH_lower (x : SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) :
     2 * ‖x‖ ^ 2 + 0.0698 * kickWeight x - 2.555 * (∫ k in kickWindow, kickDefect x k) ≤
-      braggCHSH a b c d x * ‖x‖ ^ 2 := by
-  have hi := (integrable_kickInput x).integrableOn (s := kickWindow)
-  have hj := (integrable_kickDefect x).integrableOn (s := kickWindow)
-  have hac := integrable_kickCorr a c x
-  have had := integrable_kickCorr a d x
-  have hbc := integrable_kickCorr b c x
-  have hbd := integrable_kickCorr b d x
-  have h₁ : IntegrableOn (fun k => kickCorr a c x k + kickCorr a d x k) kickWindow :=
-    hac.add had
-  have h₂ : IntegrableOn (fun k => kickCorr a c x k + kickCorr a d x k + kickCorr b c x k)
-      kickWindow := h₁.add hbc
-  have h (k : Space3) :
-      2.0698 * kickInput x k - 2.555 * kickDefect x k ≤
-        kickCorr a c x k + kickCorr a d x k + kickCorr b c x k - kickCorr b d x k := by
-    simp only [kickCorr, kickCounts_score, kickInput, kickDefect]
-    exact ladderScore_lower _ _ _ _ _ _
-  have he := integral_mono ((hi.const_mul 2.0698).sub (hj.const_mul 2.555))
-    (((hac.add had).add hbc).sub hbd) h
-  simp only [Pi.sub_apply, Pi.add_apply] at he
-  rw [integral_sub (hi.const_mul _) (hj.const_mul _), integral_const_mul, integral_const_mul,
-    integral_sub h₂ hbd, integral_add h₁ hbc,
-    integral_add hac had] at he
-  simp only [braggCHSH, clickProduct_fullKickTable, ← add_div, ← sub_div, div_mul_cancel₀ _ hx.ne']
-  have hw := kickWeight_add_outside x
-  unfold kickWeight at hw ⊢
-  linarith only [he, hw]
+      braggCHSH a b c d x * ‖x‖ ^ 2 :=
+  KickSelection.central.chsh_lower a b c d x hx
 
 /-- If the integrated squared discrepancy is at most 0.4% of the admitted
 weight, the guaranteed excess is 0.05958 times the admitted fraction. -/
 theorem braggCHSH_margin (x : SquareIntegrable) (hx : 0 < ‖x‖ ^ 2)
     (hd : (∫ k in kickWindow, kickDefect x k) ≤ 0.004 * kickWeight x) :
     2 + 0.05958 * (kickWeight x / ‖x‖ ^ 2) ≤ braggCHSH a b c d x := by
-  rw [← mul_div_assoc, ← le_sub_iff_add_le', div_le_iff₀ hx]
-  linarith only [braggCHSH_lower a b c d x hx, hd]
+  rw [show (0.05958 : ℝ) = 0.0698 - 2.555 * 0.004 by norm_num]
+  exact KickSelection.central.chsh_margin a b c d x hx (δ := 0.004) hd
 
 /-- In the calibrated family all tables are probability laws. Every
 permitted choice of the four pulses gives a strict violation on the
