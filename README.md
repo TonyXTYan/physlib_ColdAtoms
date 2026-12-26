@@ -112,9 +112,10 @@ import PhyslibColdAtoms.BoseGas.CriticalTemperature
 ```
 
 It builds on [TonyXTYan/physlib](https://github.com/TonyXTYan/physlib), a fork of
-leanprover-community/physlib, pinned to commit `9e41c32`, and on
-[physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), pinned to `399f56f`. Lake
-fetches both.
+leanprover-community/physlib, pinned to commit `9e41c32`, on
+[physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), pinned to `399f56f`, and on
+[physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics), pinned to `88681a5`.
+Lake fetches all three.
 
 ## All results
 
@@ -149,7 +150,7 @@ Files in `BoseGas/`.
 |---|---|---|
 | Bose occupation of one level from the weights `e^{-nx}`, `x = (E - μ)/kT`: mean `1/(eˣ - 1)`, variance `n̄(1 + n̄)`; between `e^{-x}` and `1/x`, with the limits of few and many atoms | `mean_occupation`, `variance_occupation`, `exp_neg_lt_bose`, `bose_lt_inv`, `inv_sub_half_lt_bose`, `tendsto_bose_mul_exp`, `tendsto_mul_bose` (`BoseGas/Occupation`) | proved; the weights are derived in the next rows |
 | **States of identical bosons**: amplitudes of `N` atoms that do not change under relabelling are exactly the functions of the occupation numbers, and the energy acts as `∑ nᵢεᵢ` | `occupation_eq_iff`, `byOccupation`, `byOccupation_energy` (`BoseGas/ManyBosons`) | proved; no interactions |
-| **Grand canonical weights** `e^{-(E - μN)/k_BT}/Z`: the one distribution over all states of the gas with the largest entropy at given mean energy and mean number; they are the probabilities of Physlib's canonical ensemble for the energy `E - μN` | `entropy_le_gibbs`, `eq_gibbs_of_entropy_ge` (`BoseGas/MaximumEntropy`), `HarmonicTrap.entropy_le`, `probability_eq_gibbs` (`BoseGas/GrandCanonical`) | proved; the principle of largest entropy is the starting point, and `β`, `μ` are taken to exist for the given means |
+| **Grand canonical weights** `e^{-(E - μN)/k_BT}/Z`: the one distribution over all states of the gas with the largest entropy at given mean energy and mean number; they are the probabilities of Physlib's canonical ensemble for the energy `E - μN` | `entropy_le_idealGas`, `eq_of_entropy_ge_idealGas`, `HarmonicTrap.entropy_le`, `probability_eq_gibbs` (`BoseGas/GrandCanonical`), from the general result `entropy_le_gibbs` in physlib_StatisticalMechanics | proved; the principle of largest entropy is the starting point, and `β`, `μ` are taken to exist for the given means |
 | **Product over levels**, also for infinitely many: `Z = ∏ᵢ 1/(1 - e^{-xᵢ})`, finite when the Bose occupations have a finite sum; occupations of different levels are independent and one level has the weights `e^{-nx}`; mean number and mean energy are sums over levels | `hasProd_partitionSum`, `levels_independent`, `hasSum_one_level`, `hasSum_mean_cost` (`BoseGas/OccupationStates`), `HarmonicTrap.hasSum_mean_number` (`BoseGas/GrandCanonical`) | proved |
 | **Detailed balance**: with factors `1 + n` for the final levels, collisions `1 + 2 ⇄ 3 + 4` that conserve energy run equally fast both ways; **and only** the Bose occupation has this property | `detailed_balance`, `eq_bose_of_balance` (`BoseGas/Occupation`) | proved; converse for continuous `n(E) > 0` on `E ≥ 0` |
 | Ideal Bose gas in a trap, `d ≥ 2`: atoms in excited levels `= ∑ₖ zᵏ(∏ᵢ 1/(1 - e^{-kħωᵢ/k_BT}) - 1)`, finite even at `z = 1` (saturation); each `N > 0` fixes one fugacity | `hasSum_excited`, `excited_le_saturated`, `existsUnique_fugacity` (`BoseGas/TrapCondensation`) | proved; no interactions |
@@ -478,12 +479,14 @@ These libraries share one Physlib commit and one version of Lean and Mathlib, so
 
 - [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics): general quantum
   mechanics, from square wells and spin to Bragg pulses and Bell tests. This library uses it.
+- [physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics): the largest
+  entropy, the canonical ensemble and its free energy. This library uses it.
 - [physlib_QuantumOptics](https://github.com/TonyXTYan/physlib_QuantumOptics): mode overlap, two-photon
   interference, squeezed light and frequency combs.
 - [physlib_Relativity](https://github.com/TonyXTYan/physlib_Relativity): special relativity and light and
   orbits around a Schwarzschild black hole.
 
-An overview of all four is at [tonyxtyan.github.io/lean](https://tonyxtyan.github.io/lean/).
+An overview of the libraries is at [tonyxtyan.github.io/lean](https://tonyxtyan.github.io/lean/).
 
 ## Building
 

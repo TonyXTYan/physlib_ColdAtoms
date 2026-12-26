@@ -12,8 +12,8 @@ this library alone, and names from elsewhere link to the documentation or the so
 
 The front page is the README, with the names in it linked to their statements.
 
-The same file is used in physlib_ColdAtoms, physlib_QuantumMechanics, physlib_QuantumOptics and
-physlib_Relativity.
+The same file is used in physlib_ColdAtoms, physlib_QuantumMechanics, physlib_QuantumOptics,
+physlib_Relativity and physlib_StatisticalMechanics.
 """
 
 import html
@@ -29,7 +29,8 @@ MATHLIB = "https://leanprover-community.github.io/mathlib4_docs/"
 # Top-level modules whose source is linked at the pinned commit, by package.
 SOURCES = {"Physlib": "Physlib", "PhyslibAlpha": "Physlib", "QuantumInfo": "Physlib", "TauCeti": "TauCeti"}
 # Libraries with a website like this one.
-SITES = {"PhyslibQuantumMechanics": "https://tonyxtyan.github.io/physlib_QuantumMechanics/"}
+SITES = {"PhyslibQuantumMechanics": "https://tonyxtyan.github.io/physlib_QuantumMechanics/",
+         "PhyslibStatisticalMechanics": "https://tonyxtyan.github.io/physlib_StatisticalMechanics/"}
 
 STYLE = """
 /* Added by scripts/docs_site.py */
