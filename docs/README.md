@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5010 theorems and 1201 definitions (with structures and instances) in
-312 files.
+5057 theorems and 1209 definitions (with structures and instances) in
+316 files.
 
 **How to find something**
 
@@ -172,6 +172,10 @@ they are out of date.
 - [Couplings between states with very different energies do little](PhyslibColdAtoms/Scattering/FarCouplings.md): `PhyslibColdAtoms.Scattering.FarCouplings`, 4 theorems, 3 definitions
 - [Lasers with a part that turns against the atom](PhyslibColdAtoms/Scattering/FarLasers.md): `PhyslibColdAtoms.Scattering.FarLasers`, 8 theorems, 2 definitions
 - [The partial waves far away as smooth functions of the energy](PhyslibColdAtoms/Scattering/FarSlopes.md): `PhyslibColdAtoms.Scattering.FarSlopes`, 20 theorems, 9 definitions
+- [Couplings that act on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlight.md): `PhyslibColdAtoms.Scattering.FieldFlight`, 19 theorems, 4 definitions
+- [`S` with couplings on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlightBell.md): `PhyslibColdAtoms.Scattering.FieldFlightBell`, 3 theorems, 1 definition
+- [The flight time for atoms in the quantum field at all times](PhyslibColdAtoms/Scattering/FieldFlightTime.md): `PhyslibColdAtoms.Scattering.FieldFlightTime`, 8 theorems, 1 definition
+- [The quantum field on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldWay.md): `PhyslibColdAtoms.Scattering.FieldWay`, 17 theorems, 2 definitions
 - [A flight keeps all scalar products](PhyslibColdAtoms/Scattering/FlightSize.md): `PhyslibColdAtoms.Scattering.FlightSize`, 13 theorems, 1 definition
 - [The counts of a pair after a flight of a given time](PhyslibColdAtoms/Scattering/FlightTime.md): `PhyslibColdAtoms.Scattering.FlightTime`, 17 theorems, 7 definitions
 - [How long the flights must be](PhyslibColdAtoms/Scattering/FlightTimeBell.md): `PhyslibColdAtoms.Scattering.FlightTimeBell`, 14 theorems, 3 definitions
