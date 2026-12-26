@@ -186,8 +186,8 @@ theorem PhyslibColdAtoms.DiluteGas.lintegral_weighted_le.{u_1} {ι : Type u_1} [
   (hΦ : ContDiff ℝ 2 Φ) (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 < Φ x)
   (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), Φ x ≤ 1) (hθ : ContDiff ℝ 1 θ)
   (hθc : HasCompactSupport θ) (hθ0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ θ x)
-  (hθ1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), θ x ≤ 1) {δ J ω : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
-  (hω : 0 ≤ ω)
+  (hθ1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), θ x ≤ 1) {«δ» J ω : ℝ} (hδ : 0 < «δ»)
+  (hJ : 0 < J) (hω : 0 ≤ ω)
   (hJN :
     J ≤
       (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), (Φ x * θ x) ^ 2) -
@@ -202,17 +202,18 @@ theorem PhyslibColdAtoms.DiluteGas.lintegral_weighted_le.{u_1} {ι : Type u_1} [
         (PhyslibColdAtoms.DiluteGas.allIn Φ X ^ 2 *
           PhyslibColdAtoms.DiluteGas.atomDensity S (PhyslibColdAtoms.DiluteGas.gasWave S η θ) i X) ≤
     (ENNReal.ofReal
-          ((1 + δ⁻¹) *
+          ((1 + «δ»⁻¹) *
               ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3),
                   Φ x ^ 2 * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(θ y)) x) /
                 J) +
-            (1 + δ) *
+            (1 + «δ») *
               (↑(Fintype.card ι) *
                   (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J * ω) +
                 ↑(Fintype.card ι) ^ 2 * (PhyslibColdAtoms.DiluteGas.slopeMass S η / J) ^ 2)) *
         ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
           PhyslibColdAtoms.DiluteGas.trapSq S η Φ θ X) +
-      ENNReal.ofReal ((1 + δ) * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) *
+      ENNReal.ofReal
+          ((1 + «δ») * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) *
         ∑ j,
           ∫⁻ (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3),
             ENNReal.ofReal (Φ (X j) ^ 2) * PhyslibColdAtoms.DiluteGas.trapSq S η Φ θ X
@@ -230,7 +231,7 @@ Hypotheses:
 - `hθc : HasCompactSupport θ`
 - `hθ0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ θ x`
 - `hθ1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), θ x ≤ 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hJ : 0 < J`
 - `hω : 0 ≤ ω`
 - `hJN : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), (Φ x * θ x) ^ 2) - ↑(Fintype.card ι) * PhyslibColdAtoms.DiluteGas.pairVolume S η`
@@ -282,8 +283,8 @@ The part of the energy per atom that vanishes in the limit: the price `D` of the
 of `Φ²` over the size of a pair, and three atoms close together.
 
 ```lean
-def PhyslibColdAtoms.DiluteGas.trapLoss (S : PhyslibColdAtoms.Scattering.ShortRange) (η δ D J ω N : ℝ) :
-  ℝ
+def PhyslibColdAtoms.DiluteGas.trapLoss (S : PhyslibColdAtoms.Scattering.ShortRange)
+  (η «δ» D J ω N : ℝ) : ℝ
 ```
 
 Definition:
@@ -309,7 +310,7 @@ theorem PhyslibColdAtoms.DiluteGas.trapWave_energy_le.{u_1} {ι : Type u_1} [Dec
   (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), Φ x ≤ 1) (hθ : ContDiff ℝ 1 θ)
   (hθc : HasCompactSupport θ) (hθ0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ θ x)
   (hθ1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), θ x ≤ 1)
-  {W : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} (hW : Continuous W) {δ J ω ν b : ℝ} (hδ : 0 < δ)
+  {W : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} (hW : Continuous W) {«δ» J ω ν b : ℝ} (hδ : 0 < «δ»)
   (hJ : 0 < J) (hω : 0 ≤ ω)
   (hJN :
     J ≤
@@ -324,7 +325,7 @@ theorem PhyslibColdAtoms.DiluteGas.trapWave_energy_le.{u_1} {ι : Type u_1} [Dec
       W x - PhyslibColdAtoms.DiluteGas.lapR Φ x / Φ x ≤ ν - 2 * b * Φ x ^ 2)
   (hb :
     ↑(Fintype.card ι) *
-        ((1 + δ) * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) ≤
+        ((1 + «δ») * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) ≤
       2 * b) :
   PhyslibColdAtoms.DiluteGas.IsWave S (PhyslibColdAtoms.DiluteGas.gasWave S η fun x => Φ x * θ x) ∧
     HasCompactSupport (PhyslibColdAtoms.DiluteGas.gasWave S η fun x => Φ x * θ x) ∧
@@ -338,13 +339,13 @@ theorem PhyslibColdAtoms.DiluteGas.trapWave_energy_le.{u_1} {ι : Type u_1} [Dec
                 W (X i) * ‖PhyslibColdAtoms.DiluteGas.gasWave S η (fun x => Φ x * θ x) X‖ ^ 2) ≤
           ↑(Fintype.card ι) *
               (ν +
-                  PhyslibColdAtoms.DiluteGas.trapLoss S η δ
+                  PhyslibColdAtoms.DiluteGas.trapLoss S η «δ»
                     (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3),
                       Φ x ^ 2 * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(θ y)) x)
                     J ω ↑(Fintype.card ι) -
                 (2 * b -
                     ↑(Fintype.card ι) *
-                      ((1 + δ) *
+                      ((1 + «δ») *
                         (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J))) *
                   (1 -
                     (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), (1 - Φ x ^ 2) * (Φ x * θ x) ^ 2) /
@@ -366,10 +367,10 @@ Hypotheses:
 - `hθ0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ θ x`
 - `hθ1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), θ x ≤ 1`
 - `hW : Continuous W`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hJ : 0 < J`
 - `hω : 0 ≤ ω`
 - `hJN : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), (Φ x * θ x) ^ 2) - ↑(Fintype.card ι) * PhyslibColdAtoms.DiluteGas.pairVolume S η`
 - `hωΦ : ∀ (x y : PhyslibColdAtoms.ManyAtoms.Pos 3), PhyslibColdAtoms.DiluteGas.eucl (x - y) ≤ PhyslibColdAtoms.DiluteGas.trialRange S η → Φ x ^ 2 ≤ Φ y ^ 2 + ω`
 - `hq : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), W x - PhyslibColdAtoms.DiluteGas.lapR Φ x / Φ x ≤ ν - 2 * b * Φ x ^ 2`
-- `hb : ↑(Fintype.card ι) * ((1 + δ) * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) ≤ 2 * b`
+- `hb : ↑(Fintype.card ι) * ((1 + «δ») * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / J)) ≤ 2 * b`

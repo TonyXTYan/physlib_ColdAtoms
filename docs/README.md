@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5081 theorems and 1213 definitions (with structures and instances) in
+319 files.
 
 **How to find something**
 
@@ -333,6 +333,7 @@ they are out of date.
 - [The wave of two Gaussian atoms in the total and the relative momentum](PhyslibColdAtoms/Scattering/TwoGaussians.md): `PhyslibColdAtoms.Scattering.TwoGaussians`, 15 theorems, 3 definitions
 - [Functions with two bounded slopes](PhyslibColdAtoms/Scattering/TwoSlopes.md): `PhyslibColdAtoms.Scattering.TwoSlopes`, 18 theorems, 1 definition
 - [A unitary flow from the inverse of its generator](PhyslibColdAtoms/Scattering/UnitaryFlow.md): `PhyslibColdAtoms.Scattering.UnitaryFlow`, 22 theorems, 3 definitions
+- [Vacuum waves for the photon momenta of a Bragg pulse](PhyslibColdAtoms/Scattering/VacuumPhotons.md): `PhyslibColdAtoms.Scattering.VacuumPhotons`, 3 theorems, 2 definitions
 - [Virtual photons](PhyslibColdAtoms/Scattering/Virtual.md): `PhyslibColdAtoms.Scattering.Virtual`, 11 theorems, 5 definitions
 - [An integral equation with a kernel that depends smoothly on a parameter](PhyslibColdAtoms/Scattering/VolterraSlopes.md): `PhyslibColdAtoms.Scattering.VolterraSlopes`, 22 theorems, 7 definitions
 - [The scattering wave far away](PhyslibColdAtoms/Scattering/WaveFarAway.md): `PhyslibColdAtoms.Scattering.WaveFarAway`, 18 theorems, 4 definitions

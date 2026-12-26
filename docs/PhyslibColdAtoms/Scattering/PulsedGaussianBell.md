@@ -179,32 +179,33 @@ structure MeanSquareBound (ρ : Measure Space3) (φ : Space3 → Space3 → ℂ)
 What a share `K` of the contrast costs, in numbers.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.contrast_numbers {V b e δ K : ℝ} (hK : 0 ≤ K) (hV : 1 - e ≤ V)
-  (hv : 2 * √2 * (1 - b) - δ / (1 + K) / 2 < 2 * √2 * (1 - e)) :
-  2 * √2 * (1 - (1 + K) * b) - δ / 2 ≤ 2 * √2 * ((1 + K) * V - K)
+theorem PhyslibColdAtoms.Scattering.contrast_numbers {V b e «δ» K : ℝ} (hK : 0 ≤ K) (hV : 1 - e ≤ V)
+  (hv : 2 * √2 * (1 - b) - «δ» / (1 + K) / 2 < 2 * √2 * (1 - e)) :
+  2 * √2 * (1 - (1 + K) * b) - «δ» / 2 ≤ 2 * √2 * ((1 + K) * V - K)
 ```
 
 Hypotheses:
 
 - `hK : 0 ≤ K`
 - `hV : 1 - e ≤ V`
-- `hv : 2 * √2 * (1 - b) - δ / (1 + K) / 2 < 2 * √2 * (1 - e)`
+- `hv : 2 * √2 * (1 - b) - «δ» / (1 + K) / 2 < 2 * √2 * (1 - e)`
 
 ### `PhyslibColdAtoms.Scattering.price_numbers`
 
 The last step of the bound in numbers.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.price_numbers {u p g δ v I J c : ℝ} (hδ : 0 < δ) (h1 : u - δ / 2 ≤ v)
-  (h2 : I ≤ J + (c + δ / 8)) (h3 : J + c ≤ p + g + δ / 8) : u - p - g - δ ≤ v - I - δ / 8
+theorem PhyslibColdAtoms.Scattering.price_numbers {u p g «δ» v I J c : ℝ} (hδ : 0 < «δ»)
+  (h1 : u - «δ» / 2 ≤ v) (h2 : I ≤ J + (c + «δ» / 8)) (h3 : J + c ≤ p + g + «δ» / 8) :
+  u - p - g - «δ» ≤ v - I - «δ» / 8
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
-- `h1 : u - δ / 2 ≤ v`
-- `h2 : I ≤ J + (c + δ / 8)`
-- `h3 : J + c ≤ p + g + δ / 8`
+- `hδ : 0 < «δ»`
+- `h1 : u - «δ» / 2 ≤ v`
+- `h2 : I ≤ J + (c + «δ» / 8)`
+- `h3 : J + c ≤ p + g + «δ» / 8`
 
 ### `PhyslibColdAtoms.Scattering.one_le_factor`
 
@@ -229,7 +230,7 @@ splitting pulses between the contrast and a price of its own.
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_chsh_near_max {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ)
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β «δ» ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ»)
   (hω : 0 < ω) :
   ∃ k₀ > 0,
     ∀ {ρ : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3}
@@ -279,7 +280,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_chsh_near_max {L : PhyslibCol
                                       2 * √2 * (1 - (1 + ω) * (2 * β ^ 2 / (1 - β) ^ 2)) -
                                               ((1 + β) / (1 - β)) ^ 2 * B.cost d -
                                             3 / 2 * (1 + 1 / ω) * B.mismatch ^ 2 -
-                                          δ <
+                                          «δ» <
                                         PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
                                           (fun P =>
                                             ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
@@ -295,7 +296,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hω : 0 < ω`
 
 ### `PhyslibColdAtoms.Scattering.dopplerSpread`
@@ -326,7 +327,8 @@ the mismatch `G` of the two splitting pulses. The areas of the pulses may have a
 theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β δ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) (hω : 0 < ω) :
+  (ha : L.scatteringLength ≠ 0) {β «δ» ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ»)
+  (hω : 0 < ω) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (B : PhyslibColdAtoms.Scattering.BraggLasers)
@@ -354,7 +356,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh
                                   √(PhyslibColdAtoms.Scattering.dopplerSpread M s₁ s₂ k
                                       (k • ↑n' - k • ↑n)) -
                             3 / 2 * (1 + 1 / ω) * B.mismatch ^ 2 -
-                          δ <
+                          «δ» <
                         PhyslibColdAtoms.Scattering.pulsedCHSH M B MeasureTheory.volume (q₁ + q₂) t
                           (fun P =>
                             ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ ⋯ t)
@@ -372,7 +374,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hω : 0 < ω`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh_near_max`
@@ -385,7 +387,7 @@ strongly. Good enough means short, with areas close to `π/2` and `π`, and with
 theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
@@ -404,7 +406,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pulsed_two_gaussian_chsh_near_max
                             ∀ η ∈ Set.Ioo 0 η₀,
                               ∃ α,
                                 ∀ᶠ (t : ℝ) in Filter.atTop,
-                                  2 * √2 - δ <
+                                  2 * √2 - «δ» <
                                     PhyslibColdAtoms.Scattering.pulsedCHSH M B MeasureTheory.volume
                                       (q₁ + q₂) t
                                       (fun P =>
@@ -422,4 +424,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

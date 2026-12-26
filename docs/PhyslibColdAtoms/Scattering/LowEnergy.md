@@ -202,16 +202,16 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.ShortRange.phaseShift_unique
-  (S : PhyslibColdAtoms.Scattering.ShortRange) {k : ℝ} (hk : k ≠ 0) {A δ : ℝ} (hA : A ≠ 0)
-  (h : ∀ (r : ℝ), S.range ≤ r → S.u k r = A * Real.sin (k * r + δ)) :
-  ∃ n, δ = S.phaseShift k + ↑n * Real.pi
+  (S : PhyslibColdAtoms.Scattering.ShortRange) {k : ℝ} (hk : k ≠ 0) {A «δ» : ℝ} (hA : A ≠ 0)
+  (h : ∀ (r : ℝ), S.range ≤ r → S.u k r = A * Real.sin (k * r + «δ»)) :
+  ∃ n, «δ» = S.phaseShift k + ↑n * Real.pi
 ```
 
 Hypotheses:
 
 - `hk : k ≠ 0`
 - `hA : A ≠ 0`
-- `h : ∀ (r : ℝ), S.range ≤ r → S.u k r = A * Real.sin (k * r + δ)`
+- `h : ∀ (r : ℝ), S.range ≤ r → S.u k r = A * Real.sin (k * r + «δ»)`
 
 ## B. The amplitude
 

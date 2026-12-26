@@ -248,7 +248,7 @@ theorem PhyslibColdAtoms.Scattering.echo_chsh_small {c : ℝ} {Ψ : ℝ → Phys
   (cθ : Continuous θ') {r : ℝ} (hr : 0 < r)
   (hp : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p + x) = θ' (p + x))
   (hp' : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p' + x) = θ' (p' + x))
-  (hne : θ p ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (hne : θ p ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       ∃ α,
@@ -256,7 +256,7 @@ theorem PhyslibColdAtoms.Scattering.echo_chsh_small {c : ℝ} {Ψ : ℝ → Phys
           (2 * √2 *
                 PhyslibColdAtoms.Scattering.visibility (MeasureTheory.Measure.dirac ())
                   (fun x => θ p) fun x => θ p') -
-              δ <
+              «δ» <
             PhyslibColdAtoms.Scattering.echoCHSH c t (Ψ t) p p' (Metric.ball 0 η) α
               (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -271,7 +271,7 @@ Hypotheses:
 - `hp : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p + x) = θ' (p + x)`
 - `hp' : ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → θ (p' + x) = θ' (p' + x)`
 - `hne : θ p ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.collisionBranch`
 
@@ -391,13 +391,13 @@ theorem PhyslibColdAtoms.Scattering.LongTail.collision_chsh_small {L : PhyslibCo
   {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c D R k₁ k₂ : ℝ} (hR : L.core < R)
   (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ)
   (hc : 0 < c) {k : ℝ} {n n' : ↑PhyslibColdAtoms.Scattering.Direction} (hn : φ (k • ↑n) = 0)
-  (hn' : φ (k • ↑n') = 0) (h0 : L.scatteredMomenta φ (k • ↑n) ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (hn' : φ (k • ↑n') = 0) (h0 : L.scatteredMomenta φ (k • ↑n) ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       ∃ α,
         ∀ᶠ (t : ℝ) in Filter.atTop,
           PhyslibColdAtoms.Scattering.directionCHSH (fun n => L.scatteredMomenta φ (k • ↑n)) n n' -
-              δ <
+              «δ» <
             L.collisionCHSH φ c t (k • ↑n) (k • ↑n') (Metric.ball 0 η) α (α + Real.pi / 2)
               (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -411,7 +411,7 @@ Hypotheses:
 - `hn : φ (k • ↑n) = 0`
 - `hn' : φ (k • ↑n') = 0`
 - `h0 : L.scatteredMomenta φ (k • ↑n) ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.evenShare`
 
@@ -555,7 +555,7 @@ all small enough selections, laser phases that suit them, and all late enough ti
 theorem PhyslibColdAtoms.Scattering.SixTail.collision_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {k₁ k₂ c : ℝ},
       PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ →
@@ -576,7 +576,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.collision_chsh_near_max
                         ∀ η ∈ Set.Ioo 0 η₀,
                           ∃ α,
                             ∀ᶠ (t : ℝ) in Filter.atTop,
-                              2 * √2 - δ <
+                              2 * √2 - «δ» <
                                 L.collisionCHSH φ c t (k • ↑n) (k • ↑n') (Metric.ball 0 η) α
                                   (α + Real.pi / 2) (3 * Real.pi / 4) (5 * Real.pi / 4)
 ```
@@ -586,4 +586,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

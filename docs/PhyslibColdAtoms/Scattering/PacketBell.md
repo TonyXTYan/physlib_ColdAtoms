@@ -695,7 +695,7 @@ theorem PhyslibColdAtoms.Scattering.abs_packetCorr_sub_le.{u_1} {X : Type u_1} [
   (mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν)
   (mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν)
   (hu : MeasureTheory.MemLp u 2 ν) (hw : MeasureTheory.MemLp w 2 ν)
-  (h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ν u w) {φA φB ζ δ : ℝ}
+  (h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ν u w) {φA φB ζ «δ» : ℝ}
   (hζ :
     ∀ (x : X),
       |PhyslibColdAtoms.Scattering.pulseBias (U x) * PhyslibColdAtoms.Scattering.pulseBias (V x)| ≤
@@ -705,12 +705,12 @@ theorem PhyslibColdAtoms.Scattering.abs_packetCorr_sub_le.{u_1} {X : Type u_1} [
       ‖PhyslibColdAtoms.Scattering.pulseTurn (U x) * PhyslibColdAtoms.Scattering.pulseTurn (V x) -
             PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φA) *
               PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φB)‖ ≤
-        δ) :
+        «δ») :
   |PhyslibColdAtoms.Scattering.packetCorr ν U V u w -
         PhyslibColdAtoms.Scattering.packetCorr ν
           (fun x => PhyslibQuantumMechanics.Bragg.splitter φA)
           (fun x => PhyslibQuantumMechanics.Bragg.splitter φB) u w| ≤
-    ζ + δ
+    ζ + «δ»
 ```
 
 Hypotheses:
@@ -723,7 +723,7 @@ Hypotheses:
 - `hw : MeasureTheory.MemLp w 2 ν`
 - `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ν u w`
 - `hζ : ∀ (x : X), |PhyslibColdAtoms.Scattering.pulseBias (U x) * PhyslibColdAtoms.Scattering.pulseBias (V x)| ≤ ζ`
-- `hδ : ∀ (x : X), ‖PhyslibColdAtoms.Scattering.pulseTurn (U x) * PhyslibColdAtoms.Scattering.pulseTurn (V x) - PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φA) * PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φB)‖ ≤ δ`
+- `hδ : ∀ (x : X), ‖PhyslibColdAtoms.Scattering.pulseTurn (U x) * PhyslibColdAtoms.Scattering.pulseTurn (V x) - PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φA) * PhyslibColdAtoms.Scattering.pulseTurn (PhyslibQuantumMechanics.Bragg.splitter φB)‖ ≤ «δ»`
 
 ### `PhyslibColdAtoms.Scattering.abs_bellS_sub_le`
 

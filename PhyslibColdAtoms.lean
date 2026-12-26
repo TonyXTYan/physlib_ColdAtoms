@@ -278,6 +278,7 @@ import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians
 import PhyslibColdAtoms.Scattering.TwoSlopes
 import PhyslibColdAtoms.Scattering.UnitaryFlow
+import PhyslibColdAtoms.Scattering.VacuumPhotons
 import PhyslibColdAtoms.Scattering.Virtual
 import PhyslibColdAtoms.Scattering.VolterraSlopes
 import PhyslibColdAtoms.Scattering.WaveFarAway

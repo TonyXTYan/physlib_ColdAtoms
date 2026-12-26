@@ -297,7 +297,7 @@ theorem PhyslibColdAtoms.DiluteGas.integral_sq_parts_le {w : PhyslibColdAtoms.Ma
   {d : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} (hd1 : ContDiff ℝ 1 d) (hdc : HasCompactSupport d)
   (e1 : ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), w x * d x ^ 2 ≤ D)
   (e2 : ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), PhyslibColdAtoms.DiluteGas.slopeSq d x ≤ D)
-  {ℓ : ℝ} (hℓ : 0 < ℓ) (M : ℕ) (s : PhyslibColdAtoms.ManyAtoms.Pos 3) {b δ : ℝ} (hb : 0 < b)
+  {ℓ : ℝ} (hℓ : 0 < ℓ) (M : ℕ) (s : PhyslibColdAtoms.ManyAtoms.Pos 3) {b «δ» : ℝ} (hb : 0 < b)
   (hout :
     ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3),
       x + s ∉ PhyslibColdAtoms.DiluteGas.cube (↑M * ℓ) → b ≤ w x)
@@ -305,9 +305,9 @@ theorem PhyslibColdAtoms.DiluteGas.integral_sq_parts_le {w : PhyslibColdAtoms.Ma
     ∀ (q : Fin 3 → Fin M),
       |∫ (y : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ,
             d (y + PhyslibColdAtoms.DiluteGas.corner ℓ q - s)| ≤
-        δ) :
+        «δ») :
   ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), d x ^ 2 ≤
-    ↑M ^ 3 * ((ℓ ^ 3)⁻¹ * δ ^ 2) + ℓ ^ 2 / 2 * D + b⁻¹ * D
+    ↑M ^ 3 * ((ℓ ^ 3)⁻¹ * «δ» ^ 2) + ℓ ^ 2 / 2 * D + b⁻¹ * D
 ```
 
 Hypotheses:
@@ -321,7 +321,7 @@ Hypotheses:
 - `hℓ : 0 < ℓ`
 - `hb : 0 < b`
 - `hout : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), x + s ∉ PhyslibColdAtoms.DiluteGas.cube (↑M * ℓ) → b ≤ w x`
-- `hmean : ∀ (q : Fin 3 → Fin M), |∫ (y : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, d (y + PhyslibColdAtoms.DiluteGas.corner ℓ q - s)| ≤ δ`
+- `hmean : ∀ (q : Fin 3 → Fin M), |∫ (y : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, d (y + PhyslibColdAtoms.DiluteGas.corner ℓ q - s)| ≤ «δ»`
 
 ## D. The limit
 
