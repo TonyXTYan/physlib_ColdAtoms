@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5106 theorems and 1217 definitions (with structures and instances) in
+321 files.
 
 **How to find something**
 
@@ -81,10 +81,12 @@ they are out of date.
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
 - [A smooth stand-in for the square root at its edge](PhyslibColdAtoms/Condensate/SmoothedProfile.md): `PhyslibColdAtoms.Condensate.SmoothedProfile`, 8 theorems, 2 definitions
+- [Static structure factor of a uniform condensate at zero temperature](PhyslibColdAtoms/Condensate/StaticStructureFactor.md): `PhyslibColdAtoms.Condensate.StaticStructureFactor`, 8 theorems, 2 definitions
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
+- [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 
 `Correlations/`
@@ -351,6 +353,7 @@ they are out of date.
 
 - [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
 - [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
+- [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions
 - [Pair collisions of numbered atoms that depend on who is already there](PhyslibColdAtoms/Simulation/PairCollisions.md): `PhyslibColdAtoms.Simulation.PairCollisions`, 14 theorems, 6 definitions
 - [Moves of particles that keep the books exactly](PhyslibColdAtoms/Simulation/ParticleMoves.md): `PhyslibColdAtoms.Simulation.ParticleMoves`, 9 theorems, 7 definitions
 - [A classical field on finitely many modes](PhyslibColdAtoms/Simulation/ProjectedField.md): `PhyslibColdAtoms.Simulation.ProjectedField`, 8 theorems, 6 definitions

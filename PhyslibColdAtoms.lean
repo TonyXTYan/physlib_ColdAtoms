@@ -38,10 +38,12 @@ import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.PositiveType
 import PhyslibColdAtoms.Condensate.SmoothedProfile
+import PhyslibColdAtoms.Condensate.StaticStructureFactor
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
 import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Condensate.VortexCore
+import PhyslibColdAtoms.Condensate.VortexDipole
 import PhyslibColdAtoms.Condensate.WallProfile
 import PhyslibColdAtoms.Correlations.HaloPeaks
 import PhyslibColdAtoms.Correlations.TrappedGas
@@ -293,6 +295,7 @@ import PhyslibColdAtoms.Scattering.WholePair
 import PhyslibColdAtoms.Scattering.WholeWave
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
+import PhyslibColdAtoms.Simulation.MovingFrame
 import PhyslibColdAtoms.Simulation.PairCollisions
 import PhyslibColdAtoms.Simulation.ParticleMoves
 import PhyslibColdAtoms.Simulation.ProjectedField
