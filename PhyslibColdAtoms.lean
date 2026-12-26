@@ -156,6 +156,7 @@ import PhyslibColdAtoms.Scattering.LightAtom
 import PhyslibColdAtoms.Scattering.LightBeams
 import PhyslibColdAtoms.Scattering.LightBeamsExist
 import PhyslibColdAtoms.Scattering.LightBell
+import PhyslibColdAtoms.Scattering.LightField
 import PhyslibColdAtoms.Scattering.LightPulse
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
@@ -177,6 +178,7 @@ import PhyslibColdAtoms.Scattering.OnlyFlight
 import PhyslibColdAtoms.Scattering.OnlySolution
 import PhyslibColdAtoms.Scattering.OnlyWave
 import PhyslibColdAtoms.Scattering.OpticalTheorem
+import PhyslibColdAtoms.Scattering.OtherStates
 import PhyslibColdAtoms.Scattering.OutMomenta
 import PhyslibColdAtoms.Scattering.OutcomeLimit
 import PhyslibColdAtoms.Scattering.OutcomeOperators

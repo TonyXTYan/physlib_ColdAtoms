@@ -149,15 +149,27 @@ lemma norm_lag_le {D w w' ν : ℝ} (hD : 0 < D) {E : ι → ℝ} {c c' : ι →
   refine mul_le_mul_of_nonneg_left ((norm_add₃_le).trans ?_) (inv_nonneg.2 hD.le)
   linarith
 
+/-- Further couplings `K` between the states. -/
+noncomputable def through (K : ι → ι → ℂ) (a : ι → ℂ) (i : ι) : ℂ := -Complex.I * ∑ j, K i j * a j
+
+lemma through_sub (K : ι → ι → ℂ) (a b : ι → ℂ) : through K (a - b) = through K a - through K b := by
+  funext i
+  simp only [through, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+lemma through_add (K : ι → ι → ℂ) (a b : ι → ℂ) : through K (a + b) = through K a + through K b := by
+  funext i
+  simp only [through, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- **States far from resonance follow the others.** `far` are the far states, and `c k i` is the coupling of a near state `i` to a far one `k`, with the slope `c'` in time. The energy of the far states is `D` below the others, up to
-`ν`. `f` solves the equation of motion from a start in the near states. `y` is a guess for the near states with the same start, and solves the equation in which the far states are put in as `follow`, up to `r`. Then `f` stays near `y`. -/
+`ν`. Further couplings `K` may take the far states anywhere, but only at the rate `b`, and they don't touch the states in the guess. `f` solves the equation of motion from a start in the near states. `y` is a guess for the near states with the same start, and solves the equation in which the far states are put in as `follow`, up to `r`. Then `f` stays near `y`. The rate `b` enters like a spread of the energies. -/
 theorem elimination {far : ι → Prop} {c c' : ℝ → ι → ι → ℂ} {E : ι → ℝ} {D w w' ν R N N' s₀ s₁ : ℝ} (hD : 0 < D) (hs : s₀ ≤ s₁) (hc : ∀ s k i, c s k i ≠ 0 → far k ∧ ¬far i)
     (dc : ∀ s ∈ Icc s₀ s₁, ∀ k i, HasDerivAt (fun s => c s k i) (c' s k i) s) (bc : ∀ s ∈ Icc s₀ s₁, Band (c s) w) (bc' : ∀ s ∈ Icc s₀ s₁, Band (c' s) w') (w0 : 0 ≤ w) (w0' : 0 ≤ w') (ν0 : 0 ≤ ν)
-    {f : ℝ → ι → ℂ} (cf : ContinuousOn f (Icc s₀ s₁)) (df : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt f (lightRate E (c s) s (f s)) (Ici s) s)
-    {y y' r : ℝ → ι → ℂ} (cy : ContinuousOn y (Icc s₀ s₁)) (dy : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt y (y' s) (Ici s) s) (y0 : ∀ s i, far i → y s i = 0) (start : f s₀ = y s₀)
+    {K : ℝ → ι → ι → ℂ} {b : ℝ} (b0 : 0 ≤ b) (sK : ∀ s i j, conj (K s i j) = K s j i) (hK : ∀ s ∈ Ico s₀ s₁, ∀ x : ι → ℂ, (∀ k, (∀ i, c s k i = 0) → x k = 0) → ‖vec (through (K s) x)‖ ≤ b * ‖vec x‖)
+    {f : ℝ → ι → ℂ} (cf : ContinuousOn f (Icc s₀ s₁)) (df : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt f (lightRate E (c s) s (f s) + through (K s) (f s)) (Ici s) s)
+    {y y' r : ℝ → ι → ℂ} (cy : ContinuousOn y (Icc s₀ s₁)) (dy : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt y (y' s) (Ici s) s) (y0 : ∀ s i, far i → y s i = 0) (yK : ∀ s i j, K s i j * y s j = 0) (start : f s₀ = y s₀)
     (hy' : ∀ s ∈ Ico s₀ s₁, ∀ i, y' s i = twoSteps D E (c s) s (y s) i + r s i) (hr : ∀ s ∈ Ico s₀ s₁, ‖vec (r s)‖ ≤ R)
     (hν : ∀ s ∈ Icc s₀ s₁, ∀ k i, c s k i ≠ 0 → y s i ≠ 0 → |E k - E i + D| ≤ ν) (hN : ∀ s ∈ Icc s₀ s₁, ‖vec (y s)‖ ≤ N) (hN' : ∀ s ∈ Ico s₀ s₁, ‖vec (y' s)‖ ≤ N') :
-    ‖vec (f s₁) - vec (y s₁)‖ ≤ 2 * (w / D * N) + (s₁ - s₀) * (R + ((w' + ν * w) * N + w * N') / D) := by
+    ‖vec (f s₁) - vec (y s₁)‖ ≤ 2 * (w / D * N) + (s₁ - s₀) * (R + ((w' + (ν + b) * w) * N + w * N') / D) := by
   have N0 : 0 ≤ N := (norm_nonneg _).trans (hN s₀ (left_mem_Icc.2 hs))
   have D1 : (D : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hD.ne'
   have sm : ∀ s ∈ Icc s₀ s₁, ‖vec (follow D E (c s) s (y s))‖ ≤ w / D * N := fun s h => (norm_follow_le hD E (bc s h) s (y s)).trans (mul_le_mul_of_nonneg_left (hN s h) (by positivity))
@@ -193,10 +205,11 @@ theorem elimination {far : ι → Prop} {c c' : ℝ → ι → ι → ℂ} {E : 
     refine continuousOn_pi.2 fun k => continuousOn_const.mul (continuousOn_finsetSum _ fun i _ => ContinuousOn.mul (ContinuousOn.mul ?_ ?_) (continuousOn_pi.1 cy i))
     · exact fun s h => (dc s h k i).continuousAt.continuousWithinAt
     · exact (cp.comp (by fun_prop : Continuous fun s => s * (E k - E i))).continuousOn
-  have dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d (lightRate E (c s) s (d s) + -(r s + lag D E (c s) (c' s) s (y s) (y' s))) (Ici s) s := fun s h => by
+  have dd : ∀ s ∈ Ico s₀ s₁, HasDerivWithinAt d ((lightRate E (c s) s (d s) + through (K s) (d s)) + -(r s + lag D E (c s) (c' s) s (y s) (y' s) - through (K s) (X s))) (Ici s) s := fun s h => by
+    have z : through (K s) (y s) = 0 := by funext i; simp [through, yK]
     rw [hd]
     refine ((df s h).sub ((dy s h).add (dX s h))).congr_deriv ?_
-    rw [lightRate_sub]
+    rw [lightRate_sub, through_sub, through_add, z, zero_add]
     funext i
     simp only [Pi.sub_apply, Pi.add_apply, Pi.neg_apply, eq s h i]
     ring
@@ -217,10 +230,15 @@ theorem elimination {far : ι → Prop} {c c' : ℝ → ι → ι → ℂ} {E : 
   have N0' : 0 ≤ N' := (norm_nonneg _).trans (hN' s₀ m)
   have toL : ∀ {g : ℝ → ι → ℂ} {g' : ι → ℂ} {s : ℝ}, HasDerivWithinAt g g' (Ici s) s → HasDerivWithinAt (fun s => vec (g s)) (vec g') (Ici s) s := fun h =>
     ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι => ℂ).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivWithinAt _ h)
-  have g := norm_le_of_turn_add (f := fun s => vec (d s)) (p := fun s => vec (lightRate E (c s) s (d s))) (e := fun s => vec (-(r s + lag D E (c s) (c' s) s (y s) (y' s)))) (c := R + ((w' + ν * w) * N + w * N') / D) hs
-    ((PiLp.continuous_toLp 2 _).comp_continuousOn (by rw [hd]; exact cf.sub (cy.add cX))) (by positivity) (fun s h => toL (dd s h)) (fun s _ => re_inner_lightRate E (c s) s (d s)) fun s h => by
-      have e : vec (-(r s + lag D E (c s) (c' s) s (y s) (y' s))) = -(vec (r s) + vec (lag D E (c s) (c' s) s (y s) (y' s))) := by ext i; simp
-      rw [e, norm_neg]
+  have g := norm_le_of_turn_add (f := fun s => vec (d s)) (p := fun s => vec (lightRate E (c s) s (d s) + through (K s) (d s))) (e := fun s => vec (-(r s + lag D E (c s) (c' s) s (y s) (y' s) - through (K s) (X s)))) (c := R + ((w' + (ν + b) * w) * N + w * N') / D) hs
+    ((PiLp.continuous_toLp 2 _).comp_continuousOn (by rw [hd]; exact cf.sub (cy.add cX))) (by positivity) (fun s h => toL (dd s h)) (fun s _ => by
+      have e : vec (lightRate E (c s) s (d s) + through (K s) (d s)) = vec (lightRate E (c s) s (d s)) + vec (through (K s) (d s)) := by ext i; simp
+      rw [e, inner_add_right, Complex.add_re, re_inner_lightRate, zero_add]
+      exact re_inner_hermitian (sK s) (vec (d s))) fun s h => by
+      have e : vec (-(r s + lag D E (c s) (c' s) s (y s) (y' s) - through (K s) (X s))) = -(vec (r s) + vec (lag D E (c s) (c' s) s (y s) (y' s)) - vec (through (K s) (X s))) := by ext i; simp
+      have q : ‖vec (through (K s) (X s))‖ ≤ b * (w / D * N) := (hK s h (X s) fun k hk => by simp [hX, follow, hk]).trans (mul_le_mul_of_nonneg_left (fin s (Ico_subset_Icc_self h)) b0)
+      rw [e, norm_neg, show R + ((w' + (ν + b) * w) * N + w * N') / D = R + ((w' + ν * w) * N + w * N') / D + b * (w / D * N) by field_simp; ring]
+      refine (norm_sub_le _ _).trans (add_le_add ?_ q)
       refine (norm_add_le _ _).trans (add_le_add (hr s h) ((norm_lag_le hD (bc s (Ico_subset_Icc_self h)) (bc' s (Ico_subset_Icc_self h)) ν0 s (y' s) (hν s (Ico_subset_Icc_self h))).trans ?_))
       have h1 := hN s (Ico_subset_Icc_self h)
       have h2 := hN' s h

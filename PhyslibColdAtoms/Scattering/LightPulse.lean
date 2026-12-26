@@ -2,6 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Mathlib.MeasureTheory.Function.Floor
 import PhyslibColdAtoms.Scattering.LightBeams
 
 /-!
@@ -14,8 +15,9 @@ pulse shape.
 
 ## Key results
 
-* `lightShift` : the phase that the light shift gives to all momentum states.
-* `light_pulse_near` : **the pulse of light is an ideal pulse** up to the part `lightOff` of the amplitude and what the light shift differs from a common phase.
+* `LightFields.lightShift` : the phase that the light shift gives to all momentum states.
+* `InLight.near` : **the pulse of light is an ideal pulse** with a light shift, up to the part `lightOff` of the amplitude. This also holds when the excited states go on to other states at a rate `β`, for instance by the emission of a photon. The
+  rate `β` counts like a spread of the detuning, and so drops out for a large detuning.
 
 ## Hypotheses
 
@@ -26,7 +28,7 @@ namespace PhyslibColdAtoms.Scattering
 
 open MeasureTheory Set Filter
 open PhyslibQuantumMechanics PhyslibQuantumMechanics.Dynamics PhyslibQuantumMechanics.Bragg
-open scoped Topology ComplexConjugate
+open scoped Topology ComplexConjugate InnerProductSpace
 
 /-! ## A. The numbers -/
 
@@ -58,19 +60,44 @@ lemma Lasers.Turns.still (h : L.Turns u σ₀ σ₁ W) {a b : ℝ} (ha : σ₀ �
   have d := h.deriv s ⟨ha.trans hs.1, hs.2.trans_le hb⟩ κ i j
   simpa [off s hs] using d
 
+omit [NormedAddCommGroup S] in
+/-- **Amplitudes that the lasers leave alone.** The amplitudes `v` don't change under the lasers. Then an atom that is near them stays near them. -/
+lemma Lasers.Turns.stay_near (h : L.Turns u σ₀ σ₁ W) (hH : L.Hermitian) {a b : ℝ} (ha : σ₀ ≤ a) (hab : a ≤ b) (hb : b ≤ σ₁) {κ : S} (i : ι) {v : EuclideanSpace ℂ ι} (rest : ∀ s ∈ Ico a b, L.turnRate u s κ v = 0) :
+    ‖Lasers.amplitudes W κ i b - v‖ ≤ ‖Lasers.amplitudes W κ i a - v‖ := by
+  have sub : ∀ (s : ℝ) (x y : EuclideanSpace ℂ ι), L.turnRate u s κ (x - y) = L.turnRate u s κ x - L.turnRate u s κ y := fun s x y => by
+    ext j; simp [Lasers.turnRate, mul_sub, Finset.sum_sub_distrib]
+  have k := norm_le_of_turn_add (f := fun s => Lasers.amplitudes W κ i s - v) (p := fun s => L.turnRate u s κ (Lasers.amplitudes W κ i s - v)) (e := fun _ => 0) (c := 0) hab
+    (((h.continuousOn_amplitudes κ i).mono (Icc_subset_Icc ha hb)).sub continuousOn_const) le_rfl
+    (fun s hs => by rw [add_zero, sub, rest s hs, sub_zero]; exact (h.hasDeriv_amplitudes κ i ⟨ha.trans hs.1, hs.2.trans_le hb⟩).sub_const v) (fun s _ => Lasers.re_inner_turnRate hH u s κ _) fun _ _ => by simp
+  rwa [mul_zero, add_zero] at k
+
 end Still
+
+/-- Functions that are switched on and off are measurable. -/
+lemma Lasers.Switched.measurable {f : ℝ → ℂ} (h : Lasers.Switched f) : Measurable f := by
+  have c : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  refine measurable_of_tendsto_metrizable (f := fun (n : ℕ) x => f ((⌊(n + 1 : ℝ) * x⌋ + 1) / (n + 1))) (fun n => ?_) (tendsto_pi_nhds.2 fun x => ?_)
+  · exact (measurable_from_top (f := fun k : ℤ => f ((k + 1) / (n + 1)))).comp (Int.measurable_floor.comp (measurable_const.mul measurable_id))
+  · have up : ∀ n : ℕ, x ≤ (⌊(n + 1 : ℝ) * x⌋ + 1) / (n + 1) ∧ ((⌊(n + 1 : ℝ) * x⌋ + 1) / (n + 1) : ℝ) ≤ x + 1 / (n + 1) := fun n => by
+      have n0 : (0 : ℝ) < n + 1 := by positivity
+      constructor
+      · rw [le_div_iff₀ n0]; linarith [Int.lt_floor_add_one ((n + 1 : ℝ) * x)]
+      · rw [div_le_iff₀ n0, show (x + 1 / (n + 1)) * (n + 1 : ℝ) = (n + 1) * x + 1 by field_simp]; linarith [Int.floor_le ((n + 1 : ℝ) * x)]
+    have t : Tendsto (fun n : ℕ => ((⌊(n + 1 : ℝ) * x⌋ + 1) / (n + 1) : ℝ)) atTop (𝓝 x) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (by simpa using c.const_add x) (fun n => (up n).1) fun n => (up n).2
+    exact (h.right x).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨t, Eventually.of_forall fun n => (up n).1⟩)
 
 /-! ## C. The guess -/
 
 section Pulse
 
-variable {ρ ε : Type*} [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} (F : LightFields) (φ₁ φ₂ : ℝ)
+variable {ρ ε : Type*} [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} (F : LightFields) (φ₁ φ₂ : ℝ)
 
 /-- The coupling at the time `s`, where the fields have the relative strength `q`. -/
-noncomputable def LightFields.coupleAt (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.shape (s - s₀) / 2 * q : ℝ) : ℂ)
+noncomputable def LightFields.coupleAt (r : ρ → ℤ) (m : ε → Option ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.shape (s - s₀) / 2 * q : ℝ) : ℂ)
 
 /-- Its slope in time. -/
-noncomputable def LightFields.coupleSlope (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.slope (s - s₀) / 2 * q : ℝ) : ℂ)
+noncomputable def LightFields.coupleSlope (r : ρ → ℤ) (m : ε → Option ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.slope (s - s₀) / 2 * q : ℝ) : ℂ)
 
 variable {F φ₁ φ₂}
 
@@ -170,7 +197,7 @@ lemma continuous_twoSteps_shifted (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) {s₀ q :
 
 variable (F φ₁ φ₂) in
 /-- The amplitudes on the other rungs. -/
-noncomputable def beyond (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) : Fin 2 ⊕ (ρ ⊕ ε) → ℂ :=
+noncomputable def beyond (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) : Fin 2 ⊕ (ρ ⊕ ε) → ℂ :=
   Sum.elim 0 (Sum.elim (fun j => ∫ x in s₀..s, twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inr (.inl j))) 0)
 
 /-- What an ideal pulse with the light shift would do in the light of the two beams: the two states, and what goes to the others. -/
@@ -187,9 +214,17 @@ lemma hasDeriv_guess (R : Rungs r m) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) {s₀ 
   · rw [twoSteps_far En s₀ q s _ (show nearRung r (.inr (.inr e) : Fin 2 ⊕ (ρ ⊕ ε)) = none from rfl)]
     simpa [beyond, shifted] using hasDerivWithinAt_const s (Ici s) (0 : ℂ)
 
+/-- Couplings between the states in `ε` don't see the others. -/
+lemma norm_through_onFar (K : ε → ε → ℂ) (x : Fin 2 ⊕ (ρ ⊕ ε) → ℂ) : ‖vec (through (onFar K) x)‖ = ‖vec (through K fun e => x (.inr (.inr e)))‖ := by
+  rw [norm_vec, norm_vec, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp [through, onFar]
+
+/-- **The excited states go on to others at most at the rate `b`.** `K` are the couplings of all states in `ε` with each other, and `m` tells which of them are the excited states that the beams reach. -/
+def PassOn (m : ε → Option ℤ) (K : ε → ε → ℂ) (b : ℝ) : Prop := ∀ x : ε → ℂ, (∀ e, m e = none → x e = 0) → ‖vec (through K x)‖ ≤ b * ‖vec x‖
+
 variable (F φ₁ φ₂) in
-/-- **An atom at one place in the light**, with one momentum: what the bounds need. `a` are the amplitudes of an ideal pulse with this strength, and `q` the relative strength of the fields. -/
-structure InLight (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ T q w w' ν G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop where
+/-- **An atom at one place in the light**, with one momentum: what the bounds need. `a` are the amplitudes of an ideal pulse with this strength, and `q` the relative strength of the fields. `K` are the other couplings of the excited states. -/
+structure InLight (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (K : ℝ → ε → ε → ℂ) (s₀ T q w w' ν β G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop where
   rungs : Rungs r m
   q_nonneg : 0 ≤ q
   T_nonneg : 0 ≤ T
@@ -202,20 +237,23 @@ structure InLight (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) 
   gap_pos : 0 < G
   gap : ∀ j (b : Fin 2), (r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1) → G ≤ |En (.inr (.inl j)) - En (.inl b)|
   ν_nonneg : 0 ≤ ν
-  drift : ∀ e i n, nearRung r i = some n → -1 ≤ n → n ≤ 2 → (n = m e ∨ n = m e + 1) → |En (.inr (.inr e)) - En i + F.D| ≤ ν
+  drift : ∀ e k i n, m e = some k → nearRung r i = some n → -1 ≤ n → n ≤ 2 → (n = k ∨ n = k + 1) → |En (.inr (.inr e)) - En i + F.D| ≤ ν
+  β_nonneg : 0 ≤ β
+  symm : ∀ s e e', conj (K s e e') = K s e' e
+  passOn : ∀ s ∈ Ico s₀ (s₀ + T), PassOn m (K s) β
 
 namespace InLight
 
-variable {En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ} (h : InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a)
+variable {En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ} (h : InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a)
 include h
 
-omit [Fintype ρ] [Fintype ε] in
+omit [Fintype ρ] in
 lemma w_nonneg : 0 ≤ w := le_trans (mul_nonneg (mul_nonneg (by linarith [F.w₁_nonneg, F.w₂_nonneg]) (abs_nonneg _)) h.q_nonneg) (h.field 0 ⟨le_rfl, h.T_nonneg⟩)
 
-omit [Fintype ρ] [Fintype ε] in
+omit [Fintype ρ] in
 lemma w'_nonneg : 0 ≤ w' := le_trans (mul_nonneg (mul_nonneg (by linarith [F.w₁_nonneg, F.w₂_nonneg]) (abs_nonneg _)) h.q_nonneg) (h.slope 0 ⟨le_rfl, h.T_nonneg⟩)
 
-omit [Fintype ρ] [Fintype ε] in
+omit [Fintype ρ] in
 lemma spill_nonneg : 0 ≤ lightSpill w w' F.D G T := by
   have := h.w_nonneg; have := h.w'_nonneg; have := F.D_pos; have := h.gap_pos; have := h.T_nonneg
   unfold lightSpill; positivity
@@ -240,7 +278,7 @@ lemma band_slope {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : Band (F.coupleSlop
   rw [coupleSlope_eq]
   exact band_of_sums h.w'_nonneg b.1 b.2
 
-omit [Fintype ρ] [Fintype ε] in
+omit [Fintype ρ] in
 lemma norm_shifted_apply_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) (b : Fin 2) : ‖shifted (ρ := ρ) (ε := ε) F s₀ q a s (.inl b)‖ ≤ 1 := by
   rw [shifted, Sum.elim_inl, norm_mul, norm_ph, one_mul]
   exact (PiLp.norm_apply_le (vec (a s)) b).trans (h.size s hs)
@@ -255,7 +293,7 @@ lemma norm_twoSteps_shifted_le {s : ℝ} (hs : s ∈ Icc s₀ (s₀ + T)) : ‖v
   have := F.D_pos
   refine (norm_twoSteps_le F.D_pos h.w_nonneg En b.1 b.2 s _).trans (mul_le_of_le_one_right (by positivity) (h.norm_shifted_le hs))
 
-omit [Fintype ρ] [Fintype ε] in
+omit [Fintype ρ] in
 /-- The strength of the pulse and its slope. -/
 lemma strength_le {x : ℝ} (hx : x ∈ Icc s₀ (s₀ + T)) : |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * F.D) * q ^ 2| ≤ w ^ 2 / (4 * F.D) ∧
     |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * F.D) * q ^ 2| ≤ w * w' / (2 * F.D) := by
@@ -365,9 +403,9 @@ lemma beyond_support (s : ℝ) {j : ρ} (hj : beyond F φ₁ φ₂ r m En s₀ q
   simp only [beyond, Sum.elim_inr, Sum.elim_inl]
   simp [h.step_eq_zero (j := j) (by omega) (by omega)]
 
-/-- **A pulse of light is an ideal pulse with a light shift**, up to the part `lightOff` of the amplitude. `f` are the amplitudes of the atom in all its states. -/
-theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (Icc s₀ (s₀ + T))) (df : ∀ s ∈ Ico s₀ (s₀ + T), HasDerivWithinAt f (lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s)) (Ici s) s)
-    (start : f s₀ = shifted F s₀ q a s₀) : ‖vec (f (s₀ + T)) - vec (shifted F s₀ q a (s₀ + T))‖ ≤ lightOff w w' F.D ν G T := by
+/-- **A pulse of light is an ideal pulse with a light shift**, up to the part `lightOff` of the amplitude. `f` are the amplitudes of the atom in all its states, and of everything that the excited states go on to. -/
+theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (Icc s₀ (s₀ + T))) (df : ∀ s ∈ Ico s₀ (s₀ + T), HasDerivWithinAt f (lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s) + through (onFar (K s)) (f s)) (Ici s) s)
+    (start : f s₀ = shifted F s₀ q a s₀) : ‖vec (f (s₀ + T)) - vec (shifted F s₀ q a (s₀ + T))‖ ≤ lightOff w w' F.D (ν + β) G T := by
   have hs : s₀ ≤ s₀ + T := by linarith [h.T_nonneg]
   have w0 := h.w_nonneg
   have D0 := F.D_pos
@@ -381,9 +419,21 @@ theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (I
     (fun s k i hc => by
       obtain ⟨-, h2, b, h3⟩ := couple_ne_zero F φ₁ φ₂ (left_ne_zero_of_mul hc)
       exact ⟨h2, by rw [h3]; simp⟩)
-    (fun s _ k i => hasDerivAt_coupleAt s₀ q s k i) (fun s hs => (h.band hs).1) (fun s hs => h.band_slope hs) w0 h.w'_nonneg h.ν_nonneg cf df
+    (fun s _ k i => hasDerivAt_coupleAt s₀ q s k i) (fun s hs => (h.band hs).1) (fun s hs => h.band_slope hs) w0 h.w'_nonneg h.ν_nonneg h.β_nonneg
+    (fun s i j => by rcases i with i | i | i <;> rcases j with j | j | j <;> simp only [onFar, map_zero]; exact h.symm s i j)
+    (fun s hs x hx => by
+      rw [norm_through_onFar]
+      refine (h.passOn s hs _ fun e he => hx _ fun i => ?_).trans (mul_le_mul_of_nonneg_left ?_ h.β_nonneg)
+      · have c : F.couple φ₁ φ₂ r m (.inr (.inr e)) i = 0 := by simp [LightFields.couple, farRung, he]
+        rw [LightFields.coupleAt, c, zero_mul]
+      · rw [norm_vec, norm_vec, Fintype.sum_sum_type, Fintype.sum_sum_type]
+        refine Real.sqrt_le_sqrt ?_
+        have p1 : 0 ≤ ∑ i, ‖x (.inl i)‖ ^ 2 := by positivity
+        have p2 : 0 ≤ ∑ i, ‖x (.inr (.inl i))‖ ^ 2 := by positivity
+        linarith) cf df
     (y := fun s => shifted F s₀ q a s + beyond F φ₁ φ₂ r m En s₀ q a s) (y' := fun s => twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (shifted F s₀ q a s))
-    (r := fun s => -twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (beyond F φ₁ φ₂ r m En s₀ q a s)) ?_ (fun s hs => hasDeriv_guess h.rungs En h.cont (h.ideal s hs)) far ?_
+    (r := fun s => -twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (beyond F φ₁ φ₂ r m En s₀ q a s)) ?_ (fun s hs => hasDeriv_guess h.rungs En h.cont (h.ideal s hs)) far (fun s i j => by
+      rcases i with i | i | i <;> rcases j with j | j | j <;> simp [onFar, shifted, beyond]) ?_
     (fun s _ i => by rw [twoSteps_add, Pi.neg_apply]; ring) ?_ ?_ ?_ fun s hs => h.norm_twoSteps_shifted_le (Ico_subset_Icc_self hs)
   · have last := h.norm_beyond_le (right_mem_Icc.2 hs)
     rw [← hX] at last
@@ -411,6 +461,7 @@ theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (I
     rcases k with k | k | k
     · simp [farRung] at h1
     · simp [farRung] at h1
+    have h1 : m k = some c := h1
     have near : -1 ≤ n ∧ n ≤ 2 := by
       rcases i with i | j | e
       · simp only [nearRung, Sum.elim_inl, Option.some.injEq] at h3
@@ -419,11 +470,11 @@ theorem near {f : ℝ → Fin 2 ⊕ (ρ ⊕ ε) → ℂ} (cf : ContinuousOn f (I
         rw [← e3]
         exact h.beyond_support s (by simpa [shifted] using hy)
       · simp [nearRung] at h3
-    refine h.drift k i n h3 near.1 near.2 ?_
+    refine h.drift k c i n h1 h3 near.1 near.2 ?_
     by_contra o
     push Not at o
     refine left_ne_zero_of_mul hc ?_
-    simp only [LightFields.couple, farRung, h3, Sum.elim_inr]
+    simp only [LightFields.couple, farRung, h3, h1, Sum.elim_inr]
     exact F.amp_eq_zero o.1 o.2
   · intro s hs
     have e : vec (shifted F s₀ q a s + beyond F φ₁ φ₂ r m En s₀ q a s) = vec (shifted F s₀ q a s) + vec (beyond F φ₁ φ₂ r m En s₀ q a s) := by ext i; simp

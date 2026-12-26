@@ -1,11 +1,11 @@
-# `S > 2√2 - δ` for atoms with an excited state
+# `S > 2√2 - δ` for atoms with an excited state that emits photons
 
 Module `PhyslibColdAtoms.Scattering.LightBell`, source [`PhyslibColdAtoms/Scattering/LightBell.lean`](../../../PhyslibColdAtoms/Scattering/LightBell.lean).
 
 ## Overview
 
 `SquareBell` starts from laser pulses that couple momentum states of the atoms directly. Real pulses do this over an excited state. This file starts from the equation of motion of whole atoms, with an excited state in each momentum state, in the
-two light beams of each pulse.
+two light beams of each pulse. The excited atoms may emit photons, and the detectors may count these atoms like the others.
 
 ## Key results
 
@@ -13,13 +13,14 @@ two light beams of each pulse.
 
 ## Hypotheses
 
-Those of `SquareBell` and `LightAtom`: classical light in the rotating-wave approximation with frequencies above the resonance, no emission of light, one pair per trial, and no force between the atoms during the pulses. `LightBeamsExist` shows that light with all the bounds that the theorem asks for exists.
+Those of `SquareBell` and `LightAtom`: classical light in the rotating-wave approximation with frequencies above the resonance, emission as a coupling of finitely many states during the times that `InTime` gives around the pulses, one pair per trial, and no force between the atoms during the pulses. `LightBeamsExist` shows that light with all the bounds that the theorem asks for exists.
 
 ### `PhyslibColdAtoms.Scattering.SixTail.light_two_gaussian_chsh_square`
 
-**Two Gaussian atoms with excited states reach `S > 2√2 - δ`.** Each pulse is made of two beams of light, `D` above the resonance. They couple the atom to an excited state in each of any number of momentum states. The pulses are off by
-`LightAtom.off`, which falls to zero for a large detuning and gentle pulses in wide beams. When the square of what both atoms are off by is at most `δ/50`, long enough flights have `S > 2√2 - δ`. The cost of the pulse shapes on the two
-states has to be at most `ε₀`, as in `swept_two_gaussian_chsh_square`.
+**Two Gaussian atoms with excited states reach `S > 2√2 - δ`.** Each pulse is made of two beams of light, `D` above the resonance. They couple the atom to an excited state in each of any number of momentum states. The excited states may go
+on to any other states at the rates `β₁` and `β₂`, for instance by the emission of photons into a quantum field, as in `atomInField`. The pulses are off by `LightAtom.off`, which falls to zero for a large detuning and gentle pulses in wide beams.
+When the square of what both atoms are off by is at most `δ/60`, long enough flights have `S > 2√2 - δ`. `e` are the counts that pairs in other states add to the four outcomes, in whatever way: the detectors don't see whether an atom has emitted
+a photon. The cost of the pulse shapes on the two states has to be at most `ε₀`, as in `swept_two_gaussian_chsh_square`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.light_two_gaussian_chsh_square
