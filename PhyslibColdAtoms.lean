@@ -50,6 +50,7 @@ import PhyslibColdAtoms.Condensate.ZeroContinuation
 import PhyslibColdAtoms.Condensate.ZeroDensity
 import PhyslibColdAtoms.Condensate.ZeroMotion
 import PhyslibColdAtoms.Condensate.ZeroObservation
+import PhyslibColdAtoms.Condensate.ZeroOrientation
 import PhyslibColdAtoms.Correlations.HaloPeaks
 import PhyslibColdAtoms.Correlations.TrappedGas
 import PhyslibColdAtoms.DiluteGas.BoxEnergy

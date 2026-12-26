@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5220 theorems and 1265 definitions (with structures and instances) in
-331 files.
+5238 theorems and 1271 definitions (with structures and instances) in
+332 files.
 
 **How to find something**
 
@@ -96,6 +96,7 @@ they are out of date.
 `Correlations/`
 
 - [Observing the orientation of a simple zero](PhyslibColdAtoms/Condensate/ZeroObservation.md): `PhyslibColdAtoms.Condensate.ZeroObservation`, 11 theorems, 2 definitions
+- [Winding around a simple zero](PhyslibColdAtoms/Condensate/ZeroOrientation.md): `PhyslibColdAtoms.Condensate.ZeroOrientation`, 18 theorems, 6 definitions
 - [The back-to-back and collinear peaks of a collision halo](PhyslibColdAtoms/Correlations/HaloPeaks.md): `PhyslibColdAtoms.Correlations.HaloPeaks`, 35 theorems, 11 definitions
 - [Hanbury Brown and Twiss correlations of a gas released from a trap](PhyslibColdAtoms/Correlations/TrappedGas.md): `PhyslibColdAtoms.Correlations.TrappedGas`, 34 theorems, 10 definitions
 
