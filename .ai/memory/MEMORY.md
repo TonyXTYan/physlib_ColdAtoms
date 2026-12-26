@@ -11,3 +11,7 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+
+## Session handoffs
+
+- [27 Dec 2026 · All-pair Bragg test](../sessions/2026-12-27-bragg-pairs/handoff.md) covers PR #96 and the proposed wider acceptance in #100.
