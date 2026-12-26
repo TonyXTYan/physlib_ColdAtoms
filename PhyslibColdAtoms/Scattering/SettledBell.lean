@@ -23,7 +23,7 @@ slopes, summed over the total momenta, and `C` depends on the potential, the mas
 
 ## Hypotheses
 
-Those of `FlightTimeBell` and `SettlingRate`. The part of the final momenta that isn't covered by such packets has the size `Q` and
+Those of `FlightTimeBell` and `SettlingRate`, among them that the wave is steady and that few pairs are near the edge of the selection, `lam ≤ Lam/s` and `e ≤ E'/s` with fixed `Lam` and `E'`. The part of the final momenta that isn't covered by such packets has the size `Q` and
 stays in the result as `1536 N Q/P`. It is zero when they are such packets themselves. That the collision of a given beam ends in such packets is
 assumed. The constant `C` is shown to exist. It isn't worked out as a number.
 -/
@@ -76,7 +76,7 @@ theorem exists_gap_rate (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {F : Space3 �
 
 /-- **How long the flights must be, the collision included.** The pair collides, flies for the time `t`, and then goes through its laser beams. `S`
 from the numbers of pairs is within `ε + 1536 N Q/P` of the `S` of the model for the final momenta of the collision, for every flight with
-`s > (flightCost + 1024 N C A)/(P ε)`. `s` is `t`, or `√t` for a selection that is cut off at sharp edges. For final momenta that are smooth packets `Q` is zero. -/
+`s > (flightCost + 1024 N C A)/(P ε)`. `s` is `t` or `√t`, for which `lam ≤ Lam/s` and `e ≤ E'/s` have to hold. For final momenta that are smooth packets `Q` is zero. -/
 theorem exists_flight_time (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {F : Space3 → SquareIntegrable} (hF2 : Integrable fun P => ‖F P‖ ^ 2) {G : Space3 → Space3 → ℂ}
     (hG : IsFinal hR hD M F G) {A Q : ℝ}, EndsNear k₁ k₂ A Q (fun P => scatteringOperator hR hD (F P)) →
     ∀ {K : FlightNumbers}, K.Ordered → ∀ (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ), K.Bound (B.flying₁ M P₀ p p' T₁) → K.Bound (B.flying₂ M P₀ p p' T₂) →
