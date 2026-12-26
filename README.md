@@ -12,4 +12,14 @@ For the radial shell beam in [pull request #91](https://github.com/TonyXTYan/phy
 - [Numerical estimates and upper bounds at 200 model times](scattering/radial-settling/comparison.csv)
 - [Reproduction archive](scattering/radial-settling/physlib-radial-settling.zip) with the derivation, two numerical methods, convergence checks, tests and plotting script. Extract the archive and follow `physlib-collision/README.md`.
 
+## All incident pairs in the transverse Bell test
+
+At the minimum joint fraction of 1/2300 and a joint score above 2.054, a violation survives up to about 6.905 one-sided admissions per million incident pairs. With known total momentum the local filters agree exactly. With a spread the joint score needs a separate justification. See [pull request #93](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/93) for the proofs and assumptions.
+
+![The lower bound on S decreases as one-sided admissions increase.](scattering/every-pair/margin.png)
+
+[Chart](scattering/every-pair/margin.png) · [Data](scattering/every-pair/comparison.csv) · [Reproduction archive](scattering/every-pair/every-pair.zip)
+
+Extract the archive and follow `every-pair/README.md` to regenerate the chart and data.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
