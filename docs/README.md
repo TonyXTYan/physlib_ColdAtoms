@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5107 theorems and 1228 definitions (with structures and instances) in
+321 files.
 
 **How to find something**
 
@@ -131,6 +131,12 @@ they are out of date.
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
+
+`Mixtures/`
+
+- [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
+- [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
+- [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
 
 `Scattering/`
 

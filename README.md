@@ -35,6 +35,8 @@ plain text.
   Yngvason 1998), with or without a condition at the walls, and that of a gas in a trap is the
   Gross-Pitaevskii energy (Lieb, Seiringer and Yngvason 2000). The atoms in the trap condense: the share of
   them in one state tends to one as their number grows (Lieb and Seiringer 2002).
+- **[Bose–Fermi mixtures](#bosefermi-mixtures).** Both particle numbers stay fixed during one-body
+  motion and two-body collisions. The full equation of motion then reduces exactly to a finite matrix.
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, that every start of a
@@ -69,6 +71,8 @@ and are **not** proved here:
   infinity.
 - **Bogoliubov's approximation.** What it drops is bounded for each fixed state above a coherent
   condensate. That the true ground state is of this kind is not proved.
+- **Bose–Fermi mixtures.** Each species has finitely many modes. The one-body and two-body matrices
+  are given, Hermitian and independent of time. The proofs make no claim about a continuum limit.
 - **Scattering potentials.** They depend on the distance alone, with no spin-dependent part. Many rows hold away from a
   zero-energy resonance, and the bounds on the higher partial waves need a condition that has to be checked
   for each potential.
@@ -255,6 +259,22 @@ compact support, as large as one likes.
 | **The rest of the energy bound**: half of the kinetic energy relative to the condensate, `∏φ² \|∇ᵢF\|²`, of the atoms that are farther than `R` from all others comes on top of the lower bound | `share`, `farDensity` (`DiluteGas/DysonLemma`), `trap_lower_far` (`DiluteGas/TrapLower`) | proved; the balls of radius `R` about all atoms fill as small a part of the trap as one likes |
 | **A wave in a cube with a hole** is close to its mean if its slope is small outside of a set of small volume and bounded in it | `cube_hole_le` (`DiluteGas/OneAtom`), `one_atom_stretched_le` (`DiluteGas/OneAtomTrap`) | proved, with constants that are far from the best ones |
 | **Bose-Einstein condensation in a trap**: in waves whose energy per atom, times `L²`, gets as close to the lowest one as one likes, the share of the atoms in the Gross-Pitaevskii ground state `φ(x/L)` tends to one as `N → ∞` with `Na/L` fixed | `occupation`, `outside_le` (`DiluteGas/Occupation`), `condensation`, `exists_condensed_wave`, `tendsto_condensate_fraction` (`DiluteGas/Condensation`) | proved for a repulsion of finite range and any strength, in every continuously differentiable trap that grows at infinity; the theorem of Lieb and Seiringer (2002), without a rate |
+
+</details>
+
+### Bose–Fermi mixtures
+
+A gas with fixed populations can be solved using only the configurations with those populations
+(`Mixtures/`). This holds even when the interaction moves both atoms to different modes.
+
+<details>
+<summary><b>Show the results</b></summary>
+
+| Result | Lean | Status |
+|---|---|---|
+| **Fixed populations**. The span of configurations with `n` bosons and `m` fermions is exactly the joint eigenspace of the two total number operators. This space is finite dimensional. A unit state exists given a boson mode and at least `m` fermion modes | `mem_sector_iff`, `exists_unit` (`Occupations`) | proved for finite mode sets. An order on the fermion modes fixes the signs of the kets |
+| **Collisions**. Each one-body term and every Bose–Bose, Bose–Fermi or Fermi–Fermi scattering term preserves both particle numbers. Hermitian coefficient matrices give a symmetric Hamiltonian on finite linear combinations of occupation states | `boson_collision`, `mixed_collision`, `fermion_collision`, `Coefficients.preserves`, `Coefficients.symmetric` (`Collisions`) | proved for finite mode sets with one creation per annihilation of each species. Pair indices are ordered and the coefficients include any symmetry factor |
+| **Exact evolution**. The exponential of the finite matrix solves the original Schrödinger equation uniquely in algebraic Fock space. The evolution is unitary and conserves energy and both particle numbers at every real time. For the interaction `N_B N_F` the state acquires the phase `exp(−inmt/ħ)` | `onSector_apply`, `unitary_evolution`, `energy_const`, `existsUnique_wave`, `populations_const`, `density_phase` (`FixedPopulations`) | proved for the finite modes and collisions above, fixed initial populations, time-independent Hermitian matrices and `ħ ≠ 0` |
 
 </details>
 

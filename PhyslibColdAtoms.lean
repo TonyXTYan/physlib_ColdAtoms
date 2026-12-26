@@ -79,6 +79,9 @@ import PhyslibColdAtoms.DiluteGas.TrapWave
 import PhyslibColdAtoms.Measurement.ColdDamping
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
+import PhyslibColdAtoms.Mixtures.Collisions
+import PhyslibColdAtoms.Mixtures.FixedPopulations
+import PhyslibColdAtoms.Mixtures.Occupations
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AloneCount
 import PhyslibColdAtoms.Scattering.AmplitudeFlow
