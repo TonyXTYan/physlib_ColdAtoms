@@ -48,6 +48,7 @@ import PhyslibColdAtoms.Condensate.VortexDipole
 import PhyslibColdAtoms.Condensate.WallProfile
 import PhyslibColdAtoms.Condensate.ZeroContinuation
 import PhyslibColdAtoms.Condensate.ZeroDensity
+import PhyslibColdAtoms.Condensate.ZeroEnclosure
 import PhyslibColdAtoms.Condensate.ZeroMotion
 import PhyslibColdAtoms.Condensate.ZeroObservation
 import PhyslibColdAtoms.Condensate.ZeroOrientation

@@ -1221,6 +1221,21 @@ PhyslibColdAtoms.ZeroMotion.circular	theorem	docs/PhyslibColdAtoms/Condensate/Ze
 PhyslibColdAtoms.ZeroMotion.tilted_hessian	theorem	docs/PhyslibColdAtoms/Condensate/ZeroDensity.md	PhyslibColdAtoms/Condensate/ZeroDensity.lean	The tilted family gives a mixed derivative of four.
 PhyslibColdAtoms.ZeroMotion.tilted_response	theorem	docs/PhyslibColdAtoms/Condensate/ZeroDensity.md	PhyslibColdAtoms/Condensate/ZeroDensity.lean	The tilted cores have determinant `2s` and transverse response `2/s` to a unit perturbation.
 PhyslibColdAtoms.ZeroMotion.near_singular	theorem	docs/PhyslibColdAtoms/Condensate/ZeroDensity.md	PhyslibColdAtoms/Condensate/ZeroDensity.lean	For every positive tolerance there is a simple zero with determinant below that tolerance and transverse response above its reciprocal.
+PhyslibColdAtoms.ZeroMotion.improve	def	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	An iteration with a fixed approximate inverse.
+PhyslibColdAtoms.ZeroMotion.Enclosure	structure	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	All inequalities for a closed square of radius `r` about `c`.
+PhyslibColdAtoms.ZeroMotion.Enclosure.contracts	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.Enclosure.stays	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.Enclosure.fixed	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.Enclosure.error	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	The distance bound is valid at any trial point in the same square.
+PhyslibColdAtoms.ZeroMotion.Enclosure.unique_zero	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.Enclosure.iterate_error	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.jacobian_comp	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.positive_near_identity	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	In the maximum norm, testing the two diagonals gives strict row dominance with positive diagonal entries.
+PhyslibColdAtoms.ZeroMotion.Enclosure.orientation	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	The derivative has the orientation of the approximate inverse everywhere in the square, including at the enclosed zero.
+PhyslibColdAtoms.ZeroMotion.Enclosure.simple	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	
+PhyslibColdAtoms.ZeroMotion.Enclosure.continue_zero	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	An enclosure at one time supplies the initial event for the local motion.
+PhyslibColdAtoms.ZeroMotion.translated	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	Any translated identity with its zero in the square passes at rate zero, including equality at the boundary.
+PhyslibColdAtoms.ZeroMotion.sharp_rate	theorem	docs/PhyslibColdAtoms/Condensate/ZeroEnclosure.md	PhyslibColdAtoms/Condensate/ZeroEnclosure.lean	At rate one the zero field meets the non-strict derivative and residual bounds but every point is a zero.
 PhyslibColdAtoms.ZeroMotion.Plane	abbrev	docs/PhyslibColdAtoms/Condensate/ZeroMotion.md	PhyslibColdAtoms/Condensate/ZeroMotion.lean	Coordinates in a right-handed plane, also used for real and imaginary parts.
 PhyslibColdAtoms.ZeroMotion.spatial	def	docs/PhyslibColdAtoms/Condensate/ZeroMotion.md	PhyslibColdAtoms/Condensate/ZeroMotion.lean	The spatial derivative obtained by holding the time fixed.
 PhyslibColdAtoms.ZeroMotion.jacobian	def	docs/PhyslibColdAtoms/Condensate/ZeroMotion.md	PhyslibColdAtoms/Condensate/ZeroMotion.lean	Signed area of the two columns in the order x, y.
