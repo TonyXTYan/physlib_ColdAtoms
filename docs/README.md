@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5178 theorems and 1255 definitions (with structures and instances) in
-331 files.
+5187 theorems and 1257 definitions (with structures and instances) in
+332 files.
 
 **How to find something**
 
@@ -142,6 +142,7 @@ they are out of date.
 - [The rate coefficient from finite contact Hamiltonians](PhyslibColdAtoms/Mixtures/FiniteRates.md): `PhyslibColdAtoms.Mixtures.FiniteRates`, 10 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
+- [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 9 theorems, 2 definitions
 - [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
 
 `Scattering/`

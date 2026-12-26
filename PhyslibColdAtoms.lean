@@ -87,6 +87,7 @@ import PhyslibColdAtoms.Mixtures.ContactTransition
 import PhyslibColdAtoms.Mixtures.FiniteRates
 import PhyslibColdAtoms.Mixtures.FixedPopulations
 import PhyslibColdAtoms.Mixtures.Occupations
+import PhyslibColdAtoms.Mixtures.RateError
 import PhyslibColdAtoms.Mixtures.WeakContact
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AloneCount
