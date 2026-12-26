@@ -12,7 +12,7 @@ The two beams have different frequencies, so their photons have momenta of diffe
 ## Key results
 
 * `exists_two_norms` : two spheres in space meet.
-* `FlyingAtom.Dispersion` : **all photons have the frequency `c‖k‖/ħ`.** `FlyingAtom.exists_dispersion` : for fast enough light there are such beams and such modes, with modes in any directions.
+* `FlyingAtom.Dispersion` : **all photons have the frequency `c‖k‖/ħ`.** `FlyingAtom.exists_dispersion` : for fast enough light there are such beams and such modes when `‖p' - p‖ < 2k₀`, with modes in any directions.
 * `exists_flight_time_dispersion` : **for any `ε > 0` there are such pulses and a number `C`. For every flight of at least the time `(C (1 + 1/ε'))²` there is a speed, and for all light that is faster `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
 
 ## Hypotheses
@@ -81,15 +81,12 @@ theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_dispersion
   (hk : ‖A.p' - A.p‖ < 2 * k₀) :
   ∃ v₀ > 0,
     ∀ v ≥ v₀,
-      (∃ photon, v * k₀ + D = v * ‖photon‖ ∧ v * k₀ + D - A.freq = v * ‖photon - (A.p' - A.p)‖) ∧
-        ∀ {K : Type} (g : K → ℂ) (offset : K → ℝ) (n : K → PhyslibColdAtoms.Scattering.Space3),
-          (∀ (k : K), |offset k| ≤ b) →
-            (∀ (k : K), ‖n k‖ = 1) →
-              ∃ M,
-                M.g = g ∧
-                  M.offset = offset ∧
-                    (∀ (k : K), ∃ r, 0 ≤ r ∧ M.momentum k = r • n k) ∧
-                      ∀ (k : K), v * k₀ + M.offset k = v * ‖M.momentum k‖
+      ∀ {K : Type} (g : K → ℂ) (offset : K → ℝ) (n : K → PhyslibColdAtoms.Scattering.Space3),
+        (∀ (k : K), |offset k| ≤ b) →
+          (∀ (k : K), ‖n k‖ = 1) →
+            ∃ M photon,
+              A.Dispersion M photon v k₀ D ∧
+                M.g = g ∧ M.offset = offset ∧ ∀ (k : K), ∃ r, 0 ≤ r ∧ M.momentum k = r • n k
 ```
 
 Hypotheses:
@@ -143,7 +140,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.exists_flight_time_dispersion`
 
 **`S` after a finite flight for two atoms in the quantum field, when all photons have the frequency `ω = c k`.** The first part is that of `exists_light_beams`. `k₁` and `k₂` are the momenta of a photon at the resonance of the two atoms, and `D₁` and `D₂` the detunings of their first beams. `C` depends neither on the speed of light `c` nor on the
-modes. For all light that is faster than some `c₀`, `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model, for all beams and modes with the dispersion relation, a rate of emission up to `q` and frequencies up to `q` from the resonance. `FlyingAtom.exists_dispersion` shows that such beams and modes exist.
+modes. For all light that is faster than some `c₀`, `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model, for all beams and modes with the dispersion relation, a rate of emission up to `q` and frequencies up to `q` from the resonance. Such beams and modes exist for each `c` above `c₀`, with any couplings and any directions of the modes.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) :
@@ -161,8 +158,8 @@ theorem PhyslibColdAtoms.Scattering.exists_flight_time_dispersion {ε : ℝ} (h�
                       ∀ {η : ℝ},
                         2 * (w + η) ≤ ‖p' - p‖ →
                           ∀ {k₁ k₂ q : ℝ},
-                            0 < k₁ →
-                              0 < k₂ →
+                            ‖p' - p‖ < 2 * k₁ →
+                              ‖p' - p‖ < 2 * k₂ →
                                 0 ≤ q →
                                   ∀ (red₁ red₂ : Bool),
                                     ∃ B,

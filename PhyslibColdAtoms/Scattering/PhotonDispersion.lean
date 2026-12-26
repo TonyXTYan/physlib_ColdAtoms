@@ -17,7 +17,7 @@ The two beams have different frequencies, so their photons have momenta of diffe
 ## Key results
 
 * `exists_two_norms` : two spheres in space meet.
-* `FlyingAtom.Dispersion` : **all photons have the frequency `c‖k‖/ħ`.** `FlyingAtom.exists_dispersion` : for fast enough light there are such beams and such modes, with modes in any directions.
+* `FlyingAtom.Dispersion` : **all photons have the frequency `c‖k‖/ħ`.** `FlyingAtom.exists_dispersion` : for fast enough light there are such beams and such modes when `‖p' - p‖ < 2k₀`, with modes in any directions.
 * `exists_flight_time_dispersion` : **for any `ε > 0` there are such pulses and a number `C`. For every flight of at least the time `(C (1 + 1/ε'))²` there is a speed, and for all light that is faster `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
 
 ## Hypotheses
@@ -77,8 +77,8 @@ structure FlyingAtom.Dispersion {K : Type} (A : FlyingAtom) (M : FieldModes K) (
 
 /-- **For fast enough light such photons exist**, if the photon at the resonance has more than half of the momentum `‖p' - p‖` that both beams together give to the atom. The modes may have any couplings `g`, any directions `n` and any frequencies up to `b` from the resonance. -/
 theorem FlyingAtom.exists_dispersion (A : FlyingAtom) {k₀ : ℝ} (D b : ℝ) (hd : A.p ≠ A.p') (hk : ‖A.p' - A.p‖ < 2 * k₀) :
-    ∃ v₀ > (0 : ℝ), ∀ v ≥ v₀, (∃ photon : Space3, v * k₀ + D = v * ‖photon‖ ∧ v * k₀ + D - A.freq = v * ‖photon - (A.p' - A.p)‖) ∧
-      ∀ {K : Type} (g : K → ℂ) (offset : K → ℝ) (n : K → Space3), (∀ k, |offset k| ≤ b) → (∀ k, ‖n k‖ = 1) → ∃ M : FieldModes K, M.g = g ∧ M.offset = offset ∧ (∀ k, ∃ r : ℝ, 0 ≤ r ∧ M.momentum k = r • n k) ∧ ∀ k, v * k₀ + M.offset k = v * ‖M.momentum k‖ := by
+    ∃ v₀ > (0 : ℝ), ∀ v ≥ v₀, ∀ {K : Type} (g : K → ℂ) (offset : K → ℝ) (n : K → Space3), (∀ k, |offset k| ≤ b) → (∀ k, ‖n k‖ = 1) →
+      ∃ (M : FieldModes K) (photon : Space3), A.Dispersion M photon v k₀ D ∧ M.g = g ∧ M.offset = offset ∧ ∀ k, ∃ r : ℝ, 0 ≤ r ∧ M.momentum k = r • n k := by
   have d0 : 0 < ‖A.p' - A.p‖ := norm_pos_iff.2 (sub_ne_zero.2 (Ne.symm hd))
   have k0 : 0 < k₀ := by linarith
   obtain ⟨s, hs⟩ : ∃ s, s = min (‖A.p' - A.p‖) (min (2 * k₀ - ‖A.p' - A.p‖) k₀) := ⟨_, rfl⟩
@@ -92,8 +92,8 @@ theorem FlyingAtom.exists_dispersion (A : FlyingAtom) {k₀ : ℝ} (D b : ℝ) (
   have small : ∀ {y : ℝ}, |y| ≤ 2 * |D| + |A.freq| + |b| → |y / v| ≤ s := fun {y} hy => by
     rw [abs_div, abs_of_pos v0, div_le_iff₀ v0]; linarith
   have e : ∀ y : ℝ, v * k₀ + y = v * (k₀ + y / v) := fun y => by field_simp
-  constructor
-  · have a1 := abs_nonneg D; have a2 := abs_nonneg A.freq; have a3 := abs_nonneg b
+  have beams : ∃ photon : Space3, v * k₀ + D = v * ‖photon‖ ∧ v * k₀ + D - A.freq = v * ‖photon - (A.p' - A.p)‖ := by
+    have a1 := abs_nonneg D; have a2 := abs_nonneg A.freq; have a3 := abs_nonneg b
     have c1 := abs_le.1 (small (y := D) (by linarith))
     have c2 := abs_le.1 (small (y := D - A.freq) ((abs_sub _ _).trans (by linarith)))
     have c3 := abs_le.1 (small (y := A.freq) (by linarith))
@@ -102,12 +102,13 @@ theorem FlyingAtom.exists_dispersion (A : FlyingAtom) {k₀ : ℝ} (D b : ℝ) (
     have e4 : D / v + (D - A.freq) / v = (2 * D - A.freq) / v := by ring
     obtain ⟨k, h1, h2⟩ := exists_two_norms (d := A.p' - A.p) (r₁ := k₀ + D / v) (r₂ := k₀ + (D - A.freq) / v) (by linarith) (by linarith) d0 (abs_le.2 ⟨by linarith, by linarith⟩) (by linarith)
     exact ⟨k, by rw [h1, e], by rw [h2, ← e]; ring⟩
-  · intro K g offset n ho hn
-    refine ⟨⟨fun k => (k₀ + offset k / v) • n k, offset, g⟩, rfl, rfl, fun k => ⟨k₀ + offset k / v, ?_, rfl⟩, fun k => ?_⟩
-    all_goals have c := abs_le.1 (small (y := offset k) ((ho k).trans (by linarith [le_abs_self b, abs_nonneg D, abs_nonneg A.freq])))
-    · linarith
-    · change v * k₀ + offset k = v * ‖(k₀ + offset k / v) • n k‖
-      rw [norm_smul, hn, mul_one, Real.norm_eq_abs, abs_of_nonneg (by linarith), e]
+  intro K g offset n ho hn
+  obtain ⟨photon, h1, h2⟩ := beams
+  refine ⟨⟨fun k => (k₀ + offset k / v) • n k, offset, g⟩, photon, ⟨h1, h2, fun k => ?_⟩, rfl, rfl, fun k => ⟨k₀ + offset k / v, ?_, rfl⟩⟩
+  all_goals have c := abs_le.1 (small (y := offset k) ((ho k).trans (by linarith [le_abs_self b, abs_nonneg D, abs_nonneg A.freq])))
+  · change v * k₀ + offset k = v * ‖(k₀ + offset k / v) • n k‖
+    rw [norm_smul, hn, mul_one, Real.norm_eq_abs, abs_of_nonneg (by linarith), e]
+  · linarith
 
 /-- The bounds on such light. -/
 lemma FlyingAtom.Dispersion.within {K : Type} [Fintype K] {A : FlyingAtom} {M : FieldModes K} {photon : Space3} {v k₀ D b : ℝ} (h : A.Dispersion M photon v k₀ D) (k0 : 0 ≤ k₀) (v0 : 0 < v) (hD : |D| ≤ v) (hb : b ≤ v) (b0 : 0 ≤ b) (ho : ∀ k, |M.offset k| ≤ b) (hr : M.rate ≤ b) : ‖photon‖ ≤ k₀ + 1 ∧ M.Within photon (k₀ + 1 + b) := by
@@ -130,10 +131,10 @@ lemma exists_fast (Ω D₁ D₂ q : ℝ) {k₁ k₂ : ℝ} (h₁ : 0 < k₁) (h�
 /-! ## C. The flight time -/
 
 /-- **`S` after a finite flight for two atoms in the quantum field, when all photons have the frequency `ω = c k`.** The first part is that of `exists_light_beams`. `k₁` and `k₂` are the momenta of a photon at the resonance of the two atoms, and `D₁` and `D₂` the detunings of their first beams. `C` depends neither on the speed of light `c` nor on the
-modes. For all light that is faster than some `c₀`, `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model, for all beams and modes with the dispersion relation, a rate of emission up to `q` and frequencies up to `q` from the resonance. `FlyingAtom.exists_dispersion` shows that such beams and modes exist. -/
+modes. For all light that is faster than some `c₀`, `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model, for all beams and modes with the dispersion relation, a rate of emission up to `q` and frequencies up to `q` from the resonance. Such beams and modes exist for each `c` above `c₀`, with any couplings and any directions of the modes. -/
 theorem exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
     ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
-      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ {η : ℝ}, 2 * (w + η) ≤ ‖p' - p‖ → ∀ {k₁ k₂ q : ℝ}, 0 < k₁ → 0 < k₂ → 0 ≤ q → ∀ (red₁ red₂ : Bool), ∃ B : BraggBeams, (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ {η : ℝ}, 2 * (w + η) ≤ ‖p' - p‖ → ∀ {k₁ k₂ q : ℝ}, ‖p' - p‖ < 2 * k₁ → ‖p' - p‖ < 2 * k₂ → 0 ≤ q → ∀ (red₁ red₂ : Bool), ∃ B : BraggBeams, (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
         ∀ {T₁ T₂ σ ρ₀ ρ' : ℝ}, 0 ≤ ρ₀ → B.lasers.mirror₁.duration ≤ σ → B.lasers.mirror₂.duration ≤ σ → ρ₀ ≤ B.lasers.mirror₁.duration + T₁ → ρ₀ ≤ B.lasers.mirror₂.duration + T₂ →
           B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ' → B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ' →
         ∃ D₁ D₂ w₁ V₁ Y w₂ V₂ : ℝ, (D₁ < 0 ↔ red₁ = true) ∧ (D₂ < 0 ↔ red₂ = true) ∧
@@ -143,7 +144,10 @@ theorem exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0
               ∀ {L : LongTail} {D R : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) {F : Space3 → SquareIntegrable} (hF2 : Integrable fun P => ‖F P‖ ^ 2) {G : Space3 → Space3 → ℂ} (hG : LongTail.IsFinal hR hD M F G) {κ₁ κ₂ A : ℝ}, SmoothBeam κ₁ κ₂ A F →
               ∀ {E' : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E' i)), (∀ i, bothIn (E' i) ⊆ bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) → ∀ {S : Set (Both Space3 Space3)}, MeasurableSet S → ∀ {β : ℝ}, 0 ≤ β → (∀ i, EdgeArea (bothIn (E' i)) β) → EdgeArea S β →
               ∀ {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, f = (fun i => (LongTail.memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) → 0 < pairsIn S f →
-              ∃ C, 0 ≤ C ∧ ∀ {ε' t : ℝ}, 0 < ε' → max σ ρ' ≤ t → (C * (1 + 1 / ε')) ^ 2 ≤ t → ∃ c₀ > (0 : ℝ), ∀ c ≥ c₀, ∀ {M₁ : FieldModes K₁} {M₂ : FieldModes K₂} {photon₁ photon₂ : Space3},
+              ∃ C, 0 ≤ C ∧ ∀ {ε' t : ℝ}, 0 < ε' → max σ ρ' ≤ t → (C * (1 + 1 / ε')) ^ 2 ≤ t → ∃ c₀ > (0 : ℝ), ∀ c ≥ c₀,
+              (∀ (g : K₁ → ℂ) (offset : K₁ → ℝ) (n : K₁ → Space3), (∀ k, |offset k| ≤ q) → (∀ k, ‖n k‖ = 1) → ∃ (M₁ : FieldModes K₁) (photon₁ : Space3), (B.flying₁ M P₀ p p' T₁).Dispersion M₁ photon₁ (c / M.ħ) k₁ D₁ ∧ M₁.g = g ∧ M₁.offset = offset ∧ ∀ k, ∃ r : ℝ, 0 ≤ r ∧ M₁.momentum k = r • n k) ∧
+              (∀ (g : K₂ → ℂ) (offset : K₂ → ℝ) (n : K₂ → Space3), (∀ k, |offset k| ≤ q) → (∀ k, ‖n k‖ = 1) → ∃ (M₂ : FieldModes K₂) (photon₂ : Space3), (B.flying₂ M P₀ p p' T₂).Dispersion M₂ photon₂ (c / M.ħ) k₂ D₂ ∧ M₂.g = g ∧ M₂.offset = offset ∧ ∀ k, ∃ r : ℝ, 0 ≤ r ∧ M₂.momentum k = r • n k) ∧
+              ∀ {M₁ : FieldModes K₁} {M₂ : FieldModes K₂} {photon₁ photon₂ : Space3},
               (B.flying₁ M P₀ p p' T₁).Dispersion M₁ photon₁ (c / M.ħ) k₁ D₁ → (B.flying₂ M P₀ p p' T₂).Dispersion M₂ photon₂ (c / M.ħ) k₂ D₂ → (∀ k, |M₁.offset k| ≤ q) → (∀ k, |M₂.offset k| ≤ q) → M₁.rate ≤ q → M₂.rate ≤ q →
               ∃ (ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)) (ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)), ℓ₁.InField M₁ γ₁ photon₁ ∧ ℓ₂.InField M₂ γ₂ photon₂ ∧ ℓ₁.mirror.D = D₁ ∧ ℓ₂.mirror.D = D₂ ∧
               ∃ (c₁ : (ℓ₁.whole level₁ M₁ (c / M.ħ * k₁ + D₁)).Beams ((fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₁ 0 V₁ q Y 1 1)
@@ -159,7 +163,9 @@ theorem exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0
   obtain ⟨θ₀, hθ, h⟩ := exists_light_beams_all (ε := ε / 4) (by positivity)
   refine ⟨θ₀, hθ, fun M P₀ p p' w hp hw hwq => ?_⟩
   obtain ⟨E, cost, mis, h⟩ := h M P₀ hp hw hwq
-  refine ⟨E, by linarith, by linarith, fun {r₀} hr₀ {η} hη {k₁ k₂ q} k0₁ k0₂ q0 red₁ red₂ => ?_⟩
+  refine ⟨E, by linarith, by linarith, fun {r₀} hr₀ {η} hη {k₁ k₂ q} kick₁ kick₂ q0 red₁ red₂ => ?_⟩
+  have k0₁ : 0 < k₁ := by linarith [norm_nonneg (p' - p)]
+  have k0₂ : 0 < k₂ := by linarith [norm_nonneg (p' - p)]
   obtain ⟨B, gB, -, fits, h⟩ := h hr₀ η (q := max k₁ k₂ + 1) (β₁ := q) (β₂ := q) (by positivity) q0 q0 red₁ red₂
   refine ⟨B, fits, fun {T₁ T₂ σ ρ₀ ρ'} r0 g₁ g₂ j₁ j₂ g₃ g₄ => ?_⟩
   obtain ⟨F₁, F₂, w₁, V₁, Y, w₂, V₂, d₁, d₂, h⟩ := h T₁ T₂
@@ -185,10 +191,15 @@ theorem exists_flight_time_dispersion {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0
   have Ω3 : u₁ ≤ Ω := by rw [hΩ]; exact ((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
   have Ω4 : u₂ ≤ Ω := by rw [hΩ]; exact ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
   obtain ⟨v₀, v0, vD₁, vD₂, vq, big₁, big₂⟩ := exists_fast Ω F₁.D F₂.D q k0₁ k0₂
-  refine ⟨M.ħ * v₀, mul_pos M.ħ_pos v0, fun c hc {M₁ M₂ photon₁ photon₂} s₁ s₂ of₁ of₂ hr₁ hr₂ => ?_⟩
+  obtain ⟨v₁, v1, lit₁⟩ := (B.flying₁ M P₀ p p' T₁).exists_dispersion F₁.D q hp kick₁
+  obtain ⟨v₂, v2, lit₂⟩ := (B.flying₂ M P₀ p p' T₂).exists_dispersion (k₀ := k₂) F₂.D q (fun h => hp (neg_injective h)) (by
+    change ‖-p' - -p‖ < _; rwa [neg_sub_neg, norm_sub_rev])
+  refine ⟨M.ħ * max v₀ (max v₁ v₂), mul_pos M.ħ_pos (lt_max_of_lt_left v0), fun c hc => ?_⟩
   obtain ⟨v, hv⟩ : ∃ v, v = c / M.ħ := ⟨_, rfl⟩
-  have vv : v₀ ≤ v := by rw [hv, le_div_iff₀ M.ħ_pos, mul_comm]; exact hc
-  rw [← hv] at s₁ s₂ ⊢
+  have big : max v₀ (max v₁ v₂) ≤ v := by rw [hv, le_div_iff₀ M.ħ_pos, mul_comm]; exact hc
+  have vv := (le_max_left _ _).trans big
+  rw [← hv]
+  refine ⟨lit₁ v (((le_max_left _ _).trans (le_max_right _ _)).trans big), lit₂ v (((le_max_right _ _).trans (le_max_right _ _)).trans big), fun {M₁ M₂ photon₁ photon₂} s₁ s₂ of₁ of₂ hr₁ hr₂ => ?_⟩
   obtain ⟨m₁, i₁⟩ := s₁.within k0₁.le (v0.trans_le vv) (vD₁.trans vv) (vq.trans vv) q0 of₁ hr₁
   obtain ⟨m₂, i₂⟩ := s₂.within k0₂.le (v0.trans_le vv) (vD₂.trans vv) (vq.trans vv) q0 of₂ hr₂
   have i₁ : M₁.Within photon₁ Q := i₁.mono (by rw [hQ]; linarith [le_max_left k₁ k₂])
