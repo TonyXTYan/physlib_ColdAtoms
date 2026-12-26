@@ -111,7 +111,7 @@ theorem PhyslibColdAtoms.Scattering.AtomLasers.eventually_others_le {ρ₁ ρ₂
                   PhyslibColdAtoms.Scattering.Space3))},
       k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ a b →
         a 0 = PhyslibColdAtoms.Scattering.extend (ψ n) →
-          PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2 / 2 ≤
+          9 / 10 * PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2 ≤
               ∑ i,
                 PhyslibColdAtoms.Scattering.countIn D (b ρ' (PhyslibColdAtoms.Scattering.rung₂ i)) ∧
             PhyslibColdAtoms.Scattering.otherPairs (b ρ') ≤

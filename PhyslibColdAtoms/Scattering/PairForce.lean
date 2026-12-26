@@ -441,6 +441,18 @@ lemma exists_turns_sound {ι S : Type*} [NormedAddCommGroup S] [InnerProductSpac
   have sw : ∀ i j, Lasers.Switched (L.strength i j) := fun i j => h.switched.map (u := fun x : ι → ι → ℂ => x i j) (by fun_prop)
   exact Lasers.exists_turns h.regular h.nonneg (fun i j => (sw i j).measurable) (fun i j s => (sw i j).right s) cu hs
 
+/-- **The force takes no atoms out of the pair.** -/
+theorem ForcedPulses.size_eq (m₁ : M₁.OneAtom A B) (n₁ : N₁.OneAtom A B) (m₂ : M₂.OneAtom A' B') (n₂ : N₂.OneAtom A' B') {F : PairForce ι₁ ι₂} {t t' σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') (ht : σ ≤ t + ρ₀)
+    {a c b : ℝ → ι₁ × ι₂ → Packet (Both Space3 Space3)} (h : ForcedPulses F M₁ N₁ M₂ N₂ t t' σ ρ₀ ρ' a c b) : sizeOf₂ (b ρ') = sizeOf₂ (a 0) := by
+  have S := sound_pair m₁ m₂
+  have S' := sound_pair n₁ n₂
+  obtain ⟨_, _, -, R₁⟩ := regular_withForce F S.regular t
+  obtain ⟨_, _, -, R₂⟩ := regular_withForce F (sound_dark S).regular t
+  obtain ⟨_, _, -, R₃⟩ := regular_withForce F S'.regular t'
+  rw [h.split.sizeOf₂_eq R₃ (hermitian_withForce F S'.hermitian t') ⟨hρ, le_rfl⟩, show b ρ₀ = _ from funext h.flight,
+    sizeOf₂_phase (θ := fun j κ => -(t * (pairLasers M₁ M₂).energy j κ)) (fun j => ((S.regular.energy j).measurable.const_mul _).neg),
+    h.way.sizeOf₂_eq R₂ (hermitian_withForce F (sound_dark S).hermitian t) ⟨ht, le_rfl⟩, h.meet, h.mirror.sizeOf₂_eq R₁ (hermitian_withForce F S.hermitian t) ⟨hσ, le_rfl⟩]
+
 /-- **A long flight with a force between the atoms ends as without it.** `a'`, `b'` is the flight without the force and `a`, `c`, `b` the one with it, from the same start, which tends to the free pair `f`. Then the amplitudes of the two flights after
 the last pulse come as close as we like, in all states and for all momenta together. -/
 theorem tendsto_forced (m₁ : M₁.OneAtom A B) (n₁ : N₁.OneAtom A B) (m₂ : M₂.OneAtom A' B') (n₂ : N₂.OneAtom A' B') (e₁ : N₁.energy = M₁.energy) (e₂ : N₂.energy = M₂.energy) {α₁ α₂ : ℝ}

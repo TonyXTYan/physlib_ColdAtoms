@@ -120,6 +120,64 @@ abbrev AtomLasers.ForcedFlight (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂
   ForcedPulses F (k₁.mirror c₁) (k₁.split c₁ φ₁) (k₂.mirror c₂) (k₂.split c₂ φ₂) t (2 * t) σ ρ₀ ρ' a c b
 ```
 
+### `PhyslibColdAtoms.Scattering.AtomLasers.tendsto_forced_flight`
+
+**A long flight through the lasers with the force ends as without it.** The start has the two states of each atom alone, and they settle to `f`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.AtomLasers.tendsto_forced_flight {ρ₁ ρ₂ : Type} [Fintype ρ₁]
+  [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {C₁ C₂ : Type} {B₁ B₂ : ℝ} {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ C₁ B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ C₂ B₂}
+  (F : PhyslibColdAtoms.Scattering.PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂)) {α₁ α₂ : ℝ} (a0 : 0 < α₁)
+  (kin₁ : ∀ (i : Fin 2 ⊕ ρ₁), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₁ (k₁.energy i))
+  (kin₂ : ∀ (i : Fin 2 ⊕ ρ₂), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₂ (k₂.energy i))
+  {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') {t : ℕ → ℝ}
+  (ht : Filter.Tendsto t Filter.atTop Filter.atTop) {φ₁ φ₂ : ℝ}
+  {f :
+    Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  {ψ :
+    ℕ →
+      Fin 2 × Fin 2 →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  (hψ :
+    Filter.Tendsto (fun n => ‖ψ n - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖)
+      Filter.atTop (nhds 0))
+  {c₁ : C₁} {c₂ : C₂}
+  {a' b' a c b :
+    ℕ →
+      ℝ →
+        (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+          ↥(PhyslibColdAtoms.Scattering.Packet
+              (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                PhyslibColdAtoms.Scattering.Space3))}
+  (plain : ∀ (n : ℕ), k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a' n) (b' n))
+  (forced : ∀ (n : ℕ), k₁.ForcedFlight k₂ F c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (c n) (b n))
+  (h' : ∀ (n : ℕ), a' n 0 = PhyslibColdAtoms.Scattering.extend (ψ n))
+  (h : ∀ (n : ℕ), a n 0 = PhyslibColdAtoms.Scattering.extend (ψ n)) :
+  Filter.Tendsto (fun n => PhyslibColdAtoms.Scattering.sizeOf₂ (b n ρ' - b' n ρ')) Filter.atTop
+    (nhds 0)
+```
+
+Hypotheses:
+
+- `a0 : 0 < α₁`
+- `kin₁ : ∀ (i : Fin 2 ⊕ ρ₁), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₁ (k₁.energy i)`
+- `kin₂ : ∀ (i : Fin 2 ⊕ ρ₂), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₂ (k₂.energy i)`
+- `hσ : 0 ≤ σ`
+- `hρ : ρ₀ ≤ ρ'`
+- `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
+- `hψ : Filter.Tendsto (fun n => ‖ψ n - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖) Filter.atTop (nhds 0)`
+- `plain : ∀ (n : ℕ), k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a' n) (b' n)`
+- `forced : ∀ (n : ℕ), k₁.ForcedFlight k₂ F c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (c n) (b n)`
+- `h' : ∀ (n : ℕ), a' n 0 = PhyslibColdAtoms.Scattering.extend (ψ n)`
+- `h : ∀ (n : ℕ), a n 0 = PhyslibColdAtoms.Scattering.extend (ψ n)`
+
 ### `PhyslibColdAtoms.Scattering.AtomLasers.eventually_forced`
 
 **After long flights the counts are those without the force**, up to any small part `ε` of the pairs, and no more pairs are in other states.

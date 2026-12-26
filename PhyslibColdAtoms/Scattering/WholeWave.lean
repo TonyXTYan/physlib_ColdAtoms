@@ -16,7 +16,8 @@ that after long flights they add nothing to the counts of the selected momenta, 
 ## Key results
 
 * `UniformBeams` : the four beams are uniformly continuous. `BeamProfile.uniformContinuous_gaussian` : Gaussian beams are.
-* `eventually_rest_out` : **atoms that start outside a compact set of offsets give no counts in it**, up to any small number.
+* `KeepsWindows` : flights that keep every smooth window of offsets, whatever the lasers are.
+* `KeepsWindows.rest_out`, `eventually_rest_out` : **atoms that start outside a compact set of offsets give no counts in it**, up to any small number.
 * `eventually_counts_near` : the counts of the whole pair and of its selected part come as close as we like.
 * `eventually_counts_ge` : at least nine tenths of the selected part are counted.
 
@@ -161,24 +162,55 @@ lemma sum_countIn_le_window {ι : Type*} [Fintype ι] {h : Both Space3 Space3 �
     · simp only [indicator_of_mem hκ, h1 κ hκ, norm_one, one_pow, one_mul]; exact le_rfl
     · simp only [indicator_of_notMem hκ]; positivity
 
-/-- **Atoms that start outside a compact set of offsets give no counts in it**, on any rung, for all wanders of the laser phases at once. -/
+/-- **Flights that keep every smooth window of offsets**: from the start `start n`, all ends `y` with `P n y` have no more atoms in the window than the start, up to as little as we like after long flights. -/
+def KeepsWindows {ι : Type*} [Fintype ι] (start : ℕ → ι → Packet (Both Space3 Space3)) (P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop) : Prop :=
+  ∀ h : Both Space3 Space3 → ℂ, Window h → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ y, P n y → sizeOf₂ (fun i => mult h (y i)) ≤ sizeOf₂ (fun i => mult h (start n i)) + ε
+
+/-- A start that is the packets `R` up to phases has a bounded size. -/
+lemma eventually_size_le {ι : Type*} [Fintype ι] {start : ℕ → ι → Packet (Both Space3 Space3)} {R : ι → Packet (Both Space3 Space3)} {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (start n - fun j => mult (fun κ => ph (θ n j κ)) (R j))) atTop (𝓝 0)) : ∀ᶠ n in atTop, sizeOf₂ (start n) ≤ 1 + sizeOf₂ R := by
+  filter_upwards [settles.eventually (gt_mem_nhds one_pos)] with n hn
+  have k := sizeOf₂_add_le (start n - fun j => mult (fun κ => ph (θ n j κ)) (R j)) fun j => mult (fun κ => ph (θ n j κ)) (R j)
+  rw [sub_add_cancel, sizeOf₂_phase (mθ n) R] at k
+  linarith
+
+/-- A loss that is a small part of the start is small. -/
+lemma KeepsWindows.of_flights {ι : Type*} [Fintype ι] {start : ℕ → ι → Packet (Both Space3 Space3)} {P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop}
+    (w : ∀ {h : Both Space3 Space3 → ℂ}, Window h → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ n in atTop, ∀ y, P n y → sizeOf₂ (fun i => mult h (y i)) ≤ sizeOf₂ (fun i => mult h (start n i)) + ε * sizeOf₂ (start n)) {N : ℝ} (N0 : 0 < N)
+    (hN : ∀ᶠ n in atTop, sizeOf₂ (start n) ≤ N) : KeepsWindows start P := fun h wh ε hε => by
+  filter_upwards [w wh (show 0 < ε / N by positivity), hN] with n h1 h2 y hy
+  have q : ε / N * sizeOf₂ (start n) ≤ ε := (mul_le_mul_of_nonneg_left h2 (by positivity)).trans_eq (by field_simp)
+  linarith [h1 y hy]
+
+/-- The flights in lasers whose phases wander keep every window, for all wanders at once. -/
+lemma keepsWindows_swept (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) (φ₁ φ₂ : ℝ)
+    {start : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {N : ℝ} (N0 : 0 < N) (hN : ∀ᶠ n in atTop, sizeOf₂ (start n) ≤ N) :
+    KeepsWindows start fun n y => ∃ (W : Wander) (a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)), SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b ∧ a 0 = start n ∧ b ρ' = y :=
+  KeepsWindows.of_flights (fun {h} wh {ε} hε => by
+    filter_upwards [eventually_window_flight c₁ c₂ u T0 R0 wh ht φ₁ φ₂ hε] with n k y hy
+    obtain ⟨W, a, b, fly, a0, rfl⟩ := hy
+    rw [← a0]; exact k fly) N0 hN
+
+/-- **Atoms that start outside a compact set of offsets give no counts in it**, in any state, for all flights that keep the windows. -/
+theorem KeepsWindows.rest_out {ι : Type*} [Fintype ι] {rest : ℕ → ι → Packet (Both Space3 Space3)} {P : ℕ → (ι → Packet (Both Space3 Space3)) → Prop} (keep : KeepsWindows rest P) {k : Set (Both Space3 Space3)} (ck : IsCompact k) (hD : D ⊆ k)
+    (mD : MeasurableSet D) {R : ι → Packet (Both Space3 Space3)} (hR : ∀ j, ∀ᵐ κ, κ ∈ k → R j κ = 0) {θ : ℕ → ι → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
+    (settles : Tendsto (fun n => sizeOf₂ (rest n - fun j => mult (fun κ => ph (θ n j κ)) (R j))) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n in atTop, ∀ y, P n y → ∑ j, countIn D (y j) ≤ ε ^ 2 := by
+  obtain ⟨h, wh, h1, h2, h3⟩ := exists_window ck R hR (show 0 < ε / 4 by positivity)
+  filter_upwards [keep h wh _ (show 0 < ε / 4 by positivity), settles.eventually (gt_mem_nhds (show 0 < ε / 4 by positivity))] with n k1 k3 y hy
+  obtain ⟨-, s1⟩ := start_window_le wh.tame h2 (mθ n) k3.le h3
+  have fin : sizeOf₂ (fun i => mult h (y i)) ≤ ε := by linarith [k1 y hy]
+  exact (sum_countIn_le_window wh.tame h2 mD (fun κ hκ => h1 κ (hD hκ)) _).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
+
+/-- The same for all wanders of the laser phases at once. -/
 theorem eventually_rest_out (c₁ : A₁.Careful r₁ B X K) (c₂ : A₂.Careful r₂ B X K) (u : UniformBeams A₁ A₂) (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ') {k : Set (Both Space3 Space3)} (ck : IsCompact k) (hD : D ⊆ k)
     (mD : MeasurableSet D) {R : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hR : ∀ j, ∀ᵐ κ, κ ∈ k → R j κ = 0) {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     {rest : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} {θ : ℕ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → ℝ} (mθ : ∀ n j, Measurable (θ n j))
     (settles : Tendsto (fun n => sizeOf₂ (rest n - fun j => mult (fun κ => ph (θ n j κ)) (R j))) atTop (𝓝 0)) (φ₁ φ₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {W : Wander} {a b : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}, SweptFlight A₁ A₂ r₁ r₂ W (t n) σ ρ₀ ρ' φ₁ φ₂ a b → a 0 = rest n →
       ∑ j, countIn D (b ρ' j) ≤ ε ^ 2 := by
-  obtain ⟨h, wh, h1, h2, h3⟩ := exists_window ck R hR (show 0 < ε / 4 by positivity)
-  obtain ⟨N, hN⟩ : ∃ N, N = 1 + sizeOf₂ R := ⟨_, rfl⟩
-  have N0 : 0 < N := by rw [hN]; linarith [sizeOf₂_nonneg R]
-  filter_upwards [eventually_window_flight c₁ c₂ u T0 R0 wh ht φ₁ φ₂ (show 0 < ε / 4 / N by positivity), settles.eventually (gt_mem_nhds (show 0 < min 1 (ε / 4) by positivity))] with n k1 k3 W a b fly a0
-  obtain ⟨s0, s1⟩ := start_window_le wh.tame h2 (mθ n) k3.le h3
-  have m := k1 fly
-  rw [a0] at m
-  have s0' : sizeOf₂ (rest n) ≤ N := s0.trans (by rw [hN]; linarith [min_le_left 1 (ε / 4)])
-  have q : ε / 4 / N * sizeOf₂ (rest n) ≤ ε / 4 := (mul_le_mul_of_nonneg_left s0' (by positivity)).trans_eq (by field_simp)
-  have fin : sizeOf₂ (fun i => mult h (b ρ' i)) ≤ ε := by linarith [min_le_right 1 (ε / 4)]
-  exact (sum_countIn_le_window wh.tame h2 mD (fun κ hκ => h1 κ (hD hκ)) _).trans (pow_le_pow_left₀ (sizeOf₂_nonneg _) fin 2)
+  have keep := keepsWindows_swept c₁ c₂ u T0 R0 ht φ₁ φ₂ (by linarith [sizeOf₂_nonneg R]) (eventually_size_le mθ settles)
+  filter_upwards [keep.rest_out ck hD mD hR mθ settles hε] with n h W a b fly a0
+  exact h _ ⟨W, a, b, fly, a0, rfl⟩
 
 /-- Two packets that differ by one with few counts have close counts. -/
 lemma abs_countIn_add_sub_le {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {D : Set S} (mD : MeasurableSet D) (f g : Packet S)

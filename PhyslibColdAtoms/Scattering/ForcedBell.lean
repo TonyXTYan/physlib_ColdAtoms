@@ -131,17 +131,17 @@ abbrev AtomLasers.ForcedFlight (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂
 
 variable {k₁ k₂}
 
-/-- **After long flights the counts are those without the force**, up to any small part `ε` of the pairs, and no more pairs are in other states. -/
-theorem AtomLasers.eventually_forced (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂)) {α₁ α₂ : ℝ} (a0 : 0 < α₁) (kin₁ : ∀ i, FlyingAtom.Kinetic₁ α₁ (k₁.energy i)) (kin₂ : ∀ i, FlyingAtom.Kinetic₁ α₂ (k₂.energy i)) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ)
-    (hρ : ρ₀ ≤ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {φ₁ φ₂ : ℝ} {D : Set (Both Space3 Space3)} (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
+/-- **A long flight through the lasers with the force ends as without it.** The start has the two states of each atom alone, and they settle to `f`. -/
+theorem AtomLasers.tendsto_forced_flight (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂)) {α₁ α₂ : ℝ} (a0 : 0 < α₁) (kin₁ : ∀ i, FlyingAtom.Kinetic₁ α₁ (k₁.energy i)) (kin₂ : ∀ i, FlyingAtom.Kinetic₁ α₂ (k₂.energy i)) {σ ρ₀ ρ' : ℝ}
+    (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {φ₁ φ₂ : ℝ} {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
     (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) {c₁ : C₁} {c₂ : C₂} {a' b' a c b : ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
-    (plain : ∀ n, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a' n) (b' n)) (forced : ∀ n, k₁.ForcedFlight k₂ F c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (c n) (b n)) (h' : ∀ n, a' n 0 = extend (ψ n)) (h : ∀ n, a n 0 = extend (ψ n)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∑ i, |countIn D (b n ρ' (rung₂ i)) - countIn D (b' n ρ' (rung₂ i))| ≤ ε ∧ otherPairs (b n ρ') ≤ otherPairs (b' n ρ') + ε := by
+    (plain : ∀ n, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a' n) (b' n)) (forced : ∀ n, k₁.ForcedFlight k₂ F c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (c n) (b n)) (h' : ∀ n, a' n 0 = extend (ψ n)) (h : ∀ n, a n 0 = extend (ψ n)) :
+    Tendsto (fun n => sizeOf₂ (b n ρ' - b' n ρ')) atTop (𝓝 0) := by
   obtain ⟨M, m₁, n₁⟩ := k₁.one c₁ φ₁
   obtain ⟨M', m₂, n₂⟩ := k₂.one c₂ φ₂
   have eM₁ := k₁.mirror_energy c₁
   have eM₂ := k₂.mirror_energy c₂
-  have near := tendsto_forced F m₁ n₁ m₂ n₂ ((k₁.split_energy c₁ φ₁).trans eM₁.symm) ((k₂.split_energy c₂ φ₂).trans eM₂.symm) (fun j => by
+  exact tendsto_forced F m₁ n₁ m₂ n₂ ((k₁.split_energy c₁ φ₁).trans eM₁.symm) ((k₂.split_energy c₂ φ₂).trans eM₂.symm) (fun j => by
     simp only [pairLasers, eM₁, eM₂]; exact (kin₁ j.1).pair (kin₂ j.2)) a0 ht hσ hρ (extend f) plain (by
       refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) hψ
       refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j => ?_
@@ -156,6 +156,16 @@ theorem AtomLasers.eventually_forced (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕
         rcases extend_cases f j with ⟨i, hi, -⟩ | ⟨-, e'⟩
         · exact absurd hi (hj i)
         · rw [e', map_zero, sub_zero, norm_zero]; exact norm_nonneg _) forced (fun n => (h n).trans (h' n).symm)
+
+/-- **After long flights the counts are those without the force**, up to any small part `ε` of the pairs, and no more pairs are in other states. -/
+theorem AtomLasers.eventually_forced (F : PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂)) {α₁ α₂ : ℝ} (a0 : 0 < α₁) (kin₁ : ∀ i, FlyingAtom.Kinetic₁ α₁ (k₁.energy i)) (kin₂ : ∀ i, FlyingAtom.Kinetic₁ α₂ (k₂.energy i)) {σ ρ₀ ρ' : ℝ} (hσ : 0 ≤ σ)
+    (hρ : ρ₀ ≤ ρ') {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) {φ₁ φ₂ : ℝ} {D : Set (Both Space3 Space3)} (mD : MeasurableSet D) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} {ψ : ℕ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
+    (hψ : Tendsto (fun n => ‖ψ n - freeStart A₁ A₂ (t n) f‖) atTop (𝓝 0)) {c₁ : C₁} {c₂ : C₂} {a' b' a c b : ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)}
+    (plain : ∀ n, k₁.Flight k₂ c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a' n) (b' n)) (forced : ∀ n, k₁.ForcedFlight k₂ F c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a n) (c n) (b n)) (h' : ∀ n, a' n 0 = extend (ψ n)) (h : ∀ n, a n 0 = extend (ψ n)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∑ i, |countIn D (b n ρ' (rung₂ i)) - countIn D (b' n ρ' (rung₂ i))| ≤ ε ∧ otherPairs (b n ρ') ≤ otherPairs (b' n ρ') + ε := by
+  obtain ⟨M, m₁, n₁⟩ := k₁.one c₁ φ₁
+  obtain ⟨M', m₂, n₂⟩ := k₂.one c₂ φ₂
+  have near := AtomLasers.tendsto_forced_flight F a0 kin₁ kin₂ hσ hρ ht hψ plain forced h' h
   have size : ∀ n, sizeOf₂ (b' n ρ') = sizeOf₂ (ψ n) := fun n => by
     have := (plain n).size_eq m₁ n₁ m₂ n₂ hσ hρ
     rwa [h', sizeOf₂_extend] at this
@@ -217,11 +227,11 @@ theorem forced_square_chsh_all (B : BraggBeams) {C B₁ B₂ z : ℝ} (P₀ : Sp
   have lim := tendsto_start hR hD M hF hF2 hG B P₀ p p' T₁ T₂ (fun _ => mE) ht hΦ (a₀ := ψ) (fun m i => by rw [hψ]; exact start 0 0 m i) hf
   rw [← hQ] at offD N
   have few := fun φ₁ φ₂ => AtomLasers.eventually_others_le N z0 I ht (φ₁ := φ₁) (φ₂ := φ₂) mD offD f0 (δ := 5 / 6 * δ) (by positivity) (by linarith) (by linarith) lim
-  have near := fun φ₁ φ₂ => AtomLasers.eventually_forced W a0 kin₁ kin₂ hσ hρ ht mD lim (plain φ₁ φ₂) (fly φ₁ φ₂) (fun n => (first φ₁ φ₂ n).trans (begins φ₁ φ₂ n)) (begins φ₁ φ₂) (ε := δ / 576 * (sizeOf₂ f ^ 2 / 2)) (by positivity)
+  have near := fun φ₁ φ₂ => AtomLasers.eventually_forced W a0 kin₁ kin₂ hσ hρ ht mD lim (plain φ₁ φ₂) (fly φ₁ φ₂) (fun n => (first φ₁ φ₂ n).trans (begins φ₁ φ₂ n)) (begins φ₁ φ₂) (ε := δ / 576 * (9 / 10 * sizeOf₂ f ^ 2)) (by positivity)
   have both := fun φ₁ φ₂ => (few φ₁ φ₂).and (near φ₁ φ₂)
   filter_upwards [key, both a₀ b₀, both a₀ b₁, both a₁ b₀, both a₁ b₁] with m hm f1 f2 f3 f4 e e0 he
   rw [← hQ]
-  obtain ⟨u, hu⟩ : ∃ u, u = sizeOf₂ f ^ 2 / 2 := ⟨_, rfl⟩
+  obtain ⟨u, hu⟩ : ∃ u, u = 9 / 10 * sizeOf₂ f ^ 2 := ⟨_, rfl⟩
   have u0 : 0 < u := by rw [hu]; positivity
   rw [← hu] at f1 f2 f3 f4
   have tot : ∀ x : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3), ∑ i, countIn Q (x (rung₂ i)) = total fun i j => countIn Q (x (rung₂ (i, j))) := fun x => by

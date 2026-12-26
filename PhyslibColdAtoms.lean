@@ -119,6 +119,7 @@ import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell
 import PhyslibColdAtoms.Scattering.FlightsInFlow
 import PhyslibColdAtoms.Scattering.ForcedBell
+import PhyslibColdAtoms.Scattering.ForcedTrials
 import PhyslibColdAtoms.Scattering.FreeDecay
 import PhyslibColdAtoms.Scattering.FreeEnvelope
 import PhyslibColdAtoms.Scattering.FreeSlopes
@@ -159,6 +160,7 @@ import PhyslibColdAtoms.Scattering.LightBeamsExist
 import PhyslibColdAtoms.Scattering.LightBell
 import PhyslibColdAtoms.Scattering.LightField
 import PhyslibColdAtoms.Scattering.LightPulse
+import PhyslibColdAtoms.Scattering.LightTrials
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
