@@ -37,6 +37,8 @@ plain text.
   them in one state tends to one as their number grows (Lieb and Seiringer 2002).
 - **[Bose–Fermi mixtures](#bosefermi-mixtures).** Both particle numbers stay fixed during one-body
   motion and two-body collisions. The full equation of motion then reduces exactly to a finite matrix.
+  For contact scattering in a periodic box, total momentum is conserved at every time.
+  The probability of a specified transfer has a finite-time error bound.
 - **[Two species](#two-species-unequal-masses-the-halo-statistics-and-entangled-pairs).** Unequal masses,
   the collision halo, identical bosons and fermions, every partial wave with a `1/r⁶` tail, that their sum
   is the only scattering wave and that a colliding packet ends with its amplitude, that every start of a
@@ -71,8 +73,9 @@ and are **not** proved here:
   infinity.
 - **Bogoliubov's approximation.** What it drops is bounded for each fixed state above a coherent
   condensate. That the true ground state is of this kind is not proved.
-- **Bose–Fermi mixtures.** Each species has finitely many modes. The one-body and two-body matrices
-  are given, Hermitian and independent of time. The proofs make no claim about a continuum limit.
+- **Bose–Fermi mixtures.** Each species has finitely many modes. Unitary evolution uses Hermitian,
+  time-independent matrices. For contact scattering the real coupling and mode energies are given.
+  The proofs make no claim about a continuum limit.
 - **Scattering potentials.** They depend on the distance alone, with no spin-dependent part. Many rows hold away from a
   zero-energy resonance, and the bounds on the higher partial waves need a condition that has to be checked
   for each potential.
@@ -275,6 +278,9 @@ A gas with fixed populations can be solved using only the configurations with th
 | **Fixed populations**. The span of configurations with `n` bosons and `m` fermions is exactly the joint eigenspace of the two total number operators. This space is finite dimensional. A unit state exists given a boson mode and at least `m` fermion modes | `mem_sector_iff`, `exists_unit` (`Occupations`) | proved for finite mode sets. An order on the fermion modes fixes the signs of the kets |
 | **Collisions**. Each one-body term and every Bose–Bose, Bose–Fermi or Fermi–Fermi scattering term preserves both particle numbers. Hermitian coefficient matrices give a symmetric Hamiltonian on finite linear combinations of occupation states | `boson_collision`, `mixed_collision`, `fermion_collision`, `Coefficients.preserves`, `Coefficients.symmetric` (`Collisions`) | proved for finite mode sets with one creation per annihilation of each species. Pair indices are ordered and the coefficients include any symmetry factor |
 | **Exact evolution**. The exponential of the finite matrix solves the original Schrödinger equation uniquely in algebraic Fock space. The evolution is unitary and conserves energy and both particle numbers at every real time. For the interaction `N_B N_F` the state acquires the phase `exp(−inmt/ħ)` | `onSector_apply`, `unitary_evolution`, `energy_const`, `existsUnique_wave`, `populations_const`, `density_phase` (`FixedPopulations`) | proved for the finite modes and collisions above, fixed initial populations, time-independent Hermitian matrices and `ħ ≠ 0` |
+| **Contact scattering in a periodic box**. When a boson moves from `p` to `q` and a fermion from `k` to `l`, only one term in the full Hamiltonian connects the two kets. The squared matrix element `w` vanishes unless total momentum agrees, in which case it is `(g/Ω)² n_p (1 + n_q)`. For one atom of each kind this becomes `(g/Ω)²` | `matrix_element`, `coefficient`, `normSq_term`, `normSq_matrix`, `normSq_single`, `exchange_example` (`Contact`) | proved for finite modes, both species changing mode, real contact coupling `g` and volume `Ω > 0`. The two kets require occupied incoming modes and a vacant fermion destination. If either input is missing or the fermion destination is filled, the specified term annihilates the initial ket |
+| **Transfer probability at finite time**. The leading probability is `P₁ = w (t/ħ)² sinc²(Δt/(2ħ))` with `Δ` the energy gained by the two moving atoms. The exact probability differs by at most `δ (2√P₁ + δ)`, where `δ = (t ‖V‖ / ħ)² / 2` uses the whole contact interaction on the sector | `free_ket`, `energy_gap`, `outgoing_mem`, `transition_bound` (`ContactTransition`) | proved for the two kets above, diagonal free energies, `ħ > 0` and `t ≥ 0`. The bound includes all other configurations in the fixed-population sector |
+| **Exact momentum conservation**. Every component of total momentum commutes with the propagator. A change of total momentum gives zero exact transition amplitude at every time and every coupling strength | `momentum_commutes`, `forbidden` (`ContactMomentum`) | proved in the periodic box above for diagonal free energies and only the mixed contact interaction. The amplitude statement uses the same two occupation kets |
 
 </details>
 

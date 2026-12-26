@@ -80,6 +80,9 @@ import PhyslibColdAtoms.Measurement.ColdDamping
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Mixtures.Collisions
+import PhyslibColdAtoms.Mixtures.Contact
+import PhyslibColdAtoms.Mixtures.ContactMomentum
+import PhyslibColdAtoms.Mixtures.ContactTransition
 import PhyslibColdAtoms.Mixtures.FixedPopulations
 import PhyslibColdAtoms.Mixtures.Occupations
 import PhyslibColdAtoms.Scattering.AllPackets
