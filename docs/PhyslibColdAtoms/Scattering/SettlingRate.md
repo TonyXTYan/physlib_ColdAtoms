@@ -18,8 +18,8 @@ wave from its final momenta (`SourcedMotion`).
 ## Hypotheses
 
 A core with the wave zero on it, a bounded potential, and `|U| ≤ D/r⁶` from some distance on. The final momenta have wave numbers
-from `k₁ > 0` to `k₂` and two bounded slopes along each ray, `RayBounds`. That the collision gives such momenta is assumed:
-every such packet of final momenta comes from exactly one start, but its slopes aren't derived from those of the beam.
+from `k₁ > 0` to `k₂` and two bounded slopes along each ray, `RayBounds`. `MomentaSlopes` shows
+that a beam with two such slopes gives such momenta.
 
 ## A. The free packet, set to zero near the core
 

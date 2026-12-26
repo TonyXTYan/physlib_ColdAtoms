@@ -2477,6 +2477,28 @@ PhyslibColdAtoms.Scattering.LongTail.continuousOn_far	theorem	docs/PhyslibColdAt
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_farFactor	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_partialAmplitude	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	**The amplitude of each partial wave is a continuous function of the energy.**
 PhyslibColdAtoms.Scattering.LongTail.continuousOn_scatteredPart_energy	theorem	docs/PhyslibColdAtoms/Scattering/EnergyRange.md	PhyslibColdAtoms/Scattering/EnergyRange.lean	
+PhyslibColdAtoms.Scattering.isUnit_one_sub_of_pow	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	`1 - T` can be inverted if a power of `T` is small.
+PhyslibColdAtoms.Scattering.contDiff_inverse_apply	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	The solution of a linear equation is as smooth as the operator.
+PhyslibColdAtoms.Scattering.clip	def	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	The nearest point between `c` and `b`.
+PhyslibColdAtoms.Scattering.continuous_clip	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.clip_mem	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.clip_of_mem	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.abs_gainSlope_le'	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gainFun	def	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	One repeated integral, up to the distance `b`.
+PhyslibColdAtoms.Scattering.continuous_gainFun	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.abs_gainFun_le	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gained_add	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gained_smul	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gainSlope_eq	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gainOp	def	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	**The operator of repeated integrals.**
+PhyslibColdAtoms.Scattering.gainOp_apply	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gained_congr'	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
+PhyslibColdAtoms.Scattering.gainOp_pow_apply	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	Repeating the operator gives the terms of the wave.
+PhyslibColdAtoms.Scattering.isUnit_one_sub_gainOp	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	**`1 - K_W` can be inverted**, however large the potential is.
+PhyslibColdAtoms.Scattering.gained_sub_const	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	The operators for `W` and `W - m`.
+PhyslibColdAtoms.Scattering.gainAt	def	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	The gained slope at a fixed distance as a linear map.
+PhyslibColdAtoms.Scattering.LongTail.contDiff_regular	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	**Each partial wave and its slope at a fixed distance are smooth functions of the wave number.**
+PhyslibColdAtoms.Scattering.LongTail.contDiff_radial	theorem	docs/PhyslibColdAtoms/Scattering/EnergySlopes.md	PhyslibColdAtoms/Scattering/EnergySlopes.lean	
 PhyslibColdAtoms.Scattering.EnergyOn	structure	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	An energy on a set of nice functions `D`, which `ι` puts into the space `H`: `T` is symmetric and at least `1`.
 PhyslibColdAtoms.Scattering.EnergyOn.energy	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	The energy of a nice function.
 PhyslibColdAtoms.Scattering.EnergyOn.IsLimit	def	docs/PhyslibColdAtoms/Scattering/EnergySpace.md	PhyslibColdAtoms/Scattering/EnergySpace.lean	Limits of nice functions in the energy norm.
@@ -2532,6 +2554,35 @@ PhyslibColdAtoms.Scattering.tendsto_well_above	theorem	docs/PhyslibColdAtoms/Sca
 PhyslibColdAtoms.Scattering.barrier_wave	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	Inside a square barrier of height `ħ²κ²/m` the zero-energy wave is `sinh(κr)/κ`.
 PhyslibColdAtoms.Scattering.barrier_scatteringLength	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	**Scattering length of a square barrier** of height `ħ²κ²/m`: `a = R - tanh(κR)/κ`.
 PhyslibColdAtoms.Scattering.tendsto_barrier	theorem	docs/PhyslibColdAtoms/Scattering/Examples.md	PhyslibColdAtoms/Scattering/Examples.lean	A high barrier is a hard sphere: `R - 1/κ ≤ a ≤ R`, so `a → R` as `κ → ∞`.
+PhyslibColdAtoms.Scattering.freeCoeff	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	The factor of the equation `g'' = (l(l+1)/x² - 1) g` of the free waves.
+PhyslibColdAtoms.Scattering.IsFree	structure	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	A solution of the equation of the free waves, with its slope.
+PhyslibColdAtoms.Scattering.isFree_freeS	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.isFree_freeC	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.hasDerivAt_freeCoeff	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.IsFree.prod₁	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.IsFree.prod₂	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.IsFree.prod₃	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.IsFree.contDiffAt	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.FreeBound	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	One bound for both free waves and their slopes beyond a distance.
+PhyslibColdAtoms.Scattering.exists_freeBound	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.IsFree.kernel_slopes	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The potential times a product of two free waves** as a smooth function of the wave number.
+PhyslibColdAtoms.Scattering.mixSC	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	`(A, B) ↦ (A, -B)`.
+PhyslibColdAtoms.Scattering.mixCC	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	`(A, B) ↦ (B, 0)`.
+PhyslibColdAtoms.Scattering.mixSS	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	`(A, B) ↦ (0, -A)`.
+PhyslibColdAtoms.Scattering.norm_mix_le	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.lift	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	A function times a fixed matrix.
+PhyslibColdAtoms.Scattering.norm_lift_le	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.lift_coe	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.tailOp	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The kernel** of the integral equation for the two factors.
+PhyslibColdAtoms.Scattering.slopesLe_inv	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	`1/k` with the scale `a ≥ 1/k`.
+PhyslibColdAtoms.Scattering.tailOp_slopes	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The kernel depends smoothly on the wave number.** `N₀` bounds the free waves beyond `k₀a`.
+PhyslibColdAtoms.Scattering.tailOp_apply	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	The kernel as a function.
+PhyslibColdAtoms.Scattering.LongTail.factorPair	def	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	The two factors of a partial wave.
+PhyslibColdAtoms.Scattering.LongTail.farValue_eq	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The limits of the two factors** as the value far away of the integral equation.
+PhyslibColdAtoms.Scattering.LongTail.contDiffAt_free_at	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.LongTail.contDiffAt_factorPair	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	
+PhyslibColdAtoms.Scattering.LongTail.contDiffAt_far	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The limits of the two factors have two continuous slopes in the wave number.**
+PhyslibColdAtoms.Scattering.LongTail.contDiffAt_partialAmplitude	theorem	docs/PhyslibColdAtoms/Scattering/FarSlopes.md	PhyslibColdAtoms/Scattering/FarSlopes.lean	**The amplitude of each partial wave has two continuous slopes in the wave number.**
 PhyslibColdAtoms.Scattering.Lasers.Moves.sizeOf₂_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**The number of atoms in all states together stays the same.**
 PhyslibColdAtoms.Scattering.sizeOf₂_sq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	
 PhyslibColdAtoms.Scattering.asVector	def	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	The amplitudes of a pair as one vector, with the scalar product in the mean square.
@@ -2814,6 +2865,21 @@ PhyslibColdAtoms.Scattering.reducedState_eq	theorem	docs/PhyslibColdAtoms/Scatte
 PhyslibColdAtoms.Scattering.purity	def	docs/PhyslibColdAtoms/Scattering/HaloPairs.md	PhyslibColdAtoms/Scattering/HaloPairs.lean	The purity `tr ρ₁²` of atom one.
 PhyslibColdAtoms.Scattering.purity_eq	theorem	docs/PhyslibColdAtoms/Scattering/HaloPairs.md	PhyslibColdAtoms/Scattering/HaloPairs.lean	`tr ρ₁² = ∑ |c_x|⁴`.
 PhyslibColdAtoms.Scattering.purity_eq_inv_card	theorem	docs/PhyslibColdAtoms/Scattering/HaloPairs.md	PhyslibColdAtoms/Scattering/HaloPairs.lean	**`n` directions with equal probability are `n`-fold entangled**: the purity of one atom is `1/n`.
+PhyslibColdAtoms.Scattering.IsFree.near_turning	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	One free wave from just below its turning point on.
+PhyslibColdAtoms.Scattering.free_near_turning	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	**Both free waves from just below the turning point on** are at most `4(l(l+1))^{1/4}`, and so are their slopes.
+PhyslibColdAtoms.Scattering.SlopesLe.neg	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	
+PhyslibColdAtoms.Scattering.IsFree.slopes_at	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	A free wave at a fixed distance `b` as a function of the wave number.
+PhyslibColdAtoms.Scattering.LongTail.TurningAt	structure	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	A distance just below the turning point of the wave `l` at the wave number `k₀`, and what is needed of it.
+PhyslibColdAtoms.Scattering.LongTail.exists_turningAt	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	The numbers of `TurningAt`, for all large `l`.
+PhyslibColdAtoms.Scattering.LongTail.exists_gap_bound	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	**What the potential does to `u'/u` just below the turning point**, for all large `l` and a range of wave numbers.
+PhyslibColdAtoms.Scattering.Volterra.farValue_smul	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	The value far away is linear in the start.
+PhyslibColdAtoms.Scattering.LongTail.startPair	def	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	The start of the integral equation beyond the turning point, for the wave that agrees with `ŝ_l` there.
+PhyslibColdAtoms.Scattering.LongTail.factorPair_eq	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	
+PhyslibColdAtoms.Scattering.LongTail.farChange	def	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	The value far away minus `(1, 0)`.
+PhyslibColdAtoms.Scattering.LongTail.startPair_eq	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	
+PhyslibColdAtoms.Scattering.LongTail.farChange_slopes	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	**The two factors far away**, for the wave that agrees with `ŝ_l` at the turning point: `(1, 0)` up to a small change with small slopes.
+PhyslibColdAtoms.Scattering.LongTail.partialAmplitude_eq_farChange	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	The amplitude from the two factors far away.
+PhyslibColdAtoms.Scattering.LongTail.exists_high_slopes	theorem	docs/PhyslibColdAtoms/Scattering/HighAmplitude.md	PhyslibColdAtoms/Scattering/HighAmplitude.lean	**All partial amplitudes of large angular momentum and their two slopes** are at most `C/(l+1)²`, for a range of wave numbers.
 PhyslibColdAtoms.Scattering.ExpBound	def	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	The function grows at most like an exponential, from `k = 0` on.
 PhyslibColdAtoms.Scattering.ExpBound.mono	theorem	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	
 PhyslibColdAtoms.Scattering.ExpBound.const	theorem	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	
@@ -2827,6 +2893,68 @@ PhyslibColdAtoms.Scattering.exists_series_bound	theorem	docs/PhyslibColdAtoms/Sc
 PhyslibColdAtoms.Scattering.LongTail.abs_farCos_le	theorem	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	**The size of a high wave far away**, with every constant explicit.
 PhyslibColdAtoms.Scattering.LongTail.mul_norm_partialAmplitude	theorem	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	No partial amplitude is larger than `1/k`.
 PhyslibColdAtoms.Scattering.LongTail.expBound_amplitude	theorem	docs/PhyslibColdAtoms/Scattering/HighEnergy.md	PhyslibColdAtoms/Scattering/HighEnergy.lean	**`k f` grows at most like an exponential of `k`**, for all directions at once.
+PhyslibColdAtoms.Scattering.pairRatio	def	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	The product of the two ratios.
+PhyslibColdAtoms.Scattering.gap	def	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	The difference of `u'/u` and `v'/v`.
+PhyslibColdAtoms.Scattering.pairRatio_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.continuousOn_pairRatio	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.gap_eq	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	**The difference as an integral over the potential.**
+PhyslibColdAtoms.Scattering.contDiffAt_gap	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.contDiffAt_pairRatio	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.pairDrift	def	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	The sum of the two drifts.
+PhyslibColdAtoms.Scattering.pairDriftSlope	def	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	Its slope.
+PhyslibColdAtoms.Scattering.hasDerivAt_pairRatio	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.pairDrift_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	
+PhyslibColdAtoms.Scattering.pairRatio_slopes	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	**The ratio and its slopes.**
+PhyslibColdAtoms.Scattering.gap_near_slopes	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	The difference near the core.
+PhyslibColdAtoms.Scattering.gap_slopes	theorem	docs/PhyslibColdAtoms/Scattering/HighGap.md	PhyslibColdAtoms/Scattering/HighGap.lean	**The difference at the distance `b` and its two slopes in the wave number.** `W` bounds the potential times the ratio of the waves, and `Y` the difference near the core.
+PhyslibColdAtoms.Scattering.riseRate	def	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	The lower bound of `u'/u`.
+PhyslibColdAtoms.Scattering.riseRate_sq_pos	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	
+PhyslibColdAtoms.Scattering.riseRate_pos	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	
+PhyslibColdAtoms.Scattering.Λ_pos	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	
+PhyslibColdAtoms.Scattering.riseRate_anti	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	
+PhyslibColdAtoms.Scattering.integral_riseRate	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	**The length of the rise**: `∫ κ/g ≤ √Λ/κ`.
+PhyslibColdAtoms.Scattering.HighWave.rate_le	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	**`u'/u ≥ √(Λ/r² - κ²)`** up to the turning point.
+PhyslibColdAtoms.Scattering.HighWave.ratio_le_pow	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	The wave grows at least as `r¹⁰` up to half of `b`.
+PhyslibColdAtoms.Scattering.HighWave.logSlope_le	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	A bound of `u'/u` at the distance `a`, from the size of the equation just below it.
+PhyslibColdAtoms.Scattering.LongTail.tendsto_radial_div	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	
+PhyslibColdAtoms.Scattering.LongTail.rising	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	**The partial waves of a range of wave numbers rise** up to the turning point.
+PhyslibColdAtoms.Scattering.noPotential	def	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	The case without a potential and without a core.
+PhyslibColdAtoms.Scattering.noPotential_radial	theorem	docs/PhyslibColdAtoms/Scattering/HighRising.md	PhyslibColdAtoms/Scattering/HighRising.lean	**Without a potential the partial waves are the free waves.**
+PhyslibColdAtoms.Scattering.Rising	structure	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**A family of rising waves** between the core `c` and a distance `b`, one for each wave number in `J`.
+PhyslibColdAtoms.Scattering.Rising.hasDerivAt	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.continuousOn_u	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.continuousOn_p	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.p_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.mono	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.logSlope	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	`u'/u`.
+PhyslibColdAtoms.Scattering.ratio	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	The ratio `u(s)/u(r)`.
+PhyslibColdAtoms.Scattering.share	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	`∫ u²/u(r)²`, from the core to `r`.
+PhyslibColdAtoms.Scattering.Rising.ratio_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.continuousOn_ratio	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.integrableOn_ratio_mul	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	Products of ratios can be integrated from the core on.
+PhyslibColdAtoms.Scattering.Rising.logSlope_sub	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The Wronskian** of the waves of two wave numbers, divided by both waves.
+PhyslibColdAtoms.Scattering.Rising.share_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The share is small**: `∫ u²/u(r)² ≤ 1/(2g(r))`.
+PhyslibColdAtoms.Scattering.Rising.continuousAt_ratio	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.hasDerivAt_logSlope	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The slope of `u'/u` in the wave number.**
+PhyslibColdAtoms.Scattering.drift	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	The slope of `log(u(s)/u(r))`.
+PhyslibColdAtoms.Scattering.shareSlope	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	The slope of the share.
+PhyslibColdAtoms.Scattering.driftSlope	def	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	The slope of the drift.
+PhyslibColdAtoms.Scattering.Rising.continuousOn_logSlope	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.continuousOn_share	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.rate_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.integrable_rate	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.integral_rate_le	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.uIcc_sub	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.S_nonneg	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.drift_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.ratio_eq_exp	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	The ratio of two values from `u'/u` in between.
+PhyslibColdAtoms.Scattering.Rising.hasDerivAt_ratio	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The slope of the ratio of two values.**
+PhyslibColdAtoms.Scattering.Rising.continuousOn_drift	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.hasDerivAt_share	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The slope of the share.**
+PhyslibColdAtoms.Scattering.Rising.shareSlope_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.aestronglyMeasurable_shareSlope	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
+PhyslibColdAtoms.Scattering.Rising.hasDerivAt_drift	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	**The slope of the drift.**
+PhyslibColdAtoms.Scattering.Rising.driftSlope_mem	theorem	docs/PhyslibColdAtoms/Scattering/HighSlopes.md	PhyslibColdAtoms/Scattering/HighSlopes.lean	
 PhyslibColdAtoms.Scattering.ShortRange.radial_start	theorem	docs/PhyslibColdAtoms/Scattering/HighWaveSeries.md	PhyslibColdAtoms/Scattering/HighWaveSeries.lean	Close to the core, or to the centre, a wave with `l ≥ 10` has `r u' ≥ 10 u`.
 PhyslibColdAtoms.Scattering.LongTail.radial_start	theorem	docs/PhyslibColdAtoms/Scattering/HighWaveSeries.md	PhyslibColdAtoms/Scattering/HighWaveSeries.lean	
 PhyslibColdAtoms.Scattering.LongTail.rootL	def	docs/PhyslibColdAtoms/Scattering/HighWaveSeries.md	PhyslibColdAtoms/Scattering/HighWaveSeries.lean	`√√(l(l+1))`.
@@ -3320,6 +3448,19 @@ PhyslibColdAtoms.Scattering.integrable_twoAtomsAt_sum	theorem	docs/PhyslibColdAt
 PhyslibColdAtoms.Scattering.pairAmp_ray	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	For each total momentum the atoms on the sphere are a Gaussian beam about a direction of their own.
 PhyslibColdAtoms.Scattering.norm_integral_twoAtomsAt_ge	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	**What a missed collision costs the scattered atoms**, for a total momentum in the window: their amplitude keeps at least the part `1 - ν`.
 PhyslibColdAtoms.Scattering.twoAtomsAt_window	theorem	docs/PhyslibColdAtoms/Scattering/MissedCollision.md	PhyslibColdAtoms/Scattering/MissedCollision.lean	**The scattered atoms in the window** `|P - P₀| < w`, for atoms that miss each other.
+PhyslibColdAtoms.Scattering.integral_abs_legendre_le	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	The mean size of `P_l` over the directions falls like `1/√(2l+1)`.
+PhyslibColdAtoms.Scattering.beamPart	def	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	What the beam holds of the angular momentum `l`, in the direction `n` and at the wave number `k`.
+PhyslibColdAtoms.Scattering.beamPart_slopes	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	**Its two slopes in the wave number.**
+PhyslibColdAtoms.Scattering.SlopesLe.comp_neg	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	
+PhyslibColdAtoms.Scattering.rayBounds_of_pos	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	A packet that is smooth along the rays outside the origin has two bounded slopes on all of each ray.
+PhyslibColdAtoms.Scattering.continuousAt_slopes	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	The slopes of a function with two continuous slopes are continuous.
+PhyslibColdAtoms.Scattering.LongTail.exists_amplitude_slopes	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	**All partial amplitudes and their two slopes** are at most `C/(l+1)²`, for a range of wave numbers.
+PhyslibColdAtoms.Scattering.LongTail.summable_partWeights	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	
+PhyslibColdAtoms.Scattering.LongTail.outTerm	def	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	One term of the scattered momenta.
+PhyslibColdAtoms.Scattering.LongTail.scatteredMomenta_eq_tsum	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	The scattered momenta as the sum of their partial waves.
+PhyslibColdAtoms.Scattering.LongTail.exists_outMomenta_rayBounds	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	**The final momenta are as smooth as the beam**: two bounded slopes along each ray of the beam give two bounded slopes of the final momenta, with a factor that depends only on the potential and the range of the wave numbers.
+PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate_of_beam	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	**How fast a collision settles, from the beam alone.** `M` bounds the amplitude of the incoming beam and its two slopes along each ray.
+PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate_of_beam_add	theorem	docs/PhyslibColdAtoms/Scattering/MomentaSlopes.md	PhyslibColdAtoms/Scattering/MomentaSlopes.lean	The same for every beam `f`, with how far it is from such a packet.
 PhyslibColdAtoms.Scattering.LongTail.tendsto_frame	theorem	docs/PhyslibColdAtoms/Scattering/MotionBell.md	PhyslibColdAtoms/Scattering/MotionBell.lean	From the frame at rest to the one that turns with the lasers.
 PhyslibColdAtoms.Scattering.LongTail.unphase	theorem	docs/PhyslibColdAtoms/Scattering/MotionBell.md	PhyslibColdAtoms/Scattering/MotionBell.lean	A wave with a phase that depends only on the state.
 PhyslibColdAtoms.Scattering.LongTail.tendsto_start	theorem	docs/PhyslibColdAtoms/Scattering/MotionBell.md	PhyslibColdAtoms/Scattering/MotionBell.lean	**The start of a pair settles** to fixed momenta, in the frame that turns with the lasers.
@@ -4480,7 +4621,7 @@ PhyslibColdAtoms.Scattering.laplacian_partialWave	theorem	docs/PhyslibColdAtoms/
 PhyslibColdAtoms.Scattering.BoundedLip.radial	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	A radial function, as a function in space.
 PhyslibColdAtoms.Scattering.laplacian_series	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	**The Laplacian of a series of partial waves** is taken term by term, and the sum is twice differentiable.
 PhyslibColdAtoms.Scattering.laplacian_series_eq	theorem	docs/PhyslibColdAtoms/Scattering/SeriesInSpace.md	PhyslibColdAtoms/Scattering/SeriesInSpace.lean	**A series of partial waves solves the wave equation** `Δψ = qψ` at a point, when each radial function solves `G'' + 2G'/r - l(l+1)G/r² = qG` there.
-PhyslibColdAtoms.Scattering.EndsNear	structure	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**Final momenta that come close to smooth packets.** For each total momentum `P` the final wave `S P` is within `q P` of a packet with wave numbers from `k₁` to `k₂` that has two slopes along each ray, bounded by `m P`.
+PhyslibColdAtoms.Scattering.NearSmooth	structure	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**Beams that come close to smooth packets.** For each total momentum `P` the wave `F P` is within `q P` of a packet with wave numbers from `k₁` to `k₂` that has two slopes along each ray, bounded by `m P`.
 PhyslibColdAtoms.Scattering.LongTail.exists_gap_rate	theorem	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**How fast the whole wave of a pair settles** after the collision, all total momenta together.
 PhyslibColdAtoms.Scattering.LongTail.exists_flight_time	theorem	docs/PhyslibColdAtoms/Scattering/SettledBell.md	PhyslibColdAtoms/Scattering/SettledBell.lean	**How long the flights must be, the collision included.** The pair collides, flies for the time `t`, and then goes through its laser beams.
 PhyslibColdAtoms.Scattering.LongTail.memLp_cut_mul	theorem	docs/PhyslibColdAtoms/Scattering/SettlingRate.md	PhyslibColdAtoms/Scattering/SettlingRate.lean	
@@ -4736,6 +4877,17 @@ PhyslibColdAtoms.Scattering.SixTail.tendsto_partialAmplitude_one	theorem	docs/Ph
 PhyslibColdAtoms.Scattering.SixTail.eventually_close	theorem	docs/PhyslibColdAtoms/Scattering/TailAllWaves.md	PhyslibColdAtoms/Scattering/TailAllWaves.lean	
 PhyslibColdAtoms.Scattering.SixTail.tendsto_crossSection_all_waves	theorem	docs/PhyslibColdAtoms/Scattering/TailAllWaves.md	PhyslibColdAtoms/Scattering/TailAllWaves.lean	**Low-energy cross-sections with every partial wave and the whole tail**: `4πa²` for different atoms, `8πa²` for identical bosons, and `24πV_p² k⁴` for identical fermions.
 PhyslibColdAtoms.Scattering.SixTail.tendsto_halo_chsh	theorem	docs/PhyslibColdAtoms/Scattering/TailAllWaves.md	PhyslibColdAtoms/Scattering/TailAllWaves.lean	**At low energy the halo violates the CHSH inequality as much as quantum mechanics allows**, with every partial wave and the whole tail, for any two directions: `S → 2√2`.
+PhyslibColdAtoms.Scattering.kern	def	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	A function as an element of the integrable functions beyond `a`.
+PhyslibColdAtoms.Scattering.kern_eq	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	
+PhyslibColdAtoms.Scattering.kern_coe	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	
+PhyslibColdAtoms.Scattering.norm_kern_le	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	
+PhyslibColdAtoms.Scattering.piece	def	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	The potential times a power of the distance times a function of `kr`.
+PhyslibColdAtoms.Scattering.integral_pow_div_six	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	`∫_a^∞ s^j/s⁶ ds ≤ a^j/a⁵`.
+PhyslibColdAtoms.Scattering.piece_le	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	
+PhyslibColdAtoms.Scattering.integrable_piece	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	
+PhyslibColdAtoms.Scattering.hasDerivAt_kern_piece	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	**The slope in `k`**: one more power of the distance, and the slope of the function.
+PhyslibColdAtoms.Scattering.continuousOn_kern_piece	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	The function with two powers of the distance is continuous in `k`.
+PhyslibColdAtoms.Scattering.kernel_slopes	theorem	docs/PhyslibColdAtoms/Scattering/TailKernel.md	PhyslibColdAtoms/Scattering/TailKernel.lean	**The potential times a function of `kr`** depends smoothly on `k`.
 PhyslibColdAtoms.Scattering.gained_congr	theorem	docs/PhyslibColdAtoms/Scattering/TailWaves.md	PhyslibColdAtoms/Scattering/TailWaves.lean	
 PhyslibColdAtoms.Scattering.regWave_congr	theorem	docs/PhyslibColdAtoms/Scattering/TailWaves.md	PhyslibColdAtoms/Scattering/TailWaves.lean	
 PhyslibColdAtoms.Scattering.tendsto_limUnder_of_le	theorem	docs/PhyslibColdAtoms/Scattering/TailWaves.md	PhyslibColdAtoms/Scattering/TailWaves.lean	A function that changes by at most `M/a` beyond `a` has a limit.
@@ -4850,6 +5002,25 @@ PhyslibColdAtoms.Scattering.twoAtoms_eq	theorem	docs/PhyslibColdAtoms/Scattering
 PhyslibColdAtoms.Scattering.norm_twoAtoms_le	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	The bound for each total momentum.
 PhyslibColdAtoms.Scattering.isPairWave_of_le	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	A continuous wave below two Gaussian atoms is a pair wave, whatever its phase.
 PhyslibColdAtoms.Scattering.isPairWave_twoAtoms	theorem	docs/PhyslibColdAtoms/Scattering/TwoGaussians.md	PhyslibColdAtoms/Scattering/TwoGaussians.lean	**Two Gaussian atoms are a pair wave** in the sense of `IsPairWave`.
+PhyslibColdAtoms.Scattering.SlopesLe	structure	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	**Two bounded slopes at a point**: `b`, `bL` and `bL²` bound the function and its two slopes.
+PhyslibColdAtoms.Scattering.eventually_hasDerivAt	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.deriv_eq_of_eventually	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	The two slopes from any formula for them.
+PhyslibColdAtoms.Scattering.SlopesLe.nonneg	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.congr	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.mono	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.mono_scale	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.const	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.of_hasDerivAt	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	From a formula for the slopes.
+PhyslibColdAtoms.Scattering.SlopesLe.add	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.bilin_formula	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	Bounds for `B(f, g)` and its slopes, for a bilinear map.
+PhyslibColdAtoms.Scattering.SlopesLe.contDiffAt_bilin	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.bilin	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	**Products.**
+PhyslibColdAtoms.Scattering.SlopesLe.smul	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.mul	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	
+PhyslibColdAtoms.Scattering.SlopesLe.clm	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	Through a linear map.
+PhyslibColdAtoms.Scattering.SlopesLe.inv	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	**Inverses.**
+PhyslibColdAtoms.Scattering.contDiffAt_two	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	Two slopes that are continuous make a function smooth of second order.
+PhyslibColdAtoms.Scattering.norm_sub_tangent_le	theorem	docs/PhyslibColdAtoms/Scattering/TwoSlopes.md	PhyslibColdAtoms/Scattering/TwoSlopes.lean	A function with a bounded second slope is close to its tangent.
 PhyslibColdAtoms.Scattering.phase	def	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	The phase `e^{-it/x}`.
 PhyslibColdAtoms.Scattering.norm_phase	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
 PhyslibColdAtoms.Scattering.phase_zero	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
@@ -4875,6 +5046,35 @@ PhyslibColdAtoms.Scattering.norm_cfc_comb_le	theorem	docs/PhyslibColdAtoms/Scatt
 PhyslibColdAtoms.Scattering.norm_smoothed_deriv_le	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
 PhyslibColdAtoms.Scattering.hasDerivAt_smoothed	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	
 PhyslibColdAtoms.Scattering.exists_flow	theorem	docs/PhyslibColdAtoms/Scattering/UnitaryFlow.md	PhyslibColdAtoms/Scattering/UnitaryFlow.lean	**A unitary flow from the inverse of its generator.** For a self-adjoint `R` with dense range there are maps `U t` that keep the norm, add up in time, move every start continuously, and follow `i ∂(R U)/∂t = U`.
+PhyslibColdAtoms.Scattering.Volterra.Kernel	abbrev	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	The integrable kernels beyond `a`.
+PhyslibColdAtoms.Scattering.Volterra.integrable_apply	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.accumFun	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	The integral of the kernel times a function, up to `r`.
+PhyslibColdAtoms.Scattering.Volterra.integrable_indicator	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.integral_norm_apply_le	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.norm_accumFun_le	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.continuous_accumFun	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.ae_add	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.ae_smul	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.accum	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**The integral up to `r`** as a bilinear map of the kernel and the function.
+PhyslibColdAtoms.Scattering.Volterra.total	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**The whole integral** as a bilinear map.
+PhyslibColdAtoms.Scattering.Volterra.accum_apply	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.total_apply	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.norm_accum_le	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.norm_accum_le'	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.norm_total_le	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.solution	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	The solution of `x = x₀ + ∫ m x`.
+PhyslibColdAtoms.Scattering.Volterra.farValue	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**The value of the solution far away.**
+PhyslibColdAtoms.Scattering.Volterra.isUnit_one_sub	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.solution_eq	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.solution_unique	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.tendsto_accumFun	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.tendsto_farValue	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**A bounded solution of the integral equation tends to `farValue`.**
+PhyslibColdAtoms.Scattering.Volterra.constL	def	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	The constants as a linear map.
+PhyslibColdAtoms.Scattering.Volterra.constL_apply	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.norm_constL_le	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.contDiffAt_solution	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	
+PhyslibColdAtoms.Scattering.Volterra.contDiffAt_farValue	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**The value far away depends smoothly on the parameter.**
+PhyslibColdAtoms.Scattering.Volterra.farValue_slopes	theorem	docs/PhyslibColdAtoms/Scattering/VolterraSlopes.md	PhyslibColdAtoms/Scattering/VolterraSlopes.lean	**Bounds of the first two slopes**: with an integral `μ ≤ 1/2` of the kernel, the value far away differs from `x₀` by a function with the bound `48 μ X` and the same scale.
 PhyslibColdAtoms.Scattering.norm_exp_neg	theorem	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	
 PhyslibColdAtoms.Scattering.tendsto_outgoing	theorem	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	`i^l e^{-ix} (ĉ_l + iŝ_l)(x)` tends to `1`: `ĉ_l + iŝ_l` is the outgoing wave.
 PhyslibColdAtoms.Scattering.LongTail.scatteredPart	def	docs/PhyslibColdAtoms/Scattering/WaveFarAway.md	PhyslibColdAtoms/Scattering/WaveFarAway.lean	The scattered part of the wave `l`, without the outgoing wave: `i^l e^{-ikr}(u_l/(A - iB) - ŝ_l)/k`.
