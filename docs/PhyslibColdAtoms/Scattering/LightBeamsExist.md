@@ -10,6 +10,7 @@ Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi
 ## Key results
 
 * `FlyingAtom.exists_light` : for one atom, the light is off by at most `540 Ω/ω_r + 24 y` and a rest that vanishes for a large detuning. `ω_r` is the recoil frequency, and `y` is how much the strength of the beams changes from place to place.
+* `FlyingAtom.exists_light_all`, `exists_light_beams_all` : the same light does it for all photon momenta and all modes with a common bound.
 * `exists_light_beams` : **for any `ε` there are pulses that cost at most `ε`, made of light that is off by at most `ε`**.
 
 ## Hypotheses
@@ -75,6 +76,75 @@ Hypotheses:
 - `hT : 0 ≤ T`
 - `h : u ^ 2 * D = 2 * Ω`
 - `hA : Ω * T ≤ 4`
+
+### `PhyslibColdAtoms.Scattering.PassOn.mono`
+
+A larger rate bounds what the excited states go on to as well.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.PassOn.mono {ε : Type} [Fintype ε] {m : ε → Option ℤ} {K : ε → ε → ℂ}
+  {β β' : ℝ} (h : PhyslibColdAtoms.Scattering.PassOn m K β) (hβ : β ≤ β') :
+  PhyslibColdAtoms.Scattering.PassOn m K β'
+```
+
+Hypotheses:
+
+- `h : PhyslibColdAtoms.Scattering.PassOn m K β`
+- `hβ : β ≤ β'`
+
+### `PhyslibColdAtoms.Scattering.FlyingAtom.exists_light_all`
+
+**Light for one atom.** The pulses are square with the Rabi frequency `Ω` and areas of at most `4`. In the beams the strength is `1` up to `y` at all places of the atom. The light is so far from the resonance that
+it is off by at most `540 Ω/ω_r + 24 y + z`. The same fields `F` do it for all photon momenta up to `q` and all modes with a rate of emission up to `β`. `red` tells whether it is below the resonance or above it.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_light_all (A : PhyslibColdAtoms.Scattering.FlyingAtom)
+  {Ω y z R : ℝ} (hΩ : 0 < Ω) (hz : 0 < z) (y0 : 0 ≤ y) (hr : 0 < A.recoil)
+  (hM : ∀ (s : ℝ), A.mirror.strength s = Ω) (hS : ∀ (s : ℝ), A.split.strength s = Ω)
+  (hTM : Ω * A.mirror.duration ≤ 4) (hTS : Ω * A.split.duration ≤ 4)
+  (b₁ : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), A.mirrorBeam.strength κ ≤ 1)
+  (b₂ : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), A.splitBeam.strength κ ≤ 1)
+  {D₁ : Set PhyslibColdAtoms.Scattering.Space3} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R)
+  (y₁ : ∀ κ ∈ D₁, ∀ (a : Fin 2), |A.mirrorBeam.strength (κ + A.site a) - 1| ≤ y)
+  (y₂ :
+    ∀ κ ∈ D₁,
+      ∀ (c : Fin 2 × Fin 2),
+        |A.splitBeam.strength (κ + (1 / 2) • (A.site c.1 + A.site c.2)) - 1| ≤ y)
+  (red : Bool) {q β : ℝ} (q0 : 0 ≤ q) (M0 : 0 ≤ β) :
+  ∃ F w V,
+    (F.D < 0 ↔ red = true) ∧
+      ∀ {ρ X Γ K : Type} [inst : Fintype X] [inst_1 : Fintype Γ] [inst_2 : Fintype K]
+        [inst_3 : DecidableEq K] {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ} (N : ℕ)
+        (M : PhyslibColdAtoms.Scattering.FieldModes K)
+        {photon : PhyslibColdAtoms.Scattering.Space3},
+        ‖photon‖ ≤ q →
+          M.rate ≤ β →
+            (PhyslibColdAtoms.Scattering.Rungs r fun b => some (x b)) →
+              Function.Injective γ →
+                ∃ ℓ,
+                  ℓ.InField M γ photon ∧
+                    (ℓ.mirror = F ∧ ℓ.split = F) ∧
+                      ℓ.Beams D₁ 1 w 0 V β (4 * y) 1 1 ∧
+                        ℓ.off w 0 V β (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z
+```
+
+Hypotheses:
+
+- `hΩ : 0 < Ω`
+- `hz : 0 < z`
+- `y0 : 0 ≤ y`
+- `hr : 0 < A.recoil`
+- `hM : ∀ (s : ℝ), A.mirror.strength s = Ω`
+- `hS : ∀ (s : ℝ), A.split.strength s = Ω`
+- `hTM : Ω * A.mirror.duration ≤ 4`
+- `hTS : Ω * A.split.duration ≤ 4`
+- `b₁ : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), A.mirrorBeam.strength κ ≤ 1`
+- `b₂ : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), A.splitBeam.strength κ ≤ 1`
+- `hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R`
+- `y₁ : ∀ κ ∈ D₁, ∀ (a : Fin 2), |A.mirrorBeam.strength (κ + A.site a) - 1| ≤ y`
+- `y₂ : ∀ κ ∈ D₁, ∀ (c : Fin 2 × Fin 2), |A.splitBeam.strength (κ + (1 / 2) • (A.site c.1 + A.site c.2)) - 1| ≤ y`
+- `q0 : 0 ≤ q`
+- `M0 : 0 ≤ β`
 
 ### `PhyslibColdAtoms.Scattering.FlyingAtom.exists_light`
 
@@ -159,6 +229,53 @@ Definition:
 def BraggBeams.IsGaussian (B : BraggBeams) (M : TwoMasses) (P₀ p p' : Space3) : Prop :=
   ∃ (l : BraggLasers) (b c : ℝ), 0 < b ∧ (∀ s, l.mirror₁.strength s ≤ c ∧ l.mirror₂.strength s ≤ c ∧ l.split₁.strength s ≤ c ∧ l.split₂.strength s ≤ c) ∧ B = .gaussian l M P₀ p p' b
 ```
+
+### `PhyslibColdAtoms.Scattering.exists_light_beams_all`
+
+**Light that is good enough exists**, for all photon momenta up to `q` and all modes with rates of emission up to `β₁` and `β₂` at once. For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. Each is made of two beams of
+light in the fields `F₁` or `F₂`, below the resonance or above it as `red₁` and `red₂` tell. The lasers of both atoms together are off by at most `ε`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.exists_light_beams_all {ε : ℝ} (hε : 0 < ε) :
+  ∃ θ₀ > 0,
+    ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ : PhyslibColdAtoms.Scattering.Space3)
+      {p p' : PhyslibColdAtoms.Scattering.Space3} {w : ℝ},
+      p ≠ p' →
+        0 < w →
+          w ≤ θ₀ * ‖p' - p‖ →
+            ∃ E,
+              E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧
+                E.mismatch ^ 2 ≤ ε ∧
+                  ∀ {r₀ : ℝ},
+                    0 < r₀ →
+                      ∀ (η : ℝ) {q β₁ β₂ : ℝ},
+                        0 ≤ q →
+                          0 ≤ β₁ →
+                            0 ≤ β₂ →
+                              ∀ (red₁ red₂ : Bool),
+                                ∃ B,
+                                  B.IsGaussian M P₀ p p' ∧
+                                    B.Uniform ∧
+                                      (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+                                        ∀ (T₁ T₂ : ℝ),
+                                          ∃ F₁ F₂ w₁ V₁ Y w₂ V₂,
+                                            (F₁.D < 0 ↔ red₁ = true) ∧
+                                              (F₂.D < 0 ↔ red₂ = true) ∧
+                                                ∀ {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ K₁ K₂ : Type}
+                                                  [inst : Fintype X₁] [inst_1 : Fintype X₂]
+                                                  [inst_2 : Fintype Γ₁] [inst_3 : Fintype Γ₂]
+                                                  [inst_4 : Fintype K₁] [inst_5 : Fintype K₂]
+                                                  [inst_6 : DecidableEq K₁]
+                                                  [inst_7 : DecidableEq K₂] {r₁ : ρ₁ → ℤ}
+                                                  {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ}
+                                                  {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ)
+                                                  (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁),
+                                                  ⋯
+```
+
+Hypotheses:
+
+- `hε : 0 < ε`
 
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 

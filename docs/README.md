@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5057 theorems and 1209 definitions (with structures and instances) in
-316 files.
+5078 theorems and 1211 definitions (with structures and instances) in
+318 files.
 
 **How to find something**
 
@@ -145,6 +145,7 @@ they are out of date.
 - [A collision run backwards](PhyslibColdAtoms/Scattering/Backwards.md): `PhyslibColdAtoms.Scattering.Backwards`, 15 theorems, 1 definition
 - [The flight time from the beam alone](PhyslibColdAtoms/Scattering/BeamFlight.md): `PhyslibColdAtoms.Scattering.BeamFlight`, 2 theorems, 0 definitions
 - [The equation of motion of an atom in a pulsed laser beam](PhyslibColdAtoms/Scattering/BeamMotion.md): `PhyslibColdAtoms.Scattering.BeamMotion`, 8 theorems, 5 definitions
+- [Bounds for many quantum fields at once](PhyslibColdAtoms/Scattering/BoundedField.md): `PhyslibColdAtoms.Scattering.BoundedField`, 6 theorems, 1 definition
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
@@ -159,7 +160,7 @@ they are out of date.
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 23 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
 - [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 7 theorems, 4 definitions
-- [A flying atom with the whole electric dipole coupling](PhyslibColdAtoms/Scattering/DipoleAtom.md): `PhyslibColdAtoms.Scattering.DipoleAtom`, 11 theorems, 3 definitions
+- [A flying atom with the whole electric dipole coupling](PhyslibColdAtoms/Scattering/DipoleAtom.md): `PhyslibColdAtoms.Scattering.DipoleAtom`, 12 theorems, 3 definitions
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
 - [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 6 theorems, 0 definitions
 - [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
@@ -174,8 +175,8 @@ they are out of date.
 - [The partial waves far away as smooth functions of the energy](PhyslibColdAtoms/Scattering/FarSlopes.md): `PhyslibColdAtoms.Scattering.FarSlopes`, 20 theorems, 9 definitions
 - [Couplings that act on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlight.md): `PhyslibColdAtoms.Scattering.FieldFlight`, 19 theorems, 4 definitions
 - [`S` with couplings on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlightBell.md): `PhyslibColdAtoms.Scattering.FieldFlightBell`, 3 theorems, 1 definition
-- [The flight time for atoms in the quantum field at all times](PhyslibColdAtoms/Scattering/FieldFlightTime.md): `PhyslibColdAtoms.Scattering.FieldFlightTime`, 8 theorems, 1 definition
-- [The quantum field on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldWay.md): `PhyslibColdAtoms.Scattering.FieldWay`, 17 theorems, 2 definitions
+- [The flight time for atoms in the quantum field at all times](PhyslibColdAtoms/Scattering/FieldFlightTime.md): `PhyslibColdAtoms.Scattering.FieldFlightTime`, 9 theorems, 1 definition
+- [The quantum field on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldWay.md): `PhyslibColdAtoms.Scattering.FieldWay`, 18 theorems, 2 definitions
 - [A flight keeps all scalar products](PhyslibColdAtoms/Scattering/FlightSize.md): `PhyslibColdAtoms.Scattering.FlightSize`, 13 theorems, 1 definition
 - [The counts of a pair after a flight of a given time](PhyslibColdAtoms/Scattering/FlightTime.md): `PhyslibColdAtoms.Scattering.FlightTime`, 17 theorems, 7 definitions
 - [How long the flights must be](PhyslibColdAtoms/Scattering/FlightTimeBell.md): `PhyslibColdAtoms.Scattering.FlightTimeBell`, 14 theorems, 3 definitions
@@ -220,7 +221,7 @@ they are out of date.
 - [The lasers between any levels of an atom](PhyslibColdAtoms/Scattering/LevelLasers.md): `PhyslibColdAtoms.Scattering.LevelLasers`, 20 theorems, 5 definitions
 - [A flying atom with an excited state, in beams of light](PhyslibColdAtoms/Scattering/LightAtom.md): `PhyslibColdAtoms.Scattering.LightAtom`, 20 theorems, 6 definitions
 - [Two light beams and an excited state](PhyslibColdAtoms/Scattering/LightBeams.md): `PhyslibColdAtoms.Scattering.LightBeams`, 23 theorems, 11 definitions
-- [Beams of light that are good enough exist](PhyslibColdAtoms/Scattering/LightBeamsExist.md): `PhyslibColdAtoms.Scattering.LightBeamsExist`, 5 theorems, 2 definitions
+- [Beams of light that are good enough exist](PhyslibColdAtoms/Scattering/LightBeamsExist.md): `PhyslibColdAtoms.Scattering.LightBeamsExist`, 8 theorems, 2 definitions
 - [`S > 2√2 - δ` for atoms with an excited state that emits photons, and a force between them](PhyslibColdAtoms/Scattering/LightBell.md): `PhyslibColdAtoms.Scattering.LightBell`, 1 theorem, 0 definitions
 - [The part of the light that turns against the atom](PhyslibColdAtoms/Scattering/LightCounter.md): `PhyslibColdAtoms.Scattering.LightCounter`, 7 theorems, 6 definitions
 - [An atom in beams of light and in the quantum field of all other light](PhyslibColdAtoms/Scattering/LightField.md): `PhyslibColdAtoms.Scattering.LightField`, 11 theorems, 15 definitions
@@ -271,9 +272,10 @@ they are out of date.
 - [Every partial wave, and a bound without the height of the core](PhyslibColdAtoms/Scattering/PartialWaves.md): `PhyslibColdAtoms.Scattering.PartialWaves`, 17 theorems, 7 definitions
 - [Two long flights compared place by place](PhyslibColdAtoms/Scattering/PathBounds.md): `PhyslibColdAtoms.Scattering.PathBounds`, 18 theorems, 2 definitions
 - [An atom whose two paths see different laser strengths](PhyslibColdAtoms/Scattering/PathPulses.md): `PhyslibColdAtoms.Scattering.PathPulses`, 18 theorems, 8 definitions
+- [Photons with the frequency `ω = c k`](PhyslibColdAtoms/Scattering/PhotonDispersion.md): `PhyslibColdAtoms.Scattering.PhotonDispersion`, 6 theorems, 1 definition
 - [After a long flight the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceOfMomentum.md): `PhyslibColdAtoms.Scattering.PlaceOfMomentum`, 39 theorems, 5 definitions
 - [How fast the place of an atom follows from its momentum](PhyslibColdAtoms/Scattering/PlaceRate.md): `PhyslibColdAtoms.Scattering.PlaceRate`, 17 theorems, 7 definitions
-- [The light as a sum of plane waves](PhyslibColdAtoms/Scattering/PlaneLight.md): `PhyslibColdAtoms.Scattering.PlaneLight`, 10 theorems, 1 definition
+- [The light as a sum of plane waves](PhyslibColdAtoms/Scattering/PlaneLight.md): `PhyslibColdAtoms.Scattering.PlaneLight`, 12 theorems, 1 definition
 - [The plane wave in partial waves](PhyslibColdAtoms/Scattering/PlaneWave.md): `PhyslibColdAtoms.Scattering.PlaneWave`, 16 theorems, 3 definitions
 - [Polar coordinates, first over the distance](PhyslibColdAtoms/Scattering/PolarFirst.md): `PhyslibColdAtoms.Scattering.PolarFirst`, 1 theorem, 0 definitions
 - [What a laser pulse with a profile does to a flying atom](PhyslibColdAtoms/Scattering/PulseMotion.md): `PhyslibColdAtoms.Scattering.PulseMotion`, 16 theorems, 9 definitions
@@ -339,7 +341,7 @@ they are out of date.
 - [The scattering waves of a range of energies](PhyslibColdAtoms/Scattering/WavesOfARange.md): `PhyslibColdAtoms.Scattering.WavesOfARange`, 8 theorems, 3 definitions
 - [A radial wave known only through its averages solves the radial equation](PhyslibColdAtoms/Scattering/WeakRadial.md): `PhyslibColdAtoms.Scattering.WeakRadial`, 20 theorems, 1 definition
 - [From a wave in space to one radial wave for each angular momentum](PhyslibColdAtoms/Scattering/WeakWave.md): `PhyslibColdAtoms.Scattering.WeakWave`, 10 theorems, 3 definitions
-- [A flying atom in the whole light of its beams](PhyslibColdAtoms/Scattering/WholeAtom.md): `PhyslibColdAtoms.Scattering.WholeAtom`, 18 theorems, 5 definitions
+- [A flying atom in the whole light of its beams](PhyslibColdAtoms/Scattering/WholeAtom.md): `PhyslibColdAtoms.Scattering.WholeAtom`, 19 theorems, 5 definitions
 - [A two-level atom in the whole light of two beams](PhyslibColdAtoms/Scattering/WholeLight.md): `PhyslibColdAtoms.Scattering.WholeLight`, 11 theorems, 8 definitions
 - [Whole light that is good enough exists](PhyslibColdAtoms/Scattering/WholeLightExist.md): `PhyslibColdAtoms.Scattering.WholeLightExist`, 1 theorem, 0 definitions
 - [The whole pair at the start of the pulses](PhyslibColdAtoms/Scattering/WholePair.md): `PhyslibColdAtoms.Scattering.WholePair`, 17 theorems, 3 definitions

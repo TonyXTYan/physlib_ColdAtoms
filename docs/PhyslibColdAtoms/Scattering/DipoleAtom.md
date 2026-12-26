@@ -11,6 +11,7 @@ of the field, or gives one to it.
 
 * `LightAtom.dipoleLasers` : the lasers with all of these steps.
 * `LightAtom.InField.dipole_mirror`, `LightAtom.InField.dipole_split` : **they are the coupling to the electric field of the beams and of the modes, between all levels.**
+* `LightAtom.exists_frequency_dipole_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency_dipole` : **for light with a high enough frequency the virtual photons change the pulses as little as we like.**
 * `SixTail.dipole_trials_two_gaussian_chsh_square` : **two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.**
 * `exists_dipole_beams` : such light exists.
@@ -214,6 +215,43 @@ Hypotheses:
 - `hs : s ∈ Set.Ico ρ₀ ρ'`
 
 ## B. High frequencies
+
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_dipole_all`
+
+**The same frequency is high enough for all light within `q`** that comes in the fields `F` and `F'`: from there on the virtual photons do as little as we like.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_dipole_all {K : Type} [Fintype K]
+  [DecidableEq K] {N : ℕ} {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ J : Type} {r : ρ → ℤ}
+  {x : X → ℤ} {γ : Γ → ℤ} [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype J]
+  {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {B w w' V β Y gM gS : ℝ}
+  (F F' : PhyslibColdAtoms.Scattering.LightFields) {R z : ℝ} (q : ℝ) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R)
+  (level : J → PhyslibColdAtoms.Scattering.Level K N) (out : ∀ (f : J), (level f).block ≠ 0)
+  (hz : 0 < z) (σ ρ₀ ρ' : ℝ) :
+  ∃ ω₀,
+    ∀ {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
+      {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)},
+      ℓ.InField M γ photon →
+        ℓ.mirror = F →
+          ℓ.split = F' →
+            M.Within photon q →
+              ∀ (c : ℓ.Beams D₁ B w w' V β Y gM gS),
+                ∀ ω ≥ ω₀,
+                  ∃ a v G,
+                    ((PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level ℓ M ω out).lasers
+                            ⋯).Shaken
+                        (M.virtual (PhyslibColdAtoms.Scattering.LightAtom.atomLevel r x γ level)) D₁
+                        a v G ∧
+                      2 * PhyslibColdAtoms.Scattering.farOff a v 0 G σ +
+                          4 * PhyslibColdAtoms.Scattering.farOff a v 0 G (ρ' - ρ₀) ≤
+                        z
+```
+
+Hypotheses:
+
+- `hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R`
+- `out : ∀ (f : J), (level f).block ≠ 0`
+- `hz : 0 < z`
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_frequency_dipole`
 

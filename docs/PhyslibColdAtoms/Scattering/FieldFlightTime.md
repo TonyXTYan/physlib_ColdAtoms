@@ -8,8 +8,8 @@ This file puts the results on the pulses and on the way between them together. T
 
 ## Key results
 
-* `LightAtom.InField.exists_cover_all` : one set of numbers bounds the lasers of an atom for all frequencies of the light. So the flight time doesn't depend on the frequency.
-* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough.
+* `LightAtom.exists_cover_all` : one set of numbers bounds the lasers of an atom for all light within some `q`, whatever its frequency. So the flight time doesn't depend on the frequency.
+* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough, for all light within `q` at once.
 * `exists_field_flight_time` : **such light exists, for any `ε > 0`. There is a number `C`, for every flight of at least the time `(C (1 + 1/ε'))²` there is a frequency, and for light of a higher frequency `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
 
 ## Hypotheses
@@ -17,6 +17,22 @@ This file puts the results on the pulses and on the way between them together. T
 Those of `LightFlightTime` for the pulses and the pair, and of `FieldWay` for the flight between them. The frequency that is needed depends on the flight time, since the bound counts the whole shift of the energy by the field, also the part that is the same for both paths of an atom.
 
 ## A. The same numbers for all frequencies of the light
+
+### `PhyslibColdAtoms.Scattering.Planar.congr`
+
+Equal families of lasers are sums of plane waves together.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.Planar.congr.{u_1, u_2, u_3} {ι : Type u_1} {Φ : Type u_2}
+  {S : Type u_3} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [MeasurableSpace S]
+  {L L' : Φ → PhyslibColdAtoms.Scattering.Lasers ι S} (e : ∀ (φ : Φ), L' φ = L φ)
+  (h : PhyslibColdAtoms.Scattering.Planar L) : PhyslibColdAtoms.Scattering.Planar L'
+```
+
+Hypotheses:
+
+- `e : ∀ (φ : Φ), L' φ = L φ`
+- `h : PhyslibColdAtoms.Scattering.Planar L`
 
 ### `PhyslibColdAtoms.Scattering.exists_cover_all`
 
@@ -48,80 +64,93 @@ Hypotheses:
 - `mirror : PhyslibColdAtoms.Scattering.Planar fun w => (k w).mirror ()`
 - `split : PhyslibColdAtoms.Scattering.Planar fun p => (k p.1).split () p.2`
 
-### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_kick`
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_kick_all`
 
-The slopes of the energies don't depend on the frequency of the light.
+The slopes of the energies don't depend on the frequency of the light, and one bound holds for all light within `q` with the detuning `D`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LightAtom.InField.exists_kick
-  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ K J : Type} [Fintype ρ] [Fintype X]
-  [Fintype Γ] [Fintype K] [Fintype J] [DecidableEq K] {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ}
-  {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
-  {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
-  (e : ℓ.InField M γ photon) (level : J → PhyslibColdAtoms.Scattering.Level K N) :
-  ∃ q,
-    0 ≤ q ∧
-      ∀ (ω : ℝ) (i j : Fin 2 ⊕ ρ ⊕ PhyslibColdAtoms.Scattering.Dressed X Γ K N ⊕ J)
-        (κ κ' : PhyslibColdAtoms.Scattering.Space3),
-        |PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
-                  (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy i κ -
-                PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
-                  (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy j κ -
-              (PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
-                  (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy i κ' -
-                PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
-                  (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy j κ')| ≤
-          2 * A.c * q * ‖κ - κ'‖
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_kick_all (A : PhyslibColdAtoms.Scattering.FlyingAtom)
+  {ρ X Γ K J : Type} [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype K] [Fintype J] [DecidableEq K]
+  {N : ℕ} (r : ρ → ℤ) (x : X → ℤ) (γ : Γ → ℤ) (D q : ℝ)
+  (level : J → PhyslibColdAtoms.Scattering.Level K N) :
+  ∃ u,
+    0 ≤ u ∧
+      ∀ {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
+        {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)},
+        ℓ.InField M γ photon →
+          ℓ.mirror.D = D →
+            M.Within photon q →
+              ∀ (ω : ℝ) (i j : Fin 2 ⊕ ρ ⊕ PhyslibColdAtoms.Scattering.Dressed X Γ K N ⊕ J)
+                (κ κ' : PhyslibColdAtoms.Scattering.Space3),
+                |PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
+                          (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy i
+                          κ -
+                        PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
+                          (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy j
+                          κ -
+                      (PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
+                          (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy i
+                          κ' -
+                        PhyslibColdAtoms.Scattering.allEnergies (A.rungEnergy r)
+                          (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.energy j
+                          κ')| ≤
+                  2 * A.c * u * ‖κ - κ'‖
 ```
 
-Hypotheses:
+### `PhyslibColdAtoms.Scattering.LightAtom.planar_all`
 
-- `e : ℓ.InField M γ photon`
-
-### `PhyslibColdAtoms.Scattering.LightAtom.InField.planar_all`
-
-What couples the excited states and the further levels, for all frequencies at once.
+What couples the excited states and the further levels, for all light within `q` at once.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LightAtom.InField.planar_all
-  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ K J : Type} [Fintype K] [DecidableEq K]
-  {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ} {M : PhyslibColdAtoms.Scattering.FieldModes K}
-  {photon : PhyslibColdAtoms.Scattering.Space3}
-  {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
-  (e : ℓ.InField M γ photon) {m n : ℝ}
+theorem PhyslibColdAtoms.Scattering.LightAtom.planar_all {A : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {ρ X Γ K J : Type} [Fintype K] [DecidableEq K] {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ}
+  {F F' : PhyslibColdAtoms.Scattering.LightFields} {q m n : ℝ}
   (hA : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields A m n)
-  (level : J → PhyslibColdAtoms.Scattering.Level K N) {Ψ : Type} (ω : Ψ → ℝ) :
+  (level : J → PhyslibColdAtoms.Scattering.Level K N) {Ψ : Type}
+  {M : Ψ → PhyslibColdAtoms.Scattering.FieldModes K}
+  {photon : Ψ → PhyslibColdAtoms.Scattering.Space3}
+  {ℓ : Ψ → PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
+  (e : ∀ (w : Ψ), (ℓ w).InField (M w) γ (photon w)) (hF : ∀ (w : Ψ), (ℓ w).mirror = F)
+  (hF' : ∀ (w : Ψ), (ℓ w).split = F') (within : ∀ (w : Ψ), (M w).Within (photon w) q) (ω : Ψ → ℝ) :
   (PhyslibColdAtoms.Scattering.Planar fun w =>
-      (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M (ω w)).around) ∧
+      (PhyslibColdAtoms.Scattering.LightAtom.whole level (ℓ w) (M w) (ω w)).around) ∧
     PhyslibColdAtoms.Scattering.Planar fun p =>
-      (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M (ω p.1)).around' p.2
+      (PhyslibColdAtoms.Scattering.LightAtom.whole level (ℓ p.1) (M p.1) (ω p.1)).around' p.2
 ```
 
 Hypotheses:
 
-- `e : ℓ.InField M γ photon`
 - `hA : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields A m n`
+- `e : ∀ (w : Ψ), (ℓ w).InField (M w) γ (photon w)`
+- `hF : ∀ (w : Ψ), (ℓ w).mirror = F`
+- `hF' : ∀ (w : Ψ), (ℓ w).split = F'`
+- `within : ∀ (w : Ψ), (M w).Within (photon w) q`
 
-### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_cover_all`
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_cover_all`
 
-**The whole electric dipole coupling has one set of numbers for all frequencies of the light.**
+**The whole electric dipole coupling has one set of numbers for all light within `q`** that comes in the fields `F` and `F'`, whatever its frequency.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LightAtom.InField.exists_cover_all
-  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ K J : Type} [Fintype ρ] [Fintype X]
-  [Fintype Γ] [Fintype K] [Fintype J] [DecidableEq K] {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ}
-  {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
-  {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
-  {level : J → PhyslibColdAtoms.Scattering.Level K N} (e : ℓ.InField M γ photon) {m n : ℝ}
-  (hA : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields A m n)
-  (out : ∀ (f : J), (level f).block ≠ 0) {Ψ : Type} {ω : Ψ → ℝ}
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_cover_all {A : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {ρ X Γ K J : Type} [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype K] [Fintype J] [DecidableEq K]
+  {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ} {F F' : PhyslibColdAtoms.Scattering.LightFields}
+  {q m n : ℝ} (hA : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields A m n)
+  {level : J → PhyslibColdAtoms.Scattering.Level K N} (out : ∀ (f : J), (level f).block ≠ 0)
+  {Ψ : Type} {M : Ψ → PhyslibColdAtoms.Scattering.FieldModes K}
+  {photon : Ψ → PhyslibColdAtoms.Scattering.Space3}
+  {ℓ : Ψ → PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
+  (e : ∀ (i : Ψ), (ℓ i).InField (M i) γ (photon i)) (hF : ∀ (i : Ψ), (ℓ i).mirror = F)
+  (hF' : ∀ (i : Ψ), (ℓ i).split = F') (within : ∀ (i : Ψ), (M i).Within (photon i) q) {ω : Ψ → ℝ}
   {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {B w w' V β Y gM gS : ℝ}
   (c :
     ∀ (i : Ψ),
-      (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M (ω i)).Beams D₁ B w w' V β Y gM gS)
+      (PhyslibColdAtoms.Scattering.LightAtom.whole level (ℓ i) (M i) (ω i)).Beams D₁ B w w' V β Y gM
+        gS)
   (fast :
     ∀ (i : Ψ),
-      ∃ a G, (PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level ℓ M (ω i) out).Fast D₁ a G)
+      ∃ a G,
+        (PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level (ℓ i) (M i) (ω i) out).Fast D₁ a
+          G)
   (σ ρ₀ ρ' : ℝ) :
   ∃ a m n q,
     ∀ (i : Ψ) (K_1 : PhyslibColdAtoms.Scattering.FlightNumbers),
@@ -135,11 +164,14 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.InField.exists_cover_all
 
 Hypotheses:
 
-- `e : ℓ.InField M γ photon`
 - `hA : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields A m n`
 - `out : ∀ (f : J), (level f).block ≠ 0`
-- `c : ∀ (i : Ψ), (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M (ω i)).Beams D₁ B w w' V β Y gM gS`
-- `fast : ∀ (i : Ψ), ∃ a G, (PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level ℓ M (ω i) out).Fast D₁ a G`
+- `e : ∀ (i : Ψ), (ℓ i).InField (M i) γ (photon i)`
+- `hF : ∀ (i : Ψ), (ℓ i).mirror = F`
+- `hF' : ∀ (i : Ψ), (ℓ i).split = F'`
+- `within : ∀ (i : Ψ), (M i).Within (photon i) q`
+- `c : ∀ (i : Ψ), (PhyslibColdAtoms.Scattering.LightAtom.whole level (ℓ i) (M i) (ω i)).Beams D₁ B w w' V β Y gM gS`
+- `fast : ∀ (i : Ψ), ∃ a G, (PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level (ℓ i) (M i) (ω i) out).Fast D₁ a G`
 
 ## B. The flight time
 
@@ -230,7 +262,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_field_flight`
 
-**The flight time for two atoms that feel the quantum field at all times**, when for all frequencies from `ω₀` on the light of both atoms is off by at most `ε/2`. `C` doesn't depend on the frequency of the light, and the frequency that the flight needs depends on the time `t`.
+**The flight time for two atoms that feel the quantum field at all times**, for all light within `q` that comes in the fields `F₁`, `F₁'`, `F₂` and `F₂'` and is off by at most `ε/2`. `C` depends neither on the frequency of the light nor on the momenta of its photons nor on the modes. The frequency that the flight needs depends on the time `t`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.exists_field_flight {L : PhyslibColdAtoms.Scattering.LongTail}
@@ -245,9 +277,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_field_flight {L : PhyslibCol
   [DecidableEq K₂] {N₁ N₂ : ℕ}
   [DecidableEq (ρ₁ ⊕ PhyslibColdAtoms.Scattering.Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁)]
   [DecidableEq (ρ₂ ⊕ PhyslibColdAtoms.Scattering.Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂)] {r₁ : ρ₁ → ℤ}
-  {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ}
-  {M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁} {M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂}
-  {photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3} {κ₁ κ₂ A : ℝ}
+  {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} {κ₁ κ₂ A : ℝ}
   (hF : PhyslibColdAtoms.Scattering.SmoothBeam κ₁ κ₂ A F)
   {K : PhyslibColdAtoms.Scattering.FlightNumbers} (o : K.Ordered)
   (B : PhyslibColdAtoms.Scattering.BraggBeams) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
@@ -272,14 +302,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_field_flight {L : PhyslibCol
   (hf :
     f = fun i =>
       MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' (E i) G i) ⋯)
-  (hP : 0 < PhyslibColdAtoms.Scattering.pairsIn S f)
-  {ℓ₁ :
-    PhyslibColdAtoms.Scattering.LightAtom (B.flying₁ M P₀ p p' T₁) r₁
-      (PhyslibColdAtoms.Scattering.dressedRung x₁)}
-  {ℓ₂ :
-    PhyslibColdAtoms.Scattering.LightAtom (B.flying₂ M P₀ p p' T₂) r₂
-      (PhyslibColdAtoms.Scattering.dressedRung x₂)}
-  (e₁ : ℓ₁.InField M₁ γ₁ photon₁) (e₂ : ℓ₂.InField M₂ γ₂ photon₂) {m₁ n₁ m₂ n₂ : ℝ}
+  (hP : 0 < PhyslibColdAtoms.Scattering.pairsIn S f) {m₁ n₁ m₂ n₂ : ℝ}
   (l₁ : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields (B.flying₁ M P₀ p p' T₁) m₁ n₁)
   (l₂ : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields (B.flying₂ M P₀ p p' T₂) m₂ n₂)
   {level₁ : J₁ → PhyslibColdAtoms.Scattering.Level K₁ N₁}
@@ -289,21 +312,8 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_field_flight {L : PhyslibCol
   (window :
     ∀ (i : Fin 2 × Fin 2),
       ∀ κ ∈ PhyslibColdAtoms.Scattering.bothIn (E i), WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂)
-  {C₁ C₂ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ ε ω₀ : ℝ} (hε : 0 < ε)
-  (light :
-    ∀ ω₁ ≥ ω₀,
-      ∀ ω₂ ≥ ω₀,
-        ∃ (c₁ :
-          (PhyslibColdAtoms.Scattering.LightAtom.whole level₁ ℓ₁ M₁ ω₁).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁
-            gM₁ gS₁)
-          (c₂ :
-          (PhyslibColdAtoms.Scattering.LightAtom.whole level₂ ℓ₂ M₂ ω₂).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂
-            gM₂ gS₂),
-          ∃ z₁ u₁ z₂ u₂,
-            PhyslibColdAtoms.Scattering.LightAtom.Good γ₁ M₁ ℓ₁ out₁ ω₁ D₁ K.σ K.ρ₀ K.ρ₁ c₁ z₁ u₁ ∧
-              PhyslibColdAtoms.Scattering.LightAtom.Good γ₂ M₂ ℓ₂ out₂ ω₂ D₂ K.σ K.ρ₀ K.ρ₁ c₂ z₂
-                  u₂ ∧
-                2 * (z₁ + z₂) + 4 * (u₁ + u₂) ≤ ε / 2) :
+  (F₁ F₁' F₂ F₂' : PhyslibColdAtoms.Scattering.LightFields)
+  (q C₁ C₂ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
   ∃ C,
     0 ≤ C ∧
       ∀ {ε' t : ℝ},
@@ -313,96 +323,139 @@ theorem PhyslibColdAtoms.Scattering.LongTail.exists_field_flight {L : PhyslibCol
               ∃ ω',
                 ∀ ω₁ ≥ ω',
                   ∀ ω₂ ≥ ω',
-                    ∃ (c₁ :
-                      (PhyslibColdAtoms.Scattering.LightAtom.whole level₁ ℓ₁ M₁ ω₁).Beams D₁ C₁ w₁
-                        w₁' V₁ β₁ Y₁ gM₁ gS₁)
-                      (c₂ :
-                      (PhyslibColdAtoms.Scattering.LightAtom.whole level₂ ℓ₂ M₂ ω₂).Beams D₂ C₂ w₂
-                        w₂' V₂ β₂ Y₂ gM₂ gS₂),
-                      ∀
-                        {Φ :
-                          PhyslibColdAtoms.Scattering.Space3 →
-                            PhyslibColdAtoms.Scattering.Space3 → ℂ},
-                        PhyslibColdAtoms.Scattering.IsWaveOfPair M t
-                            (fun P =>
-                              ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t) (F P)))
-                            Φ →
-                          ∀
-                            {ψ :
-                              Fin 2 × Fin 2 →
-                                ↥(PhyslibColdAtoms.Scattering.Packet
-                                    (PhyslibColdAtoms.Scattering.Both
-                                      PhyslibColdAtoms.Scattering.Space3
-                                      PhyslibColdAtoms.Scattering.Space3))},
-                            (∀ (i : Fin 2 × Fin 2),
-                                ↑↑(ψ i) =ᵐ[MeasureTheory.volume] fun κ =>
-                                  PhyslibQuantumMechanics.Bragg.ph
-                                      (t *
-                                        (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 +
-                                          ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) *
-                                    PhyslibColdAtoms.Scattering.nearSelected p p' (E i) Φ i κ) →
-                              ∀
-                                {a c b :
-                                  ℝ →
-                                    ℝ →
-                                      ℝ →
-                                        (Fin 2 ⊕
-                                              ρ₁ ⊕
-                                                PhyslibColdAtoms.Scattering.Dressed X₁ Γ₁ K₁ N₁ ⊕
-                                                  J₁) ×
-                                            (Fin 2 ⊕
-                                              ρ₂ ⊕
-                                                PhyslibColdAtoms.Scattering.Dressed X₂ Γ₂ K₂ N₂ ⊕
-                                                  J₂) →
-                                          ↥(PhyslibColdAtoms.Scattering.Packet
-                                              (PhyslibColdAtoms.Scattering.Both
-                                                PhyslibColdAtoms.Scattering.Space3
-                                                PhyslibColdAtoms.Scattering.Space3))},
-                                (∀ (φ₁ φ₂ : ℝ),
-                                    PhyslibColdAtoms.Scattering.WayPulses
-                                      ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers γ₁ out₁
-                                            c₁ K.σ K.ρ₀ K.ρ₁).mirror
-                                        ())
-                                      (PhyslibColdAtoms.Scattering.LightAtom.onTheWay γ₁ level₁ ℓ₁
-                                        M₁ ω₁ K.σ (t + K.ρ₀))
-                                      ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers γ₁ out₁
-                                            c₁ K.σ K.ρ₀ K.ρ₁).split
-                                        () φ₁)
-                                      ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers γ₂ out₂
-                                            c₂ K.σ K.ρ₀ K.ρ₁).mirror
-                                        ())
-                                      (PhyslibColdAtoms.Scattering.LightAtom.onTheWay γ₂ level₂ ℓ₂
-                                        M₂ ω₂ K.σ (t + K.ρ₀))
-                                      ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers γ₂ out₂
-                                            c₂ K.σ K.ρ₀ K.ρ₁).split
-                                        () φ₂)
-                                      t (2 * t) K.σ K.ρ₀ K.ρ₁ (a φ₁ φ₂) (c φ₁ φ₂) (b φ₁ φ₂)) →
-                                  (∀ (φ₁ φ₂ : ℝ),
-                                      a φ₁ φ₂ 0 = PhyslibColdAtoms.Scattering.extend ψ) →
-                                    ∀ (a₀ a₁ b₀ b₁ : ℝ),
-                                      |PhyslibColdAtoms.Scattering.countCHSH
-                                              (fun φ₁ φ₂ i j =>
-                                                PhyslibColdAtoms.Scattering.countIn S
-                                                  (b φ₁ φ₂ K.ρ₁
-                                                    (PhyslibColdAtoms.Scattering.rung₂ (i, j))))
-                                              a₀ a₁ b₀ b₁ -
-                                            PhyslibColdAtoms.Scattering.countCHSH
-                                              (fun φ₁ φ₂ i j =>
-                                                ∫ (κ :
-                                                  PhyslibColdAtoms.Scattering.Both
-                                                    PhyslibColdAtoms.Scattering.Space3
-                                                    PhyslibColdAtoms.Scattering.Space3) in
-                                                  S,
-                                                  PhyslibColdAtoms.Scattering.modelCount
-                                                    (B.flying₁ M P₀ p p' T₁)
-                                                    (B.flying₂ M P₀ p p' T₂) φ₁ φ₂
-                                                    (fun n => ↑↑(f n)) 0 i j κ)
-                                              a₀ a₁ b₀ b₁| ≤
-                                        ε' +
-                                          32 *
-                                              (ε * (2 + ε) *
-                                                PhyslibColdAtoms.Scattering.sizeOf₂ f ^ 2) /
-                                            PhyslibColdAtoms.Scattering.pairsIn S f
+                    ∀ {M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁}
+                      {M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂}
+                      {photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3}
+                      {ℓ₁ :
+                        PhyslibColdAtoms.Scattering.LightAtom (B.flying₁ M P₀ p p' T₁) r₁
+                          (PhyslibColdAtoms.Scattering.dressedRung x₁)}
+                      {ℓ₂ :
+                        PhyslibColdAtoms.Scattering.LightAtom (B.flying₂ M P₀ p p' T₂) r₂
+                          (PhyslibColdAtoms.Scattering.dressedRung x₂)},
+                      ℓ₁.InField M₁ γ₁ photon₁ →
+                        ℓ₂.InField M₂ γ₂ photon₂ →
+                          ℓ₁.mirror = F₁ →
+                            ℓ₁.split = F₁' →
+                              ℓ₂.mirror = F₂ →
+                                ℓ₂.split = F₂' →
+                                  M₁.Within photon₁ q →
+                                    M₂.Within photon₂ q →
+                                      ∀
+                                        (c₁ :
+                                          (PhyslibColdAtoms.Scattering.LightAtom.whole level₁ ℓ₁ M₁
+                                                ω₁).Beams
+                                            D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁)
+                                        (c₂ :
+                                          (PhyslibColdAtoms.Scattering.LightAtom.whole level₂ ℓ₂ M₂
+                                                ω₂).Beams
+                                            D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂)
+                                        {z₁ u₁ z₂ u₂ : ℝ},
+                                        PhyslibColdAtoms.Scattering.LightAtom.Good γ₁ M₁ ℓ₁ out₁ ω₁
+                                            D₁ K.σ K.ρ₀ K.ρ₁ c₁ z₁ u₁ →
+                                          PhyslibColdAtoms.Scattering.LightAtom.Good γ₂ M₂ ℓ₂ out₂
+                                              ω₂ D₂ K.σ K.ρ₀ K.ρ₁ c₂ z₂ u₂ →
+                                            2 * (z₁ + z₂) + 4 * (u₁ + u₂) ≤ ε / 2 →
+                                              ∀
+                                                {Φ :
+                                                  PhyslibColdAtoms.Scattering.Space3 →
+                                                    PhyslibColdAtoms.Scattering.Space3 → ℂ},
+                                                PhyslibColdAtoms.Scattering.IsWaveOfPair M t
+                                                    (fun P =>
+                                                      ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight
+                                                              hR hD ⋯ t)
+                                                            (F P)))
+                                                    Φ →
+                                                  ∀
+                                                    {ψ :
+                                                      Fin 2 × Fin 2 →
+                                                        ↥(PhyslibColdAtoms.Scattering.Packet
+                                                            (PhyslibColdAtoms.Scattering.Both
+                                                              PhyslibColdAtoms.Scattering.Space3
+                                                              PhyslibColdAtoms.Scattering.Space3))},
+                                                    (∀ (i : Fin 2 × Fin 2),
+                                                        ↑↑(ψ i) =ᵐ[MeasureTheory.volume] fun κ =>
+                                                          PhyslibQuantumMechanics.Bragg.ph
+                                                              (t *
+                                                                (![0, (B.flying₁ M P₀ p p' T₁).freq]
+                                                                    i.1 +
+                                                                  ![0,
+                                                                      (B.flying₂ M P₀ p p' T₂).freq]
+                                                                    i.2)) *
+                                                            PhyslibColdAtoms.Scattering.nearSelected
+                                                              p p' (E i) Φ i κ) →
+                                                      ∀
+                                                        {a c b :
+                                                          ℝ →
+                                                            ℝ →
+                                                              ℝ →
+                                                                (Fin 2 ⊕
+                                                                      ρ₁ ⊕
+                                                                        PhyslibColdAtoms.Scattering.Dressed
+                                                                            X₁ Γ₁ K₁ N₁ ⊕
+                                                                          J₁) ×
+                                                                    (Fin 2 ⊕
+                                                                      ρ₂ ⊕
+                                                                        PhyslibColdAtoms.Scattering.Dressed
+                                                                            X₂ Γ₂ K₂ N₂ ⊕
+                                                                          J₂) →
+                                                                  ↥(PhyslibColdAtoms.Scattering.Packet
+                                                                      (PhyslibColdAtoms.Scattering.Both
+                                                                        PhyslibColdAtoms.Scattering.Space3
+                                                                        PhyslibColdAtoms.Scattering.Space3))},
+                                                        (∀ (φ₁ φ₂ : ℝ),
+                                                            PhyslibColdAtoms.Scattering.WayPulses
+                                                              ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers
+                                                                    γ₁ out₁ c₁ K.σ K.ρ₀ K.ρ₁).mirror
+                                                                ())
+                                                              (PhyslibColdAtoms.Scattering.LightAtom.onTheWay
+                                                                γ₁ level₁ ℓ₁ M₁ ω₁ K.σ (t + K.ρ₀))
+                                                              ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers
+                                                                    γ₁ out₁ c₁ K.σ K.ρ₀ K.ρ₁).split
+                                                                () φ₁)
+                                                              ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers
+                                                                    γ₂ out₂ c₂ K.σ K.ρ₀ K.ρ₁).mirror
+                                                                ())
+                                                              (PhyslibColdAtoms.Scattering.LightAtom.onTheWay
+                                                                γ₂ level₂ ℓ₂ M₂ ω₂ K.σ (t + K.ρ₀))
+                                                              ((PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers
+                                                                    γ₂ out₂ c₂ K.σ K.ρ₀ K.ρ₁).split
+                                                                () φ₂)
+                                                              t (2 * t) K.σ K.ρ₀ K.ρ₁ (a φ₁ φ₂)
+                                                              (c φ₁ φ₂) (b φ₁ φ₂)) →
+                                                          (∀ (φ₁ φ₂ : ℝ),
+                                                              a φ₁ φ₂ 0 =
+                                                                PhyslibColdAtoms.Scattering.extend
+                                                                  ψ) →
+                                                            ∀ (a₀ a₁ b₀ b₁ : ℝ),
+                                                              |PhyslibColdAtoms.Scattering.countCHSH
+                                                                      (fun φ₁ φ₂ i j =>
+                                                                        PhyslibColdAtoms.Scattering.countIn
+                                                                          S
+                                                                          (b φ₁ φ₂ K.ρ₁
+                                                                            (PhyslibColdAtoms.Scattering.rung₂
+                                                                              (i, j))))
+                                                                      a₀ a₁ b₀ b₁ -
+                                                                    PhyslibColdAtoms.Scattering.countCHSH
+                                                                      (fun φ₁ φ₂ i j =>
+                                                                        ∫ (κ :
+                                                                          PhyslibColdAtoms.Scattering.Both
+                                                                            PhyslibColdAtoms.Scattering.Space3
+                                                                            PhyslibColdAtoms.Scattering.Space3) in
+                                                                          S,
+                                                                          PhyslibColdAtoms.Scattering.modelCount
+                                                                            (B.flying₁ M P₀ p p' T₁)
+                                                                            (B.flying₂ M P₀ p p' T₂)
+                                                                            φ₁ φ₂ (fun n => ↑↑(f n))
+                                                                            0 i j κ)
+                                                                      a₀ a₁ b₀ b₁| ≤
+                                                                ε' +
+                                                                  32 *
+                                                                      (ε * (2 + ε) *
+                                                                        PhyslibColdAtoms.Scattering.sizeOf₂
+                                                                            f ^
+                                                                          2) /
+                                                                    PhyslibColdAtoms.Scattering.pairsIn
+                                                                      S f
 ```
 
 Hypotheses:
@@ -422,8 +475,6 @@ Hypotheses:
 - `aS : PhyslibColdAtoms.Scattering.EdgeArea S β`
 - `hf : f = fun i => MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.nearSelected p p' (E i) G i) ⋯`
 - `hP : 0 < PhyslibColdAtoms.Scattering.pairsIn S f`
-- `e₁ : ℓ₁.InField M₁ γ₁ photon₁`
-- `e₂ : ℓ₂.InField M₂ γ₂ photon₂`
 - `l₁ : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields (B.flying₁ M P₀ p p' T₁) m₁ n₁`
 - `l₂ : PhyslibColdAtoms.Scattering.LightAtom.PlaneFields (B.flying₂ M P₀ p p' T₂) m₂ n₂`
 - `out₁ : ∀ (f : J₁), (level₁ f).block ≠ 0`
@@ -432,7 +483,6 @@ Hypotheses:
 - `hD₂ : ∀ κ ∈ D₂, ‖κ‖ ≤ R'`
 - `window : ∀ (i : Fin 2 × Fin 2), ∀ κ ∈ PhyslibColdAtoms.Scattering.bothIn (E i), WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂`
 - `hε : 0 < ε`
-- `light : ∀ ω₁ ≥ ω₀, ∀ ω₂ ≥ ω₀, ∃ (c₁ : (PhyslibColdAtoms.Scattering.LightAtom.whole level₁ ℓ₁ M₁ ω₁).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : (PhyslibColdAtoms.Scattering.LightAtom.whole level₂ ℓ₂ M₂ ω₂).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂), ∃ z₁ u₁ z₂ u₂, PhyslibColdAtoms.Scattering.LightAtom.Good γ₁ M₁ ℓ₁ out₁ ω₁ D₁ K.σ K.ρ₀ K.ρ₁ c₁ z₁ u₁ ∧ PhyslibColdAtoms.Scattering.LightAtom.Good γ₂ M₂ ℓ₂ out₂ ω₂ D₂ K.σ K.ρ₀ K.ρ₁ c₂ z₂ u₂ ∧ 2 * (z₁ + z₂) + 4 * (u₁ + u₂) ≤ ε / 2`
 
 ### `PhyslibColdAtoms.Scattering.exists_field_flight_time`
 

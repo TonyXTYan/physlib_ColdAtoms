@@ -12,11 +12,12 @@ beams, without the rotating-wave approximation, and the emission of photons. For
 * `LightAtom.atomLevel` : the levels of all states, `LightAtom.InField.energy_eq` : their energies.
 * `LightAtom.whole` : the atom with further levels, `LightAtom.wholeCounter` : the steps far from the resonance.
 * `LightAtom.InField.whole_mirror`, `LightAtom.InField.whole_split` : **the lasers are the electric field of both beams between all levels, and the emission of photons.**
+* `LightAtom.exists_frequency_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency` : **for any `z > 0` the light is off by at most `z` more than in the rotating-wave approximation**, from some frequency on.
 
 ## Hypotheses
 
-Any finite number of further levels. The emission of photons is taken near the resonance only. The frequency of the light and the momentum of its photons are independent of each other here: `exists_frequency` raises the first and keeps the second and the detuning.
+Any finite number of further levels. The emission of photons is taken near the resonance only. The frequency of the light and the momentum of its photons are independent of each other here: `exists_frequency` raises the first and keeps the second and the detuning. `PhotonDispersion` joins them.
 
 ## A. The levels of all states
 
@@ -445,51 +446,52 @@ Hypotheses:
 - `out : ∀ (f : J), (level f).block ≠ 0`
 - `c : (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).Beams D₁ B w w' V β Y gM gS`
 
-### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_rate`
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_rate_all`
 
-The states that don't belong to the plain ladder change at most at a rate `a` that knows nothing of the frequency of the light.
+The states that don't belong to the plain ladder change at most at a rate `a` that knows nothing of the frequency of the light. One `a` holds for all light within `q` that comes in the fields `F` and `F'`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LightAtom.InField.exists_rate {K : Type} [Fintype K] [DecidableEq K]
-  {N : ℕ} {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ J : Type} {r : ρ → ℤ} {x : X → ℤ}
-  {γ : Γ → ℤ}
-  {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)}
-  {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
-  (e : ℓ.InField M γ photon) [Fintype X] [Fintype Γ] [Fintype J] {B : ℝ}
-  (hB :
-    ∀ (κ : PhyslibColdAtoms.Scattering.Space3),
-      A.mirrorBeam.strength κ ≤ B ∧ A.splitBeam.strength κ ≤ B)
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_rate_all {K : Type} [Fintype K] [DecidableEq K] {N : ℕ}
+  (A : PhyslibColdAtoms.Scattering.FlyingAtom) {ρ X Γ J : Type} (r : ρ → ℤ) (x : X → ℤ) (γ : Γ → ℤ)
+  [Fintype X] [Fintype Γ] [Fintype J] (F F' : PhyslibColdAtoms.Scattering.LightFields) (B q : ℝ)
   (level : J → PhyslibColdAtoms.Scattering.Level K N) :
   ∃ a,
     0 ≤ a ∧
-      ∀ (ω s : ℝ) (v : PhyslibColdAtoms.Scattering.Space3)
-        (y : PhyslibColdAtoms.Scattering.Dressed X Γ K N ⊕ J → ℂ),
-        ‖PhyslibColdAtoms.Scattering.vec
-                (PhyslibColdAtoms.Scattering.through
-                  (fun e e' =>
-                    (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.strength e e'
-                        s *
-                      (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around.profile e e'
-                        v)
-                  y)‖ ≤
-            a * ‖PhyslibColdAtoms.Scattering.vec y‖ ∧
-          ∀ (φ : ℝ),
-            ‖PhyslibColdAtoms.Scattering.vec
-                  (PhyslibColdAtoms.Scattering.through
-                    (fun e e' =>
-                      ((PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around' φ).strength
-                          e e' s *
-                        ((PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around'
-                              φ).profile
-                          e e' v)
-                    y)‖ ≤
-              a * ‖PhyslibColdAtoms.Scattering.vec y‖
+      ∀ {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
+        {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)},
+        ℓ.InField M γ photon →
+          ℓ.mirror = F →
+            ℓ.split = F' →
+              M.Within photon q →
+                (∀ (κ : PhyslibColdAtoms.Scattering.Space3),
+                    A.mirrorBeam.strength κ ≤ B ∧ A.splitBeam.strength κ ≤ B) →
+                  ∀ (ω s : ℝ) (v : PhyslibColdAtoms.Scattering.Space3)
+                    (y : PhyslibColdAtoms.Scattering.Dressed X Γ K N ⊕ J → ℂ),
+                    ‖PhyslibColdAtoms.Scattering.vec
+                            (PhyslibColdAtoms.Scattering.through
+                              (fun e e' =>
+                                (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M
+                                          ω).around.strength
+                                    e e' s *
+                                  (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M
+                                          ω).around.profile
+                                    e e' v)
+                              y)‖ ≤
+                        a * ‖PhyslibColdAtoms.Scattering.vec y‖ ∧
+                      ∀ (φ : ℝ),
+                        ‖PhyslibColdAtoms.Scattering.vec
+                              (PhyslibColdAtoms.Scattering.through
+                                (fun e e' =>
+                                  ((PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω).around'
+                                          φ).strength
+                                      e e' s *
+                                    ((PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M
+                                              ω).around'
+                                          φ).profile
+                                      e e' v)
+                                y)‖ ≤
+                          a * ‖PhyslibColdAtoms.Scattering.vec y‖
 ```
-
-Hypotheses:
-
-- `e : ℓ.InField M γ photon`
-- `hB : ∀ (κ : PhyslibColdAtoms.Scattering.Space3), A.mirrorBeam.strength κ ≤ B ∧ A.splitBeam.strength κ ≤ B`
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.Beams.whole`
 
@@ -525,6 +527,43 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.Even.whole {K : Type} [Fintype K] 
 Hypotheses:
 
 - `h : ℓ.Even`
+
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_all`
+
+**The same frequency is high enough for all light within `q`** that comes in the fields `F` and `F'`: from there on it is as good as in the rotating-wave approximation, up to any `z > 0`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_all {K : Type} [Fintype K] [DecidableEq K]
+  {N : ℕ} {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ J : Type} {r : ρ → ℤ} {x : X → ℤ}
+  {γ : Γ → ℤ} {level : J → PhyslibColdAtoms.Scattering.Level K N} [Fintype ρ] [Fintype X]
+  [Fintype Γ] [Fintype J] (F F' : PhyslibColdAtoms.Scattering.LightFields)
+  {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {B w w' V β Y gM gS R z : ℝ} (q : ℝ)
+  (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (inj : Function.Injective γ) (injl : Function.Injective level)
+  (out : ∀ (f : J), (level f).block ≠ 0) (hz : 0 < z) :
+  ∃ ω₀,
+    ∀ {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
+      {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)},
+      ℓ.InField M γ photon →
+        ℓ.mirror = F →
+          ℓ.split = F' →
+            M.Within photon q →
+              ℓ.Beams D₁ B w w' V β Y gM gS →
+                ∀ ω ≥ ω₀,
+                  ∃ a G,
+                    (PhyslibColdAtoms.Scattering.LightAtom.wholeCounter γ level ℓ M ω out).Fast D₁ a
+                        G ∧
+                      PhyslibColdAtoms.Scattering.LightAtom.Counter.off
+                          (PhyslibColdAtoms.Scattering.LightAtom.whole level ℓ M ω) w w' V β Y a G ≤
+                        ℓ.off w w' V β Y + z
+```
+
+Hypotheses:
+
+- `hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R`
+- `inj : Function.Injective γ`
+- `injl : Function.Injective level`
+- `out : ∀ (f : J), (level f).block ≠ 0`
+- `hz : 0 < z`
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_frequency`
 

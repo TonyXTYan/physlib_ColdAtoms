@@ -158,6 +158,29 @@ theorem PhyslibColdAtoms.Scattering.FieldModes.exists_emit_le {K : Type} [Fintyp
   ∃ Q, 0 ≤ Q ∧ ∀ (n n' : PhyslibColdAtoms.Scattering.Photons K N), ‖M.emit n n'‖ ≤ Q
 ```
 
+### `PhyslibColdAtoms.Scattering.FieldModes.planar_around_all`
+
+The same for many fields and photon momenta at once, if the couplings to the modes have one bound `Q`.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.FieldModes.planar_around_all {K X Γ Φ : Type} {N : ℕ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} [Fintype K] [DecidableEq K] (x : X → ℤ) (γ : Γ → ℤ)
+  {φ₁ : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : PhyslibColdAtoms.Scattering.FlyingAtom}
+  {photon : Φ → PhyslibColdAtoms.Scattering.Space3}
+  {M : Φ → PhyslibColdAtoms.Scattering.FieldModes K} {Q : ℝ} (Q0 : 0 ≤ Q)
+  (hQ : ∀ (φ : Φ) (n n' : PhyslibColdAtoms.Scattering.Photons K N), ‖(M φ).emit n n'‖ ≤ Q)
+  {h : PhyslibColdAtoms.Scattering.Space3 → ℝ} {m₀ n₀ : ℝ}
+  (hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀) :
+  PhyslibColdAtoms.Scattering.Planar fun φ =>
+    PhyslibColdAtoms.Scattering.FieldModes.around x γ (M φ) F (φ₁ φ) φ₂ T s₀ h A (photon φ) D
+```
+
+Hypotheses:
+
+- `Q0 : 0 ≤ Q`
+- `hQ : ∀ (φ : Φ) (n n' : PhyslibColdAtoms.Scattering.Photons K N), ‖(M φ).emit n n'‖ ≤ Q`
+- `hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀`
+
 ### `PhyslibColdAtoms.Scattering.FieldModes.planar_around`
 
 So is all that couples the excited states and what they go on to.
@@ -175,6 +198,29 @@ theorem PhyslibColdAtoms.Scattering.FieldModes.planar_around {K X Γ Φ : Type} 
 
 Hypotheses:
 
+- `hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀`
+
+### `PhyslibColdAtoms.Scattering.FieldModes.planar_levels_all`
+
+The same for many fields at once.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.FieldModes.planar_levels_all {K J Φ : Type} {N : ℕ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} [Fintype K] [DecidableEq K]
+  (level : J → PhyslibColdAtoms.Scattering.Level K N) {φ₁ ω : Φ → ℝ} {φ₂ T s₀ D : ℝ}
+  {A : PhyslibColdAtoms.Scattering.FlyingAtom} {photon : Φ → PhyslibColdAtoms.Scattering.Space3}
+  {M : Φ → PhyslibColdAtoms.Scattering.FieldModes K} {Q : ℝ} (Q0 : 0 ≤ Q)
+  (hQ : ∀ (φ : Φ) (n n' : PhyslibColdAtoms.Scattering.Photons K N), ‖(M φ).emit n n'‖ ≤ Q)
+  {h : PhyslibColdAtoms.Scattering.Space3 → ℝ} {m₀ n₀ : ℝ}
+  (hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀) :
+  PhyslibColdAtoms.Scattering.Planar fun φ =>
+    (M φ).levels level F (φ₁ φ) φ₂ T s₀ h A (photon φ) D (ω φ)
+```
+
+Hypotheses:
+
+- `Q0 : 0 ≤ Q`
+- `hQ : ∀ (φ : Φ) (n n' : PhyslibColdAtoms.Scattering.Photons K N), ‖(M φ).emit n n'‖ ≤ Q`
 - `hh : PhyslibColdAtoms.Scattering.WaveSum (fun v => ↑(h v)) m₀ n₀`
 
 ### `PhyslibColdAtoms.Scattering.FieldModes.planar_levels`

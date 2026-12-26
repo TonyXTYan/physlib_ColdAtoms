@@ -13,8 +13,8 @@ This file puts the results on the pulses and on the way between them together. T
 
 ## Key results
 
-* `LightAtom.InField.exists_cover_all` : one set of numbers bounds the lasers of an atom for all frequencies of the light. So the flight time doesn't depend on the frequency.
-* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough.
+* `LightAtom.exists_cover_all` : one set of numbers bounds the lasers of an atom for all light within some `q`, whatever its frequency. So the flight time doesn't depend on the frequency.
+* `LongTail.exists_field_flight` : the flight time for a pair in light that is good enough, for all light within `q` at once.
 * `exists_field_flight_time` : **such light exists, for any `ε > 0`. There is a number `C`, for every flight of at least the time `(C (1 + 1/ε'))²` there is a frequency, and for light of a higher frequency `S` is within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model.**
 
 ## Hypotheses
@@ -29,6 +29,9 @@ open PhyslibQuantumMechanics PhyslibQuantumMechanics.Bell PhyslibQuantumMechanic
 open scoped Topology InnerProductSpace ComplexConjugate ENNReal
 
 /-! ## A. The same numbers for all frequencies of the light -/
+
+/-- Equal families of lasers are sums of plane waves together. -/
+lemma Planar.congr {ι Φ S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [MeasurableSpace S] {L L' : Φ → Lasers ι S} (e : ∀ φ, L' φ = L φ) (h : Planar L) : Planar L' := by rwa [show L' = L from funext e]
 
 /-- **One set of numbers for many lasers of an atom**, when they are sums of plane waves with common bounds and the slopes of their energies have a common bound. -/
 lemma exists_cover_all {Ψ : Type*} {A : FlyingAtom} {ρ : Type} [Fintype ρ] {B : ℝ} {k : Ψ → AtomLasers A ρ Unit B} (kin : ∀ w i, FlyingAtom.Kinetic₁ A.c ((k w).energy i)) {q : ℝ} (q0 : 0 ≤ q)
@@ -52,39 +55,60 @@ section Levels
 
 variable {A : FlyingAtom} {ρ X Γ K J : Type} [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype K] [Fintype J] [DecidableEq K] {N : ℕ} {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ} {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)} {level : J → Level K N}
 
-/-- The slopes of the energies don't depend on the frequency of the light. -/
-lemma InField.exists_kick (e : ℓ.InField M γ photon) (level : J → Level K N) : ∃ q, 0 ≤ q ∧ ∀ ω i j κ κ', |(allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ) -
-    (allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ' - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ')| ≤ 2 * A.c * q * ‖κ - κ'‖ := by
-  obtain ⟨q, q0, hq⟩ := Scattering.exists_kick A.c_pos (E := fun i => M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i)) fun i => M.kinetic₁_levelEnergy _
-  refine ⟨q, q0, fun ω i j κ κ' => ?_⟩
-  have h : ∀ (c : Level K N) κ, M.levelEnergy A ℓ.photon ℓ.mirror.D ω c κ = M.levelEnergy A ℓ.photon ℓ.mirror.D 0 c κ - 2 * c.block * ω := fun c κ => by unfold FieldModes.levelEnergy; ring
-  simp only [e.energy_eq, h]
-  refine (congrArg abs ?_).trans_le (hq i j κ κ')
+variable (A r x γ) in
+/-- The slopes of the energies don't depend on the frequency of the light, and one bound holds for all light within `q` with the detuning `D`. -/
+lemma exists_kick_all (D q : ℝ) (level : J → Level K N) : ∃ u, 0 ≤ u ∧ ∀ {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)}, ℓ.InField M γ photon → ℓ.mirror.D = D → M.Within photon q → ∀ ω i j κ κ',
+    |(allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ) -
+      (allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ' - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ')| ≤ 2 * A.c * u * ‖κ - κ'‖ := by
+  obtain ⟨u, u0, hu⟩ := FieldModes.exists_kick_le A D q (atomLevel r x γ level)
+  refine ⟨u, u0, fun {M photon ℓ} e hD within ω i j κ κ' => ?_⟩
+  have hp : ℓ.photon = photon := by obtain ⟨_, _, _, _, _, _, rfl⟩ := e; rfl
+  have h : ∀ (c : Level K N) κ, M.levelEnergy A photon D ω c κ = M.levelEnergy A photon D 0 c κ - 2 * c.block * ω := fun c κ => by unfold FieldModes.levelEnergy; ring
+  simp only [e.energy_eq, hp, hD, h]
+  refine (congrArg abs ?_).trans_le (hu M photon within i j κ κ')
   ring
 
 omit [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype J] in
-/-- What couples the excited states and the further levels, for all frequencies at once. -/
-lemma InField.planar_all (e : ℓ.InField M γ photon) {m n : ℝ} (hA : PlaneFields A m n) (level : J → Level K N) {Ψ : Type} (ω : Ψ → ℝ) : (Planar fun w => (ℓ.whole level M (ω w)).around) ∧ Planar fun p : Ψ × ℝ => (ℓ.whole level M (ω p.1)).around' p.2 := by
-  obtain ⟨F, F', same, R, h, h', rfl⟩ := e
-  exact ⟨(M.planar_around (φ₁ := fun _ : Ψ => A.χ) x γ hA.mirror).side (M.planar_levels (φ₁ := fun _ : Ψ => A.χ) (ω := ω) level hA.mirror),
-    (M.planar_around (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) x γ hA.split).side (M.planar_levels (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) (ω := fun p => ω p.1) level hA.split)⟩
+/-- What couples the excited states and the further levels, for all light within `q` at once. -/
+lemma planar_all {F F' : LightFields} {q m n : ℝ} (hA : PlaneFields A m n) (level : J → Level K N) {Ψ : Type} {M : Ψ → FieldModes K} {photon : Ψ → Space3} {ℓ : Ψ → LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)} (e : ∀ w, (ℓ w).InField (M w) γ (photon w)) (hF : ∀ w, (ℓ w).mirror = F) (hF' : ∀ w, (ℓ w).split = F')
+    (within : ∀ w, (M w).Within (photon w) q) (ω : Ψ → ℝ) : (Planar fun w => ((ℓ w).whole level (M w) (ω w)).around) ∧ Planar fun p : Ψ × ℝ => ((ℓ p.1).whole level (M p.1) (ω p.1)).around' p.2 := by
+  obtain ⟨Q, eQ⟩ : ∃ Q, Q = |q| * √(N + 1) := ⟨_, rfl⟩
+  have Q0 : 0 ≤ Q := by rw [eQ]; positivity
+  have hQ : ∀ w (n n' : Photons K N), ‖(M w).emit n n'‖ ≤ Q := fun w n n' => ((within w).emit_le n n').trans (by rw [eQ]; exact mul_le_mul_of_nonneg_right (le_abs_self q) (Real.sqrt_nonneg _))
+  have h := (FieldModes.planar_around_all (F := F) (φ₁ := fun _ : Ψ => A.χ) (φ₂ := 0) (T := A.mirror.duration) (s₀ := 0) (D := F.D) (A := A) (photon := photon) x γ Q0 hQ hA.mirror).side (FieldModes.planar_levels_all (F := F) (φ₁ := fun _ : Ψ => A.χ) (φ₂ := 0) (T := A.mirror.duration) (s₀ := 0) (D := F.D) (A := A) (photon := photon) (ω := ω) level Q0 hQ hA.mirror)
+  have h' := (FieldModes.planar_around_all (F := F') (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) (φ₂ := 0) (T := A.split.duration) (s₀ := A.mirror.duration + A.delay) (D := F.D) (A := A) (photon := fun p => photon p.1) (M := fun p => M p.1) x γ Q0 (fun p => hQ p.1) hA.split).side
+    (FieldModes.planar_levels_all (F := F') (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) (φ₂ := 0) (T := A.split.duration) (s₀ := A.mirror.duration + A.delay) (D := F.D) (A := A) (photon := fun p => photon p.1) (M := fun p => M p.1) (ω := fun p => ω p.1) level Q0 (fun p => hQ p.1) hA.split)
+  have e1 : ∀ w, ((ℓ w).whole level (M w) (ω w)).around = ((M w).around x γ F A.χ 0 A.mirror.duration 0 (fun v => √(A.mirrorProfile v)) A (photon w) F.D).side ((M w).levels level F A.χ 0 A.mirror.duration 0 (fun v => √(A.mirrorProfile v)) A (photon w) F.D (ω w)) := fun w => by
+    have hp : (ℓ w).photon = photon w := by obtain ⟨_, _, _, _, _, _, h⟩ := e w; rw [h]; rfl
+    change (ℓ w).around.side ((M w).levels level (ℓ w).mirror A.χ 0 A.mirror.duration 0 (fun v => √(A.mirrorProfile v)) A (ℓ w).photon (ℓ w).mirror.D (ω w)) = _
+    rw [(e w).around_eq.1, hF w, hp]
+  have e2 : ∀ p : Ψ × ℝ, ((ℓ p.1).whole level (M p.1) (ω p.1)).around' p.2 = ((M p.1).around x γ F' (p.2 + A.freq * A.delay) 0 A.split.duration (A.mirror.duration + A.delay) (fun v => √(A.splitProfile v)) A (photon p.1) F.D).side
+      ((M p.1).levels level F' (p.2 + A.freq * A.delay) 0 A.split.duration (A.mirror.duration + A.delay) (fun v => √(A.splitProfile v)) A (photon p.1) F.D (ω p.1)) := fun ⟨w, φ⟩ => by
+    have hp : (ℓ w).photon = photon w := by obtain ⟨_, _, _, _, _, _, h⟩ := e w; rw [h]; rfl
+    change ((ℓ w).around' φ).side ((M w).levels level (ℓ w).split (φ + A.freq * A.delay) 0 A.split.duration (A.mirror.duration + A.delay) (fun v => √(A.splitProfile v)) A (ℓ w).photon (ℓ w).mirror.D (ω w)) = _
+    rw [(e w).around_eq.2 φ, hF w, hF' w, hp]
+  exact ⟨(funext e1 : (fun w => ((ℓ w).whole level (M w) (ω w)).around) = _) ▸ h, (funext e2 : (fun p : Ψ × ℝ => ((ℓ p.1).whole level (M p.1) (ω p.1)).around' p.2) = _) ▸ h'⟩
 
-/-- **The whole electric dipole coupling has one set of numbers for all frequencies of the light.** -/
-theorem InField.exists_cover_all (e : ℓ.InField M γ photon) {m n : ℝ} (hA : PlaneFields A m n) (out : ∀ f, (level f).block ≠ 0) {Ψ : Type} {ω : Ψ → ℝ} {D₁ : Set Space3} {B w w' V β Y gM gS : ℝ} (c : ∀ i, (ℓ.whole level M (ω i)).Beams D₁ B w w' V β Y gM gS)
-    (fast : ∀ i, ∃ a G, (ℓ.wholeCounter γ level M (ω i) out).Fast D₁ a G) (σ ρ₀ ρ' : ℝ) : ∃ a m n q : ℝ, ∀ (i : Ψ) (K : FlightNumbers), a ≤ K.a → m ≤ K.m → n ≤ K.n → q ≤ K.q → A.c ≤ K.r → K.Cover (dipoleLasers γ out (c i) σ ρ₀ ρ') () := by
-  obtain ⟨q, q0, kick⟩ := e.exists_kick level
-  obtain ⟨h, h'⟩ := e.planar_all hA level ω
+/-- **The whole electric dipole coupling has one set of numbers for all light within `q`** that comes in the fields `F` and `F'`, whatever its frequency. -/
+theorem exists_cover_all {F F' : LightFields} {q m n : ℝ} (hA : PlaneFields A m n) {level : J → Level K N} (out : ∀ f, (level f).block ≠ 0) {Ψ : Type} {M : Ψ → FieldModes K} {photon : Ψ → Space3} {ℓ : Ψ → LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)} (e : ∀ i, (ℓ i).InField (M i) γ (photon i))
+    (hF : ∀ i, (ℓ i).mirror = F) (hF' : ∀ i, (ℓ i).split = F') (within : ∀ i, (M i).Within (photon i) q) {ω : Ψ → ℝ} {D₁ : Set Space3} {B w w' V β Y gM gS : ℝ} (c : ∀ i, ((ℓ i).whole level (M i) (ω i)).Beams D₁ B w w' V β Y gM gS)
+    (fast : ∀ i, ∃ a G, ((ℓ i).wholeCounter γ level (M i) (ω i) out).Fast D₁ a G) (σ ρ₀ ρ' : ℝ) : ∃ a m n q : ℝ, ∀ (i : Ψ) (K : FlightNumbers), a ≤ K.a → m ≤ K.m → n ≤ K.n → q ≤ K.q → A.c ≤ K.r → K.Cover (dipoleLasers γ out (c i) σ ρ₀ ρ') () := by
+  obtain ⟨u, u0, kick⟩ := exists_kick_all A r x γ F.D q level
+  obtain ⟨h, h'⟩ := planar_all hA level e hF hF' within ω
   have one : ∀ {y : Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J)) → Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J)) → ℂ} {z : ℝ}, (∀ i, ∑ j, ‖y i j‖ ≤ z) → ∀ i j, ‖y i j‖ ≤ z := fun h i j => (Finset.single_le_sum (fun j _ => norm_nonneg _) (Finset.mem_univ j)).trans (h i)
-  obtain ⟨v, hv⟩ := Finite.exists_le fun n : (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) × (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) => ‖M.virtual (atomLevel r x γ level) n.1 n.2‖
+  have hv := fun i => one ((M i).sum_virtual_le (level := atomLevel r x γ level) fun n n' => (within i).emit_le n' n)
   have flat : WaveSum (fun _ : Space3 => ((1 : ℝ) : ℂ)) 1 0 := by simpa using waveSum_one (S := Space3) le_rfl le_rfl
-  have pm : Planar fun i => (dipoleLasers γ out (c i) σ ρ₀ ρ').mirror () :=
-    ((planar_light (φ₁ := fun _ : Ψ => A.χ) h r _ hA.mirror).withFar (C := fun i => (ℓ.wholeCounter γ level M (ω i) out).mirror) (c := ℓ.mirror.w₁ + ℓ.mirror.w₂) (fun i => by obtain ⟨_, _, f⟩ := fast i; exact one f.mirror_row) (ℓ.mirror.continuous_shape.div_const 2) _ _ hA.mirror).withFar
-      (C := fun _ => M.virtual (atomLevel r x γ level)) (fun _ i j => hv (i, j)) continuous_const _ _ flat
-  have ps : Planar fun p : Ψ × ℝ => (dipoleLasers γ out (c p.1) σ ρ₀ ρ').split () p.2 :=
-    ((planar_light (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) h' r _ hA.split).withFar (C := fun p => (ℓ.wholeCounter γ level M (ω p.1) out).split p.2) (c := ℓ.split.w₁ + ℓ.split.w₂) (fun p => by obtain ⟨_, _, f⟩ := fast p.1; exact one (f.split_row p.2)) (ℓ.split.continuous_shape.div_const 2) _ _ hA.split).withFar
-      (C := fun _ => M.virtual (atomLevel r x γ level)) (fun _ i j => hv (i, j)) continuous_const _ _ flat
-  obtain ⟨a, m', n', hc⟩ := Scattering.exists_cover_all (k := fun i => dipoleLasers γ out (c i) σ ρ₀ ρ') (fun i => (ℓ.whole level M (ω i)).kinetic₁_energies) q0 (fun i => kick (ω i)) pm ps
-  exact ⟨a, m', n', q, hc⟩
+  have pm : Planar fun i => (dipoleLasers γ out (c i) σ ρ₀ ρ').mirror () := by
+    refine Planar.congr (fun i => ?_) (((planar_light (F := F) (φ₁ := fun _ : Ψ => A.χ) (φ₂ := 0) (T := A.mirror.duration) (s₀ := 0) (E := A.rungEnergy r) h r (Sum.elim (dressedRung (Γ := Γ) (K := K) (N := N) x) fun _ : J => none) hA.mirror).withFar (C := fun i => ((ℓ i).wholeCounter γ level (M i) (ω i) out).mirror) (c := F.w₁ + F.w₂)
+      (fun i => by obtain ⟨_, _, f⟩ := fast i; have := one f.mirror_row; rw [← hF i]; exact this) (F.continuous_shape.div_const 2) 0 A.mirror.duration hA.mirror).withFar (C := fun i => (M i).virtual (atomLevel r x γ level)) hv (p := fun _ => 1) (continuous_const (y := (1 : ℝ))) 0 σ flat)
+    rw [← hF i]; rfl
+  have ps : Planar fun p : Ψ × ℝ => (dipoleLasers γ out (c p.1) σ ρ₀ ρ').split () p.2 := by
+    refine Planar.congr (fun p => ?_) (((planar_light (F := F') (φ₁ := fun p : Ψ × ℝ => p.2 + A.freq * A.delay) (φ₂ := 0) (T := A.split.duration) (s₀ := A.mirror.duration + A.delay) (E := A.rungEnergy r) h' r (Sum.elim (dressedRung (Γ := Γ) (K := K) (N := N) x) fun _ : J => none) hA.split).withFar
+      (C := fun p => ((ℓ p.1).wholeCounter γ level (M p.1) (ω p.1) out).split p.2) (c := F'.w₁ + F'.w₂) (fun p => by obtain ⟨_, _, f⟩ := fast p.1; have := one (f.split_row p.2); rw [← hF' p.1]; exact this) (F'.continuous_shape.div_const 2) (A.mirror.duration + A.delay) A.split.duration hA.split).withFar
+      (C := fun p => (M p.1).virtual (atomLevel r x γ level)) (fun p => hv p.1) (p := fun _ => 1) (continuous_const (y := (1 : ℝ))) ρ₀ (ρ' - ρ₀) flat)
+    rw [← hF' p.1]; rfl
+  obtain ⟨a, m', n', hc⟩ := Scattering.exists_cover_all (k := fun i => dipoleLasers γ out (c i) σ ρ₀ ρ') (fun i => ((ℓ i).whole level (M i) (ω i)).kinetic₁_energies) u0 (fun i => kick (e i) (by rw [hF i]) (within i) (ω i)) pm ps
+  exact ⟨a, m', n', u, hc⟩
 
 end Levels
 
@@ -124,19 +148,20 @@ namespace LongTail
 variable {L : LongTail} {D R : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) (M : TwoMasses)
   {F : Space3 → SquareIntegrable} (hF2 : Integrable fun P => ‖F P‖ ^ 2) {G : Space3 → Space3 → ℂ} (hG : IsFinal hR hD M F G)
 
-/-- **The flight time for two atoms that feel the quantum field at all times**, when for all frequencies from `ω₀` on the light of both atoms is off by at most `ε/2`. `C` doesn't depend on the frequency of the light, and the frequency that the flight needs depends on the time `t`. -/
+/-- **The flight time for two atoms that feel the quantum field at all times**, for all light within `q` that comes in the fields `F₁`, `F₁'`, `F₂` and `F₂'` and is off by at most `ε/2`. `C` depends neither on the frequency of the light nor on the momenta of its photons nor on the modes. The frequency that the flight needs depends on the time `t`. -/
 theorem exists_field_flight {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ K₁ K₂ J₁ J₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] [Fintype K₁] [Fintype K₂] [Fintype J₁] [Fintype J₂] [DecidableEq K₁] [DecidableEq K₂]
-    {N₁ N₂ : ℕ} [DecidableEq (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))] [DecidableEq (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} {M₁ : FieldModes K₁} {M₂ : FieldModes K₂} {photon₁ photon₂ : Space3}
+    {N₁ N₂ : ℕ} [DecidableEq (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))] [DecidableEq (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ}
     {κ₁ κ₂ A : ℝ} (hF : SmoothBeam κ₁ κ₂ A F) {K : FlightNumbers} (o : K.Ordered) (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ)
     (b₁ : K.Bound (B.flying₁ M P₀ p p' T₁)) (b₂ : K.Bound (B.flying₂ M P₀ p p' T₂)) {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i))
     {S : Set (Both Space3 Space3)} (mS : MeasurableSet S) {β : ℝ} (hβ : 0 ≤ β) (aE : ∀ i, EdgeArea (bothIn (E i)) β) (aS : EdgeArea S β)
     {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : f = fun i => (memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) (hP : 0 < pairsIn S f)
-    {ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)} {ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)} (e₁ : ℓ₁.InField M₁ γ₁ photon₁) (e₂ : ℓ₂.InField M₂ γ₂ photon₂)
     {m₁ n₁ m₂ n₂ : ℝ} (l₁ : LightAtom.PlaneFields (B.flying₁ M P₀ p p' T₁) m₁ n₁) (l₂ : LightAtom.PlaneFields (B.flying₂ M P₀ p p' T₂) m₂ n₂) {level₁ : J₁ → Level K₁ N₁} {level₂ : J₂ → Level K₂ N₂} (out₁ : ∀ f, (level₁ f).block ≠ 0) (out₂ : ∀ f, (level₂ f).block ≠ 0)
-    {D₁ D₂ : Set Space3} {R' : ℝ} (hD₁ : ∀ κ ∈ D₁, ‖κ‖ ≤ R') (hD₂ : ∀ κ ∈ D₂, ‖κ‖ ≤ R') (window : ∀ i, ∀ κ ∈ bothIn (E i), κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) {C₁ C₂ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ ε ω₀ : ℝ} (hε : 0 < ε)
-    (light : ∀ ω₁ ≥ ω₀, ∀ ω₂ ≥ ω₀, ∃ (c₁ : (ℓ₁.whole level₁ M₁ ω₁).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : (ℓ₂.whole level₂ M₂ ω₂).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂) (z₁ u₁ z₂ u₂ : ℝ), ℓ₁.Good γ₁ M₁ out₁ ω₁ D₁ K.σ K.ρ₀ K.ρ₁ c₁ z₁ u₁ ∧ ℓ₂.Good γ₂ M₂ out₂ ω₂ D₂ K.σ K.ρ₀ K.ρ₁ c₂ z₂ u₂ ∧
-      2 * (z₁ + z₂) + 4 * (u₁ + u₂) ≤ ε / 2) :
-    ∃ C, 0 ≤ C ∧ ∀ {ε' t : ℝ}, 0 < ε' → K.τ ≤ t → (C * (1 + 1 / ε')) ^ 2 ≤ t → ∃ ω' : ℝ, ∀ ω₁ ≥ ω', ∀ ω₂ ≥ ω', ∃ (c₁ : (ℓ₁.whole level₁ M₁ ω₁).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : (ℓ₂.whole level₂ M₂ ω₂).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂),
+    {D₁ D₂ : Set Space3} {R' : ℝ} (hD₁ : ∀ κ ∈ D₁, ‖κ‖ ≤ R') (hD₂ : ∀ κ ∈ D₂, ‖κ‖ ≤ R') (window : ∀ i, ∀ κ ∈ bothIn (E i), κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) (F₁ F₁' F₂ F₂' : LightFields) (q C₁ C₂ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C, 0 ≤ C ∧ ∀ {ε' t : ℝ}, 0 < ε' → K.τ ≤ t → (C * (1 + 1 / ε')) ^ 2 ≤ t → ∃ ω' : ℝ, ∀ ω₁ ≥ ω', ∀ ω₂ ≥ ω', ∀ {M₁ : FieldModes K₁} {M₂ : FieldModes K₂} {photon₁ photon₂ : Space3}
+    {ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)} {ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)}, ℓ₁.InField M₁ γ₁ photon₁ → ℓ₂.InField M₂ γ₂ photon₂ →
+    ℓ₁.mirror = F₁ → ℓ₁.split = F₁' → ℓ₂.mirror = F₂ → ℓ₂.split = F₂' → M₁.Within photon₁ q → M₂.Within photon₂ q →
+    ∀ (c₁ : (ℓ₁.whole level₁ M₁ ω₁).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : (ℓ₂.whole level₂ M₂ ω₂).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂) {z₁ u₁ z₂ u₂ : ℝ}, ℓ₁.Good γ₁ M₁ out₁ ω₁ D₁ K.σ K.ρ₀ K.ρ₁ c₁ z₁ u₁ → ℓ₂.Good γ₂ M₂ out₂ ω₂ D₂ K.σ K.ρ₀ K.ρ₁ c₂ z₂ u₂ →
+    2 * (z₁ + z₂) + 4 * (u₁ + u₂) ≤ ε / 2 →
     ∀ {Φ : Space3 → Space3 → ℂ}, IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ → ∀ {ψ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)},
     (∀ i, ψ i =ᵐ[volume] fun κ => ph (t * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * nearSelected p p' (E i) Φ i κ) →
     ∀ {a c b : ℝ → ℝ → ℝ → (Fin 2 ⊕ (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))) × (Fin 2 ⊕ (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))) → Packet (Both Space3 Space3)},
@@ -144,27 +169,25 @@ theorem exists_field_flight {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ K₁ K₂ J₁ J�
         ((LightAtom.dipoleLasers γ₂ out₂ c₂ K.σ K.ρ₀ K.ρ₁).mirror ()) (ℓ₂.onTheWay γ₂ level₂ M₂ ω₂ K.σ (t + K.ρ₀)) ((LightAtom.dipoleLasers γ₂ out₂ c₂ K.σ K.ρ₀ K.ρ₁).split () φ₂) t (2 * t) K.σ K.ρ₀ K.ρ₁ (a φ₁ φ₂) (c φ₁ φ₂) (b φ₁ φ₂)) → (∀ φ₁ φ₂, a φ₁ φ₂ 0 = extend ψ) →
     ∀ a₀ a₁ b₀ b₁ : ℝ, |countCHSH (fun φ₁ φ₂ i j => countIn S (b φ₁ φ₂ K.ρ₁ (rung₂ (i, j)))) a₀ a₁ b₀ b₁ -
       countCHSH (fun φ₁ φ₂ i j => ∫ κ in S, modelCount (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) φ₁ φ₂ (fun n => f n) 0 i j κ) a₀ a₁ b₀ b₁| ≤ ε' + 32 * (ε * (2 + ε) * sizeOf₂ f ^ 2) / pairsIn S f := by
-  choose c₁ c₂ z₁ u₁ z₂ u₂ good₁ good₂ off using light
-  obtain ⟨a₁, m₁', n₁', q₁, k₁⟩ := e₁.exists_cover_all l₁ out₁ (Ψ := {ω : ℝ // ω ≥ ω₀}) (ω := fun i => i.1) (fun i => c₁ i.1 i.2 ω₀ le_rfl) (fun i => (good₁ i.1 i.2 ω₀ le_rfl).fast) K.σ K.ρ₀ K.ρ₁
-  obtain ⟨a₂, m₂', n₂', q₂, k₂⟩ := e₂.exists_cover_all l₂ out₂ (Ψ := {ω : ℝ // ω ≥ ω₀}) (ω := fun i => i.1) (fun i => c₂ ω₀ le_rfl i.1 i.2) (fun i => (good₂ ω₀ le_rfl i.1 i.2).fast) K.σ K.ρ₀ K.ρ₁
+  let Ψ₁ := {i : FieldModes K₁ × Space3 × LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁) × ℝ // i.2.2.1.InField i.1 γ₁ i.2.1 ∧ i.2.2.1.mirror = F₁ ∧ i.2.2.1.split = F₁' ∧ i.1.Within i.2.1 q ∧ (i.2.2.1.whole level₁ i.1 i.2.2.2).Beams D₁ C₁ w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ ∧
+    ∃ a G, (i.2.2.1.wholeCounter γ₁ level₁ i.1 i.2.2.2 out₁).Fast D₁ a G}
+  let Ψ₂ := {i : FieldModes K₂ × Space3 × LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂) × ℝ // i.2.2.1.InField i.1 γ₂ i.2.1 ∧ i.2.2.1.mirror = F₂ ∧ i.2.2.1.split = F₂' ∧ i.1.Within i.2.1 q ∧ (i.2.2.1.whole level₂ i.1 i.2.2.2).Beams D₂ C₂ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ ∧
+    ∃ a G, (i.2.2.1.wholeCounter γ₂ level₂ i.1 i.2.2.2 out₂).Fast D₂ a G}
+  obtain ⟨a₁, m₁', n₁', q₁, k₁⟩ := LightAtom.exists_cover_all l₁ out₁ (Ψ := Ψ₁) (M := fun i => i.1.1) (photon := fun i => i.1.2.1) (ℓ := fun i => i.1.2.2.1) (ω := fun i => i.1.2.2.2) (fun i => i.2.1) (fun i => i.2.2.1) (fun i => i.2.2.2.1) (fun i => i.2.2.2.2.1) (fun i => i.2.2.2.2.2.1) (fun i => i.2.2.2.2.2.2) K.σ K.ρ₀ K.ρ₁
+  obtain ⟨a₂, m₂', n₂', q₂, k₂⟩ := LightAtom.exists_cover_all l₂ out₂ (Ψ := Ψ₂) (M := fun i => i.1.1) (photon := fun i => i.1.2.1) (ℓ := fun i => i.1.2.2.1) (ω := fun i => i.1.2.2.2) (fun i => i.2.1) (fun i => i.2.2.1) (fun i => i.2.2.2.1) (fun i => i.2.2.2.2.1) (fun i => i.2.2.2.2.2.1) (fun i => i.2.2.2.2.2.2) K.σ K.ρ₀ K.ρ₁
   obtain ⟨K', ⟨eσ, e₀, e₁', eτ⟩, o', b₁', b₂', ⟨y₁, y₂, y₃, y₄⟩, y₁', y₂', y₃', y₄'⟩ := exists_larger o b₁ b₂ a₁ m₁' n₁' q₁ a₂ m₂' n₂' q₂
   obtain ⟨C, C0, main⟩ := exists_way_flight_time hR hD M hF2 hG (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁)) (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂)) hF o' B P₀ p p' T₁ T₂ b₁' b₂' mE mS hβ aE aS hf hP ε
   rw [eσ, e₀, e₁', eτ] at main
   refine ⟨C, C0, fun {ε' t} hε' hτ ht => ?_⟩
-  obtain ⟨ω₁', f₁⟩ := e₁.exists_frequency_way hD₁ level₁ out₁ (z := ε / 16) (by positivity) (t + K.ρ₀ - K.σ)
-  obtain ⟨ω₂', f₂⟩ := e₂.exists_frequency_way hD₂ level₂ out₂ (z := ε / 16) (by positivity) (t + K.ρ₀ - K.σ)
-  refine ⟨max ω₀ (max ω₁' ω₂'), fun ω₁ h₁ ω₂ h₂ => ?_⟩
-  have s₁ : ω₁ ≥ ω₀ := (le_max_left _ _).trans h₁
-  have s₂ : ω₂ ≥ ω₀ := (le_max_left _ _).trans h₂
+  obtain ⟨ω₁', f₁⟩ := LightAtom.exists_frequency_way_all (A := B.flying₁ M P₀ p p' T₁) (r := r₁) (x := x₁) (γ := γ₁) F₁.D q hD₁ level₁ out₁ (z := ε / 16) (by positivity) (t + K.ρ₀ - K.σ)
+  obtain ⟨ω₂', f₂⟩ := LightAtom.exists_frequency_way_all (A := B.flying₂ M P₀ p p' T₂) (r := r₂) (x := x₂) (γ := γ₂) F₂.D q hD₂ level₂ out₂ (z := ε / 16) (by positivity) (t + K.ρ₀ - K.σ)
+  refine ⟨max ω₁' ω₂', fun ω₁ h₁ ω₂ h₂ {M₁ M₂ photon₁ photon₂ ℓ₁ ℓ₂} e₁ e₂ i₁ i₁' i₂ i₂' v₁ v₂ c₁ c₂ {z₁ u₁ z₂ u₂} g₁ g₂ off => ?_⟩
   have long : K.σ ≤ t + K.ρ₀ := by linarith [o.σ_le, o.ρ₀_nonneg]
-  refine ⟨c₁ ω₁ s₁ ω₂ s₂, c₂ ω₁ s₁ ω₂ s₂, ?_⟩
-  have g₁ := good₁ ω₁ s₁ ω₂ s₂
-  have g₂ := good₂ ω₁ s₁ ω₂ s₂
   have y0 : 0 ≤ ε / 16 + ε / 16 := by positivity
-  have total : 2 * (z₁ ω₁ s₁ ω₂ s₂ + z₂ ω₁ s₁ ω₂ s₂) + 4 * (u₁ ω₁ s₁ ω₂ s₂ + u₂ ω₁ s₁ ω₂ s₂) + 4 * (ε / 16 + ε / 16) ≤ ε := by linarith [off ω₁ s₁ ω₂ s₂]
+  have total : 2 * (z₁ + z₂) + 4 * (u₁ + u₂) + 4 * (ε / 16 + ε / 16) ≤ ε := by linarith
   intro Φ hΦ ψ start a c b fly begins
-  exact main hε' hτ ht (k₁ ⟨ω₁, s₁⟩ K' y₁ y₂ y₃ y₄ b₁'.c_le) (k₂ ⟨ω₂, s₂⟩ K' y₁' y₂' y₃' y₄' b₂'.c_le) (add_nonneg g₁.z_nonneg g₂.z_nonneg) (add_nonneg g₁.u_nonneg g₂.u_nonneg) y0 total g₁.ideal g₂.ideal window
-    (LightAtom.onTheWay_wayLasers out₁ _ _) (LightAtom.onTheWay_wayLasers out₂ _ _) (f₁ ω₁ (((le_max_left _ _).trans (le_max_right _ _)).trans h₁) _ _ long le_rfl) (f₂ ω₂ (((le_max_right _ _).trans (le_max_right _ _)).trans h₂) _ _ long le_rfl) hΦ start fly begins
+  exact main hε' hτ ht (k₁ ⟨⟨M₁, photon₁, ℓ₁, ω₁⟩, e₁, i₁, i₁', v₁, c₁, g₁.fast⟩ K' y₁ y₂ y₃ y₄ b₁'.c_le) (k₂ ⟨⟨M₂, photon₂, ℓ₂, ω₂⟩, e₂, i₂, i₂', v₂, c₂, g₂.fast⟩ K' y₁' y₂' y₃' y₄' b₂'.c_le) (add_nonneg g₁.z_nonneg g₂.z_nonneg) (add_nonneg g₁.u_nonneg g₂.u_nonneg) y0 total g₁.ideal g₂.ideal window
+    (LightAtom.onTheWay_wayLasers out₁ _ _) (LightAtom.onTheWay_wayLasers out₂ _ _) (f₁ e₁ (by rw [i₁]) v₁ ω₁ ((le_max_left _ _).trans h₁) _ _ long le_rfl) (f₂ e₂ (by rw [i₂]) v₂ ω₂ ((le_max_right _ _).trans h₂) _ _ long le_rfl) hΦ start fly begins
 
 end LongTail
 
@@ -205,12 +228,17 @@ theorem exists_field_flight_time {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : �
   obtain ⟨m, n, ⟨l₁, l₂⟩, -⟩ := gB.waves T₁ T₂
   obtain ⟨K, ⟨rfl, rfl, rfl, eτ⟩, o, k₁, k₂⟩ := gB.exists_flightNumbers hp r0 g₁ g₂ j₁ j₂ g₃ g₄
   rw [← eτ]
-  refine LongTail.exists_field_flight hR hD M hF2 hG hF o B P₀ p p' T₁ T₂ k₁ k₂ mE mS hβ aE aS hf hP e₁ e₂ l₁ l₂ out₁ out₂ (R' := ‖P₀‖ + w + |η|) (by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).1) (by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).2)
-    (D₁ := (fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (D₂ := (fun κ => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (fun i κ hκ => ⟨⟨κ, sub i hκ, rfl⟩, κ, sub i hκ, rfl⟩) hε (ω₀ := ω₀) fun ω₁ h₁ ω₂ h₂ => ?_
-  obtain ⟨-, -, c₁, c₂, a₁, G₁, a₂, G₂, b₁, v₁, G₁', b₂, v₂, G₂', f₁, f₂, S₁, S₂, off⟩ := h ω₁ h₁ ω₂ h₂
+  obtain ⟨q₁, v₁⟩ := M₁.exists_within photon₁
+  obtain ⟨q₂, v₂⟩ := M₂.exists_within photon₂
+  obtain ⟨C, C0, main⟩ := LongTail.exists_field_flight hR hD M hF2 hG (r₁ := r₁) (r₂ := r₂) (x₁ := x₁) (x₂ := x₂) (γ₁ := γ₁) (γ₂ := γ₂) hF o B P₀ p p' T₁ T₂ k₁ k₂ mE mS hβ aE aS hf hP l₁ l₂ out₁ out₂ (R' := ‖P₀‖ + w + |η|) (by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).1) (by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).2)
+    (D₁ := (fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (D₂ := (fun κ => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) (fun i κ hκ => ⟨⟨κ, sub i hκ, rfl⟩, κ, sub i hκ, rfl⟩) ℓ₁.mirror ℓ₁.split ℓ₂.mirror ℓ₂.split (max q₁ q₂) 1 1 w₁ 0 V₁ M₁.rate Y 1 1 w₂ 0 V₂ M₂.rate Y 1 1 hε
+  refine ⟨C, C0, fun {ε' t} hε' hτ ht => ?_⟩
+  obtain ⟨ω', main⟩ := main hε' hτ ht
+  refine ⟨max ω₀ ω', fun ω₁ h₁ ω₂ h₂ => ?_⟩
+  obtain ⟨-, -, c₁, c₂, a₁, G₁, a₂, G₂, b₁, v₁', G₁', b₂, v₂', G₂', f₁, f₂, S₁, S₂, off⟩ := h ω₁ ((le_max_left _ _).trans h₁) ω₂ ((le_max_left _ _).trans h₂)
   obtain ⟨u₁, u₂⟩ := careful_of_beams hp hη c₁ c₂
   obtain ⟨z₁, y₁, q₁, i₁⟩ := LightAtom.exists_good u₁ f₁ S₁ k₁.mirror_end k₁.split_start k₁.split_end
   obtain ⟨z₂, y₂, q₂, i₂⟩ := LightAtom.exists_good u₂ f₂ S₂ k₂.mirror_end k₂.split_start k₂.split_end
-  exact ⟨c₁, c₂, z₁, y₁, z₂, y₂, i₁, i₂, by linarith⟩
+  exact ⟨c₁, c₂, main ω₁ ((le_max_right _ _).trans h₁) ω₂ ((le_max_right _ _).trans h₂) e₁ e₂ rfl rfl rfl rfl (v₁.mono (le_max_left _ _)) (v₂.mono (le_max_right _ _)) c₁ c₂ i₁ i₂ (by linarith)⟩
 
 end PhyslibColdAtoms.Scattering

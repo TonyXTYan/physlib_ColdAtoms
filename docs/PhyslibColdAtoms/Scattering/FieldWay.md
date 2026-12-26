@@ -11,6 +11,7 @@ left is a small shift of its energy, which adds up over the flight.
 
 * `LightAtom.onTheWay`, `LightAtom.onTheWay_apply` : **the coupling on the way is the whole electric dipole coupling to the field of the modes**, between all levels.
 * `Lasers.Turns.stays` : a state that no coupling leaves stays as it is.
+* `LightAtom.exists_frequency_way_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency_way` : **for light with a high enough frequency the field changes the atom on the way as little as we like.**
 
 ## Hypotheses
@@ -321,6 +322,39 @@ theorem PhyslibColdAtoms.Scattering.LightAtom.InField.emission_energy {K : Type}
 Hypotheses:
 
 - `e : ℓ.InField M γ photon`
+
+### `PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_way_all`
+
+**The same frequency is high enough for all light within `q`** with the detuning `D`: from there on the field changes the atom on the way as little as we like.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LightAtom.exists_frequency_way_all {K : Type} [Fintype K]
+  [DecidableEq K] {N : ℕ} {A : PhyslibColdAtoms.Scattering.FlyingAtom} {ρ X Γ J : Type} {r : ρ → ℤ}
+  {x : X → ℤ} {γ : Γ → ℤ} [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype J]
+  [DecidableEq (ρ ⊕ PhyslibColdAtoms.Scattering.Dressed X Γ K N ⊕ J)] (D q : ℝ)
+  {D₁ : Set PhyslibColdAtoms.Scattering.Space3} {R z : ℝ} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R)
+  (level : J → PhyslibColdAtoms.Scattering.Level K N) (out : ∀ (f : J), (level f).block ≠ 0)
+  (hz : 0 < z) (T : ℝ) :
+  ∃ ω₀,
+    ∀ {M : PhyslibColdAtoms.Scattering.FieldModes K} {photon : PhyslibColdAtoms.Scattering.Space3}
+      {ℓ : PhyslibColdAtoms.Scattering.LightAtom A r (PhyslibColdAtoms.Scattering.dressedRung x)},
+      ℓ.InField M γ photon →
+        ℓ.mirror.D = D →
+          M.Within photon q →
+            ∀ ω ≥ ω₀,
+              ∀ (s₀ s₁ : ℝ),
+                s₀ ≤ s₁ →
+                  s₁ - s₀ ≤ T →
+                    PhyslibColdAtoms.Scattering.IdleWay
+                      (PhyslibColdAtoms.Scattering.LightAtom.onTheWay γ level ℓ M ω s₀ s₁) D₁ s₀ s₁
+                      z
+```
+
+Hypotheses:
+
+- `hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R`
+- `out : ∀ (f : J), (level f).block ≠ 0`
+- `hz : 0 < z`
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.InField.exists_frequency_way`
 

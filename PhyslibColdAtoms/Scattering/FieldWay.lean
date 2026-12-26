@@ -16,6 +16,7 @@ left is a small shift of its energy, which adds up over the flight.
 
 * `LightAtom.onTheWay`, `LightAtom.onTheWay_apply` : **the coupling on the way is the whole electric dipole coupling to the field of the modes**, between all levels.
 * `Lasers.Turns.stays` : a state that no coupling leaves stays as it is.
+* `LightAtom.exists_frequency_way_all` : one frequency is high enough for all light within some `q`.
 * `LightAtom.InField.exists_frequency_way` : **for light with a high enough frequency the field changes the atom on the way as little as we like.**
 
 ## Hypotheses
@@ -179,26 +180,26 @@ lemma InField.emission_energy {photon : Space3} (e : ℓ.InField M γ photon) (i
 
 variable [DecidableEq (ρ ⊕ (Dressed X Γ K N ⊕ J))]
 
-/-- **For light with a high enough frequency the field changes the atom on the way as little as we like**, for a way that takes at most the time `T`. The energy that a virtual photon lacks is about twice that of the light, so it shifts the atom only a little, but this shift adds up over the flight. So a longer flight needs a higher frequency. -/
-theorem InField.exists_frequency_way {photon : Space3} (e : ℓ.InField M γ photon) {D₁ : Set Space3} {R z : ℝ} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (T : ℝ) :
-    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∀ s₀ s₁ : ℝ, s₀ ≤ s₁ → s₁ - s₀ ≤ T → IdleWay (ℓ.onTheWay γ level M ω s₀ s₁) D₁ s₀ s₁ z := by
-  obtain ⟨Q, Q0, hQ⟩ := M.exists_emit_le N
-  have fall : ∀ a b : Level K N, ‖M.fall a b‖ ≤ Q := fun a b => by
-    unfold FieldModes.fall; split_ifs
-    · exact hQ _ _
-    · simpa using Q0
-  -- a bound on all energies, without the frequency of the light
-  have one : ∀ i : Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J)), ∃ k : ℝ, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k := fun i => by
-    have co : Continuous fun κ => M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ := by unfold FieldModes.levelEnergy; fun_prop
-    obtain ⟨k, hk⟩ := (isCompact_closedBall (0 : Space3) R).exists_bound_of_continuousOn co.continuousOn
-    exact ⟨k, fun κ hκ => hk κ (mem_closedBall_zero_iff.2 (hR κ hκ))⟩
-  choose k hk using one
-  obtain ⟨k₀, hk₀⟩ := Finite.exists_le k
+/-- **The same frequency is high enough for all light within `q`** with the detuning `D`: from there on the field changes the atom on the way as little as we like. -/
+theorem exists_frequency_way_all (D q : ℝ) {D₁ : Set Space3} {R z : ℝ} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (T : ℝ) :
+    ∃ ω₀ : ℝ, ∀ {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)}, ℓ.InField M γ photon → ℓ.mirror.D = D → M.Within photon q →
+      ∀ ω ≥ ω₀, ∀ s₀ s₁ : ℝ, s₀ ≤ s₁ → s₁ - s₀ ≤ T → IdleWay (ℓ.onTheWay γ level M ω s₀ s₁) D₁ s₀ s₁ z := by
+  obtain ⟨Q, eQ⟩ : ∃ Q, Q = |q| * √(N + 1) := ⟨_, rfl⟩
+  have Q0 : 0 ≤ Q := by rw [eQ]; positivity
+  obtain ⟨k₀, hk₀⟩ := FieldModes.exists_energy_le A D R q (atomLevel r x γ level)
   obtain ⟨v, hv⟩ : ∃ v, v = (Fintype.card (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) : ℝ) * (2 * Q) := ⟨_, rfl⟩
   have v0 : 0 ≤ v := by rw [hv]; positivity
   obtain ⟨n, hn⟩ : ∃ n, n = 2 * v + |T| * ((2 * v + v) * v + 0) := ⟨_, rfl⟩
   have n0 : 0 ≤ n := by rw [hn]; positivity
-  refine ⟨k₀ + (n / z + 1) / 2, fun ω hω s₀ s₁ hs hT => ⟨1, norm_one, fun a => ?_⟩⟩
+  refine ⟨k₀ + (n / z + 1) / 2, fun {M photon ℓ} e hD within ω hω s₀ s₁ hs hT => ⟨1, norm_one, fun a => ?_⟩⟩
+  have hQ : ∀ n n' : Photons K N, ‖M.emit n n'‖ ≤ Q := fun n n' => (within.emit_le n n').trans (by rw [eQ]; exact mul_le_mul_of_nonneg_right (le_abs_self q) (Real.sqrt_nonneg _))
+  have fall : ∀ a b : Level K N, ‖M.fall a b‖ ≤ Q := fun a b => by
+    unfold FieldModes.fall; split_ifs
+    · exact hQ _ _
+    · simpa using Q0
+  have hk : ∀ i, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k₀ := fun i κ hκ => by
+    have hp : ℓ.photon = photon := by obtain ⟨_, _, _, _, _, _, rfl⟩ := e; rfl
+    rw [hp, hD]; exact hk₀ M photon within i κ (hR κ hκ)
   have G1 : n / z + 1 ≤ 2 * ω - 2 * k₀ := by linarith
   have G0 : 0 < 2 * ω - 2 * k₀ := lt_of_lt_of_le (by positivity) G1
   obtain ⟨B, h⟩ := ℓ.emission_oneAtom (γ := γ) (level := level) (M := M) (ω := ω)
@@ -206,9 +207,9 @@ theorem InField.exists_frequency_way {photon : Space3} (e : ℓ.InField M γ pho
     (fun i => by rw [hv]; exact M.sum_virtual_le (fun n n' => hQ n' n) i) v0 G0 (fun _ _ _ _ => by simp) (fun _ _ _ _ => by simp) (fun κ hκ i j c => by
       rw [e.emission_energy, e.emission_energy]
       rcases M.virtual_ne_zero c with c | c
-      · exact M.gap_of_block (M.rise_ne_zero c).2.2.1 ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))
+      · exact M.gap_of_block (M.rise_ne_zero c).2.2.1 (hk _ κ hκ) (hk _ κ hκ)
       · rw [abs_sub_comm]
-        exact M.gap_of_block (M.rise_ne_zero c).2.2.1 ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))) (fun s _ κ _ x => by
+        exact M.gap_of_block (M.rise_ne_zero c).2.2.1 (hk _ κ hκ) (hk _ κ hκ)) (fun s _ κ _ x => by
       rw [hv]
       refine Lasers.norm_turnRate_le (by positivity) (fun i j s v => ?_) _ s κ x
       rw [emission_apply out, two_mul]
@@ -223,6 +224,13 @@ theorem InField.exists_frequency_way {photon : Space3} (e : ℓ.InField M γ pho
     refine h1.trans (h2.le.trans (mul_le_mul_of_nonneg_left (by linarith) hz.le))
   obtain ⟨W, tW, W0, hW⟩ := near
   exact ⟨W, tW, W0, fun κ hκ => (hW κ hκ).trans small⟩
+
+/-- **For light with a high enough frequency the field changes the atom on the way as little as we like**, for a way that takes at most the time `T`. The energy that a virtual photon lacks is about twice that of the light, so it shifts the atom only a little, but this shift adds up over the flight. So a longer flight needs a higher frequency. -/
+theorem InField.exists_frequency_way {photon : Space3} (e : ℓ.InField M γ photon) {D₁ : Set Space3} {R z : ℝ} (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (T : ℝ) :
+    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∀ s₀ s₁ : ℝ, s₀ ≤ s₁ → s₁ - s₀ ≤ T → IdleWay (ℓ.onTheWay γ level M ω s₀ s₁) D₁ s₀ s₁ z := by
+  obtain ⟨q, hq⟩ := M.exists_within photon
+  obtain ⟨ω₀, h⟩ := exists_frequency_way_all (A := A) (r := r) (x := x) (γ := γ) ℓ.mirror.D q hR level out hz T
+  exact ⟨ω₀, h e rfl hq⟩
 
 end Field
 
