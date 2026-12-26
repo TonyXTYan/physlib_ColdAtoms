@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5180 theorems and 1253 definitions (with structures and instances) in
-327 files.
+5220 theorems and 1265 definitions (with structures and instances) in
+331 files.
 
 **How to find something**
 
@@ -77,6 +77,7 @@ they are out of date.
 - [The mean-field limit: no correlated state does better](PhyslibColdAtoms/Condensate/MeanField.md): `PhyslibColdAtoms.Condensate.MeanField`, 53 theorems, 8 definitions
 - [One state does at least as well as a mixture](PhyslibColdAtoms/Condensate/MixedStates.md): `PhyslibColdAtoms.Condensate.MixedStates`, 27 theorems, 4 definitions
 - [Waves of permanent form: the identity of Jones and Roberts](PhyslibColdAtoms/Condensate/MovingWave.md): `PhyslibColdAtoms.Condensate.MovingWave`, 9 theorems, 4 definitions
+- [A pair of zeros at contact](PhyslibColdAtoms/Condensate/PairFold.md): `PhyslibColdAtoms.Condensate.PairFold`, 14 theorems, 5 definitions
 - [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
@@ -88,11 +89,13 @@ they are out of date.
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
+- [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions
 - [Density curvature at a moving zero](PhyslibColdAtoms/Condensate/ZeroDensity.md): `PhyslibColdAtoms.Condensate.ZeroDensity`, 15 theorems, 5 definitions
 - [Motion of a simple zero in the plane](PhyslibColdAtoms/Condensate/ZeroMotion.md): `PhyslibColdAtoms.Condensate.ZeroMotion`, 11 theorems, 7 definitions
 
 `Correlations/`
 
+- [Observing the orientation of a simple zero](PhyslibColdAtoms/Condensate/ZeroObservation.md): `PhyslibColdAtoms.Condensate.ZeroObservation`, 11 theorems, 2 definitions
 - [The back-to-back and collinear peaks of a collision halo](PhyslibColdAtoms/Correlations/HaloPeaks.md): `PhyslibColdAtoms.Correlations.HaloPeaks`, 35 theorems, 11 definitions
 - [Hanbury Brown and Twiss correlations of a gas released from a trap](PhyslibColdAtoms/Correlations/TrappedGas.md): `PhyslibColdAtoms.Correlations.TrappedGas`, 34 theorems, 10 definitions
 
@@ -358,6 +361,7 @@ they are out of date.
 - [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions
 - [Pair collisions of numbered atoms that depend on who is already there](PhyslibColdAtoms/Simulation/PairCollisions.md): `PhyslibColdAtoms.Simulation.PairCollisions`, 14 theorems, 6 definitions
 - [Moves of particles that keep the books exactly](PhyslibColdAtoms/Simulation/ParticleMoves.md): `PhyslibColdAtoms.Simulation.ParticleMoves`, 9 theorems, 7 definitions
+- [Changes of a score in two observations of a population](PhyslibColdAtoms/Simulation/PopulationBalance.md): `PhyslibColdAtoms.Simulation.PopulationBalance`, 9 theorems, 5 definitions
 - [A classical field on finitely many modes](PhyslibColdAtoms/Simulation/ProjectedField.md): `PhyslibColdAtoms.Simulation.ProjectedField`, 8 theorems, 6 definitions
 - [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
 - [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions

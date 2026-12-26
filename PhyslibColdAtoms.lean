@@ -34,6 +34,7 @@ import PhyslibColdAtoms.Condensate.ManyAtoms
 import PhyslibColdAtoms.Condensate.MeanField
 import PhyslibColdAtoms.Condensate.MixedStates
 import PhyslibColdAtoms.Condensate.MovingWave
+import PhyslibColdAtoms.Condensate.PairFold
 import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.PositiveType
@@ -45,8 +46,10 @@ import PhyslibColdAtoms.Condensate.TrapGap
 import PhyslibColdAtoms.Condensate.VortexCore
 import PhyslibColdAtoms.Condensate.VortexDipole
 import PhyslibColdAtoms.Condensate.WallProfile
+import PhyslibColdAtoms.Condensate.ZeroContinuation
 import PhyslibColdAtoms.Condensate.ZeroDensity
 import PhyslibColdAtoms.Condensate.ZeroMotion
+import PhyslibColdAtoms.Condensate.ZeroObservation
 import PhyslibColdAtoms.Correlations.HaloPeaks
 import PhyslibColdAtoms.Correlations.TrappedGas
 import PhyslibColdAtoms.DiluteGas.BoxEnergy
@@ -300,6 +303,7 @@ import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.MovingFrame
 import PhyslibColdAtoms.Simulation.PairCollisions
 import PhyslibColdAtoms.Simulation.ParticleMoves
+import PhyslibColdAtoms.Simulation.PopulationBalance
 import PhyslibColdAtoms.Simulation.ProjectedField
 import PhyslibColdAtoms.Simulation.Sampling
 import PhyslibColdAtoms.Simulation.SplitStep
