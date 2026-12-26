@@ -34,6 +34,9 @@ variable {M : FieldModes K} {photon : Space3} {q : ℝ}
 
 lemma Within.nonneg (h : M.Within photon q) : 0 ≤ q := (norm_nonneg _).trans h.photon_le
 
+lemma Within.mono (h : M.Within photon q) {q' : ℝ} (hq : q ≤ q') : M.Within photon q' :=
+  ⟨h.photon_le.trans hq, fun k => (h.momentum_le k).trans hq, fun k => (h.offset_le k).trans hq, h.rate_le.trans hq⟩
+
 variable [DecidableEq K] {N : ℕ}
 
 /-- **The rate into any state of the photons.** -/
