@@ -9,8 +9,9 @@ pulse shape.
 
 ## Key results
 
-* `lightShift` : the phase that the light shift gives to all momentum states.
-* `light_pulse_near` : **the pulse of light is an ideal pulse** up to the part `lightOff` of the amplitude and what the light shift differs from a common phase.
+* `LightFields.lightShift` : the phase that the light shift gives to all momentum states.
+* `InLight.near` : **the pulse of light is an ideal pulse** with a light shift, up to the part `lightOff` of the amplitude. This also holds when the excited states go on to other states at a rate `β`, for instance by the emission of a photon. The
+  rate `β` counts like a spread of the detuning, and so drops out for a large detuning.
 
 ## Hypotheses
 
@@ -93,6 +94,42 @@ Hypotheses:
 - `hb : b ≤ σ₁`
 - `off : ∀ s ∈ Set.Ico a b, ∀ (i j : ι), L.strength i j s = 0`
 
+### `PhyslibColdAtoms.Scattering.Lasers.Turns.stay_near`
+
+**Amplitudes that the lasers leave alone.** The amplitudes `v` don't change under the lasers. Then an atom that is near them stays near them.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.Lasers.Turns.stay_near.{u_1, u_2} {S : Type u_1} [MeasurableSpace S]
+  {ι : Type u_2} [Fintype ι] [DecidableEq ι] {L : PhyslibColdAtoms.Scattering.Lasers ι S}
+  {u : S → S} {σ₀ σ₁ : ℝ} {W : ℝ → S → Matrix ι ι ℂ} (h : L.Turns u σ₀ σ₁ W) (hH : L.Hermitian)
+  {a b : ℝ} (ha : σ₀ ≤ a) (hab : a ≤ b) (hb : b ≤ σ₁) {κ : S} (i : ι) {v : EuclideanSpace ℂ ι}
+  (rest : ∀ s ∈ Set.Ico a b, L.turnRate u s κ v = 0) :
+  ‖PhyslibColdAtoms.Scattering.Lasers.amplitudes W κ i b - v‖ ≤
+    ‖PhyslibColdAtoms.Scattering.Lasers.amplitudes W κ i a - v‖
+```
+
+Hypotheses:
+
+- `h : L.Turns u σ₀ σ₁ W`
+- `hH : L.Hermitian`
+- `ha : σ₀ ≤ a`
+- `hab : a ≤ b`
+- `hb : b ≤ σ₁`
+- `rest : ∀ s ∈ Set.Ico a b, L.turnRate u s κ v = 0`
+
+### `PhyslibColdAtoms.Scattering.Lasers.Switched.measurable`
+
+Functions that are switched on and off are measurable.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.Lasers.Switched.measurable {f : ℝ → ℂ}
+  (h : PhyslibColdAtoms.Scattering.Lasers.Switched f) : Measurable f
+```
+
+Hypotheses:
+
+- `h : PhyslibColdAtoms.Scattering.Lasers.Switched f`
+
 ## C. The guess
 
 ### `PhyslibColdAtoms.Scattering.LightFields.coupleAt`
@@ -101,14 +138,14 @@ The coupling at the time `s`, where the fields have the relative strength `q`.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightFields.coupleAt.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ)
-  (k i : Fin 2 ⊕ ρ ⊕ ε) : ℂ
+  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → Option ℤ)
+  (s₀ q s : ℝ) (k i : Fin 2 ⊕ ρ ⊕ ε) : ℂ
 ```
 
 Definition:
 
 ```lean
-noncomputable def LightFields.coupleAt (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.shape (s - s₀) / 2 * q : ℝ) : ℂ)
+noncomputable def LightFields.coupleAt (r : ρ → ℤ) (m : ε → Option ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.shape (s - s₀) / 2 * q : ℝ) : ℂ)
 ```
 
 ### `PhyslibColdAtoms.Scattering.LightFields.coupleSlope`
@@ -117,21 +154,21 @@ Its slope in time.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightFields.coupleSlope.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ)
-  (k i : Fin 2 ⊕ ρ ⊕ ε) : ℂ
+  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → Option ℤ)
+  (s₀ q s : ℝ) (k i : Fin 2 ⊕ ρ ⊕ ε) : ℂ
 ```
 
 Definition:
 
 ```lean
-noncomputable def LightFields.coupleSlope (r : ρ → ℤ) (m : ε → ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.slope (s - s₀) / 2 * q : ℝ) : ℂ)
+noncomputable def LightFields.coupleSlope (r : ρ → ℤ) (m : ε → Option ℤ) (s₀ q s : ℝ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ := F.couple φ₁ φ₂ r m k i * ((F.slope (s - s₀) / 2 * q : ℝ) : ℂ)
 ```
 
 ### `PhyslibColdAtoms.Scattering.hasDerivAt_coupleAt`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.hasDerivAt_coupleAt.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} (s₀ q s : ℝ)
+  {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} (s₀ q s : ℝ)
   (k i : Fin 2 ⊕ ρ ⊕ ε) :
   HasDerivAt (fun s => F.coupleAt φ₁ φ₂ r m s₀ q s k i) (F.coupleSlope φ₁ φ₂ r m s₀ q s k i) s
 ```
@@ -142,8 +179,9 @@ The couplings are small when the fields are.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.band_couple.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  (R : PhyslibColdAtoms.Scattering.Rungs r m) {x w : ℝ} (hx : (F.w₁ + F.w₂) / 2 * |x| ≤ w) :
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} (R : PhyslibColdAtoms.Scattering.Rungs r m) {x w : ℝ}
+  (hx : (F.w₁ + F.w₂) / 2 * |x| ≤ w) :
   (∀ (k : Fin 2 ⊕ ρ ⊕ ε), ∑ i, ‖F.couple φ₁ φ₂ r m k i * ↑(x / 2)‖ ≤ w) ∧
     ∀ (i : Fin 2 ⊕ ρ ⊕ ε), ∑ k, ‖F.couple φ₁ φ₂ r m k i * ↑(x / 2)‖ ≤ w
 ```
@@ -183,8 +221,8 @@ theorem PhyslibColdAtoms.Scattering.shifted_inr.{u_1, u_2} {ρ : Type u_1} {ε :
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.twoSteps_shifted.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ q : ℝ)
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ q : ℝ)
   (a : ℝ → Fin 2 → ℂ) (s : ℝ) {i : Fin 2 ⊕ ρ ⊕ ε} {n : ℤ}
   (hi : PhyslibColdAtoms.Scattering.nearRung r i = some n) :
   PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s
@@ -211,8 +249,8 @@ The excited states get nothing in two steps.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.twoSteps_far.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ q s : ℝ) (y : Fin 2 ⊕ ρ ⊕ ε → ℂ) {i : Fin 2 ⊕ ρ ⊕ ε}
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ q s : ℝ) (y : Fin 2 ⊕ ρ ⊕ ε → ℂ) {i : Fin 2 ⊕ ρ ⊕ ε}
   (hi : PhyslibColdAtoms.Scattering.nearRung r i = none) :
   PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s y i = 0
 ```
@@ -227,8 +265,8 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.hasDeriv_shifted.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q s : ℝ}
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q s : ℝ}
   {a : ℝ → Fin 2 → ℂ}
   (da :
     ∀ (i : Fin 2),
@@ -258,7 +296,7 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.continuous_coupleAt.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} (s₀ q : ℝ)
+  {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} (s₀ q : ℝ)
   (k i : Fin 2 ⊕ ρ ⊕ ε) : Continuous fun s => F.coupleAt φ₁ φ₂ r m s₀ q s k i
 ```
 
@@ -279,9 +317,9 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.continuous_twoSteps_shifted.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (ca : ∀ (i : Fin 2), Continuous fun s => a s i) (i : Fin 2 ⊕ ρ ⊕ ε) :
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q : ℝ}
+  {a : ℝ → Fin 2 → ℂ} (ca : ∀ (i : Fin 2), Continuous fun s => a s i) (i : Fin 2 ⊕ ρ ⊕ ε) :
   Continuous fun s =>
     PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s
       (PhyslibColdAtoms.Scattering.shifted F s₀ q a s) i
@@ -297,14 +335,14 @@ The amplitudes on the other rungs.
 
 ```lean
 def PhyslibColdAtoms.Scattering.beyond.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ] [Fintype ε]
-  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → ℤ)
+  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → Option ℤ)
   (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) : Fin 2 ⊕ ρ ⊕ ε → ℂ
 ```
 
 Definition:
 
 ```lean
-noncomputable def beyond (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) : Fin 2 ⊕ (ρ ⊕ ε) → ℂ :=
+noncomputable def beyond (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ q : ℝ) (a : ℝ → Fin 2 → ℂ) (s : ℝ) : Fin 2 ⊕ (ρ ⊕ ε) → ℂ :=
   Sum.elim 0 (Sum.elim (fun j => ∫ x in s₀..s, twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x (shifted F s₀ q a x) (.inr (.inl j))) 0)
 ```
 
@@ -314,8 +352,8 @@ What an ideal pulse with the light shift would do in the light of the two beams:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.hasDeriv_guess.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q s : ℝ}
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} (R : PhyslibColdAtoms.Scattering.Rungs r m) (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) {s₀ q s : ℝ}
   {a : ℝ → Fin 2 → ℂ} (ca : ∀ (i : Fin 2), Continuous fun s => a s i)
   (da :
     ∀ (i : Fin 2),
@@ -342,20 +380,48 @@ Hypotheses:
 - `ca : ∀ (i : Fin 2), Continuous fun s => a s i`
 - `da : ∀ (i : Fin 2), HasDerivWithinAt (fun s => a s i) (-Complex.I * ∑ k, PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (![0, 1] i) (![0, 1] k) * ↑(F.w₁ * F.w₂ * F.shape (s - s₀) ^ 2 / (4 * F.D) * q ^ 2) * PhyslibQuantumMechanics.Bragg.ph (s * (En (Sum.inl i) - En (Sum.inl k))) * a s k) (Set.Ici s) s`
 
-### `PhyslibColdAtoms.Scattering.InLight`
+### `PhyslibColdAtoms.Scattering.norm_through_onFar`
 
-**An atom at one place in the light**, with one momentum: what the bounds need. `a` are the amplitudes of an ideal pulse with this strength, and `q` the relative strength of the fields.
+Couplings between the states in `ε` don't see the others.
 
 ```lean
-structure PhyslibColdAtoms.Scattering.InLight.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → ℤ)
-  (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (s₀ T q w w' ν G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop
+theorem PhyslibColdAtoms.Scattering.norm_through_onFar.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
+  [Fintype ε] (K : ε → ε → ℂ) (x : Fin 2 ⊕ ρ ⊕ ε → ℂ) :
+  ‖PhyslibColdAtoms.Scattering.vec
+        (PhyslibColdAtoms.Scattering.through (PhyslibColdAtoms.Scattering.onFar K) x)‖ =
+    ‖PhyslibColdAtoms.Scattering.vec
+        (PhyslibColdAtoms.Scattering.through K fun e => x (Sum.inr (Sum.inr e)))‖
+```
+
+### `PhyslibColdAtoms.Scattering.PassOn`
+
+**The excited states go on to others at most at the rate `b`.** `K` are the couplings of all states in `ε` with each other, and `m` tells which of them are the excited states that the beams reach.
+
+```lean
+def PhyslibColdAtoms.Scattering.PassOn.{u_2} {ε : Type u_2} [Fintype ε] (m : ε → Option ℤ)
+  (K : ε → ε → ℂ) (b : ℝ) : Prop
 ```
 
 Definition:
 
 ```lean
-structure InLight (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (s₀ T q w w' ν G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop where
+def PassOn (m : ε → Option ℤ) (K : ε → ε → ℂ) (b : ℝ) : Prop := ∀ x : ε → ℂ, (∀ e, m e = none → x e = 0) → ‖vec (through K x)‖ ≤ b * ‖vec x‖
+```
+
+### `PhyslibColdAtoms.Scattering.InLight`
+
+**An atom at one place in the light**, with one momentum: what the bounds need. `a` are the amplitudes of an ideal pulse with this strength, and `q` the relative strength of the fields. `K` are the other couplings of the excited states.
+
+```lean
+structure PhyslibColdAtoms.Scattering.InLight.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ε]
+  (F : PhyslibColdAtoms.Scattering.LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → Option ℤ)
+  (En : Fin 2 ⊕ ρ ⊕ ε → ℝ) (K : ℝ → ε → ε → ℂ) (s₀ T q w w' ν β G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop
+```
+
+Definition:
+
+```lean
+structure InLight (r : ρ → ℤ) (m : ε → Option ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) → ℝ) (K : ℝ → ε → ε → ℂ) (s₀ T q w w' ν β G : ℝ) (a : ℝ → Fin 2 → ℂ) : Prop where
   rungs : Rungs r m
   q_nonneg : 0 ≤ q
   T_nonneg : 0 ≤ T
@@ -368,54 +434,58 @@ structure InLight (r : ρ → ℤ) (m : ε → ℤ) (En : Fin 2 ⊕ (ρ ⊕ ε) 
   gap_pos : 0 < G
   gap : ∀ j (b : Fin 2), (r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1) → G ≤ |En (.inr (.inl j)) - En (.inl b)|
   ν_nonneg : 0 ≤ ν
-  drift : ∀ e i n, nearRung r i = some n → -1 ≤ n → n ≤ 2 → (n = m e ∨ n = m e + 1) → |En (.inr (.inr e)) - En i + F.D| ≤ ν
+  drift : ∀ e k i n, m e = some k → nearRung r i = some n → -1 ≤ n → n ≤ 2 → (n = k ∨ n = k + 1) → |En (.inr (.inr e)) - En i + F.D| ≤ ν
+  β_nonneg : 0 ≤ β
+  symm : ∀ s e e', conj (K s e e') = K s e' e
+  passOn : ∀ s ∈ Ico s₀ (s₀ + T), PassOn m (K s) β
 ```
 
 ### `PhyslibColdAtoms.Scattering.InLight.w_nonneg`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.InLight.w_nonneg.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
-  {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) : 0 ≤ w
+theorem PhyslibColdAtoms.Scattering.InLight.w_nonneg.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ε]
+  {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
+  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) : 0 ≤ w
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 
 ### `PhyslibColdAtoms.Scattering.InLight.w'_nonneg`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.InLight.w'_nonneg.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
-  {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) : 0 ≤ w'
+theorem PhyslibColdAtoms.Scattering.InLight.w'_nonneg.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ε]
+  {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
+  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) : 0 ≤ w'
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 
 ### `PhyslibColdAtoms.Scattering.InLight.spill_nonneg`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.spill_nonneg.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) :
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
+  {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) :
   0 ≤ PhyslibColdAtoms.Scattering.lightSpill w w' F.D G T
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 
 ### `PhyslibColdAtoms.Scattering.InLight.coupleAt_eq`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.coupleAt_eq.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ s₀ q : ℝ} (s : ℝ) :
+  {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ s₀ q : ℝ} (s : ℝ) :
   F.coupleAt φ₁ φ₂ r m s₀ q s = fun k i => F.couple φ₁ φ₂ r m k i * ↑(F.shape (s - s₀) * q / 2)
 ```
 
@@ -423,7 +493,8 @@ theorem PhyslibColdAtoms.Scattering.InLight.coupleAt_eq.{u_1, u_2} {ρ : Type u_
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.coupleSlope_eq.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ s₀ q : ℝ} (s : ℝ) :
+  {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ s₀ q : ℝ}
+  (s : ℝ) :
   F.coupleSlope φ₁ φ₂ r m s₀ q s = fun k i => F.couple φ₁ φ₂ r m k i * ↑(F.slope (s - s₀) * q / 2)
 ```
 
@@ -431,10 +502,10 @@ theorem PhyslibColdAtoms.Scattering.InLight.coupleSlope_eq.{u_1, u_2} {ρ : Type
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.band.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
-  (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
+  {a : ℝ → Fin 2 → ℂ} (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a)
+  {s : ℝ} (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   PhyslibColdAtoms.Scattering.Band (F.coupleAt φ₁ φ₂ r m s₀ q s) w ∧
     PhyslibColdAtoms.Scattering.Band (fun i k => (starRingEnd ℂ) (F.coupleAt φ₁ φ₂ r m s₀ q s k i))
       w
@@ -442,65 +513,66 @@ theorem PhyslibColdAtoms.Scattering.InLight.band.{u_1, u_2} {ρ : Type u_1} {ε 
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.band_slope`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.band_slope.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
-  (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
+  {a : ℝ → Fin 2 → ℂ} (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a)
+  {s : ℝ} (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   PhyslibColdAtoms.Scattering.Band (F.coupleSlope φ₁ φ₂ r m s₀ q s) w'
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.norm_shifted_apply_le`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.norm_shifted_apply_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
-  (hs : s ∈ Set.Icc s₀ (s₀ + T)) (b : Fin 2) :
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
+  {a : ℝ → Fin 2 → ℂ} (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a)
+  {s : ℝ} (hs : s ∈ Set.Icc s₀ (s₀ + T)) (b : Fin 2) :
   ‖PhyslibColdAtoms.Scattering.shifted F s₀ q a s (Sum.inl b)‖ ≤ 1
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.norm_shifted_le`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.norm_shifted_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.shifted F s₀ q a s)‖ ≤ 1
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.norm_twoSteps_shifted_le`
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.norm_twoSteps_shifted_le.{u_1, u_2} {ρ : Type u_1}
-  {ε : Type u_2} [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ}
+  {ε : Type u_2} [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
   {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
-  {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   ‖PhyslibColdAtoms.Scattering.vec
         (PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q s) s
@@ -510,7 +582,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_twoSteps_shifted_le.{u_1, u_2} 
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.strength_le`
@@ -518,10 +590,10 @@ Hypotheses:
 The strength of the pulse and its slope.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.InLight.strength_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} {r : ρ → ℤ}
-  {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
-  {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {x : ℝ}
+theorem PhyslibColdAtoms.Scattering.InLight.strength_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ε]
+  {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
+  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {x : ℝ}
   (hx : x ∈ Set.Icc s₀ (s₀ + T)) :
   |F.w₁ * F.w₂ * F.shape (x - s₀) ^ 2 / (4 * F.D) * q ^ 2| ≤ w ^ 2 / (4 * F.D) ∧
     |F.w₁ * F.w₂ * (2 * F.shape (x - s₀) * F.slope (x - s₀)) / (4 * F.D) * q ^ 2| ≤
@@ -530,7 +602,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.strength_le.{u_1, u_2} {ρ : Type u_
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hx : x ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.norm_next_le`
@@ -539,9 +611,10 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.norm_next_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ (s₀ + T)) {j : ρ} {b : Fin 2}
   (hj : r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1)
   (only :
@@ -554,7 +627,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_next_le.{u_1, u_2} {ρ : Type u
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 - `hj : r j = ![0, 1] b + 1 ∨ ![0, 1] b = r j + 1`
 - `only : ∀ (b' : Fin 2), b' ≠ b → PhyslibColdAtoms.Scattering.hop (φ₁ - φ₂) (r j) (![0, 1] b') = 0`
@@ -565,10 +638,11 @@ No atom goes further than one step at once.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.step_eq_zero.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {j : ρ} (h1 : r j ≠ -1)
-  (h2 : r j ≠ 2) (x : ℝ) :
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {j : ρ}
+  (h1 : r j ≠ -1) (h2 : r j ≠ 2) (x : ℝ) :
   PhyslibColdAtoms.Scattering.twoSteps F.D En (F.coupleAt φ₁ φ₂ r m s₀ q x) x
       (PhyslibColdAtoms.Scattering.shifted F s₀ q a x) (Sum.inr (Sum.inl j)) =
     0
@@ -576,7 +650,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.step_eq_zero.{u_1, u_2} {ρ : Type u
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `h1 : r j ≠ -1`
 - `h2 : r j ≠ 2`
 
@@ -586,9 +660,10 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.norm_beyond_le.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) {s : ℝ}
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) {s : ℝ}
   (hs : s ∈ Set.Icc s₀ (s₀ + T)) :
   ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.beyond F φ₁ φ₂ r m En s₀ q a s)‖ ≤
     2 * PhyslibColdAtoms.Scattering.lightSpill w w' F.D G T
@@ -596,7 +671,7 @@ theorem PhyslibColdAtoms.Scattering.InLight.norm_beyond_le.{u_1, u_2} {ρ : Type
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hs : s ∈ Set.Icc s₀ (s₀ + T)`
 
 ### `PhyslibColdAtoms.Scattering.InLight.beyond_support`
@@ -605,42 +680,44 @@ Only the next rungs are in the guess.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.beyond_support.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2}
-  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
-  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a) (s : ℝ) {j : ρ}
+  [Fintype ρ] [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ}
+  {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ}
+  {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ} {a : ℝ → Fin 2 → ℂ}
+  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a) (s : ℝ) {j : ρ}
   (hj : PhyslibColdAtoms.Scattering.beyond F φ₁ φ₂ r m En s₀ q a s (Sum.inr (Sum.inl j)) ≠ 0) :
   -1 ≤ r j ∧ r j ≤ 2
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `hj : PhyslibColdAtoms.Scattering.beyond F φ₁ φ₂ r m En s₀ q a s (Sum.inr (Sum.inl j)) ≠ 0`
 
 ### `PhyslibColdAtoms.Scattering.InLight.near`
 
-**A pulse of light is an ideal pulse with a light shift**, up to the part `lightOff` of the amplitude. `f` are the amplitudes of the atom in all its states.
+**A pulse of light is an ideal pulse with a light shift**, up to the part `lightOff` of the amplitude. `f` are the amplitudes of the atom in all its states, and of everything that the excited states go on to.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.InLight.near.{u_1, u_2} {ρ : Type u_1} {ε : Type u_2} [Fintype ρ]
-  [Fintype ε] {r : ρ → ℤ} {m : ε → ℤ} {F : PhyslibColdAtoms.Scattering.LightFields} {φ₁ φ₂ : ℝ}
-  {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {s₀ T q w w' ν G : ℝ} {a : ℝ → Fin 2 → ℂ}
-  (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a)
+  [Fintype ε] {r : ρ → ℤ} {m : ε → Option ℤ} {F : PhyslibColdAtoms.Scattering.LightFields}
+  {φ₁ φ₂ : ℝ} {En : Fin 2 ⊕ ρ ⊕ ε → ℝ} {K : ℝ → ε → ε → ℂ} {s₀ T q w w' ν β G : ℝ}
+  {a : ℝ → Fin 2 → ℂ} (h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a)
   {f : ℝ → Fin 2 ⊕ ρ ⊕ ε → ℂ} (cf : ContinuousOn f (Set.Icc s₀ (s₀ + T)))
   (df :
     ∀ s ∈ Set.Ico s₀ (s₀ + T),
       HasDerivWithinAt f
-        (PhyslibColdAtoms.Scattering.lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s)) (Set.Ici s)
-        s)
+        (PhyslibColdAtoms.Scattering.lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s) +
+          PhyslibColdAtoms.Scattering.through (PhyslibColdAtoms.Scattering.onFar (K s)) (f s))
+        (Set.Ici s) s)
   (start : f s₀ = PhyslibColdAtoms.Scattering.shifted F s₀ q a s₀) :
   ‖PhyslibColdAtoms.Scattering.vec (f (s₀ + T)) -
         PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.shifted F s₀ q a (s₀ + T))‖ ≤
-    PhyslibColdAtoms.Scattering.lightOff w w' F.D ν G T
+    PhyslibColdAtoms.Scattering.lightOff w w' F.D (ν + β) G T
 ```
 
 Hypotheses:
 
-- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En s₀ T q w w' ν G a`
+- `h : PhyslibColdAtoms.Scattering.InLight F φ₁ φ₂ r m En K s₀ T q w w' ν β G a`
 - `cf : ContinuousOn f (Set.Icc s₀ (s₀ + T))`
-- `df : ∀ s ∈ Set.Ico s₀ (s₀ + T), HasDerivWithinAt f (PhyslibColdAtoms.Scattering.lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s)) (Set.Ici s) s`
+- `df : ∀ s ∈ Set.Ico s₀ (s₀ + T), HasDerivWithinAt f (PhyslibColdAtoms.Scattering.lightRate En (F.coupleAt φ₁ φ₂ r m s₀ q s) s (f s) + PhyslibColdAtoms.Scattering.through (PhyslibColdAtoms.Scattering.onFar (K s)) (f s)) (Set.Ici s) s`
 - `start : f s₀ = PhyslibColdAtoms.Scattering.shifted F s₀ q a s₀`

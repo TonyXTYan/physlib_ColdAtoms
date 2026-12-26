@@ -4,7 +4,7 @@ Module `PhyslibColdAtoms.Scattering.LightBeamsExist`, source [`PhyslibColdAtoms/
 
 ## Overview
 
-`SixTail.light_two_gaussian_chsh_square` asks for light far enough from the resonance, slow enough pulses and wide enough beams. This file shows that such light exists, for each photon momentum of the first beams. The pulses are square with the
+`SixTail.light_two_gaussian_chsh_square` asks for light far enough from the resonance, slow enough pulses and wide enough beams. This file shows that such light exists, for each photon momentum of the first beams and each quantum field that the atoms emit photons into. The pulses are square with the
 Rabi frequency `Ω`, and both beams of a pulse are equally strong, with the Rabi frequency `√(2DΩ)`.
 
 ## Key results
@@ -94,13 +94,17 @@ theorem PhyslibColdAtoms.Scattering.FlyingAtom.exists_light (A : PhyslibColdAtom
     ∀ κ ∈ D₁,
       ∀ (c : Fin 2 × Fin 2),
         |A.splitBeam.strength (κ + (1 / 2) • (A.site c.1 + A.site c.2)) - 1| ≤ y)
-  (photon : PhyslibColdAtoms.Scattering.Space3) :
+  (photon : PhyslibColdAtoms.Scattering.Space3) {K : Type} [Fintype K] [DecidableEq K]
+  (M : PhyslibColdAtoms.Scattering.FieldModes K) :
   ∃ V,
-    ∀ {ρ ε : Type} {r : ρ → ℤ} {m : ε → ℤ},
-      PhyslibColdAtoms.Scattering.Rungs r m →
-        ∃ ℓ w,
-          ℓ.photon = photon ∧
-            ℓ.Beams D₁ 1 w 0 V (4 * y) 1 1 ∧ ℓ.off w 0 V (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z
+    ∀ {ρ X Γ : Type} [inst : Fintype X] [inst_1 : Fintype Γ] {r : ρ → ℤ} {x : X → ℤ} {γ : Γ → ℤ}
+      (N : ℕ),
+      (PhyslibColdAtoms.Scattering.Rungs r fun b => some (x b)) →
+        Function.Injective γ →
+          ∃ ℓ w,
+            ℓ.InField M γ photon ∧
+              ℓ.Beams D₁ 1 w 0 V M.rate (4 * y) 1 1 ∧
+                ℓ.off w 0 V M.rate (4 * y) ≤ 540 * Ω / A.recoil + 24 * y + z
 ```
 
 Hypotheses:
@@ -124,7 +128,7 @@ Hypotheses:
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 
 **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. Each is made of two beams of
-light, for any photon momenta of the first beams, and the lasers of both atoms together are off by at most `ε`.
+light, for any photon momenta of the first beams. The atoms emit photons into the modes `M₁` and `M₂` of the light field, whatever these are. The lasers of both atoms together are off by at most `ε`.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε) :
@@ -139,27 +143,22 @@ theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε)
                 E.mismatch ^ 2 ≤ ε ∧
                   ∀ {r₀ : ℝ},
                     0 < r₀ →
-                      ∀ (η : ℝ) (photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3),
+                      ∀ (η : ℝ) (photon₁ photon₂ : PhyslibColdAtoms.Scattering.Space3)
+                        {K₁ K₂ : Type} [inst : Fintype K₁] [inst_1 : Fintype K₂]
+                        [inst_2 : DecidableEq K₁] [inst_3 : DecidableEq K₂]
+                        (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
+                        (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
                         ∃ B,
                           (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
-                            ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ ε₁ ε₂ : Type} {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ}
-                              {m₁ : ε₁ → ℤ} {m₂ : ε₂ → ℤ},
-                              PhyslibColdAtoms.Scattering.Rungs r₁ m₁ →
-                                PhyslibColdAtoms.Scattering.Rungs r₂ m₂ →
-                                  ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂,
-                                    ℓ₁.photon = photon₁ ∧
-                                      ℓ₂.photon = photon₂ ∧
-                                        ℓ₁.Beams
-                                            ((fun κ => WithLp.fst κ) ''
-                                              PhyslibColdAtoms.Scattering.bothIn
-                                                (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                                            1 w₁ 0 V₁ Y 1 1 ∧
-                                          ℓ₂.Beams
-                                              ((fun κ => WithLp.snd κ) ''
-                                                PhyslibColdAtoms.Scattering.bothIn
-                                                  (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)))
-                                              1 w₂ 0 V₂ Y 1 1 ∧
-                                            ℓ₁.off w₁ 0 V₁ Y + ℓ₂.off w₂ 0 V₂ Y ≤ ε
+                            ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [inst_4 : Fintype X₁]
+                              [inst_5 : Fintype X₂] [inst_6 : Fintype Γ₁] [inst_7 : Fintype Γ₂]
+                              {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ}
+                              {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
+                              (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
+                                (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
+                                  Function.Injective γ₁ →
+                                    Function.Injective γ₂ →
+                                      ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ℓ₁.InField M₁ γ₁ photon₁ ∧ ⋯ ∧ ⋯
 ```
 
 Hypotheses:

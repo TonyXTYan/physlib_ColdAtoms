@@ -297,10 +297,43 @@ Hypotheses:
 - `ν0 : 0 ≤ ν`
 - `hν : ∀ (k i : ι), c k i ≠ 0 → y i ≠ 0 → |E k - E i + D| ≤ ν`
 
+### `PhyslibColdAtoms.Scattering.through`
+
+Further couplings `K` between the states.
+
+```lean
+def PhyslibColdAtoms.Scattering.through.{u_1} {ι : Type u_1} [Fintype ι] (K : ι → ι → ℂ) (a : ι → ℂ)
+  (i : ι) : ℂ
+```
+
+Definition:
+
+```lean
+noncomputable def through (K : ι → ι → ℂ) (a : ι → ℂ) (i : ι) : ℂ := -Complex.I * ∑ j, K i j * a j
+```
+
+### `PhyslibColdAtoms.Scattering.through_sub`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.through_sub.{u_1} {ι : Type u_1} [Fintype ι] (K : ι → ι → ℂ)
+  (a b : ι → ℂ) :
+  PhyslibColdAtoms.Scattering.through K (a - b) =
+    PhyslibColdAtoms.Scattering.through K a - PhyslibColdAtoms.Scattering.through K b
+```
+
+### `PhyslibColdAtoms.Scattering.through_add`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.through_add.{u_1} {ι : Type u_1} [Fintype ι] (K : ι → ι → ℂ)
+  (a b : ι → ℂ) :
+  PhyslibColdAtoms.Scattering.through K (a + b) =
+    PhyslibColdAtoms.Scattering.through K a + PhyslibColdAtoms.Scattering.through K b
+```
+
 ### `PhyslibColdAtoms.Scattering.elimination`
 
 **States far from resonance follow the others.** `far` are the far states, and `c k i` is the coupling of a near state `i` to a far one `k`, with the slope `c'` in time. The energy of the far states is `D` below the others, up to
-`ν`. `f` solves the equation of motion from a start in the near states. `y` is a guess for the near states with the same start, and solves the equation in which the far states are put in as `follow`, up to `r`. Then `f` stays near `y`.
+`ν`. Further couplings `K` may take the far states anywhere, but only at the rate `b`, and they don't touch the states in the guess. `f` solves the equation of motion from a start in the near states. `y` is a guess for the near states with the same start, and solves the equation in which the far states are put in as `follow`, up to `r`. Then `f` stays near `y`. The rate `b` enters like a spread of the energies.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.elimination.{u_1} {ι : Type u_1} [Fintype ι] {far : ι → Prop}
@@ -309,13 +342,25 @@ theorem PhyslibColdAtoms.Scattering.elimination.{u_1} {ι : Type u_1} [Fintype �
   (dc : ∀ s ∈ Set.Icc s₀ s₁, ∀ (k i : ι), HasDerivAt (fun s => c s k i) (c' s k i) s)
   (bc : ∀ s ∈ Set.Icc s₀ s₁, PhyslibColdAtoms.Scattering.Band (c s) w)
   (bc' : ∀ s ∈ Set.Icc s₀ s₁, PhyslibColdAtoms.Scattering.Band (c' s) w') (w0 : 0 ≤ w)
-  (w0' : 0 ≤ w') (ν0 : 0 ≤ ν) {f : ℝ → ι → ℂ} (cf : ContinuousOn f (Set.Icc s₀ s₁))
+  (w0' : 0 ≤ w') (ν0 : 0 ≤ ν) {K : ℝ → ι → ι → ℂ} {b : ℝ} (b0 : 0 ≤ b)
+  (sK : ∀ (s : ℝ) (i j : ι), (starRingEnd ℂ) (K s i j) = K s j i)
+  (hK :
+    ∀ s ∈ Set.Ico s₀ s₁,
+      ∀ (x : ι → ℂ),
+        (∀ (k : ι), (∀ (i : ι), c s k i = 0) → x k = 0) →
+          ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.through (K s) x)‖ ≤
+            b * ‖PhyslibColdAtoms.Scattering.vec x‖)
+  {f : ℝ → ι → ℂ} (cf : ContinuousOn f (Set.Icc s₀ s₁))
   (df :
     ∀ s ∈ Set.Ico s₀ s₁,
-      HasDerivWithinAt f (PhyslibColdAtoms.Scattering.lightRate E (c s) s (f s)) (Set.Ici s) s)
+      HasDerivWithinAt f
+        (PhyslibColdAtoms.Scattering.lightRate E (c s) s (f s) +
+          PhyslibColdAtoms.Scattering.through (K s) (f s))
+        (Set.Ici s) s)
   {y y' r : ℝ → ι → ℂ} (cy : ContinuousOn y (Set.Icc s₀ s₁))
   (dy : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt y (y' s) (Set.Ici s) s)
-  (y0 : ∀ (s : ℝ) (i : ι), far i → y s i = 0) (start : f s₀ = y s₀)
+  (y0 : ∀ (s : ℝ) (i : ι), far i → y s i = 0) (yK : ∀ (s : ℝ) (i j : ι), K s i j * y s j = 0)
+  (start : f s₀ = y s₀)
   (hy' :
     ∀ s ∈ Set.Ico s₀ s₁,
       ∀ (i : ι), y' s i = PhyslibColdAtoms.Scattering.twoSteps D E (c s) s (y s) i + r s i)
@@ -324,7 +369,7 @@ theorem PhyslibColdAtoms.Scattering.elimination.{u_1} {ι : Type u_1} [Fintype �
   (hN : ∀ s ∈ Set.Icc s₀ s₁, ‖PhyslibColdAtoms.Scattering.vec (y s)‖ ≤ N)
   (hN' : ∀ s ∈ Set.Ico s₀ s₁, ‖PhyslibColdAtoms.Scattering.vec (y' s)‖ ≤ N') :
   ‖PhyslibColdAtoms.Scattering.vec (f s₁) - PhyslibColdAtoms.Scattering.vec (y s₁)‖ ≤
-    2 * (w / D * N) + (s₁ - s₀) * (R + ((w' + ν * w) * N + w * N') / D)
+    2 * (w / D * N) + (s₁ - s₀) * (R + ((w' + (ν + b) * w) * N + w * N') / D)
 ```
 
 Hypotheses:
@@ -338,11 +383,15 @@ Hypotheses:
 - `w0 : 0 ≤ w`
 - `w0' : 0 ≤ w'`
 - `ν0 : 0 ≤ ν`
+- `b0 : 0 ≤ b`
+- `sK : ∀ (s : ℝ) (i j : ι), (starRingEnd ℂ) (K s i j) = K s j i`
+- `hK : ∀ s ∈ Set.Ico s₀ s₁, ∀ (x : ι → ℂ), (∀ (k : ι), (∀ (i : ι), c s k i = 0) → x k = 0) → ‖PhyslibColdAtoms.Scattering.vec (PhyslibColdAtoms.Scattering.through (K s) x)‖ ≤ b * ‖PhyslibColdAtoms.Scattering.vec x‖`
 - `cf : ContinuousOn f (Set.Icc s₀ s₁)`
-- `df : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt f (PhyslibColdAtoms.Scattering.lightRate E (c s) s (f s)) (Set.Ici s) s`
+- `df : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt f (PhyslibColdAtoms.Scattering.lightRate E (c s) s (f s) + PhyslibColdAtoms.Scattering.through (K s) (f s)) (Set.Ici s) s`
 - `cy : ContinuousOn y (Set.Icc s₀ s₁)`
 - `dy : ∀ s ∈ Set.Ico s₀ s₁, HasDerivWithinAt y (y' s) (Set.Ici s) s`
 - `y0 : ∀ (s : ℝ) (i : ι), far i → y s i = 0`
+- `yK : ∀ (s : ℝ) (i j : ι), K s i j * y s j = 0`
 - `start : f s₀ = y s₀`
 - `hy' : ∀ s ∈ Set.Ico s₀ s₁, ∀ (i : ι), y' s i = PhyslibColdAtoms.Scattering.twoSteps D E (c s) s (y s) i + r s i`
 - `hr : ∀ s ∈ Set.Ico s₀ s₁, ‖PhyslibColdAtoms.Scattering.vec (r s)‖ ≤ R`

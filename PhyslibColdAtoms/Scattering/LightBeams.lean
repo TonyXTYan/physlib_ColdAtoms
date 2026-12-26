@@ -21,7 +21,7 @@ with its excited state in each momentum state, in beams of any profile and pulse
 
 ## Hypotheses
 
-The light turns with one frequency (rotating wave), and no light is emitted.
+The light turns with one frequency (rotating wave). What the excited states do apart from it is any motion `Q` among them and further states, such as the emission of a photon into a quantum field.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -65,37 +65,53 @@ lemma norm_amp_le (φ₁ φ₂ : ℝ) (m n : ℤ) : ‖F.amp φ₁ φ₂ m n‖ 
   unfold amp
   split_ifs with a b b <;> simp [norm_ph, abs_of_nonneg, h1, h2]
 
+/-- The same for states that may have no rung. The beams don't reach those. -/
+noncomputable def ampAt (φ₁ φ₂ : ℝ) (m : Option ℤ) (n : ℤ) : ℂ :=
+  match m with
+  | some m => F.amp φ₁ φ₂ m n
+  | none => 0
+
+/-- The two paths over the excited rungs `b - 1` and `b`. -/
+lemma two_steps (φ₁ φ₂ : ℝ) (n b : ℤ) : conj (F.amp φ₁ φ₂ (b - 1) n) * F.amp φ₁ φ₂ (b - 1) b + conj (F.amp φ₁ φ₂ b n) * F.amp φ₁ φ₂ b b =
+    F.w₁ * F.w₂ * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
+  have a0 : F.amp φ₁ φ₂ (b - 1) b = F.w₂ * ph φ₂ := by have := F.amp_above φ₁ φ₂ (b - 1); rwa [sub_add_cancel] at this
+  rw [a0, amp_self]
+  have p1 : ∀ x : ℝ, ph (-x) * ph x = 1 := fun x => by rw [← ph_add, neg_add_cancel, ph_zero]
+  have p2 : ph (-φ₂) * ph φ₁ = ph (φ₁ - φ₂) := by rw [← ph_add]; congr 1; ring
+  have p3 : ph (-φ₁) * ph φ₂ = ph (-(φ₁ - φ₂)) := by rw [← ph_add]; congr 1; ring
+  by_cases c0 : n = b
+  · subst c0
+    rw [a0, amp_self, hop_eq_zero (by omega) (by omega)]
+    simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true]
+    linear_combination (F.w₂ : ℂ) ^ 2 * p1 φ₂ + (F.w₁ : ℂ) ^ 2 * p1 φ₁
+  · rw [ite_eq_right c0]
+    by_cases c1 : n = b + 1
+    · subst c1
+      rw [amp_above, F.amp_eq_zero (m := b - 1) (by omega) (by omega), hop]
+      simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true, map_zero]
+      linear_combination (F.w₁ * F.w₂ : ℂ) * p2
+    · by_cases c2 : b = n + 1
+      · subst c2
+        rw [F.amp_eq_zero (m := n + 1) (by omega) (by omega), add_sub_cancel_right, amp_self, hop, ite_eq_right (by omega), ite_eq_left rfl]
+        simp only [map_mul, Complex.conj_ofReal, conj_ph, map_zero]
+        linear_combination (F.w₁ * F.w₂ : ℂ) * p3
+      · rw [F.amp_eq_zero (m := b) (n := n) (by omega) (by omega), F.amp_eq_zero (m := b - 1) (n := n) (by omega) (by omega), hop_eq_zero (by omega) (by omega)]
+        simp
+
 /-- **Two steps over the excited state** from the rung `b` to the rung `n`: one step on the ladder with the laser phase `φ₁ - φ₂`, or no step, which gives the light shift. -/
-lemma sum_two_steps {ε : Type*} [Fintype ε] {m : ε → ℤ} (inj : Function.Injective m) (φ₁ φ₂ : ℝ) (n : ℤ) {b : ℤ} {e₀ e₁ : ε} (h₀ : m e₀ = b - 1) (h₁ : m e₁ = b) :
-    ∑ e, conj (F.amp φ₁ φ₂ (m e) n) * F.amp φ₁ φ₂ (m e) b = F.w₁ * F.w₂ * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
+lemma sum_two_steps {ε : Type*} [Fintype ε] {m : ε → Option ℤ} (inj : ∀ e e' n, m e = some n → m e' = some n → e = e') (φ₁ φ₂ : ℝ) (n : ℤ) {b : ℤ} {e₀ e₁ : ε} (h₀ : m e₀ = some (b - 1)) (h₁ : m e₁ = some b) :
+    ∑ e, conj (F.ampAt φ₁ φ₂ (m e) n) * F.ampAt φ₁ φ₂ (m e) b = F.w₁ * F.w₂ * hop (φ₁ - φ₂) n b + if n = b then (F.w₁ ^ 2 + F.w₂ ^ 2 : ℂ) else 0 := by
   classical
-  have ne : e₀ ≠ e₁ := fun h => by rw [h] at h₀; omega
+  have ne : e₀ ≠ e₁ := fun h => by
+    rw [h, h₁, Option.some.injEq] at h₀; omega
   rw [← Finset.sum_subset (Finset.subset_univ {e₀, e₁}) fun e _ he => ?_, Finset.sum_pair ne, h₀, h₁]
-  · have a0 : F.amp φ₁ φ₂ (b - 1) b = F.w₂ * ph φ₂ := by have := F.amp_above φ₁ φ₂ (b - 1); rwa [sub_add_cancel] at this
-    rw [a0, amp_self]
-    have p1 : ∀ x : ℝ, ph (-x) * ph x = 1 := fun x => by rw [← ph_add, neg_add_cancel, ph_zero]
-    have p2 : ph (-φ₂) * ph φ₁ = ph (φ₁ - φ₂) := by rw [← ph_add]; congr 1; ring
-    have p3 : ph (-φ₁) * ph φ₂ = ph (-(φ₁ - φ₂)) := by rw [← ph_add]; congr 1; ring
-    by_cases c0 : n = b
-    · subst c0
-      rw [a0, amp_self, hop_eq_zero (by omega) (by omega)]
-      simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true]
-      linear_combination (F.w₂ : ℂ) ^ 2 * p1 φ₂ + (F.w₁ : ℂ) ^ 2 * p1 φ₁
-    · rw [ite_eq_right c0]
-      by_cases c1 : n = b + 1
-      · subst c1
-        rw [amp_above, F.amp_eq_zero (m := b - 1) (by omega) (by omega), hop]
-        simp only [map_mul, Complex.conj_ofReal, conj_ph, ite_true, map_zero]
-        linear_combination (F.w₁ * F.w₂ : ℂ) * p2
-      · by_cases c2 : b = n + 1
-        · subst c2
-          rw [F.amp_eq_zero (m := n + 1) (by omega) (by omega), add_sub_cancel_right, amp_self, hop, ite_eq_right (by omega), ite_eq_left rfl]
-          simp only [map_mul, Complex.conj_ofReal, conj_ph, map_zero]
-          linear_combination (F.w₁ * F.w₂ : ℂ) * p3
-        · rw [F.amp_eq_zero (m := b) (n := n) (by omega) (by omega), F.amp_eq_zero (m := b - 1) (n := n) (by omega) (by omega), hop_eq_zero (by omega) (by omega)]
-          simp
+  · simp only [ampAt]
+    exact F.two_steps φ₁ φ₂ n b
   · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
-    rw [F.amp_eq_zero (m := m e) (n := b) (fun h => he.2 (inj (by omega))) (fun h => he.1 (inj (by omega))), mul_zero]
+    rcases hm : m e with _ | a
+    · simp [ampAt]
+    simp only [ampAt]
+    rw [F.amp_eq_zero (m := a) (n := b) (fun h => he.2 (inj _ _ b (by rw [hm, h]) h₁)) (fun h => he.1 (inj _ _ (b - 1) (by rw [hm, h, add_sub_cancel_right]) h₀)), mul_zero]
 
 end LightFields
 
@@ -103,22 +119,22 @@ end LightFields
 
 section Whole
 
-variable {ρ ε : Type*} {r : ρ → ℤ} {m : ε → ℤ}
+variable {ρ ε : Type*} {r : ρ → ℤ} {m : ε → Option ℤ}
 
-/-- The rung of a state of the atom in its ground state: the two of an ideal pulse, and others. The excited states have none. -/
+/-- The rung of a state of the atom in its ground state: the two of an ideal pulse, and others. The states in `ε` have none. -/
 def nearRung (r : ρ → ℤ) : Fin 2 ⊕ (ρ ⊕ ε) → Option ℤ := Sum.elim (fun a => some (![0, 1] a)) (Sum.elim (fun q => some (r q)) fun _ => none)
 
-/-- The rung of an excited state. -/
-def farRung (m : ε → ℤ) : Fin 2 ⊕ (ρ ⊕ ε) → Option ℤ := Sum.elim (fun _ => none) (Sum.elim (fun _ => none) fun e => some (m e))
+/-- The rung of an excited state. Other states in `ε`, such as those with a photon that the atom has emitted, have none. -/
+def farRung (m : ε → Option ℤ) : Fin 2 ⊕ (ρ ⊕ ε) → Option ℤ := Sum.elim (fun _ => none) (Sum.elim (fun _ => none) m)
 
 /-- **The rungs of an atom and of its excited state.** Each is there once. The excited state has the rungs that the two states of an ideal pulse are coupled to. -/
-structure Rungs (r : ρ → ℤ) (m : ε → ℤ) : Prop where
+structure Rungs (r : ρ → ℤ) (m : ε → Option ℤ) : Prop where
   near : Function.Injective r
   other : ∀ q, r q ≠ 0 ∧ r q ≠ 1
-  far : Function.Injective m
-  below : ∃ e, m e = -1
-  zero : ∃ e, m e = 0
-  one : ∃ e, m e = 1
+  far : ∀ e e' n, m e = some n → m e' = some n → e = e'
+  below : ∃ e, m e = some (-1)
+  zero : ∃ e, m e = some 0
+  one : ∃ e, m e = some 1
 
 lemma Rungs.near_unique (h : Rungs r m) {i j : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi : nearRung r i = some n) (hj : nearRung r j = some n) : i = j := by
   have h2 := h.other
@@ -129,11 +145,11 @@ lemma Rungs.near_unique (h : Rungs r m) {i j : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} 
   · rw [h.near (hi.trans hj.symm)]
 
 lemma Rungs.far_unique (h : Rungs r m) {i j : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi : farRung m i = some n) (hj : farRung m j = some n) : i = j := by
-  rcases i with a | q | e <;> rcases j with b | q' | e' <;> simp only [farRung, Sum.elim_inl, Sum.elim_inr, Option.some.injEq, reduceCtorEq] at hi hj
-  rw [h.far (hi.trans hj.symm)]
+  rcases i with a | q | e <;> rcases j with b | q' | e' <;> simp only [farRung, Sum.elim_inl, Sum.elim_inr, reduceCtorEq] at hi hj
+  rw [h.far _ _ n hi hj]
 
 /-- The coupling of a state `i` to an excited state `k`. -/
-noncomputable def LightFields.couple (F : LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → ℤ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ :=
+noncomputable def LightFields.couple (F : LightFields) (φ₁ φ₂ : ℝ) (r : ρ → ℤ) (m : ε → Option ℤ) (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ :=
   match farRung m k, nearRung r i with
   | some a, some b => F.amp φ₁ φ₂ a b
   | _, _ => 0
@@ -141,7 +157,10 @@ noncomputable def LightFields.couple (F : LightFields) (φ₁ φ₂ : ℝ) (r : 
 variable (F : LightFields) (φ₁ φ₂ : ℝ)
 
 lemma couple_ne_zero {k i : Fin 2 ⊕ (ρ ⊕ ε)} (h : F.couple φ₁ φ₂ r m k i ≠ 0) : (∃ a, farRung m k = some a) ∧ nearRung r k = none ∧ ∃ b, nearRung r i = some b := by
-  rcases k with a | q | e <;> rcases i with b | q' | e' <;> simp_all [LightFields.couple, farRung, nearRung]
+  unfold LightFields.couple at h
+  rcases hk : farRung m k with _ | a <;> rcases hi : nearRung r i with _ | b <;> simp only [hk, hi, ne_eq, not_true_eq_false] at h
+  refine ⟨⟨a, rfl⟩, ?_, b, rfl⟩
+  rcases k with k | k | k <;> simp_all [farRung, nearRung]
 
 lemma norm_couple_le (k i : Fin 2 ⊕ (ρ ⊕ ε)) : ‖F.couple φ₁ φ₂ r m k i‖ ≤ (if ∃ a, farRung m k = some a ∧ nearRung r i = some a then F.w₁ else 0) +
     if ∃ a, farRung m k = some a ∧ nearRung r i = some (a + 1) then F.w₂ else 0 := by
@@ -194,8 +213,10 @@ lemma sum_couple_two (h : Rungs r m) {i : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi :
   obtain ⟨e', he'⟩ := h.below
   obtain ⟨e₀, he₀⟩ := h.zero
   obtain ⟨e₁, he₁⟩ := h.one
-  have k : ∀ e, F.couple φ₁ φ₂ r m (.inr (.inr e)) i = F.amp φ₁ φ₂ (m e) n := fun e => by simp only [LightFields.couple, farRung, hi, Sum.elim_inr]
-  have k' : ∀ e, F.couple φ₁ φ₂ r m (.inr (.inr e)) (.inl b) = F.amp φ₁ φ₂ (m e) (![0, 1] b) := fun e => by simp only [LightFields.couple, farRung, nearRung, Sum.elim_inr, Sum.elim_inl]
+  have k : ∀ e, F.couple φ₁ φ₂ r m (.inr (.inr e)) i = F.ampAt φ₁ φ₂ (m e) n := fun e => by
+    rcases hm : m e with _ | a <;> simp only [LightFields.couple, LightFields.ampAt, farRung, hi, hm, Sum.elim_inr]
+  have k' : ∀ e, F.couple φ₁ φ₂ r m (.inr (.inr e)) (.inl b) = F.ampAt φ₁ φ₂ (m e) (![0, 1] b) := fun e => by
+    rcases hm : m e with _ | a <;> simp only [LightFields.couple, LightFields.ampAt, farRung, nearRung, hm, Sum.elim_inr, Sum.elim_inl]
   have z : ∀ a j, F.couple φ₁ φ₂ r m (.inl a) j = 0 := fun a j => rfl
   have z' : ∀ q j, F.couple φ₁ φ₂ r m (.inr (.inl q)) j = 0 := fun q j => rfl
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
@@ -206,62 +227,88 @@ lemma sum_couple_two (h : Rungs r m) {i : Fin 2 ⊕ (ρ ⊕ ε)} {n : ℤ} (hi :
 
 /-! ## C. Their equation of motion -/
 
-variable {S : Type*} (E : Fin 2 ⊕ ρ → S → ℝ) (E' : ε → S → ℝ)
+variable {S : Type*} (E : Fin 2 ⊕ ρ → S → ℝ)
 
-/-- The energies over `ħ` of all states: `E` for the atom in its ground state and `E'` for the excited one, in the frame that turns with the light. -/
-def allEnergies (i : Fin 2 ⊕ (ρ ⊕ ε)) : S → ℝ := i.elim (fun a => E (.inl a)) (Sum.elim (fun q => E (.inr q)) E')
+/-- The energies over `ħ` of all states: `E` for the atom in its ground state and `E'` for the others, in the frame that turns with the light. -/
+def allEnergies (E' : ε → S → ℝ) (i : Fin 2 ⊕ (ρ ⊕ ε)) : S → ℝ := i.elim (fun a => E (.inl a)) (Sum.elim (fun q => E (.inr q)) E')
 
-/-- **The lasers of the whole atom**: the pulse of the two beams `F` from the time `s₀` on, for the time `T`, with the profile `h` and the phases `φ₁` and `φ₂`. -/
-noncomputable def lightLasers (r : ρ → ℤ) (m : ε → ℤ) (T s₀ : ℝ) (h : S → ℝ) : Lasers (Fin 2 ⊕ (ρ ⊕ ε)) S where
-  energy := allEnergies E E'
-  strength i j s := (F.couple φ₁ φ₂ r m i j + conj (F.couple φ₁ φ₂ r m j i)) * ((if s ∈ Ico s₀ (s₀ + T) then F.shape (s - s₀) / 2 else 0 : ℝ) : ℂ)
-  profile _ _ v := h v
+/-- Couplings between the states in `ε` only. -/
+def onFar (K : ε → ε → ℂ) (i j : Fin 2 ⊕ (ρ ⊕ ε)) : ℂ :=
+  match i, j with
+  | .inr (.inr e), .inr (.inr e') => K e e'
+  | _, _ => 0
 
-variable {E E'} {T s₀ : ℝ} {h : S → ℝ}
+/-- **The lasers of the whole atom**: the pulse of the two beams `F` from the time `s₀` on, for the time `T`, with the profile `h` and the phases `φ₁` and `φ₂`. `Q` holds the energies of the states in `ε`, and everything that couples these states to
+each other. -/
+noncomputable def lightLasers (Q : Lasers ε S) (r : ρ → ℤ) (m : ε → Option ℤ) (T s₀ : ℝ) (h : S → ℝ) : Lasers (Fin 2 ⊕ (ρ ⊕ ε)) S where
+  energy := allEnergies E Q.energy
+  strength i j s := (F.couple φ₁ φ₂ r m i j + conj (F.couple φ₁ φ₂ r m j i)) * ((if s ∈ Ico s₀ (s₀ + T) then F.shape (s - s₀) / 2 else 0 : ℝ) : ℂ) + onFar (fun e e' => Q.strength e e' s) i j
+  profile i j v :=
+    match i, j with
+    | .inr (.inr e), .inr (.inr e') => Q.profile e e' v
+    | _, _ => h v
+
+variable {E} {Q : Lasers ε S} {T s₀ : ℝ} {h : S → ℝ}
 
 omit [Fintype ρ] [Fintype ε] in
-lemma lightLasers_diagonal (i : Fin 2 ⊕ (ρ ⊕ ε)) (s : ℝ) : (lightLasers F φ₁ φ₂ E E' r m T s₀ h).strength i i s = 0 := by
+lemma couple_far (e e' : ε) : F.couple φ₁ φ₂ r m (.inr (.inr e)) (.inr (.inr e')) = 0 := by
+  by_contra c
+  obtain ⟨-, -, b, hb⟩ := couple_ne_zero F φ₁ φ₂ c
+  exact absurd hb (by simp [nearRung])
+
+omit [Fintype ρ] [Fintype ε] in
+/-- The light and the rest act on different pairs of states. -/
+lemma light_apply (i j : Fin 2 ⊕ (ρ ⊕ ε)) (s : ℝ) (v : S) : (lightLasers F φ₁ φ₂ E Q r m T s₀ h).strength i j s * (lightLasers F φ₁ φ₂ E Q r m T s₀ h).profile i j v =
+    (F.couple φ₁ φ₂ r m i j + conj (F.couple φ₁ φ₂ r m j i)) * ((if s ∈ Ico s₀ (s₀ + T) then F.shape (s - s₀) / 2 else 0 : ℝ) : ℂ) * h v + onFar (fun e e' => Q.strength e e' s * Q.profile e e' v) i j := by
+  rcases i with i | i | i <;> rcases j with j | j | j <;> simp [lightLasers, onFar, couple_far]
+
+omit [Fintype ρ] [Fintype ε] in
+lemma lightLasers_diagonal (hQ : ∀ e s, Q.strength e e s = 0) (i : Fin 2 ⊕ (ρ ⊕ ε)) (s : ℝ) : (lightLasers F φ₁ φ₂ E Q r m T s₀ h).strength i i s = 0 := by
   have z : F.couple φ₁ φ₂ r m i i = 0 := by
     by_contra c
     obtain ⟨-, k, b, hb⟩ := couple_ne_zero F φ₁ φ₂ c
     rw [k] at hb; exact absurd hb (by simp)
-  simp [lightLasers, z]
+  rcases i with i | i | i <;> simp [lightLasers, z, onFar, hQ]
 
 omit [Fintype ρ] [Fintype ε] in
-lemma lightLasers_hermitian [NormedAddCommGroup S] [MeasurableSpace S] : (lightLasers F φ₁ φ₂ E E' r m T s₀ h).Hermitian := fun i j s v => by
-  simp only [lightLasers, map_mul, map_add, Complex.conj_conj, Complex.conj_ofReal]
-  rw [add_comm]
+lemma lightLasers_hermitian [NormedAddCommGroup S] [MeasurableSpace S] (hQ : Q.Hermitian) : (lightLasers F φ₁ φ₂ E Q r m T s₀ h).Hermitian := fun i j s v => by
+  have k : conj (onFar (fun e e' => Q.strength e e' s * Q.profile e e' v) i j) = onFar (fun e e' => Q.strength e e' s * Q.profile e e' v) j i := by
+    rcases i with i | i | i <;> rcases j with j | j | j <;> simp only [onFar, map_zero]
+    exact hQ i j s v
+  rw [light_apply, light_apply, map_add, k]
+  simp only [map_mul, map_add, Complex.conj_conj, Complex.conj_ofReal]
+  rw [add_comm (conj _)]
 
 omit [Fintype ρ] [Fintype ε] in
-lemma switched_light : Lasers.Switched fun s i j => (lightLasers F φ₁ φ₂ E E' r m T s₀ h).strength i j s :=
-  (Lasers.switched_cut (p := fun s => F.shape (s - s₀) / 2) ((F.continuous_shape.comp (by fun_prop)).div_const 2) s₀ (s₀ + T)).map
-    (u := fun x : ℝ => fun i j => (F.couple φ₁ φ₂ r m i j + conj (F.couple φ₁ φ₂ r m j i)) * (x : ℂ)) (by fun_prop)
+lemma switched_light (hQ : Lasers.Switched fun s i j => Q.strength i j s) : Lasers.Switched fun s i j => (lightLasers F φ₁ φ₂ E Q r m T s₀ h).strength i j s :=
+  ((Lasers.switched_cut (p := fun s => F.shape (s - s₀) / 2) ((F.continuous_shape.comp (by fun_prop)).div_const 2) s₀ (s₀ + T)).prodMk hQ).map
+    (u := fun x : ℝ × (ε → ε → ℂ) => fun i j => (F.couple φ₁ φ₂ r m i j + conj (F.couple φ₁ φ₂ r m j i)) * (x.1 : ℂ) + onFar x.2 i j) (by
+      refine continuous_pi fun i => continuous_pi fun j => Continuous.add (by fun_prop) ?_
+      rcases i with i | i | i <;> rcases j with j | j | j <;> simp only [onFar] <;> fun_prop)
 
-omit [Fintype ρ] [Fintype ε] in
-lemma measurable_light (i j : Fin 2 ⊕ (ρ ⊕ ε)) : Measurable ((lightLasers F φ₁ φ₂ E E' r m T s₀ h).strength i j) := by
-  refine Measurable.const_mul (Complex.measurable_ofReal.comp (Measurable.ite measurableSet_Ico ?_ measurable_const)) _
-  exact ((F.continuous_shape.comp (by fun_prop : Continuous fun s => s - s₀)).div_const 2).measurable
-
-lemma lightLasers_regular [NormedAddCommGroup S] [MeasurableSpace S] (R : Rungs r m) (cE : ∀ i, Continuous (E i)) (cE' : ∀ e, Continuous (E' e)) (ch : Continuous h) {H : ℝ} (hH : ∀ v, |h v| ≤ H) :
-    ∃ A, 0 ≤ A ∧ (lightLasers F φ₁ φ₂ E E' r m T s₀ h).Regular A H := by
+lemma lightLasers_regular [NormedAddCommGroup S] [MeasurableSpace S] (R : Rungs r m) (cE : ∀ i, Continuous (E i)) (ch : Continuous h) {A H : ℝ} (A0 : 0 ≤ A) (hQ : Q.Regular A H) (hH : ∀ v, |h v| ≤ H) :
+    ∃ A', 0 ≤ A' ∧ (lightLasers F φ₁ φ₂ E Q r m T s₀ h).Regular A' H := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (F.continuous_shape.continuousOn (s := Icc 0 T))
   have w0 : 0 ≤ F.w₁ + F.w₂ := add_nonneg F.w₁_nonneg F.w₂_nonneg
   have b : ∀ i j, ‖F.couple φ₁ φ₂ r m i j‖ ≤ F.w₁ + F.w₂ := fun i j => (Finset.single_le_sum (f := fun j => ‖F.couple φ₁ φ₂ r m i j‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ j)).trans ((sum_couple_le F φ₁ φ₂ R).1 i)
-  refine ⟨2 * (F.w₁ + F.w₂) * |C|, by positivity, fun i => ?_, fun i j => Complex.continuous_ofReal.comp ch, fun i j s => ?_, fun i j v => ?_⟩
+  have hv : ∀ v, ‖((h v : ℝ) : ℂ)‖ ≤ H := fun v => by rw [Complex.norm_real]; exact hH v
+  refine ⟨2 * (F.w₁ + F.w₂) * |C| + A, by positivity, fun i => ?_, fun i j => ?_, fun i j s => ?_, fun i j v => ?_⟩
   · rcases i with a | q | e
-    exacts [cE _, cE _, cE' _]
-  · rw [lightLasers, norm_mul]
-    refine mul_le_mul ((norm_add_le _ _).trans ?_) ?_ (norm_nonneg _) (by positivity)
-    · rw [RCLike.norm_conj]; linarith [b i j, b j i]
-    · rw [Complex.norm_real]
-      split_ifs with hs
-      · have h2 := hC (s - s₀) ⟨by linarith [hs.1], by linarith [hs.2]⟩
-        rw [norm_div, Real.norm_ofNat]
-        have := le_abs_self C
-        linarith [norm_nonneg (F.shape (s - s₀))]
-      · simp
-  · change ‖((h v : ℝ) : ℂ)‖ ≤ H
-    rw [Complex.norm_real]; exact hH v
+    exacts [cE _, cE _, hQ.energy _]
+  · rcases i with i | i | i <;> rcases j with j | j | j <;> first | exact hQ.profile _ _ | exact Complex.continuous_ofReal.comp ch
+  · refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul]
+      refine mul_le_mul ((norm_add_le _ _).trans ?_) ?_ (norm_nonneg _) (by positivity)
+      · rw [RCLike.norm_conj]; linarith [b i j, b j i]
+      · rw [Complex.norm_real]
+        split_ifs with hs
+        · have h2 := hC (s - s₀) ⟨by linarith [hs.1], by linarith [hs.2]⟩
+          rw [norm_div, Real.norm_ofNat]
+          have := le_abs_self C
+          linarith [norm_nonneg (F.shape (s - s₀))]
+        · simp
+    · rcases i with i | i | i <;> rcases j with j | j | j <;> simp only [onFar, norm_zero] <;> first | exact A0 | exact hQ.strength_le _ _ s
+  · rcases i with i | i | i <;> rcases j with j | j | j <;> first | exact hQ.profile_le _ _ v | exact hv v
 
 end Whole
 
