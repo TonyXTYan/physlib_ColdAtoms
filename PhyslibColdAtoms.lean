@@ -165,6 +165,7 @@ import PhyslibColdAtoms.Scattering.LightBeamsExist
 import PhyslibColdAtoms.Scattering.LightBell
 import PhyslibColdAtoms.Scattering.LightCounter
 import PhyslibColdAtoms.Scattering.LightField
+import PhyslibColdAtoms.Scattering.LightFlightTime
 import PhyslibColdAtoms.Scattering.LightPulse
 import PhyslibColdAtoms.Scattering.LightTrials
 import PhyslibColdAtoms.Scattering.LongTail
@@ -177,6 +178,8 @@ import PhyslibColdAtoms.Scattering.MissedCollision
 import PhyslibColdAtoms.Scattering.MomentaSlopes
 import PhyslibColdAtoms.Scattering.MotionBell
 import PhyslibColdAtoms.Scattering.NearCore
+import PhyslibColdAtoms.Scattering.NearFlightBell
+import PhyslibColdAtoms.Scattering.NearFlightTime
 import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NoBoundState
 import PhyslibColdAtoms.Scattering.NoFlow
@@ -211,6 +214,7 @@ import PhyslibColdAtoms.Scattering.PathBounds
 import PhyslibColdAtoms.Scattering.PathPulses
 import PhyslibColdAtoms.Scattering.PlaceOfMomentum
 import PhyslibColdAtoms.Scattering.PlaceRate
+import PhyslibColdAtoms.Scattering.PlaneLight
 import PhyslibColdAtoms.Scattering.PlaneWave
 import PhyslibColdAtoms.Scattering.PolarFirst
 import PhyslibColdAtoms.Scattering.PulseMotion
@@ -239,6 +243,7 @@ import PhyslibColdAtoms.Scattering.SettlingRate
 import PhyslibColdAtoms.Scattering.SeveralPairs
 import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.ShapedPulses
+import PhyslibColdAtoms.Scattering.SlopesOfPulses
 import PhyslibColdAtoms.Scattering.SmoothPairs
 import PhyslibColdAtoms.Scattering.SmoothWaves
 import PhyslibColdAtoms.Scattering.SourcedMotion
