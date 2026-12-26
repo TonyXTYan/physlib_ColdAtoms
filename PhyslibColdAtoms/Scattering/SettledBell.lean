@@ -3,7 +3,7 @@ Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhyslibColdAtoms.Scattering.FlightTimeBell
-import PhyslibColdAtoms.Scattering.SettlingRate
+import PhyslibColdAtoms.Scattering.MomentaSlopes
 
 /-!
 # How long the flights must be, the collision included
@@ -11,21 +11,21 @@ import PhyslibColdAtoms.Scattering.SettlingRate
 ## Overview
 
 `FlightTimeBell` bounds how long the flights must be for a given loss of `S`, up to the distance `g` of the collision's wave from
-its final momenta. `SettlingRate` shows that `g` falls like `1/t`. Together they give one flight time: every flight with
-`t > (flightCost + 1024 N C A)/(P ε)` keeps `S` within `ε` of the model, where `A` is the size of the final amplitude and of its
-slopes, summed over the total momenta, and `C` depends on the potential, the masses and the range of the wave numbers.
+its final momenta. `SettlingRate` shows that `g` falls like `1/t` for smooth final momenta, and `MomentaSlopes` that a smooth beam
+gives them. Together they give one flight time: every flight with `t > (flightCost + 1024 N C A)/(P ε)` keeps `S` within `ε` of
+the model, where `A` is the size of the amplitude of the incoming beam and of its slopes, summed over the total momenta, and `C`
+depends on the potential, the masses and the range of the wave numbers.
 
 ## Key results
 
-* `EndsNear` : final momenta that come close to packets with two bounded slopes along each ray, for every total momentum.
+* `NearSmooth` : beams that come close to packets with two bounded slopes along each ray, for every total momentum.
 * `LongTail.exists_gap_rate` : **how fast the whole wave of a pair settles**.
 * `LongTail.exists_flight_time` : **the flight time that keeps `S`, with nothing left as a number to be found**.
 
 ## Hypotheses
 
-Those of `FlightTimeBell` and `SettlingRate`, among them that the wave is steady and that few pairs are near the edge of the selection, `lam ≤ Lam/s` and `e ≤ E'/s` with fixed `Lam` and `E'`. The part of the final momenta that isn't covered by such packets has the size `Q` and
-stays in the result as `1536 N Q/P`. It is zero when they are such packets themselves. That the collision of a given beam ends in such packets is
-assumed. The constant `C` is shown to exist. It isn't worked out as a number.
+Those of `FlightTimeBell` and `MomentaSlopes`, among them that the wave is steady and that few pairs are near the edge of the selection, `lam ≤ Lam/s` and `e ≤ E'/s` with fixed `Lam` and `E'`. The part of the incoming beam that isn't covered by smooth packets has the
+size `Q` and stays in the result as `1536 N Q/P`. It is zero when the beam is made of such packets. Nothing is asked of the slopes of the final momenta. The constant `C` is shown to exist. It isn't worked out as a number.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -34,13 +34,13 @@ open MeasureTheory Set Filter
 open PhyslibQuantumMechanics PhyslibQuantumMechanics.Bell PhyslibQuantumMechanics.Dynamics PhyslibQuantumMechanics.Bragg
 open scoped Topology InnerProductSpace ComplexConjugate ENNReal
 
-/-- **Final momenta that come close to smooth packets.** For each total momentum `P` the final wave `S P` is within `q P` of a packet with
+/-- **Beams that come close to smooth packets.** For each total momentum `P` the wave `F P` is within `q P` of a packet with
 wave numbers from `k₁` to `k₂` that has two slopes along each ray, bounded by `m P`. `A` and `Q` are the sizes of `m` and `q` over all `P`. -/
-structure EndsNear (k₁ k₂ A Q : ℝ) (S : Space3 → SquareIntegrable) : Prop where
+structure NearSmooth (k₁ k₂ A Q : ℝ) (F : Space3 → SquareIntegrable) : Prop where
   A_nonneg : 0 ≤ A
   Q_nonneg : 0 ≤ Q
   exists_packets : ∃ (θ : Space3 → Space3 → ℂ) (h : ∀ P, IsPacket k₁ k₂ (θ P)) (m q : Space3 → ℝ), (∀ P, RayBounds (m P) (θ P)) ∧
-    (∀ P, ‖S P - (h P).memLp.toLp (θ P)‖ ≤ q P) ∧ Integrable (fun P => m P ^ 2) ∧ Integrable (fun P => q P ^ 2) ∧ ∫ P, m P ^ 2 ≤ A ^ 2 ∧ ∫ P, q P ^ 2 ≤ Q ^ 2
+    (∀ P, ‖F P - (h P).memLp.toLp (θ P)‖ ≤ q P) ∧ Integrable (fun P => m P ^ 2) ∧ Integrable (fun P => q P ^ 2) ∧ ∫ P, m P ^ 2 ≤ A ^ 2 ∧ ∫ P, q P ^ 2 ≤ Q ^ 2
 
 namespace LongTail
 
@@ -48,12 +48,12 @@ variable {L : LongTail} {D R : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.
   {F : Space3 → SquareIntegrable} {G : Space3 → Space3 → ℂ}
 include hR hD
 
-/-- **How fast the whole wave of a pair settles** after the collision, all total momenta together. -/
+/-- **How fast the whole wave of a pair settles** after the collision, all total momenta together. `A` and `Q` belong to the incoming beam. -/
 theorem exists_gap_rate (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {F : Space3 → SquareIntegrable} {G : Space3 → Space3 → ℂ}, IsFinal hR hD M F G →
-    ∀ {A Q t : ℝ}, EndsNear k₁ k₂ A Q (fun P => scatteringOperator hR hD (F P)) → 0 < t → ∀ {Φ : Space3 → Space3 → ℂ},
+    ∀ {A Q t : ℝ}, NearSmooth k₁ k₂ A Q F → 0 < t → ∀ {Φ : Space3 → Space3 → ℂ},
       IsWaveOfPair M t (fun P => flight hR hD M.c_pos t (F P)) Φ →
         ∫⁻ y : Space3 × Space3, ‖waveGap M t Φ G (M.split y).1 (M.split y).2‖ₑ ^ 2 ≤ ENNReal.ofReal ((2 * C * A / t + 3 * Q) ^ 2) := by
-  obtain ⟨C, C0, hC⟩ := exists_settling_rate_add hR hD M.c_pos k₁ k₂
+  obtain ⟨C, C0, hC⟩ := exists_settling_rate_of_beam_add hR hD M.c_pos k₁ k₂
   refine ⟨C, C0, fun {F G} hG {A Q t} hE ht {Φ} hΦ => ?_⟩
   obtain ⟨A0, Q0, θ, h, m, q, hm, hq, im, iq, bm, bq⟩ := hE
   rw [lintegral_waveGap hR hD M hG hΦ]
@@ -76,9 +76,9 @@ theorem exists_gap_rate (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {F : Space3 �
 
 /-- **How long the flights must be, the collision included.** The pair collides, flies for the time `t`, and then goes through its laser beams. `S`
 from the numbers of pairs is within `ε + 1536 N Q/P` of the `S` of the model for the final momenta of the collision, for every flight with
-`s > (flightCost + 1024 N C A)/(P ε)`. `s` is `t` or `√t`, for which `lam ≤ Lam/s` and `e ≤ E'/s` have to hold. For final momenta that are smooth packets `Q` is zero. -/
+`s > (flightCost + 1024 N C A)/(P ε)`. `s` is `t` or `√t`, for which `lam ≤ Lam/s` and `e ≤ E'/s` have to hold. `A` and `Q` belong to the incoming beam `F`. For a beam of smooth packets `Q` is zero. -/
 theorem exists_flight_time (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {F : Space3 → SquareIntegrable} (hF2 : Integrable fun P => ‖F P‖ ^ 2) {G : Space3 → Space3 → ℂ}
-    (hG : IsFinal hR hD M F G) {A Q : ℝ}, EndsNear k₁ k₂ A Q (fun P => scatteringOperator hR hD (F P)) →
+    (hG : IsFinal hR hD M F G) {A Q : ℝ}, NearSmooth k₁ k₂ A Q F →
     ∀ {K : FlightNumbers}, K.Ordered → ∀ (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ), K.Bound (B.flying₁ M P₀ p p' T₁) → K.Bound (B.flying₂ M P₀ p p' T₂) →
     ∀ {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i)) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)},
     f = (fun i => (memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) → ∀ {t s lam e Lam E' ε : ℝ}, 0 < s → s ≤ t → K.τ ≤ t →

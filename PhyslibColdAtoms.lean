@@ -108,8 +108,10 @@ import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
 import PhyslibColdAtoms.Scattering.EnergyAverage
 import PhyslibColdAtoms.Scattering.EnergyRange
+import PhyslibColdAtoms.Scattering.EnergySlopes
 import PhyslibColdAtoms.Scattering.EnergySpace
 import PhyslibColdAtoms.Scattering.Examples
+import PhyslibColdAtoms.Scattering.FarSlopes
 import PhyslibColdAtoms.Scattering.FlightSize
 import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell
@@ -127,7 +129,11 @@ import PhyslibColdAtoms.Scattering.Halo
 import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloDensity
 import PhyslibColdAtoms.Scattering.HaloPairs
+import PhyslibColdAtoms.Scattering.HighAmplitude
 import PhyslibColdAtoms.Scattering.HighEnergy
+import PhyslibColdAtoms.Scattering.HighGap
+import PhyslibColdAtoms.Scattering.HighRising
+import PhyslibColdAtoms.Scattering.HighSlopes
 import PhyslibColdAtoms.Scattering.HighWaveSeries
 import PhyslibColdAtoms.Scattering.HighWaveSizes
 import PhyslibColdAtoms.Scattering.HighWaves
@@ -150,6 +156,7 @@ import PhyslibColdAtoms.Scattering.MeanFlight
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
 import PhyslibColdAtoms.Scattering.MissedApart
 import PhyslibColdAtoms.Scattering.MissedCollision
+import PhyslibColdAtoms.Scattering.MomentaSlopes
 import PhyslibColdAtoms.Scattering.MotionBell
 import PhyslibColdAtoms.Scattering.NearCore
 import PhyslibColdAtoms.Scattering.NearlyIsotropic
@@ -225,6 +232,7 @@ import PhyslibColdAtoms.Scattering.SweptBell
 import PhyslibColdAtoms.Scattering.SweptFlight
 import PhyslibColdAtoms.Scattering.SweptLasers
 import PhyslibColdAtoms.Scattering.TailAllWaves
+import PhyslibColdAtoms.Scattering.TailKernel
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments
 import PhyslibColdAtoms.Scattering.TrialBell
@@ -233,7 +241,9 @@ import PhyslibColdAtoms.Scattering.TrialMeans
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians
+import PhyslibColdAtoms.Scattering.TwoSlopes
 import PhyslibColdAtoms.Scattering.UnitaryFlow
+import PhyslibColdAtoms.Scattering.VolterraSlopes
 import PhyslibColdAtoms.Scattering.WaveFarAway
 import PhyslibColdAtoms.Scattering.WaveInSpace
 import PhyslibColdAtoms.Scattering.WaveUnique
