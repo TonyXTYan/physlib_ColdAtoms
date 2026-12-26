@@ -294,7 +294,7 @@ end SixTail
 photons in the modes `M₁` and `M₂`: `LightAtom.InField.dipole_mirror` and `LightAtom.InField.dipole_split` give the lasers of these atoms. The times `σ`, `ρ₀` and `ρ'` may be as long as we like. -/
 theorem exists_dipole_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
     ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
-      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) (red₁ red₂ : Bool) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, B.Uniform ∧ (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ (η : ℝ) (photon₁ photon₂ : Space3) (red₁ red₂ : Bool) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, B.IsGaussian M P₀ p p' ∧ B.Uniform ∧ (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
         ∀ (T₁ T₂ σ ρ₀ ρ' : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] [Fintype J₁] [Fintype J₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ)
           (level₁ : J₁ → Level K₁ N₁) (level₂ : J₂ → Level K₂ N₂) (out₁ : ∀ f, (level₁ f).block ≠ 0) (out₂ : ∀ f, (level₂ f).block ≠ 0),
           Rungs r₁ (fun b => some (x₁ b)) → Rungs r₂ (fun b => some (x₂ b)) → Function.Injective γ₁ → Function.Injective γ₂ → Function.Injective level₁ → Function.Injective level₂ →
@@ -311,8 +311,8 @@ theorem exists_dipole_beams {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), �
   refine ⟨θ₀, hθ, fun M P₀ p p' w hp hw hwq => ?_⟩
   obtain ⟨E, cost, mis, h⟩ := h M P₀ hp hw hwq
   refine ⟨E, by linarith, by linarith, fun {r₀} hr₀ η photon₁ photon₂ red₁ red₂ K₁ K₂ _ _ _ _ M₁ M₂ => ?_⟩
-  obtain ⟨B, uB, fits, h⟩ := h hr₀ η photon₁ photon₂ red₁ red₂ M₁ M₂
-  refine ⟨B, uB, fits, fun T₁ T₂ σ ρ₀ ρ' ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ _ _ _ _ _ _ _ _ r₁ r₂ x₁ x₂ γ₁ γ₂ N₁ N₂ level₁ level₂ out₁ out₂ R₁ R₂ inj₁ inj₂ il₁ il₂ => ?_⟩
+  obtain ⟨B, gB, uB, fits, h⟩ := h hr₀ η photon₁ photon₂ red₁ red₂ M₁ M₂
+  refine ⟨B, gB, uB, fits, fun T₁ T₂ σ ρ₀ ρ' ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ _ _ _ _ _ _ _ _ r₁ r₂ x₁ x₂ γ₁ γ₂ N₁ N₂ level₁ level₂ out₁ out₂ R₁ R₂ inj₁ inj₂ il₁ il₂ => ?_⟩
   obtain ⟨ℓ₁, ℓ₂, w₁, V₁, Y, w₂, V₂, e₁, e₂, d₁, d₂, c₁, c₂, small⟩ := h T₁ T₂ N₁ N₂ R₁ R₂ inj₁ inj₂
   have ball₁ : ∀ κ ∈ (fun κ : Both Space3 Space3 => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)), ‖κ‖ ≤ ‖P₀‖ + w + |η| := by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).1
   have ball₂ : ∀ κ ∈ (fun κ : Both Space3 Space3 => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η)), ‖κ‖ ≤ ‖P₀‖ + w + |η| := by rintro _ ⟨κ, hκ, rfl⟩; exact (M.norm_selected_le hκ).2

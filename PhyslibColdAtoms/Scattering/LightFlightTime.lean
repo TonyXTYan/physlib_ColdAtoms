@@ -139,9 +139,6 @@ end LightAtom
 
 /-! ## C. Gaussian beams -/
 
-/-- The beams of both pulses are Gaussian. -/
-def BraggBeams.IsGaussian (B : BraggBeams) (M : TwoMasses) (P₀ p p' : Space3) : Prop := ∃ (l : BraggLasers) (b : ℝ), 0 < b ∧ B = .gaussian l M P₀ p p' b
-
 /-- The field of a Gaussian beam is a Gaussian as well, wider by `√2`. -/
 lemma sqrt_gaussian (κ₀ : Space3) (b : ℝ) (κ : Space3) : √((BeamProfile.gaussian κ₀ b).strength κ) = (BeamProfile.gaussian κ₀ (√2 * b)).strength κ := by
   simp only [BeamProfile.gaussian]
@@ -153,7 +150,7 @@ lemma BraggBeams.IsGaussian.waves {B : BraggBeams} {M : TwoMasses} {P₀ p p' : 
     ∃ m n : ℝ, (LightAtom.PlaneFields (B.flying₁ M P₀ p p' T₁) m n ∧ LightAtom.PlaneFields (B.flying₂ M P₀ p p' T₂) m n) ∧
       (WaveSum (fun v => ((B.flying₁ M P₀ p p' T₁).mirrorProfile v : ℂ)) m n ∧ WaveSum (fun v => ((B.flying₁ M P₀ p p' T₁).splitProfile v : ℂ)) m n) ∧
       WaveSum (fun v => ((B.flying₂ M P₀ p p' T₂).mirrorProfile v : ℂ)) m n ∧ WaveSum (fun v => ((B.flying₂ M P₀ p p' T₂).splitProfile v : ℂ)) m n := by
-  obtain ⟨l, b, hb, rfl⟩ := h
+  obtain ⟨l, b, -, hb, -, rfl⟩ := h
   have s2 : 0 < √2 * b := by positivity
   have all : ∀ {c : ℝ}, 0 < c → ∃ m n : ℝ, ∀ κ₀ : Space3, WaveSum (fun v : Space3 => (((BeamProfile.gaussian κ₀ b).strength ((2 * c)⁻¹ • v) : ℝ) : ℂ)) m n ∧ WaveSum (fun v : Space3 => ((√((BeamProfile.gaussian κ₀ b).strength ((2 * c)⁻¹ • v)) : ℝ) : ℂ)) m n := fun {c} hc => by
     refine ⟨max (1 + √6 / (2 * c * b)) (1 + √6 / (2 * c * (√2 * b))), max (6 / (2 * c * b) ^ 2) (6 / (2 * c * (√2 * b)) ^ 2), fun κ₀ => ⟨(waveSum_gaussian_profile κ₀ hb hc).mono (le_max_left _ _) (le_max_left _ _), ?_⟩⟩
@@ -164,6 +161,32 @@ lemma BraggBeams.IsGaussian.waves {B : BraggBeams} {M : TwoMasses} {P₀ p p' : 
   have l' := fun {g : Space3 → ℂ} (h : WaveSum g m₁ n₁) => h.mono (le_max_left m₁ m₂) (le_max_left n₁ n₂)
   have r' := fun {g : Space3 → ℂ} (h : WaveSum g m₂ n₂) => h.mono (le_max_right m₁ m₂) (le_max_right n₁ n₂)
   exact ⟨max m₁ m₂, max n₁ n₂, ⟨⟨l' (h₁ _).2, l' (h₁ _).2⟩, r' (h₂ _).2, r' (h₂ _).2⟩, ⟨l' (h₁ _).1, l' (h₁ _).1⟩, r' (h₂ _).1, r' (h₂ _).1⟩
+
+/-- **Pulses in Gaussian beams have finite numbers**, for any times `σ`, `ρ₀` and `ρ'` around them. -/
+theorem BraggBeams.IsGaussian.exists_flightNumbers {B : BraggBeams} {M : TwoMasses} {P₀ p p' : Space3} (h : B.IsGaussian M P₀ p p') (hp : p ≠ p') {T₁ T₂ σ ρ₀ ρ' : ℝ} (r0 : 0 ≤ ρ₀)
+    (g₁ : B.lasers.mirror₁.duration ≤ σ) (g₂ : B.lasers.mirror₂.duration ≤ σ) (j₁ : ρ₀ ≤ B.lasers.mirror₁.duration + T₁) (j₂ : ρ₀ ≤ B.lasers.mirror₂.duration + T₂)
+    (g₃ : B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ') (g₄ : B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ') :
+    ∃ K : FlightNumbers, (K.σ = σ ∧ K.ρ₀ = ρ₀ ∧ K.ρ₁ = ρ' ∧ K.τ = max σ ρ') ∧ K.Ordered ∧ K.Bound (B.flying₁ M P₀ p p' T₁) ∧ K.Bound (B.flying₂ M P₀ p p' T₂) := by
+  obtain ⟨m, n, -, ⟨w₁, w₂⟩, w₃, w₄⟩ := h.waves T₁ T₂
+  obtain ⟨l, b, c, hb, hc, rfl⟩ := h
+  have c₁ := ((BraggBeams.gaussian l M P₀ p p' b).flying₁ M P₀ p p' T₁).c_pos
+  have c₂ := ((BraggBeams.gaussian l M P₀ p p' b).flying₂ M P₀ p p' T₂).c_pos
+  have q0 : 0 < ‖p - p'‖ := norm_pos_iff.2 (sub_ne_zero.2 hp)
+  have e : ‖-p - -p'‖ = ‖p - p'‖ := by rw [← norm_neg]; congr 1; abel
+  obtain ⟨u, hu⟩ : ∃ u, u = min (2 * ((BraggBeams.gaussian l M P₀ p p' b).flying₁ M P₀ p p' T₁).c * ‖p - p'‖) (2 * ((BraggBeams.gaussian l M P₀ p p' b).flying₂ M P₀ p p' T₂).c * ‖p - p'‖) := ⟨_, rfl⟩
+  refine ⟨⟨c / 2, m, n, max ((BraggBeams.gaussian l M P₀ p p' b).flying₁ M P₀ p p' T₁).c ((BraggBeams.gaussian l M P₀ p p' b).flying₂ M P₀ p p' T₂).c, ‖p - p'‖, u, σ, ρ₀, ρ', max σ ρ', 1, 1⟩, ⟨rfl, rfl, rfl, rfl⟩,
+    ⟨?_, le_max_left _ _, r0, ?_, le_max_right _ _⟩, ⟨fun s => ?_, fun s => ?_, w₁, w₂, le_max_left _ _, le_rfl, ?_, g₁, j₁, g₃⟩, fun s => ?_, fun s => ?_, w₃, w₄, le_max_right _ _, e.le, ?_, g₂, j₂, g₄⟩
+  · rw [hu]; exact lt_min (by positivity) (by positivity)
+  · exact j₁.trans ((le_add_of_nonneg_right (BraggBeams.gaussian l M P₀ p p' b).lasers.split₁.duration_nonneg).trans g₃)
+  · exact (hc s).1.trans_eq (by ring)
+  · exact (hc s).2.2.1.trans_eq (by ring)
+  · rw [hu]; exact min_le_left _ _
+  · exact (hc s).2.1.trans_eq (by ring)
+  · exact (hc s).2.2.2.trans_eq (by ring)
+  · rw [hu]
+    refine (min_le_right _ _).trans_eq ?_
+    change _ = 2 * _ * ‖-p - -p'‖
+    rw [e]
 
 /-! ## D. After a collision -/
 
@@ -220,5 +243,47 @@ theorem exists_light_flight_time {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ K₁ K₂ J�
   exact exists_waves_flight_time hR hD M hF2 hG hF o B P₀ p p' T₁ T₂ b₁ b₂ mE mS hβ aE aS hf hP (e₁.waves l₁ f₁ c₁.toBeams _ _ _) (e₂.waves l₂ f₂ c₂.toBeams _ _ _) (add_nonneg z0 z0') (add_nonneg u0 u0') (by linarith) (same i₁) (same i₂) window
 
 end LongTail
+
+/-! ## E. Such light exists -/
+
+/-- **Light that is good enough for flights of a finite time exists**, for any `ε > 0`. The first part is that of `exists_dipole_beams`: pulses in Gaussian beams, and atoms with the whole electric dipole coupling to these beams and to the modes `M₁` and `M₂`. From some frequency `ω₀` on the lasers of both atoms are off by at most `ε`.
+Then for any smooth beam of pairs and any selections in the window with an edge of finite area there is a number `C`, and every flight of a time `t ≥ (C (1 + 1/ε'))²` has an `S` within `ε' + 32 ε (2 + ε) ‖f‖²/P` of that of the model for the final momenta. `P` is the number of selected pairs per trial, and `‖f‖²` that of all pairs near the paths. -/
+theorem exists_dipole_beams_flight_time {ε : ℝ} (hε : 0 < ε) : ∃ θ₀ > (0 : ℝ), ∀ (M : TwoMasses) (P₀ : Space3) {p p' : Space3} {w : ℝ}, p ≠ p' → 0 < w → w ≤ θ₀ * ‖p' - p‖ →
+    ∃ E : PulseErrors, E.cost (M.ħ * ‖p' - p‖ * w / M.total) ≤ ε ∧ E.mismatch ^ 2 ≤ ε ∧
+      ∀ {r₀ : ℝ}, 0 < r₀ → ∀ {η : ℝ}, 2 * (w + η) ≤ ‖p' - p‖ → ∀ (photon₁ photon₂ : Space3) (red₁ red₂ : Bool) {K₁ K₂ : Type} [Fintype K₁] [Fintype K₂] [DecidableEq K₁] [DecidableEq K₂] (M₁ : FieldModes K₁) (M₂ : FieldModes K₂), ∃ B : BraggBeams, (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+        ∀ {T₁ T₂ σ ρ₀ ρ' : ℝ}, 0 ≤ ρ₀ → B.lasers.mirror₁.duration ≤ σ → B.lasers.mirror₂.duration ≤ σ → ρ₀ ≤ B.lasers.mirror₁.duration + T₁ → ρ₀ ≤ B.lasers.mirror₂.duration + T₂ →
+          B.lasers.mirror₁.duration + T₁ + B.lasers.split₁.duration ≤ ρ' → B.lasers.mirror₂.duration + T₂ + B.lasers.split₂.duration ≤ ρ' →
+        ∀ {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] [Fintype J₁] [Fintype J₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ)
+          [DecidableEq (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))] [DecidableEq (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))] (level₁ : J₁ → Level K₁ N₁) (level₂ : J₂ → Level K₂ N₂) (out₁ : ∀ f, (level₁ f).block ≠ 0) (out₂ : ∀ f, (level₂ f).block ≠ 0),
+          Rungs r₁ (fun b => some (x₁ b)) → Rungs r₂ (fun b => some (x₂ b)) → Function.Injective γ₁ → Function.Injective γ₂ → Function.Injective level₁ → Function.Injective level₂ →
+          ∃ (ℓ₁ : LightAtom (B.flying₁ M P₀ p p' T₁) r₁ (dressedRung (Γ := Γ₁) (K := K₁) (N := N₁) x₁)) (ℓ₂ : LightAtom (B.flying₂ M P₀ p p' T₂) r₂ (dressedRung (Γ := Γ₂) (K := K₂) (N := N₂) x₂)) (w₁ V₁ Y w₂ V₂ ω₀ : ℝ),
+            ℓ₁.InField M₁ γ₁ photon₁ ∧ ℓ₂.InField M₂ γ₂ photon₂ ∧ (ℓ₁.mirror.D < 0 ↔ red₁ = true) ∧ (ℓ₂.mirror.D < 0 ↔ red₂ = true) ∧ ∀ ω₁ ≥ ω₀, ∀ ω₂ ≥ ω₀,
+              ∃ (c₁ : (ℓ₁.whole level₁ M₁ ω₁).Beams ((fun κ => κ.fst) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₁ 0 V₁ M₁.rate Y 1 1)
+                (c₂ : (ℓ₂.whole level₂ M₂ ω₂).Beams ((fun κ => κ.snd) '' bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) 1 w₂ 0 V₂ M₂.rate Y 1 1),
+              ∀ {L : LongTail} {D R : ℝ} (hR : L.core < R) (hD : ∀ r, R < r → |L.U r| ≤ D / r ^ 6) {F : Space3 → SquareIntegrable} (hF2 : Integrable fun P => ‖F P‖ ^ 2) {G : Space3 → Space3 → ℂ} (hG : LongTail.IsFinal hR hD M F G) {κ₁ κ₂ A : ℝ}, SmoothBeam κ₁ κ₂ A F →
+              ∀ {E' : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E' i)), (∀ i, bothIn (E' i) ⊆ bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))) → ∀ {S : Set (Both Space3 Space3)}, MeasurableSet S → ∀ {β : ℝ}, 0 ≤ β → (∀ i, EdgeArea (bothIn (E' i)) β) → EdgeArea S β →
+              ∀ {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, f = (fun i => (LongTail.memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) → 0 < pairsIn S f →
+              ∃ C, 0 ≤ C ∧ ∀ {ε' t : ℝ}, 0 < ε' → max σ ρ' ≤ t → (C * (1 + 1 / ε')) ^ 2 ≤ t →
+              ∀ {Φ : Space3 → Space3 → ℂ}, IsWaveOfPair M t (fun P => LongTail.flight hR hD M.c_pos t (F P)) Φ → ∀ {ψ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)},
+              (∀ i, ψ i =ᵐ[volume] fun κ => ph (t * (![0, (B.flying₁ M P₀ p p' T₁).freq] i.1 + ![0, (B.flying₂ M P₀ p p' T₂).freq] i.2)) * nearSelected p p' (E' i) Φ i κ) →
+              ∀ {a b : ℝ → ℝ → ℝ → (Fin 2 ⊕ (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))) × (Fin 2 ⊕ (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))) → Packet (Both Space3 Space3)},
+                (∀ φ₁ φ₂, (LightAtom.dipoleLasers γ₁ out₁ c₁ σ ρ₀ ρ').Flight (LightAtom.dipoleLasers γ₂ out₂ c₂ σ ρ₀ ρ') () () t σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂) (b φ₁ φ₂)) → (∀ φ₁ φ₂, a φ₁ φ₂ 0 = extend ψ) →
+              ∀ a₀ a₁ b₀ b₁ : ℝ, |countCHSH (fun φ₁ φ₂ i j => countIn S (b φ₁ φ₂ ρ' (rung₂ (i, j)))) a₀ a₁ b₀ b₁ -
+                countCHSH (fun φ₁ φ₂ i j => ∫ κ in S, modelCount (B.flying₁ M P₀ p p' T₁) (B.flying₂ M P₀ p p' T₂) φ₁ φ₂ (fun n => f n) 0 i j κ) a₀ a₁ b₀ b₁| ≤ ε' + 32 * (ε * (2 + ε) * sizeOf₂ f ^ 2) / pairsIn S f := by
+  obtain ⟨θ₀, hθ, h⟩ := exists_dipole_beams hε
+  refine ⟨θ₀, hθ, fun M P₀ p p' w hp hw hwq => ?_⟩
+  obtain ⟨E, cost, mis, h⟩ := h M P₀ hp hw hwq
+  refine ⟨E, cost, mis, fun {r₀} hr₀ η hη photon₁ photon₂ red₁ red₂ K₁ K₂ _ _ _ _ M₁ M₂ => ?_⟩
+  obtain ⟨B, gB, -, fits, h⟩ := h hr₀ η photon₁ photon₂ red₁ red₂ M₁ M₂
+  refine ⟨B, fits, fun {T₁ T₂ σ ρ₀ ρ'} r0 g₁ g₂ j₁ j₂ g₃ g₄ ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ _ _ _ _ _ _ _ _ r₁ r₂ x₁ x₂ γ₁ γ₂ N₁ N₂ _ _ level₁ level₂ out₁ out₂ R₁ R₂ inj₁ inj₂ il₁ il₂ => ?_⟩
+  obtain ⟨ℓ₁, ℓ₂, w₁, V₁, Y, w₂, V₂, ω₀, e₁, e₂, d₁, d₂, h⟩ := h T₁ T₂ σ ρ₀ ρ' N₁ N₂ level₁ level₂ out₁ out₂ R₁ R₂ inj₁ inj₂ il₁ il₂
+  refine ⟨ℓ₁, ℓ₂, w₁, V₁, Y, w₂, V₂, ω₀, e₁, e₂, d₁, d₂, fun ω₁ h₁ ω₂ h₂ => ?_⟩
+  obtain ⟨-, -, c₁, c₂, a₁, G₁, a₂, G₂, b₁, v₁, G₁', b₂, v₂, G₂', f₁, f₂, S₁, S₂, off⟩ := h ω₁ h₁ ω₂ h₂
+  obtain ⟨u₁, u₂⟩ := careful_of_beams hp hη c₁ c₂
+  obtain ⟨m, n, ⟨l₁, l₂⟩, -⟩ := gB.waves T₁ T₂
+  obtain ⟨K, ⟨rfl, rfl, rfl, eτ⟩, o, k₁, k₂⟩ := gB.exists_flightNumbers hp r0 g₁ g₂ j₁ j₂ g₃ g₄
+  refine ⟨c₁, c₂, fun {L D R} hR hD F hF2 G hG κ₁ κ₂ A hF E' mE sub S mS β hβ aE aS f hf hP => ?_⟩
+  have key := LongTail.exists_light_flight_time hR hD M hF2 hG hF o B P₀ p p' T₁ T₂ k₁ k₂ mE mS hβ aE aS hf hP e₁ e₂ l₁ l₂ u₁ u₂ f₁ f₂ S₁ S₂ off fun i κ hκ => ⟨⟨κ, sub i hκ, rfl⟩, κ, sub i hκ, rfl⟩
+  rwa [eτ] at key
 
 end PhyslibColdAtoms.Scattering
