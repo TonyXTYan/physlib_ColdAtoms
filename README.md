@@ -34,4 +34,16 @@ The model assumes a correlated input, coherent filters and independent square pu
 
 Extract the archive and follow `bragg-pairs/README.md` to regenerate the chart and data.
 
+## One Bragg kick across 901 phase strips
+
+At model time 10⁹, [the 901-strip proof](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/0f7c384ed7b3d18416d618c4b66b1ba289737c8e/PhyslibColdAtoms/Scattering/PhaseStripBell.lean#L88) gives **S > 2 + 1.9 × 10⁻¹¹**. The certified excess is 4,750 times the [central strip guarantee](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/0f7c384ed7b3d18416d618c4b66b1ba289737c8e/PhyslibColdAtoms/Scattering/EveryBraggPair.lean#L124) at that time. The outermost strips reach 90.48% of the detuning limit. All incident pairs count, including rejections and detector misses.
+
+Independent integration of the outgoing reference shell with nominal pulses on 12 rungs gives **S − 2 ≈ 3.70 × 10⁻¹¹** across the 901 strips and **4.11 × 10⁻¹⁴** on the central strip. This ratio is about 901. The proved bounds allow preparation and calibration errors and leave more slack for the single strip. The numerical model omits finite-flight corrections.
+
+![Signed detuning fits inside the calibrated range. The proved lower bound and nominal estimate of the CHSH excess are shown separately for one and 901 strips.](scattering/phase-strips/phase-strips.png)
+
+[Chart](scattering/phase-strips/phase-strips.png) · [Comparison](scattering/phase-strips/comparison.csv) · [All 901 strips](scattering/phase-strips/strips.csv) · [Detector outcomes](scattering/phase-strips/outcomes.csv) · [Reproduction archive](scattering/phase-strips/phase-strips.zip)
+
+Extract the archive and follow `phase-strips/README.md` to check the bound arithmetic, repeat the quadrature and pulse calculation, run the convergence tests and regenerate the files.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
