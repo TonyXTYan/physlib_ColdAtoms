@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5125 theorems and 1235 definitions (with structures and instances) in
-324 files.
+5157 theorems and 1245 definitions (with structures and instances) in
+327 files.
 
 **How to find something**
 
@@ -137,6 +137,7 @@ they are out of date.
 - [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
 - [Contact scattering between a boson and a fermion in a periodic box](PhyslibColdAtoms/Mixtures/Contact.md): `PhyslibColdAtoms.Mixtures.Contact`, 10 theorems, 2 definitions
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
+- [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
 - [Finite-time scattering in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/ContactTransition.md): `PhyslibColdAtoms.Mixtures.ContactTransition`, 6 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
@@ -159,6 +160,7 @@ they are out of date.
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
 - [A Bell test on the atoms of a colliding wave packet](PhyslibColdAtoms/Scattering/CollisionBell.md): `PhyslibColdAtoms.Scattering.CollisionBell`, 16 theorems, 5 definitions
+- [The collision rate of two distinguishable atoms](PhyslibColdAtoms/Scattering/CollisionRate.md): `PhyslibColdAtoms.Scattering.CollisionRate`, 16 theorems, 5 definitions
 - [The number of atoms is the same at every time of a collision](PhyslibColdAtoms/Scattering/CountAtAllTimes.md): `PhyslibColdAtoms.Scattering.CountAtAllTimes`, 17 theorems, 2 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [The Bell test on a collision with every pair that the detectors see](PhyslibColdAtoms/Scattering/CrossedCollision.md): `PhyslibColdAtoms.Scattering.CrossedCollision`, 25 theorems, 11 definitions
@@ -166,6 +168,7 @@ they are out of date.
 - [Pairs in all four combinations of the selected momenta](PhyslibColdAtoms/Scattering/CrossedPairs.md): `PhyslibColdAtoms.Scattering.CrossedPairs`, 8 theorems, 2 definitions
 - [How many crossed pairs two Gaussian atoms make](PhyslibColdAtoms/Scattering/CrossedShare.md): `PhyslibColdAtoms.Scattering.CrossedShare`, 11 theorems, 0 definitions
 - [A free packet that is set to zero near the core](PhyslibColdAtoms/Scattering/CutPacket.md): `PhyslibColdAtoms.Scattering.CutPacket`, 10 theorems, 2 definitions
+- [Density of relative states in three dimensions](PhyslibColdAtoms/Scattering/DensityOfStates.md): `PhyslibColdAtoms.Scattering.DensityOfStates`, 12 theorems, 2 definitions
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 23 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
 - [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 7 theorems, 4 definitions

@@ -82,6 +82,7 @@ import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Mixtures.Collisions
 import PhyslibColdAtoms.Mixtures.Contact
 import PhyslibColdAtoms.Mixtures.ContactMomentum
+import PhyslibColdAtoms.Mixtures.ContactRate
 import PhyslibColdAtoms.Mixtures.ContactTransition
 import PhyslibColdAtoms.Mixtures.FixedPopulations
 import PhyslibColdAtoms.Mixtures.Occupations
@@ -101,6 +102,7 @@ import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CloseStates
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
+import PhyslibColdAtoms.Scattering.CollisionRate
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.CrossedCollision
@@ -108,6 +110,7 @@ import PhyslibColdAtoms.Scattering.CrossedGaussianBell
 import PhyslibColdAtoms.Scattering.CrossedPairs
 import PhyslibColdAtoms.Scattering.CrossedShare
 import PhyslibColdAtoms.Scattering.CutPacket
+import PhyslibColdAtoms.Scattering.DensityOfStates
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.DerivedTrials
