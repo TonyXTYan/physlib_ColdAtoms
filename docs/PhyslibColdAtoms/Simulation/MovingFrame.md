@@ -152,3 +152,116 @@ Hypotheses:
 - `hs : s.Nonempty`
 - `hK : 0 < ∑ j ∈ s, ‖v j - PhyslibColdAtoms.Simulation.meanVelocity s v‖ ^ 2 / 2`
 - `hw : w ≤ ∑ j ∈ s, ‖v j - PhyslibColdAtoms.Simulation.meanVelocity s v‖ ^ 2 / 2`
+
+## A uniform kick
+
+Keep the observer fixed and give every atom the same velocity increment `d`. The impulse on
+each atom is its mass times `d`. Work here means the change in laboratory kinetic energy.
+For nonzero total mass, only the motion of the centre of mass contributes to that change.
+
+### `PhyslibColdAtoms.Simulation.momentum_after_kick`
+
+A common velocity increment `d` gives the whole cloud the impulse `M d`.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.momentum_after_kick.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V) (d : V) :
+  ∑ j ∈ s, m j • (v j + d) = ∑ j ∈ s, m j • v j + (∑ j ∈ s, m j) • d
+```
+
+### `PhyslibColdAtoms.Simulation.work_of_kick`
+
+The work of a uniform kick is `P·d + M‖d‖²/2`, with `P` the momentum before the kick.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.work_of_kick.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V) (d : V) :
+  PhyslibColdAtoms.Simulation.frameEnergy s m (fun j => v j + d) 0 -
+      PhyslibColdAtoms.Simulation.frameEnergy s m v 0 =
+    inner ℝ (∑ j ∈ s, m j • v j) d + (∑ j ∈ s, m j) * ‖d‖ ^ 2 / 2
+```
+
+### `PhyslibColdAtoms.Simulation.centreVelocity_after_kick`
+
+For nonzero total mass, the centre of mass gains the same velocity as each atom.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.centreVelocity_after_kick.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V)
+  (hM : ∑ j ∈ s, m j ≠ 0) (d : V) :
+  (PhyslibColdAtoms.Simulation.centreVelocity s m fun j => v j + d) =
+    PhyslibColdAtoms.Simulation.centreVelocity s m v + d
+```
+
+Hypotheses:
+
+- `hM : ∑ j ∈ s, m j ≠ 0`
+
+### `PhyslibColdAtoms.Simulation.internal_energy_after_kick`
+
+For nonzero total mass, a uniform kick leaves the kinetic energy relative to the centre
+of mass unchanged.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.internal_energy_after_kick.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V)
+  (hM : ∑ j ∈ s, m j ≠ 0) (d : V) :
+  PhyslibColdAtoms.Simulation.frameEnergy s m (fun j => v j + d)
+      (PhyslibColdAtoms.Simulation.centreVelocity s m fun j => v j + d) =
+    PhyslibColdAtoms.Simulation.frameEnergy s m v (PhyslibColdAtoms.Simulation.centreVelocity s m v)
+```
+
+Hypotheses:
+
+- `hM : ∑ j ∈ s, m j ≠ 0`
+
+### `PhyslibColdAtoms.Simulation.kick_to_velocity_iff`
+
+For nonzero total mass, exactly one uniform kick sets the centre velocity to `w`.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.kick_to_velocity_iff.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V)
+  (hM : ∑ j ∈ s, m j ≠ 0) (d w : V) :
+  (PhyslibColdAtoms.Simulation.centreVelocity s m fun j => v j + d) = w ↔
+    d = w - PhyslibColdAtoms.Simulation.centreVelocity s m v
+```
+
+Hypotheses:
+
+- `hM : ∑ j ∈ s, m j ≠ 0`
+
+### `PhyslibColdAtoms.Simulation.impulse_to_velocity`
+
+To set the centre velocity to `w`, the required total impulse is `M w - P` for `M ≠ 0`.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.impulse_to_velocity.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V)
+  (hM : ∑ j ∈ s, m j ≠ 0) (w : V) :
+  (∑ j ∈ s, m j) • (w - PhyslibColdAtoms.Simulation.centreVelocity s m v) =
+    (∑ j ∈ s, m j) • w - ∑ j ∈ s, m j • v j
+```
+
+Hypotheses:
+
+- `hM : ∑ j ∈ s, m j ≠ 0`
+
+### `PhyslibColdAtoms.Simulation.work_to_velocity`
+
+For nonzero total mass, setting the centre velocity to `w` by a uniform kick costs
+`M(‖w‖² - ‖P/M‖²)/2`. Bringing the centre to rest removes its kinetic energy.
+
+```lean
+theorem PhyslibColdAtoms.Simulation.work_to_velocity.{u_1, u_2} {ι : Type u_1} {V : Type u_2}
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (s : Finset ι) (m : ι → ℝ) (v : ι → V)
+  (hM : ∑ j ∈ s, m j ≠ 0) (w : V) :
+  PhyslibColdAtoms.Simulation.frameEnergy s m
+        (fun j => v j + (w - PhyslibColdAtoms.Simulation.centreVelocity s m v)) 0 -
+      PhyslibColdAtoms.Simulation.frameEnergy s m v 0 =
+    (∑ j ∈ s, m j) * (‖w‖ ^ 2 - ‖PhyslibColdAtoms.Simulation.centreVelocity s m v‖ ^ 2) / 2
+```
+
+Hypotheses:
+
+- `hM : ∑ j ∈ s, m j ≠ 0`

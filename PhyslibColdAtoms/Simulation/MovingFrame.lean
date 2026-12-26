@@ -96,4 +96,59 @@ theorem rescale_energy_in_frame (hs : s.Nonempty) {w : ℝ}
     rescale_energy v hs hK hw]
   ring
 
+/-! ## A uniform kick
+
+Keep the observer fixed and give every atom the same velocity increment `d`. The impulse on
+each atom is its mass times `d`. Work here means the change in laboratory kinetic energy.
+For nonzero total mass, only the motion of the centre of mass contributes to that change.
+-/
+
+/-- A common velocity increment `d` gives the whole cloud the impulse `M d`. -/
+theorem momentum_after_kick (d : V) :
+    ∑ j ∈ s, m j • (v j + d) = (∑ j ∈ s, m j • v j) + (∑ j ∈ s, m j) • d := by
+  simp only [smul_add, sum_add_distrib, sum_smul]
+
+/-- The work of a uniform kick is `P·d + M‖d‖²/2`, with `P` the momentum before the kick. -/
+theorem work_of_kick (d : V) :
+    frameEnergy s m (fun j => v j + d) 0 - frameEnergy s m v 0 =
+      inner ℝ (∑ j ∈ s, m j • v j) d + (∑ j ∈ s, m j) * ‖d‖ ^ 2 / 2 := by
+  have h : frameEnergy s m (fun j => v j + d) 0 = frameEnergy s m v (-d) := by
+    simp only [frameEnergy, sub_zero, sub_neg_eq_add]
+  rw [h, energy_in_frame, inner_neg_right, norm_neg]
+  ring
+
+/-- For nonzero total mass, the centre of mass gains the same velocity as each atom. -/
+theorem centreVelocity_after_kick (hM : ∑ j ∈ s, m j ≠ 0) (d : V) :
+    centreVelocity s m (fun j => v j + d) = centreVelocity s m v + d := by
+  unfold centreVelocity
+  rw [momentum_after_kick, smul_add, smul_smul, inv_mul_cancel₀ hM, one_smul]
+
+/-- For nonzero total mass, a uniform kick leaves the kinetic energy relative to the centre
+of mass unchanged. -/
+theorem internal_energy_after_kick (hM : ∑ j ∈ s, m j ≠ 0) (d : V) :
+    frameEnergy s m (fun j => v j + d) (centreVelocity s m (fun j => v j + d)) =
+      frameEnergy s m v (centreVelocity s m v) := by
+  rw [centreVelocity_after_kick s m v hM]
+  simp only [frameEnergy, add_sub_add_right_eq_sub]
+
+/-- For nonzero total mass, exactly one uniform kick sets the centre velocity to `w`. -/
+theorem kick_to_velocity_iff (hM : ∑ j ∈ s, m j ≠ 0) (d w : V) :
+    centreVelocity s m (fun j => v j + d) = w ↔ d = w - centreVelocity s m v := by
+  rw [centreVelocity_after_kick s m v hM, add_comm, eq_sub_iff_add_eq]
+
+/-- To set the centre velocity to `w`, the required total impulse is `M w - P` for `M ≠ 0`. -/
+theorem impulse_to_velocity (hM : ∑ j ∈ s, m j ≠ 0) (w : V) :
+    (∑ j ∈ s, m j) • (w - centreVelocity s m v) =
+      (∑ j ∈ s, m j) • w - ∑ j ∈ s, m j • v j := by
+  rw [smul_sub, ← momentum_eq_mass_smul_centreVelocity s m v hM]
+
+/-- For nonzero total mass, setting the centre velocity to `w` by a uniform kick costs
+`M(‖w‖² - ‖P/M‖²)/2`. Bringing the centre to rest removes its kinetic energy. -/
+theorem work_to_velocity (hM : ∑ j ∈ s, m j ≠ 0) (w : V) :
+    frameEnergy s m (fun j => v j + (w - centreVelocity s m v)) 0 - frameEnergy s m v 0 =
+      (∑ j ∈ s, m j) * (‖w‖ ^ 2 - ‖centreVelocity s m v‖ ^ 2) / 2 := by
+  rw [work_of_kick, momentum_eq_mass_smul_centreVelocity s m v hM, real_inner_smul_left,
+    inner_sub_right, real_inner_self_eq_norm_sq, norm_sub_sq_real, real_inner_comm w]
+  ring
+
 end PhyslibColdAtoms.Simulation
