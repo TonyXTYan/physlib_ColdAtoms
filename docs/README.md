@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4603 theorems and 1069 definitions (with structures and instances) in
-283 files.
+4591 theorems and 1065 definitions (with structures and instances) in
+282 files.
 
 **How to find something**
 
@@ -40,7 +40,6 @@ they are out of date.
 - [The critical temperature of a finite number of atoms](PhyslibColdAtoms/BoseGas/FiniteNumberShift.md): `PhyslibColdAtoms.BoseGas.FiniteNumberShift`, 24 theorems, 2 definitions
 - [The grand canonical weights of an ideal Bose gas](PhyslibColdAtoms/BoseGas/GrandCanonical.md): `PhyslibColdAtoms.BoseGas.GrandCanonical`, 15 theorems, 4 definitions
 - [Occupation numbers label the states of identical bosons](PhyslibColdAtoms/BoseGas/ManyBosons.md): `PhyslibColdAtoms.BoseGas.ManyBosons`, 10 theorems, 6 definitions
-- [Gibbs weights have the largest entropy](PhyslibColdAtoms/BoseGas/MaximumEntropy.md): `PhyslibColdAtoms.BoseGas.MaximumEntropy`, 12 theorems, 4 definitions
 - [Occupation of one level by bosons](PhyslibColdAtoms/BoseGas/Occupation.md): `PhyslibColdAtoms.BoseGas.Occupation`, 18 theorems, 1 definition
 - [The sum over states of an ideal Bose gas is a product over its levels](PhyslibColdAtoms/BoseGas/OccupationStates.md): `PhyslibColdAtoms.BoseGas.OccupationStates`, 22 theorems, 2 definitions
 - [The saturated number of excited atoms beyond the leading term](PhyslibColdAtoms/BoseGas/SaturatedNumber.md): `PhyslibColdAtoms.BoseGas.SaturatedNumber`, 12 theorems, 1 definition

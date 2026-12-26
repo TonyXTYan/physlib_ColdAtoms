@@ -114,7 +114,7 @@ import PhyslibColdAtoms.BoseGas.CriticalTemperature
 It builds on [TonyXTYan/physlib](https://github.com/TonyXTYan/physlib), a fork of
 leanprover-community/physlib, pinned to commit `9e41c32`, on
 [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), pinned to `399f56f`, and on
-[physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics), pinned to `ff26b80`.
+[physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics), pinned to `88681a5`.
 Lake fetches all three.
 
 ## All results

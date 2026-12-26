@@ -18,7 +18,7 @@ rev = "399f56f877a29a1b41603e723c847e198e454a44"
 [[require]]
 name = "PhyslibStatisticalMechanics"
 git = "https://github.com/TonyXTYan/physlib_StatisticalMechanics"
-rev = "ff26b8021dc2b1673456540c5dd27f3ec040dbb0"
+rev = "88681a51b9536d1fb8a128ec18c6ceb1e9fe64f8"
 
 [[lean_lib]]
 name = "PhyslibColdAtoms"
