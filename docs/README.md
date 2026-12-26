@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5251 theorems and 1273 definitions (with structures and instances) in
-333 files.
+5272 theorems and 1277 definitions (with structures and instances) in
+335 files.
 
 **How to find something**
 
@@ -92,6 +92,8 @@ they are out of date.
 - [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions
 - [Density curvature at a moving zero](PhyslibColdAtoms/Condensate/ZeroDensity.md): `PhyslibColdAtoms.Condensate.ZeroDensity`, 15 theorems, 5 definitions
 - [A unique zero inside a prescribed square](PhyslibColdAtoms/Condensate/ZeroEnclosure.md): `PhyslibColdAtoms.Condensate.ZeroEnclosure`, 13 theorems, 2 definitions
+- [Exchanging two simple zeros between identical observations](PhyslibColdAtoms/Condensate/ZeroExchange.md): `PhyslibColdAtoms.Condensate.ZeroExchange`, 12 theorems, 3 definitions
+- [A simple zero throughout a time interval](PhyslibColdAtoms/Condensate/ZeroInterval.md): `PhyslibColdAtoms.Condensate.ZeroInterval`, 9 theorems, 1 definition
 - [Motion of a simple zero in the plane](PhyslibColdAtoms/Condensate/ZeroMotion.md): `PhyslibColdAtoms.Condensate.ZeroMotion`, 11 theorems, 7 definitions
 
 `Correlations/`
