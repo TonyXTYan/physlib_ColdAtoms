@@ -22,4 +22,16 @@ At the minimum joint fraction of 1/2300 and a joint score above 2.054, a violati
 
 Extract the archive and follow `every-pair/README.md` to regenerate the chart and data.
 
+## A fixed Bragg kick in two narrow windows
+
+The [Lean proof](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/936133351aa37994993f10fd8ccf3e6bfe4e1c7f/PhyslibColdAtoms/Scattering/EveryBraggPair.lean#L86-L109) gives **S > 2 + 4 × 10⁻¹⁵** for all incident pairs at model flight times from 10⁸ to 10⁹. The [narrow windows](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/936133351aa37994993f10fd8ccf3e6bfe4e1c7f/PhyslibColdAtoms/Scattering/KickWindow.lean) limit the free phase difference from a fixed kick to 0.01 radians over this interval. With opposite momenta the two local filters agree. Pairs outside the windows score +1 on each side and contribute exactly two to the CHSH expectation. The admitted fraction scales the excess above two, so even a tiny positive fraction can preserve a violation.
+
+The model assumes a correlated input, coherent filters and independent square pulses after the collision. The expectation alone gives no experimental event rate or finite-sample guarantee.
+
+![Comparison of the two momentum pairings, a magnified view of the window and the free phase bound from model time 10⁸ to 10⁹.](scattering/bragg-pairs/kick.png)
+
+[Chart](scattering/bragg-pairs/kick.png) · [Data](scattering/bragg-pairs/comparison.csv) · [Reproduction archive](scattering/bragg-pairs/bragg-pairs.zip)
+
+Extract the archive and follow `bragg-pairs/README.md` to regenerate the chart and data.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
