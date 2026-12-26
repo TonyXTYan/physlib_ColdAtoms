@@ -104,6 +104,7 @@ import PhyslibColdAtoms.Scattering.CutPacket
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.DerivedTrials
+import PhyslibColdAtoms.Scattering.DipoleAtom
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
 import PhyslibColdAtoms.Scattering.EdgeGrowth
@@ -266,6 +267,7 @@ import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians
 import PhyslibColdAtoms.Scattering.TwoSlopes
 import PhyslibColdAtoms.Scattering.UnitaryFlow
+import PhyslibColdAtoms.Scattering.Virtual
 import PhyslibColdAtoms.Scattering.VolterraSlopes
 import PhyslibColdAtoms.Scattering.WaveFarAway
 import PhyslibColdAtoms.Scattering.WaveInSpace

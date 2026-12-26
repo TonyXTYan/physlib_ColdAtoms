@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4930 theorems and 1181 definitions (with structures and instances) in
-305 files.
+4952 theorems and 1189 definitions (with structures and instances) in
+307 files.
 
 **How to find something**
 
@@ -159,6 +159,7 @@ they are out of date.
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 23 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
 - [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 7 theorems, 4 definitions
+- [A flying atom with the whole electric dipole coupling](PhyslibColdAtoms/Scattering/DipoleAtom.md): `PhyslibColdAtoms.Scattering.DipoleAtom`, 11 theorems, 3 definitions
 - [How the atoms spread over the halo](PhyslibColdAtoms/Scattering/Directions.md): `PhyslibColdAtoms.Scattering.Directions`, 24 theorems, 7 definitions
 - [The partial waves of all axes leave nothing out](PhyslibColdAtoms/Scattering/DirectionsComplete.md): `PhyslibColdAtoms.Scattering.DirectionsComplete`, 6 theorems, 0 definitions
 - [When the higher waves grow at the edge](PhyslibColdAtoms/Scattering/EdgeGrowth.md): `PhyslibColdAtoms.Scattering.EdgeGrowth`, 19 theorems, 1 definition
@@ -321,6 +322,7 @@ they are out of date.
 - [The wave of two Gaussian atoms in the total and the relative momentum](PhyslibColdAtoms/Scattering/TwoGaussians.md): `PhyslibColdAtoms.Scattering.TwoGaussians`, 15 theorems, 3 definitions
 - [Functions with two bounded slopes](PhyslibColdAtoms/Scattering/TwoSlopes.md): `PhyslibColdAtoms.Scattering.TwoSlopes`, 18 theorems, 1 definition
 - [A unitary flow from the inverse of its generator](PhyslibColdAtoms/Scattering/UnitaryFlow.md): `PhyslibColdAtoms.Scattering.UnitaryFlow`, 22 theorems, 3 definitions
+- [Virtual photons](PhyslibColdAtoms/Scattering/Virtual.md): `PhyslibColdAtoms.Scattering.Virtual`, 11 theorems, 5 definitions
 - [An integral equation with a kernel that depends smoothly on a parameter](PhyslibColdAtoms/Scattering/VolterraSlopes.md): `PhyslibColdAtoms.Scattering.VolterraSlopes`, 22 theorems, 7 definitions
 - [The scattering wave far away](PhyslibColdAtoms/Scattering/WaveFarAway.md): `PhyslibColdAtoms.Scattering.WaveFarAway`, 18 theorems, 4 definitions
 - [The scattering wave of two atoms in space](PhyslibColdAtoms/Scattering/WaveInSpace.md): `PhyslibColdAtoms.Scattering.WaveInSpace`, 8 theorems, 3 definitions
