@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5100 theorems and 1215 definitions (with structures and instances) in
-320 files.
+5106 theorems and 1217 definitions (with structures and instances) in
+321 files.
 
 **How to find something**
 
@@ -86,6 +86,7 @@ they are out of date.
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
+- [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 
 `Correlations/`
