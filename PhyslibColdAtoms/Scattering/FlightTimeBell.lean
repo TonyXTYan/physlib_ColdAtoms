@@ -12,11 +12,13 @@ import PhyslibColdAtoms.Scattering.TotalMoments
 
 ## Overview
 
-The value of `S` after a flight of the time `t` differs from the one of the model by an error that falls like `1/t`. So a flight that is long enough for a given loss `ε` has an explicit length, `flightCost/(P ε)`, with the number
-`P` of selected pairs per trial. `flightCost` is a formula in the strengths and durations of the pulses, the widths of the beams, the kick of the lasers, the velocities of the atoms, and the size of the place in which the
+The value of `S` after a flight of the time `t` differs from the one of the model by an error that falls like `1/t`, if two bounds on the wave fall like `1/t`: `lam ≤ Lam/t` for how much it changes over a momentum `1/t` (`Steady`), and
+`e ≤ E/t` for the pairs that close to the edge of the selection (`Edge`), with fixed `Lam` and `E`. So a flight that is long enough for a given loss `ε` has an explicit length, `flightCost/(P ε)`, with the number `P` of selected pairs per
+trial. What the wave lacks of its final momenta when the pulses begin comes on top of `ε`. `flightCost` is a formula in the strengths and durations of the pulses, the widths of the beams, the kick of the lasers, the velocities of the atoms, and the size of the place in which the
 pairs start.
 
-For a wave that is cut off at sharp edges the error falls only like `1/√t`, and the same formula holds with `√t` in place of `t`.
+A wave that is cut off at the edge of a selection is steady only up to `√e` (`Steady.cut`). If `e` falls like `1/t`, the errors fall like `1/√t`, and the same formula holds with `√t` in place of `t`. That `e` falls like this is a hypothesis on the
+edge. It isn't true of every measurable selection.
 
 ## Key results
 
@@ -30,7 +32,7 @@ For a wave that is cut off at sharp edges the error falls only like `1/√t`, an
 ## Hypotheses
 
 Those of `FlightTime` and `MotionBell`, with one pair per trial and two momentum states for each atom. The distance `g` of the wave of the collision from its final momenta at the time `t` stays in the result. It tends to zero
-(`LongTail.tendsto_waveGap`), but how fast isn't proved here. The numbers are far from the best: they are products of worst cases.
+(`LongTail.tendsto_waveGap`), and `SettledBell` shows how fast. The numbers are far from the best: they are products of worst cases.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -147,7 +149,8 @@ theorem abs_flight_chsh_sub_le {t lam e d : ℝ} (ht : 0 < t) (hτ : F.τ ≤ t)
     (fun φ₁ φ₂ => sum_modelCount A₁ A₂ φ₁ φ₂ D f) a₀ a₁ b₀ b₁'
 
 /-- **The flight time that keeps `S`.** Any flight of at least `flightCost/(P ε)`, with `P` selected pairs per trial, has an `S` within `ε` of the one of the model, up to the part `d` by which the
-collision hasn't settled yet when the mirror pulses begin. `s` is the flight time `t` for a wave with a slope, and `√t` for one that is cut off at sharp edges. -/
+collision hasn't settled yet when the mirror pulses begin. The bounds `lam ≤ Lam/s` and `e ≤ E/s` are hypotheses. `s` is the flight time `t` for a wave that satisfies them with `t`, and `√t` for
+one that is cut off at an edge near which there are at most `O(1/t)` of the pairs. -/
 theorem flight_time_chsh {t s lam e d Lam E ε : ℝ} (hs : 0 < s) (hst : s ≤ t) (hτ : F.τ ≤ t) {D : Set (Both Space3 Space3)} (mD : MeasurableSet D)
     {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : F.Wave A₁ A₂ D t lam e f) (hl : lam ≤ Lam / s) (he : e ≤ E / s) (hP : 0 < pairsIn D f) (hε : 0 < ε) (hd : 3 * d ≤ F.N)
     (long : F.pathCost Lam ≤ F.N * s) (time : F.flightCost Lam E / (pairsIn D f * ε) ≤ s) {y z : ℝ → ℝ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
@@ -353,7 +356,7 @@ theorem start_le (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) {E : Fi
 
 /-- **How long the flights must be after a collision.** The pair collides, flies for the time `t`, and then goes through its laser beams. `S` from the numbers of pairs is within
 `ε + 512 N g/P` of the `S` of the model for the final momenta of the collision, for every flight with `s ≥ flightCost/(P ε)`. Here `g` is how far the wave of the collision still is from its
-final momenta at the time `t`, `P` is the number of selected pairs per trial, and `s` is `t`, or `√t` for a wave that is cut off at sharp edges. -/
+final momenta at the time `t`, `P` is the number of selected pairs per trial, and `s` is `t` or `√t`, for which `lam ≤ Lam/s` and `e ≤ C/s` have to hold. -/
 theorem flight_time_chsh {K : FlightNumbers} (o : K.Ordered) (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ) (b₁ : K.Bound (B.flying₁ M P₀ p p' T₁)) (b₂ : K.Bound (B.flying₂ M P₀ p p' T₂))
     {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i)) {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
     (hf : f = fun i => (memLp_near_final hR hD M hF2 hG p p' (mE i) i).toLp _) {t s lam e Lam C ε g : ℝ} (hs : 0 < s) (hst : s ≤ t) (hτ : K.τ ≤ t) {Q : Set (Both Space3 Space3)}
