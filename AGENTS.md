@@ -2,13 +2,13 @@
 
 ## Project
 
-Lean 4 proofs of textbook cold atom physics: traps, the ideal Bose gas, condensates, collisions of two atoms, dilute gases, measurement and feedback, time of flight, correlations, and the methods that simulate such gases. It builds on Tony's [Physlib fork](https://github.com/TonyXTYan/physlib) and on [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics), both pinned by commit.
+Lean 4 proofs of textbook cold atom physics: traps, the ideal Bose gas, condensates, collisions of two atoms, dilute gases, measurement and feedback, time of flight, correlations, and the methods that simulate such gases. It builds on Tony's [Physlib fork](https://github.com/TonyXTYan/physlib), on [physlib_QuantumMechanics](https://github.com/TonyXTYan/physlib_QuantumMechanics) and on [physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics), all pinned by commit.
 
 The repository is public: name no private repository and no unreleased project in its files, commits or pull requests.
 
 **Look a result up in [docs/README.md](docs/README.md)**, the plain-text reference made from the compiled library: `grep` in `docs/declarations.tsv` finds a theorem by name or keyword, and its page gives the statement with every hypothesis. The [README](README.md) says what is proved and under which conditions.
 
-Folders in `PhyslibColdAtoms/`: `BoseGas`, `ClassicalField`, `Condensate`, `Correlations`, `DiluteGas`, `Measurement`, `Scattering`, `Simulation`, `TimeOfFlight`, `Trap`. General quantum mechanics (ladder operators, Wick's theorem, Bragg pulses) goes in physlib_QuantumMechanics, and this library then moves its pin.
+Folders in `PhyslibColdAtoms/`: `BoseGas`, `ClassicalField`, `Condensate`, `Correlations`, `DiluteGas`, `Measurement`, `Scattering`, `Simulation`, `TimeOfFlight`, `Trap`. General quantum mechanics (ladder operators, Wick's theorem, Bragg pulses) goes in physlib_QuantumMechanics and general statistical mechanics (entropy, ensembles) in physlib_StatisticalMechanics, and this library then moves its pin.
 
 ## Build and check
 

@@ -4,10 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Data.Finsupp.Encodable
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
 import PhyslibColdAtoms.BoseGas.CriticalTemperature
 import PhyslibColdAtoms.BoseGas.OccupationStates
+import PhyslibStatisticalMechanics.Ensembles.Canonical
 
 /-!
 # The grand canonical weights of an ideal Bose gas
@@ -16,7 +15,8 @@ import PhyslibColdAtoms.BoseGas.OccupationStates
 
 Independent identical bosons in levels `ε i`. A state is a set of occupation numbers `n`, with energy
 `E = ∑ nᵢ εᵢ` and `N = ∑ nᵢ` atoms. Suppose only the mean energy and the mean number of atoms are
-known. The distribution over states with the largest entropy is `e^{-(βE - αN)}/Z`, and it is the only
+known. The distribution over states with the largest entropy, by the general result of
+`PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, is `e^{-(βE - αN)}/Z`, and it is the only
 one with that entropy. Here `β` and `α` are the numbers for which the two means come out right, with
 `β = 1/k_BΘ` and `α = μ/k_BΘ`.
 
@@ -40,7 +40,7 @@ largest entropy.
 
 namespace PhyslibColdAtoms
 
-open Filter Topology Finset Constants
+open Filter Topology Finset Constants PhyslibStatisticalMechanics
 open Real (exp)
 
 variable {ι : Type*}
@@ -255,23 +255,16 @@ noncomputable def grandCanonicalEnsemble {κ : Type} [Countable κ] (ε : κ →
 
 /-- **Its probabilities are the weights used here.** -/
 theorem probability_eq_gibbs {κ : Type} [Countable κ] (kB : BoltzmannConstant) (Θ : Temperature)
-    {ε : κ → ℝ} {μ : ℝ} (hx : ∀ i, 0 < exponent ε (Θ.β kB) (Θ.β kB * μ) i)
-    (hb : Summable fun i => bose (exponent ε (Θ.β kB) (Θ.β kB * μ) i)) (n : κ →₀ ℕ) :
+    (ε : κ → ℝ) (μ : ℝ) (n : κ →₀ ℕ) :
     (grandCanonicalEnsemble ε μ).probability kB Θ n =
       gibbs (cost (exponent ε (Θ.β kB) (Θ.β kB * μ))) n := by
-  have h1 : ∀ n : κ →₀ ℕ, -(Θ.β kB : ℝ) * (grandCanonicalEnsemble ε μ).energy n =
-      -cost (exponent ε (Θ.β kB) (Θ.β kB * μ)) n := fun n => by
+  have h : IsDiscrete (grandCanonicalEnsemble ε μ) := ⟨rfl, rfl⟩
+  have h1 : boltzmannExponent kB (grandCanonicalEnsemble ε μ) Θ =
+      cost (exponent ε (Θ.β kB) (Θ.β kB * μ)) := funext fun n => by
     rw [cost_exponent]
-    change -(Θ.β kB : ℝ) * (cost ε n - μ * totalNumber n) = _
+    change (Θ.β kB : ℝ) * (cost ε n - μ * totalNumber n) = _
     ring
-  have h2 : (grandCanonicalEnsemble ε μ).mathematicalPartitionFunction kB Θ =
-      partitionSum (cost (exponent ε (Θ.β kB) (Θ.β kB * μ))) := by
-    rw [CanonicalEnsemble.mathematicalPartitionFunction_eq_integral]
-    simp only [h1]
-    change ∫ n, exp (-cost (exponent ε (Θ.β kB) (Θ.β kB * μ)) n) ∂Measure.count = _
-    rw [integral_countable (integrable_count_iff.2 (summable_weight hx hb).norm)]
-    simp [partitionSum, measureReal_def]
-  rw [CanonicalEnsemble.probability, h1, h2, gibbs]
+  rw [h.probability_eq_gibbs, h1]
 
 end ensemble
 

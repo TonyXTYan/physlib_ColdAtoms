@@ -14,5 +14,11 @@ name = "PhyslibQuantumMechanics"
 git = "https://github.com/TonyXTYan/physlib_QuantumMechanics"
 rev = "399f56f877a29a1b41603e723c847e198e454a44"
 
+# Used for the largest entropy and the canonical ensemble; pinned, and on the same Physlib commit.
+[[require]]
+name = "PhyslibStatisticalMechanics"
+git = "https://github.com/TonyXTYan/physlib_StatisticalMechanics"
+rev = "ff26b8021dc2b1673456540c5dd27f3ec040dbb0"
+
 [[lean_lib]]
 name = "PhyslibColdAtoms"
