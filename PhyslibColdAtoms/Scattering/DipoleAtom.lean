@@ -9,7 +9,7 @@ import PhyslibColdAtoms.Scattering.Virtual
 
 ## Overview
 
-The atom of `WholeAtom` feels the whole electric field of the beams, and it emits photons near the resonance. This file adds the steps with virtual photons. Then no rotating-wave approximation is left: the atom goes up or down, and in each step it takes up a photon from one of the beams or from a mode
+The atom of `WholeAtom` feels the whole electric field of the beams, and it emits photons near the resonance. This file adds the steps with virtual photons. Then no rotating-wave approximation is left during the pulses: the atom goes up or down, and in each step it takes up a photon from one of the beams or from a mode
 of the field, or gives one to it.
 
 ## Key results
@@ -22,7 +22,7 @@ of the field, or gives one to it.
 
 ## Hypotheses
 
-Those of `WholeAtom` without the rotating-wave approximation for the emission. The beams are classical, and the atom has a finite number of levels, with a finite number of modes and photons.
+Those of `WholeAtom` without the rotating-wave approximation for the emission. The beams are classical, and the atom has a finite number of levels, with a finite number of modes and photons. The coupling to the modes acts during the times `[0, σ]` and `[ρ₀, ρ']` around the two pulses, and not on the flight between them.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -70,7 +70,7 @@ lemma virtual_apart_split (out : ∀ f, (level f).block ≠ 0) (φ : ℝ) :
     (photon := ℓ.photon) (E := A.rungEnergy r) (Q := ℓ.around' φ) (ω := ω) (A := A) out
 
 variable (γ) in
-/-- **The lasers of an atom with the whole electric dipole coupling**: to the field of the beams, and at all times to the modes of the field. -/
+/-- **The lasers of an atom with the whole electric dipole coupling**: to the field of the beams, and during the times `[0, σ]` and `[ρ₀, ρ']` to the modes of the field. -/
 noncomputable def dipoleLasers (out : ∀ f, (level f).block ≠ 0) (c : (ℓ.whole level M ω).Beams D₁ B w w' V β Y gM gS) (σ ρ₀ ρ' : ℝ) : AtomLasers A (ρ ⊕ (Dressed X Γ K N ⊕ J)) Unit (max 1 B) :=
   ((ℓ.wholeCounter γ level M ω out).lasers c).always (M.virtual (atomLevel r x γ level)) σ ρ₀ ρ' (le_max_left _ _) (virtual_apart_mirror out) (virtual_apart_split out)
 
@@ -186,7 +186,7 @@ namespace Counter
 variable {A₁ A₂ : FlyingAtom} {ρ₁ ρ₂ ε₁ ε₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [Fintype ε₁] [Fintype ε₂] [DecidableEq ρ₁] [DecidableEq ρ₂] [DecidableEq ε₁] [DecidableEq ε₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {m₁ : ε₁ → Option ℤ} {m₂ : ε₂ → Option ℤ}
   {ℓ₁ : LightAtom A₁ r₁ m₁} {ℓ₂ : LightAtom A₂ r₂ m₂} {x₁ : ℓ₁.Counter} {x₂ : ℓ₂.Counter} {D₁ D₂ : Set Space3} {B w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁ a₁ G₁ w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂ a₂ G₂ b₁ v₁ G₁' b₂ v₂ G₂' σ ρ₀ ρ' : ℝ}
 
-/-- How far the whole light and further couplings at all times are off, for one atom. -/
+/-- How far the whole light and further couplings are off, for one atom. -/
 noncomputable def wholeOff {A : FlyingAtom} {ρ ε : Type} {r : ρ → ℤ} {m : ε → Option ℤ} (ℓ : LightAtom A r m) (w w' V β Y a G b v G' σ T : ℝ) : ℝ := off ℓ w w' V β Y a G + (2 * farOff b v 0 G' σ + 4 * farOff b v 0 G' T)
 
 omit [DecidableEq ρ₁] [DecidableEq ε₁] in
@@ -197,7 +197,7 @@ lemma wholeOff_nonneg (c₁ : ℓ₁.Careful D₁ B w₁ w₁' V₁ β₁ Y₁ g
   have := PhyslibColdAtoms.Scattering.farOff_nonneg S₁.a_nonneg S₁.v_nonneg le_rfl S₁.G_pos hT
   unfold wholeOff; positivity
 
-/-- **The whole light with further couplings at all times is near ideal** for a pair of atoms. -/
+/-- **The whole light with further couplings is near ideal** for a pair of atoms. -/
 theorem near_always (c₁ : ℓ₁.Careful D₁ B w₁ w₁' V₁ β₁ Y₁ gM₁ gS₁) (c₂ : ℓ₂.Careful D₂ B w₂ w₂' V₂ β₂ Y₂ gM₂ gS₂) (f₁ : x₁.Fast D₁ a₁ G₁) (f₂ : x₂.Fast D₂ a₂ G₂) (I : InTime A₁ A₂ B σ ρ₀ ρ') {F₁ : Fin 2 ⊕ (ρ₁ ⊕ ε₁) → Fin 2 ⊕ (ρ₁ ⊕ ε₁) → ℂ}
     {F₂ : Fin 2 ⊕ (ρ₂ ⊕ ε₂) → Fin 2 ⊕ (ρ₂ ⊕ ε₂) → ℂ} (i₁ : ((x₁.lasers c₁.toBeams).mirror ()).Apart F₁) (i₁' : ∀ φ, ((x₁.lasers c₁.toBeams).split () φ).Apart F₁) (i₂ : ((x₂.lasers c₂.toBeams).mirror ()).Apart F₂) (i₂' : ∀ φ, ((x₂.lasers c₂.toBeams).split () φ).Apart F₂)
     (S₁ : (x₁.lasers c₁.toBeams).Shaken F₁ D₁ b₁ v₁ G₁') (S₂ : (x₂.lasers c₂.toBeams).Shaken F₂ D₂ b₂ v₂ G₂') {D : Set (Both Space3 Space3)} (hD : ∀ κ ∈ D, κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) :
@@ -235,7 +235,7 @@ namespace SixTail
 variable {L : LongTail} {D R κ₀ : ℝ} (H : SixTail L D R κ₀)
 include H
 
-/-- **Two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.** The atoms are those of `whole_light_trials_two_gaussian_chsh_square` with further couplings `F₁` and `F₂` that act at all times during the two pulses. For the steps with virtual photons, `FieldModes.virtual`,
+/-- **Two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.** The atoms are those of `whole_light_trials_two_gaussian_chsh_square` with further couplings `F₁` and `F₂` that act during the whole times `[0, σ]` and `[ρ₀, ρ']` around the two pulses. For the steps with virtual photons, `FieldModes.virtual`,
 the lasers are then the whole electric dipole coupling to the beams and to the modes of the field. -/
 theorem dipole_trials_two_gaussian_chsh_square (h0 : L.outerSin 0 ≠ 0) (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) :
     ∃ ε₀ > (0 : ℝ), ∃ k₀ > (0 : ℝ), ∀ k ∈ Ioo 0 k₀, ∀ (M : TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (q₁ q₂ x₁ x₂ : Space3) (n₀ n n' : Direction) {w : ℝ},

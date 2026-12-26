@@ -4,7 +4,7 @@ Module `PhyslibColdAtoms.Scattering.DipoleAtom`, source [`PhyslibColdAtoms/Scatt
 
 ## Overview
 
-The atom of `WholeAtom` feels the whole electric field of the beams, and it emits photons near the resonance. This file adds the steps with virtual photons. Then no rotating-wave approximation is left: the atom goes up or down, and in each step it takes up a photon from one of the beams or from a mode
+The atom of `WholeAtom` feels the whole electric field of the beams, and it emits photons near the resonance. This file adds the steps with virtual photons. Then no rotating-wave approximation is left during the pulses: the atom goes up or down, and in each step it takes up a photon from one of the beams or from a mode
 of the field, or gives one to it.
 
 ## Key results
@@ -17,7 +17,7 @@ of the field, or gives one to it.
 
 ## Hypotheses
 
-Those of `WholeAtom` without the rotating-wave approximation for the emission. The beams are classical, and the atom has a finite number of levels, with a finite number of modes and photons.
+Those of `WholeAtom` without the rotating-wave approximation for the emission. The beams are classical, and the atom has a finite number of levels, with a finite number of modes and photons. The coupling to the modes acts during the times `[0, σ]` and `[ρ₀, ρ']` around the two pulses, and not on the flight between them.
 
 ## A. The lasers
 
@@ -90,7 +90,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers`
 
-**The lasers of an atom with the whole electric dipole coupling**: to the field of the beams, and at all times to the modes of the field.
+**The lasers of an atom with the whole electric dipole coupling**: to the field of the beams, and during the times `[0, σ]` and `[ρ₀, ρ']` to the modes of the field.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightAtom.dipoleLasers {K : Type} [Fintype K] [DecidableEq K] {N : ℕ}
@@ -249,7 +249,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.Counter.wholeOff`
 
-How far the whole light and further couplings at all times are off, for one atom.
+How far the whole light and further couplings are off, for one atom.
 
 ```lean
 def PhyslibColdAtoms.Scattering.LightAtom.Counter.wholeOff {A : PhyslibColdAtoms.Scattering.FlyingAtom}
@@ -287,7 +287,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.LightAtom.Counter.near_always`
 
-**The whole light with further couplings at all times is near ideal** for a pair of atoms.
+**The whole light with further couplings is near ideal** for a pair of atoms.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.LightAtom.Counter.near_always
@@ -337,7 +337,7 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.SixTail.dipole_trials_two_gaussian_chsh_square`
 
-**Two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.** The atoms are those of `whole_light_trials_two_gaussian_chsh_square` with further couplings `F₁` and `F₂` that act at all times during the two pulses. For the steps with virtual photons, `FieldModes.virtual`,
+**Two Gaussian atoms reach `S > 2√2 - δ - ε - C' g/l` without the rotating-wave approximation.** The atoms are those of `whole_light_trials_two_gaussian_chsh_square` with further couplings `F₁` and `F₂` that act during the whole times `[0, σ]` and `[ρ₀, ρ']` around the two pulses. For the steps with virtual photons, `FieldModes.virtual`,
 the lasers are then the whole electric dipole coupling to the beams and to the modes of the field.
 
 ```lean

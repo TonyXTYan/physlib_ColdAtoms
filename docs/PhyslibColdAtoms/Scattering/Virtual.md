@@ -4,23 +4,23 @@ Module `PhyslibColdAtoms.Scattering.Virtual`, source [`PhyslibColdAtoms/Scatteri
 
 ## Overview
 
-An atom also couples to the modes of the light field in ways that don't keep the energy: it goes up and emits a photon, or goes down and takes one up. The rotating-wave approximation leaves these steps out. They go on at all times, also without the beams. This file adds them.
+An atom also couples to the modes of the light field in ways that don't keep the energy: it goes up and emits a photon, or goes down and takes one up. The rotating-wave approximation leaves these steps out. They go on without the beams too. This file adds them for the whole times that the lasers of the two pulses are taken for.
 In the frame of `WholeLight` they join states of neighbouring blocks, about twice the frequency of the light apart, so `FarCouplings` bounds them too.
 
 ## Key results
 
-* `AtomLasers.always` : lasers with further couplings that act at all times, `AtomLasers.Ideal.always` : **they stay near ideal**.
+* `AtomLasers.always` : lasers with further couplings that act all the time that the lasers are taken for, `AtomLasers.Ideal.always` : **they stay near ideal**.
 * `FieldModes.rise` : the atom goes up and emits a photon. `FieldModes.shake_eq` : with `FieldModes.fall` this is the whole coupling to the electric field of the modes.
 
 ## Hypotheses
 
-A finite number of states and modes. The couplings act during the times that the lasers of the two pulses are taken for, `[0, σ]` and `[ρ₀, ρ']`.
+A finite number of states and modes. The couplings act during the times that the lasers of the two pulses are taken for, `[0, σ]` and `[ρ₀, ρ']`, and not on the flight between them.
 
-## A. Couplings that act at all times
+## A. Couplings that act all the time
 
 ### `PhyslibColdAtoms.Scattering.AtomLasers.always`
 
-**Lasers with further couplings that act at all times**: `CM` during the times `[0, σ]` of the mirror pulse, and `CS` during the times `[ρ₀, ρ']` of the splitting pulse.
+**Lasers with further couplings `C` that act all the time**: during the times `[0, σ]` of the mirror pulse, and during the times `[ρ₀, ρ']` of the splitting pulse, also while the beams are off. On the flight between these times nothing acts.
 
 ```lean
 def PhyslibColdAtoms.Scattering.AtomLasers.always {ρ : Type} [Fintype ρ]
