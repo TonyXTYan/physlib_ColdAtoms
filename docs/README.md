@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-4571 theorems and 1066 definitions (with structures and instances) in
-279 files.
+4603 theorems and 1069 definitions (with structures and instances) in
+283 files.
 
 **How to find something**
 
@@ -138,11 +138,13 @@ they are out of date.
 - [Collisions of every square-integrable packet](PhyslibColdAtoms/Scattering/AllPackets.md): `PhyslibColdAtoms.Scattering.AllPackets`, 20 theorems, 4 definitions
 - [How often one atom alone has a selected momentum](PhyslibColdAtoms/Scattering/AloneCount.md): `PhyslibColdAtoms.Scattering.AloneCount`, 17 theorems, 7 definitions
 - [How the amplitude of a partial wave changes along a tail](PhyslibColdAtoms/Scattering/AmplitudeFlow.md): `PhyslibColdAtoms.Scattering.AmplitudeFlow`, 27 theorems, 6 definitions
+- [A collision keeps the angular momentum, so its wave is smooth across the angles](PhyslibColdAtoms/Scattering/AngularMomentum.md): `PhyslibColdAtoms.Scattering.AngularMomentum`, 9 theorems, 0 definitions
 - [The three places of an atom, from its equation of motion](PhyslibColdAtoms/Scattering/AtomPlaces.md): `PhyslibColdAtoms.Scattering.AtomPlaces`, 31 theorems, 27 definitions
 - [What is done to one atom of a pair commutes with what is done to the other](PhyslibColdAtoms/Scattering/AtomsApart.md): `PhyslibColdAtoms.Scattering.AtomsApart`, 4 theorems, 1 definition
 - [No atoms are lost in the collision](PhyslibColdAtoms/Scattering/AtomsConserved.md): `PhyslibColdAtoms.Scattering.AtomsConserved`, 9 theorems, 0 definitions
 - [A solution of the equation solves it on average](PhyslibColdAtoms/Scattering/AverageByParts.md): `PhyslibColdAtoms.Scattering.AverageByParts`, 2 theorems, 0 definitions
 - [A collision run backwards](PhyslibColdAtoms/Scattering/Backwards.md): `PhyslibColdAtoms.Scattering.Backwards`, 15 theorems, 1 definition
+- [The flight time from the beam alone](PhyslibColdAtoms/Scattering/BeamFlight.md): `PhyslibColdAtoms.Scattering.BeamFlight`, 2 theorems, 0 definitions
 - [The equation of motion of an atom in a pulsed laser beam](PhyslibColdAtoms/Scattering/BeamMotion.md): `PhyslibColdAtoms.Scattering.BeamMotion`, 8 theorems, 5 definitions
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
@@ -266,12 +268,14 @@ they are out of date.
 - [How fast each partial wave takes its final form](PhyslibColdAtoms/Scattering/ScatteredRate.md): `PhyslibColdAtoms.Scattering.ScatteredRate`, 9 theorems, 3 definitions
 - [What a collision adds to a wave, to all orders in the interaction](PhyslibColdAtoms/Scattering/ScatteredWave.md): `PhyslibColdAtoms.Scattering.ScatteredWave`, 15 theorems, 2 definitions
 - [The scattering length](PhyslibColdAtoms/Scattering/ScatteringLength.md): `PhyslibColdAtoms.Scattering.ScatteringLength`, 31 theorems, 6 definitions
+- [Few pairs are near the edge of a selection with an edge of finite area](PhyslibColdAtoms/Scattering/SelectionEdge.md): `PhyslibColdAtoms.Scattering.SelectionEdge`, 10 theorems, 2 definitions
 - [A series of partial waves in space](PhyslibColdAtoms/Scattering/SeriesInSpace.md): `PhyslibColdAtoms.Scattering.SeriesInSpace`, 19 theorems, 5 definitions
 - [How long the flights must be, the collision included](PhyslibColdAtoms/Scattering/SettledBell.md): `PhyslibColdAtoms.Scattering.SettledBell`, 2 theorems, 1 definition
 - [How fast the wave of a collision settles](PhyslibColdAtoms/Scattering/SettlingRate.md): `PhyslibColdAtoms.Scattering.SettlingRate`, 8 theorems, 1 definition
 - [Coincidences in a trial with several pairs](PhyslibColdAtoms/Scattering/SeveralPairs.md): `PhyslibColdAtoms.Scattering.SeveralPairs`, 5 theorems, 3 definitions
 - [Several colliding pairs in each trial](PhyslibColdAtoms/Scattering/SeveralPairsBell.md): `PhyslibColdAtoms.Scattering.SeveralPairsBell`, 7 theorems, 0 definitions
 - [Bragg pulses of any shape in a Bell test](PhyslibColdAtoms/Scattering/ShapedPulses.md): `PhyslibColdAtoms.Scattering.ShapedPulses`, 7 theorems, 1 definition
+- [The wave of a pair after the collision of a smooth beam](PhyslibColdAtoms/Scattering/SmoothPairs.md): `PhyslibColdAtoms.Scattering.SmoothPairs`, 11 theorems, 1 definition
 - [Smooth waves that reach far out](PhyslibColdAtoms/Scattering/SmoothWaves.md): `PhyslibColdAtoms.Scattering.SmoothWaves`, 15 theorems, 2 definitions
 - [How far a motion is from a wave that nearly solves the equation](PhyslibColdAtoms/Scattering/SourcedMotion.md): `PhyslibColdAtoms.Scattering.SourcedMotion`, 4 theorems, 0 definitions
 - [The energy of two atoms on test functions beyond the core](PhyslibColdAtoms/Scattering/SpaceEnergy.md): `PhyslibColdAtoms.Scattering.SpaceEnergy`, 23 theorems, 8 definitions

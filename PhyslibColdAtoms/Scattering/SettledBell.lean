@@ -12,15 +12,18 @@ import PhyslibColdAtoms.Scattering.MomentaSlopes
 
 `FlightTimeBell` bounds how long the flights must be for a given loss of `S`, up to the distance `g` of the collision's wave from
 its final momenta. `SettlingRate` shows that `g` falls like `1/t` for smooth final momenta, and `MomentaSlopes` that a smooth beam
-gives them. Together they give one flight time: every flight with `t > (flightCost + 1024 N C A)/(P ε)` keeps `S` within `ε` of
-the model, where `A` is the size of the amplitude of the incoming beam and of its slopes, summed over the total momenta, and `C`
-depends on the potential, the masses and the range of the wave numbers.
+gives them. Together they give one flight time: `S` stays within `ε + 1536 N Q/P` of the model if `s > (flightCost + 1024 N C A)/(P ε)`.
+Here `s` is the time of flight `t` itself, or `√t` for a wave that is cut off at a sharp edge, so `t` then has to be longer than the square of this
+number. `A` is the size of the amplitude of the incoming beam and of its slopes, summed over the total momenta, and `Q` the size of the part of the beam that isn't smooth.
+`C` depends on the potential, the masses and the range of the wave numbers. It is shown to exist and isn't a number to plan with.
+
+`s` also has to be long enough for `pathCost ≤ N s` and `6 (2 C A/s + 3 Q) ≤ N`. `BeamFlight` derives the conditions on the wave from the beam and the selection.
 
 ## Key results
 
 * `NearSmooth` : beams that come close to packets with two bounded slopes along each ray, for every total momentum.
 * `LongTail.exists_gap_rate` : **how fast the whole wave of a pair settles**.
-* `LongTail.exists_flight_time` : **the flight time that keeps `S`, with nothing left as a number to be found**.
+* `LongTail.exists_flight_time` : **the flight time that keeps `S`**, up to the constant `C`.
 
 ## Hypotheses
 

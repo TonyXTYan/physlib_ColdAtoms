@@ -18,7 +18,7 @@ trial. What the wave lacks of its final momenta when the pulses begin comes on t
 pairs start.
 
 A wave that is cut off at the edge of a selection is steady only up to `√e` (`Steady.cut`). If `e` falls like `1/t`, the errors fall like `1/√t`, and the same formula holds with `√t` in place of `t`. That `e` falls like this is a hypothesis on the
-edge. It isn't true of every measurable selection.
+edge. It isn't true of every measurable selection. `SelectionEdge` proves it for edges of finite area, and `SmoothPairs` derives both bounds after a collision from the beam.
 
 ## Key results
 
