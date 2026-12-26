@@ -302,6 +302,7 @@ import PhyslibColdAtoms.Simulation.ProjectedField
 import PhyslibColdAtoms.Simulation.Sampling
 import PhyslibColdAtoms.Simulation.SplitStep
 import PhyslibColdAtoms.Simulation.SplitStepUnitary
+import PhyslibColdAtoms.Simulation.VortexCell
 import PhyslibColdAtoms.Trap.AllLevels
 import PhyslibColdAtoms.Trap.Completeness
 import PhyslibColdAtoms.Trap.Counting
