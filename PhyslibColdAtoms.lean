@@ -95,6 +95,8 @@ import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CloseStates
 import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
+import PhyslibColdAtoms.Scattering.CollisionClock
+import PhyslibColdAtoms.Scattering.CollisionParity
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.CrossedCollision
@@ -114,9 +116,11 @@ import PhyslibColdAtoms.Scattering.EnergyAverage
 import PhyslibColdAtoms.Scattering.EnergyRange
 import PhyslibColdAtoms.Scattering.EnergySlopes
 import PhyslibColdAtoms.Scattering.EnergySpace
+import PhyslibColdAtoms.Scattering.EvenPacket
 import PhyslibColdAtoms.Scattering.Examples
 import PhyslibColdAtoms.Scattering.FarCouplings
 import PhyslibColdAtoms.Scattering.FarLasers
+import PhyslibColdAtoms.Scattering.FarOutNorm
 import PhyslibColdAtoms.Scattering.FarSlopes
 import PhyslibColdAtoms.Scattering.FieldFlight
 import PhyslibColdAtoms.Scattering.FieldFlightBell
@@ -142,6 +146,8 @@ import PhyslibColdAtoms.Scattering.HaloContrast
 import PhyslibColdAtoms.Scattering.HaloDensity
 import PhyslibColdAtoms.Scattering.HaloPairs
 import PhyslibColdAtoms.Scattering.HardSphereBell
+import PhyslibColdAtoms.Scattering.HardSphereClock
+import PhyslibColdAtoms.Scattering.HardSphereRate
 import PhyslibColdAtoms.Scattering.HighAmplitude
 import PhyslibColdAtoms.Scattering.HighEnergy
 import PhyslibColdAtoms.Scattering.HighGap
@@ -195,6 +201,7 @@ import PhyslibColdAtoms.Scattering.OneMotion
 import PhyslibColdAtoms.Scattering.OnlyFlight
 import PhyslibColdAtoms.Scattering.OnlySolution
 import PhyslibColdAtoms.Scattering.OnlyWave
+import PhyslibColdAtoms.Scattering.OppositeMomenta
 import PhyslibColdAtoms.Scattering.OpticalTheorem
 import PhyslibColdAtoms.Scattering.OtherStates
 import PhyslibColdAtoms.Scattering.OutMomenta
@@ -202,6 +209,7 @@ import PhyslibColdAtoms.Scattering.OutcomeLimit
 import PhyslibColdAtoms.Scattering.OutcomeOperators
 import PhyslibColdAtoms.Scattering.OutgoingRate
 import PhyslibColdAtoms.Scattering.OutsideStays
+import PhyslibColdAtoms.Scattering.PacketTrialStability
 import PhyslibColdAtoms.Scattering.PairForce
 import PhyslibColdAtoms.Scattering.PWave
 import PhyslibColdAtoms.Scattering.PWaveSpace
@@ -215,6 +223,7 @@ import PhyslibColdAtoms.Scattering.PairLevels
 import PhyslibColdAtoms.Scattering.PairMomentum
 import PhyslibColdAtoms.Scattering.PairMotion
 import PhyslibColdAtoms.Scattering.PairSettings
+import PhyslibColdAtoms.Scattering.ParityContrast
 import PhyslibColdAtoms.Scattering.PartialWaves
 import PhyslibColdAtoms.Scattering.PathBounds
 import PhyslibColdAtoms.Scattering.PathPulses
@@ -235,6 +244,7 @@ import PhyslibColdAtoms.Scattering.RadialCount
 import PhyslibColdAtoms.Scattering.RadialFar
 import PhyslibColdAtoms.Scattering.RadialFlight
 import PhyslibColdAtoms.Scattering.RadialPacket
+import PhyslibColdAtoms.Scattering.RadialSwitch
 import PhyslibColdAtoms.Scattering.RadialUnique
 import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ReducedMass
@@ -243,6 +253,7 @@ import PhyslibColdAtoms.Scattering.RegularWave
 import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
+import PhyslibColdAtoms.Scattering.SelectedTrial
 import PhyslibColdAtoms.Scattering.SelectionEdge
 import PhyslibColdAtoms.Scattering.SeriesInSpace
 import PhyslibColdAtoms.Scattering.SettledBell
@@ -252,6 +263,7 @@ import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.ShapedPulses
 import PhyslibColdAtoms.Scattering.SlopesOfPulses
 import PhyslibColdAtoms.Scattering.SmoothPairs
+import PhyslibColdAtoms.Scattering.SmoothSwitch
 import PhyslibColdAtoms.Scattering.SmoothWaves
 import PhyslibColdAtoms.Scattering.SourcedMotion
 import PhyslibColdAtoms.Scattering.SpaceEnergy
@@ -271,6 +283,8 @@ import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailKernel
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments
+import PhyslibColdAtoms.Scattering.TransverseClock
+import PhyslibColdAtoms.Scattering.TransverseRegion
 import PhyslibColdAtoms.Scattering.TrialBell
 import PhyslibColdAtoms.Scattering.TrialLaw
 import PhyslibColdAtoms.Scattering.TrialMeans
