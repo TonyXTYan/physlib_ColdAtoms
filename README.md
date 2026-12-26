@@ -496,6 +496,8 @@ lake env lean scripts/CheckAxioms.lean
 After a change to a statement or a docstring, run `lake env lean --run scripts/AgentDocs.lean` and commit
 `docs/`: the build fails if it is out of date. The website is made again when `main` changes.
 
+Notes for agents who change this library: [AGENTS.md](AGENTS.md). Settled decisions: `.ai/memory/results/`.
+
 ## Licence
 
 Apache 2.0, see [LICENSE](LICENSE).
