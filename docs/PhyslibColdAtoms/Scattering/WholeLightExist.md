@@ -38,20 +38,20 @@ theorem PhyslibColdAtoms.Scattering.exists_whole_light_beams {ε : ℝ} (hε : 0
                         (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
                         (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
                         ∃ B,
-                          B.Uniform ∧
-                            (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
-                              ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ : Type} [inst_4 : Fintype ρ₁]
-                                [inst_5 : Fintype ρ₂] [inst_6 : Fintype X₁] [inst_7 : Fintype X₂]
-                                [inst_8 : Fintype Γ₁] [inst_9 : Fintype Γ₂] [inst_10 : Fintype J₁]
-                                [inst_11 : Fintype J₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ}
-                                {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ)
-                                (level₁ : J₁ → PhyslibColdAtoms.Scattering.Level K₁ N₁)
-                                (level₂ : J₂ → PhyslibColdAtoms.Scattering.Level K₂ N₂)
-                                (out₁ : ∀ (f : J₁), (level₁ f).block ≠ 0)
-                                (out₂ : ∀ (f : J₂), (level₂ f).block ≠ 0),
-                                (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
-                                  (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
-                                    Function.Injective γ₁ → ⋯
+                          B.IsGaussian M P₀ p p' ∧
+                            B.Uniform ∧
+                              (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+                                ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ J₁ J₂ : Type} [inst_4 : Fintype ρ₁]
+                                  [inst_5 : Fintype ρ₂] [inst_6 : Fintype X₁] [inst_7 : Fintype X₂]
+                                  [inst_8 : Fintype Γ₁] [inst_9 : Fintype Γ₂] [inst_10 : Fintype J₁]
+                                  [inst_11 : Fintype J₂] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ}
+                                  {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ)
+                                  (level₁ : J₁ → PhyslibColdAtoms.Scattering.Level K₁ N₁)
+                                  (level₂ : J₂ → PhyslibColdAtoms.Scattering.Level K₂ N₂)
+                                  (out₁ : ∀ (f : J₁), (level₁ f).block ≠ 0)
+                                  (out₂ : ∀ (f : J₂), (level₂ f).block ≠ 0),
+                                  (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
+                                    (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) → ⋯
 ```
 
 Hypotheses:

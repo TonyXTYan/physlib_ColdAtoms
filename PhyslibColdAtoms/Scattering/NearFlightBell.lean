@@ -6,7 +6,21 @@ import PhyslibColdAtoms.Scattering.BeamFlight
 import PhyslibColdAtoms.Scattering.NearFlightTime
 
 /-!
-# `S` after a flight of a given time, for lasers that are near ideal
+# The flight time for lasers that are near ideal, up to `S`
+
+## Overview
+
+This file takes the bound of `NearFlightTime` from the wave of the pair to the numbers of pairs, and to `S`. The wave after the collision is that of a smooth beam, as in `BeamFlight`.
+
+## Key results
+
+* `abs_near_count_sub_le` : the number of pairs in each pair of outputs.
+* `abs_near_chsh_sub_le` : `S` for a wave that is known.
+* `LongTail.exists_near_flight_time` : **after a collision there is a number `C`, and every flight of at least the time `(C (1 + 1/ε))²` has an `S` within `ε + 32 Z (2 + Z) ‖f‖²/P` of that of the model.** `Z` is how far the lasers are off, and `P` the number of selected pairs per trial.
+
+## Hypotheses
+
+Those of `BeamFlight` and of `NearFlightTime`. There is one pair per trial, and no force between the two atoms after the collision.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -209,7 +223,7 @@ lemma exists_numbers {κ₁ κ₂ A : ℝ} (hF : SmoothBeam κ₁ κ₂ A F) {K 
     ⟨b₂.mirror_le, b₂.split_le, b₂.mirror_waves, b₂.split_waves, b₂.c_le, b₂.kick_le, b₂.part, b₂.mirror_end, b₂.split_start, b₂.split_end⟩,
     fun h => ⟨h.kinetic, h.kick, h.mirror_row, h.mirror_col, h.mirror_waves, h.split_row, h.split_col, h.split_waves⟩, wave⟩
 
-/-- **The flight time for lasers that are near ideal.** -/
+/-- **The flight time for lasers that are near ideal**, by `z₁` and `z₂` in the mirror pulse and by `w₁` and `w₂` in the splitting pulse. For every flight of at least the time `(C (1 + 1/ε))²` the `S` from the numbers of pairs is within `ε + 32 Z (2 + Z) ‖f‖²/P` of that of the model for the final momenta. -/
 theorem exists_near_flight_time {κ₁ κ₂ A : ℝ} (hF : SmoothBeam κ₁ κ₂ A F) {K : FlightNumbers} (o : K.Ordered) (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ)
     (b₁ : K.Bound (B.flying₁ M P₀ p p' T₁)) (b₂ : K.Bound (B.flying₂ M P₀ p p' T₂)) {E : Fin 2 × Fin 2 → Set (Space3 × Space3)} (mE : ∀ i, MeasurableSet (E i))
     {S : Set (Both Space3 Space3)} (mS : MeasurableSet S) {β : ℝ} (hβ : 0 ≤ β) (aE : ∀ i, EdgeArea (bothIn (E i)) β) (aS : EdgeArea S β)

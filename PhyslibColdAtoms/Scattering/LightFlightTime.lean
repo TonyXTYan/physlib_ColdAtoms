@@ -5,7 +5,23 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import PhyslibColdAtoms.Scattering.PlaneLight
 
 /-!
-# The flight time for atoms in the whole field of the light
+# The flight time for atoms with the whole electric dipole coupling
+
+## Overview
+
+`DipoleAtom` takes the atoms with their whole electric dipole coupling up to `S`, in the limit of long flights. This file gives the flight a time. The error falls like `1/√t`, and what is left is how far the light is from ideal pulses.
+
+## Key results
+
+* `AtomLasers.Waves.exists_cover`, `exists_covers` : lasers that are sums of plane waves have finite numbers.
+* `LightAtom.InField.waves` : **the whole electric dipole coupling is such a sum**, to the beams and to the modes of the field.
+* `BraggBeams.IsGaussian.waves`, `BraggBeams.IsGaussian.exists_flightNumbers` : pulses in Gaussian beams meet all that is asked of the beams.
+* `LongTail.exists_light_flight_time` : **there is a number `C`, and every flight of at least the time `(C (1 + 1/ε))²` has an `S` within `ε + 32 Z (2 + Z) ‖f‖²/P` of that of the model.**
+* `exists_dipole_beams_flight_time` : **for any `Z > 0` such light exists.**
+
+## Hypotheses
+
+Those of `DipoleAtom` for the light and of `BeamFlight` for the pair. There is one pair per trial, and no force between the two atoms after the collision. The number `C` exists, but no value is given for it.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -213,7 +229,7 @@ theorem exists_waves_flight_time {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype �
   have k := exists_near_flight_time hR hD M hF2 hG hF o' B P₀ p p' T₁ T₂ b₁' b₂' mE mS hβ aE aS hf hP c₁ c₂ z0 w0 hZ i₁ i₂ window
   rwa [eσ, e₀, e₁, eτ] at k
 
-/-- **The flight time for atoms with the whole electric dipole coupling.** -/
+/-- **The flight time for atoms with the whole electric dipole coupling** to the beams of light and to the modes of the quantum field. `Z` is how far the light of both atoms is off, `P = pairsIn S f` is the number of selected pairs per trial, and `f` is the final wave of the collision near the paths. -/
 theorem exists_light_flight_time {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ K₁ K₂ J₁ J₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [Fintype X₁] [Fintype X₂] [Fintype Γ₁] [Fintype Γ₂] [Fintype K₁] [Fintype K₂] [Fintype J₁] [Fintype J₂] [DecidableEq K₁] [DecidableEq K₂]
     {N₁ N₂ : ℕ} [DecidableEq (ρ₁ ⊕ (Dressed X₁ Γ₁ K₁ N₁ ⊕ J₁))] [DecidableEq (ρ₂ ⊕ (Dressed X₂ Γ₂ K₂ N₂ ⊕ J₂))] {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ} {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} {M₁ : FieldModes K₁} {M₂ : FieldModes K₂} {photon₁ photon₂ : Space3}
     {κ₁ κ₂ A : ℝ} (hF : SmoothBeam κ₁ κ₂ A F) {K : FlightNumbers} (o : K.Ordered) (B : BraggBeams) (P₀ p p' : Space3) (T₁ T₂ : ℝ)

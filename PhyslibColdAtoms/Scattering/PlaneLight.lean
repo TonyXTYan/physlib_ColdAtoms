@@ -6,7 +6,21 @@ import PhyslibColdAtoms.Scattering.DipoleAtom
 import PhyslibColdAtoms.Scattering.NearFlightBell
 
 /-!
-# The flight time for atoms in the whole field of the light
+# The light as a sum of plane waves
+
+## Overview
+
+After a flight of a given time the place of an atom follows from its momentum only up to an error. To bound this error the profile of a laser beam is written as a sum of plane waves (`WaveSum`). This file does so for all lasers of an atom in the field of the light, with the same bounds for every phase of the splitting pulse.
+
+## Key results
+
+* `Planar` : lasers that are bounded sums of plane waves, with the same bounds for all their settings.
+* `planar_light` : the lasers of the whole atom are.
+* `FieldModes.planar_around`, `FieldModes.planar_levels` : so are the couplings among the excited states, the states with photons and the further levels.
+
+## Hypotheses
+
+The field of the beam, the root of its profile, is a sum of plane waves. The number of states is finite.
 -/
 
 namespace PhyslibColdAtoms.Scattering

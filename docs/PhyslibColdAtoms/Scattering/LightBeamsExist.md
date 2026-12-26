@@ -144,6 +144,22 @@ Hypotheses:
 
 - `hκ : κ ∈ PhyslibColdAtoms.Scattering.bothIn (M.selected (Metric.ball P₀ w) (Metric.ball 0 η))`
 
+### `PhyslibColdAtoms.Scattering.BraggBeams.IsGaussian`
+
+**The pulses come in Gaussian beams**, and the pair flies through their middle. The strengths of the pulses are bounded.
+
+```lean
+def PhyslibColdAtoms.Scattering.BraggBeams.IsGaussian (B : PhyslibColdAtoms.Scattering.BraggBeams)
+  (M : PhyslibColdAtoms.Scattering.TwoMasses) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3) : Prop
+```
+
+Definition:
+
+```lean
+def BraggBeams.IsGaussian (B : BraggBeams) (M : TwoMasses) (P₀ p p' : Space3) : Prop :=
+  ∃ (l : BraggLasers) (b c : ℝ), 0 < b ∧ (∀ s, l.mirror₁.strength s ≤ c ∧ l.mirror₂.strength s ≤ c ∧ l.split₁.strength s ≤ c ∧ l.split₂.strength s ≤ c) ∧ B = .gaussian l M P₀ p p' b
+```
+
 ### `PhyslibColdAtoms.Scattering.exists_light_beams`
 
 **Light that is good enough exists.** For any `ε > 0` the window may have a radius up to the part `θ₀` of the momentum `|p' - p|` that the lasers give. Then there are pulses in Gaussian beams that cost at most `ε`. These beams are uniformly continuous, as `light_trials_two_gaussian_chsh_square` asks. Each is made of two beams of
@@ -168,16 +184,17 @@ theorem PhyslibColdAtoms.Scattering.exists_light_beams {ε : ℝ} (hε : 0 < ε)
                         (M₁ : PhyslibColdAtoms.Scattering.FieldModes K₁)
                         (M₂ : PhyslibColdAtoms.Scattering.FieldModes K₂),
                         ∃ B,
-                          B.Uniform ∧
-                            (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
-                              ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [inst_4 : Fintype X₁]
-                                [inst_5 : Fintype X₂] [inst_6 : Fintype Γ₁] [inst_7 : Fintype Γ₂]
-                                {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ}
-                                {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
-                                (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
-                                  (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
-                                    Function.Injective γ₁ →
-                                      Function.Injective γ₂ → ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂ V₂, ⋯
+                          B.IsGaussian M P₀ p p' ∧
+                            B.Uniform ∧
+                              (B.sequence M).Fits E 0 P₀ p p' (Metric.ball P₀ w) r₀ ∧
+                                ∀ (T₁ T₂ : ℝ) {ρ₁ ρ₂ X₁ X₂ Γ₁ Γ₂ : Type} [inst_4 : Fintype X₁]
+                                  [inst_5 : Fintype X₂] [inst_6 : Fintype Γ₁] [inst_7 : Fintype Γ₂]
+                                  {r₁ : ρ₁ → ℤ} {r₂ : ρ₂ → ℤ} {x₁ : X₁ → ℤ} {x₂ : X₂ → ℤ}
+                                  {γ₁ : Γ₁ → ℤ} {γ₂ : Γ₂ → ℤ} (N₁ N₂ : ℕ),
+                                  (PhyslibColdAtoms.Scattering.Rungs r₁ fun b => some (x₁ b)) →
+                                    (PhyslibColdAtoms.Scattering.Rungs r₂ fun b => some (x₂ b)) →
+                                      Function.Injective γ₁ →
+                                        Function.Injective γ₂ → ∃ ℓ₁ ℓ₂ w₁ V₁ Y w₂, ⋯
 ```
 
 Hypotheses:

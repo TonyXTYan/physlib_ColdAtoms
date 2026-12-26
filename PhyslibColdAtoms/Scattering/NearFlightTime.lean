@@ -7,7 +7,23 @@ import PhyslibColdAtoms.Scattering.LightAtom
 import PhyslibColdAtoms.Scattering.SlopesOfPulses
 
 /-!
-# Lasers that are near ideal, after a flight of a given time
+# After a flight of a given time, for lasers that are near ideal
+
+## Overview
+
+`FlightTime` bounds the error of the two pulses after a flight of the time `t` for ideal pulses, which join two states of each atom. The lasers of a real atom join many more states: the excited state, the other momenta of the ladder and the states with photons. This file compares such lasers with the ideal ones after a flight of a
+given time.
+
+## Key results
+
+* `pulse_close_le` : two pulses that act nearly alike at each momentum act nearly alike on a wave, also when the momentum gives the places only up to `O(1/t)`.
+* `FlightNumbers.Cover` : the numbers of a flight bound all lasers of an atom.
+* `FlightNumbers.nearCost` : what is lost because the flight is finite. It falls like `1/t`.
+* `near_flight_le` : **after both pulses the pair is within `(2 (z₁ + z₂) + 4 (w₁ + w₂)) ‖f‖ + nearCost` of the ideal one.**
+
+## Hypotheses
+
+Those of `FlightTime`. The lasers of each atom are off by `z` for the mirror pulse and by `w` for the splitting pulse (`AtomLasers.Ideal`). They have a finite number of states, all with the kinetic energy of the atom, bounded strengths, and profiles that are sums of plane waves (`FlightNumbers.Cover`).
 -/
 
 namespace PhyslibColdAtoms.Scattering
