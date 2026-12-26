@@ -101,6 +101,16 @@ noncomputable def beam (energy : Fin 2 → S → ℝ) (P : PulseShape) (s₀ : �
   profile _ _ v := g v
 ```
 
+### `PhyslibColdAtoms.Scattering.beam_diagonal`
+
+A beam never leaves an atom in its state and only changes its phase.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.beam_diagonal.{u_1} {S : Type u_1} (energy : Fin 2 → S → ℝ)
+  (P : PhyslibQuantumMechanics.Bragg.PulseShape) (s₀ : ℝ) (g : S → ℝ) (φ : ℝ) (i : Fin 2) (s : ℝ) :
+  (PhyslibColdAtoms.Scattering.beam energy P s₀ g φ).strength i i s = 0
+```
+
 ### `PhyslibColdAtoms.Scattering.pulseTime`
 
 The time in the pulse.

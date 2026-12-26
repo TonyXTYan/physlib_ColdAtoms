@@ -17,6 +17,7 @@ file proves that the counts of a pair after both pulses settle to those of the m
 * `FlyingAtom` : an atom with its two states, its two beams and the delay of its splitting pulse.
 * `FlyingAtom.way_place` : the paths to one place add up to the matrix of the model.
 * `PairFlight` : **the equation of motion of a pair** from the start of the mirror pulses to the end of the splitting pulses.
+* `sum_countIn_places` : the parts of a pair, counted place by place, are what the model says.
 * `tendsto_pair_counts` : **the counts settle to those of the model.** Each path sees the beam at its own place, and what the mirror pulses miss doesn't interfere.
 
 ## Hypotheses
@@ -299,7 +300,141 @@ structure PairFlight (t σ ρ₀ ρ₁ φ₁ φ₂ : ℝ) (a b : ℝ → Fin 2 �
   split : (pairSplit A₁ A₂ φ₁ φ₂).Moves (2 * t) ρ₀ ρ₁ b
   flight : ∀ n, b ρ₀ n = mult (fun κ => ph (-(t * (pairMirror A₁ A₂).energy n κ))) (a σ n)
 
-variable {A₁ A₂} in
+variable {A₁ A₂}
+
+variable (A₁ A₂) in
+/-- The velocities of both atoms. -/
+noncomputable def pairVelocity (i : Fin 2 × Fin 2) (κ : Both Space3 Space3) : Both Space3 Space3 := WithLp.toLp 2 (A₁.velocity i.1 κ.fst, A₂.velocity i.2 κ.snd)
+
+variable (A₁ A₂) in
+/-- What the mirror pulses do to a pair from the states `c`. -/
+noncomputable def pairMirrorTurn (c : Fin 2 × Fin 2) (s : ℝ) (κ : Both Space3 Space3) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun i j => A₁.mirrorTurn c.1 s κ.fst i.1 j.1 * A₂.mirrorTurn c.2 s κ.snd i.2 j.2
+
+variable (A₁ A₂) in
+/-- What the splitting pulses do to the part of a pair that goes from `c.1` to `c.2`. -/
+noncomputable def pairSplitTurn (φ₁ φ₂ : ℝ) (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (s : ℝ) (κ : Both Space3 Space3) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun i j => A₁.splitTurn φ₁ (c.1.1, c.2.1) s κ.fst i.1 j.1 * A₂.splitTurn φ₂ (c.1.2, c.2.2) s κ.snd i.2 j.2
+
+lemma pairMirror_turns (c : Fin 2 × Fin 2) (σ₀ σ₁ : ℝ) : (pairMirror A₁ A₂).Turns (pairVelocity A₁ A₂ c) σ₀ σ₁ (pairMirrorTurn A₁ A₂ c) :=
+  pairLasers_turns (A₁.mirror_turns c.1 σ₀ σ₁) (A₂.mirror_turns c.2 σ₀ σ₁) (beam_diagonal _ _ _ _ _) (beam_diagonal _ _ _ _ _)
+
+lemma pairSplit_turns (φ₁ φ₂ : ℝ) (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (σ₀ σ₁ : ℝ) :
+    (pairSplit A₁ A₂ φ₁ φ₂).Turns (fun κ => (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)) σ₀ σ₁ (pairSplitTurn A₁ A₂ φ₁ φ₂ c) :=
+  pairLasers_turns (A₁.split_turns φ₁ (c.1.1, c.2.1) σ₀ σ₁) (A₂.split_turns φ₂ (c.1.2, c.2.2) σ₀ σ₁) (beam_diagonal _ _ _ _ _) (beam_diagonal _ _ _ _ _)
+
+lemma pair_one (x y : Fin 2 × Fin 2) : (1 : Matrix (Fin 2) (Fin 2) ℂ) x.1 y.1 * (1 : Matrix (Fin 2) (Fin 2) ℂ) x.2 y.2 = (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y := by
+  rcases eq_or_ne x y with rfl | hxy
+  · simp
+  · rw [Matrix.one_apply_ne hxy]
+    rcases eq_or_ne x.1 y.1 with h1 | h1
+    · rw [Matrix.one_apply_ne fun h2 => hxy (Prod.ext h1 h2), mul_zero]
+    · rw [Matrix.one_apply_ne h1, zero_mul]
+
+lemma pairMirrorTurn_start (c : Fin 2 × Fin 2) (κ : Both Space3 Space3) : pairMirrorTurn A₁ A₂ c 0 κ = 1 := by
+  ext x y
+  rw [pairMirrorTurn, Matrix.of_apply, FlyingAtom.mirrorTurn, FlyingAtom.mirrorTurn, beamMatrix_start _ le_rfl, beamMatrix_start _ le_rfl, pair_one]
+
+lemma pairSplitTurn_start {φ₁ φ₂ ρ₀ : ℝ} (j₁ : ρ₀ ≤ A₁.mirror.duration + A₁.delay) (j₂ : ρ₀ ≤ A₂.mirror.duration + A₂.delay) (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (κ : Both Space3 Space3) :
+    pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₀ κ = 1 := by
+  ext x y
+  rw [pairSplitTurn, Matrix.of_apply, FlyingAtom.splitTurn, FlyingAtom.splitTurn, beamMatrix_start _ j₁, beamMatrix_start _ j₂, pair_one]
+
+/-- The place of a pair: the places of both atoms. -/
+def pairMeet (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) : Fin 3 × Fin 3 := (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2))
+
+/-- **The parts of a pair, counted place by place, are what the model says.** -/
+theorem sum_countIn_places (φ₁ φ₂ : ℝ) {σ ρ₀ ρ₁ : ℝ} (T0 : 0 ≤ σ) (R0 : ρ₀ ≤ ρ₁) (h₁ : A₁.mirror.duration ≤ σ) (h₂ : A₂.mirror.duration ≤ σ)
+    (k₁ : A₁.mirror.duration + A₁.delay + A₁.split.duration ≤ ρ₁) (k₂ : A₂.mirror.duration + A₂.delay + A₂.split.duration ≤ ρ₁)
+    (f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) {D : Set (Both Space3 Space3)} (mD : MeasurableSet D) (i j : Fin 2) (τ : ℝ) :
+    ∑ l, countIn D (∑ c with pairMeet c = l, pathPart (fun j => pairMirrorTurn A₁ A₂ j σ) (fun c => pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₁) f (i, j) c) =
+      ∫ κ in D, modelCount A₁ A₂ φ₁ φ₂ (fun n => f n) τ i j κ := by
+  have ae : ∀ l : Fin 3 × Fin 3, (∑ c with pairMeet c = l, pathPart (fun j => pairMirrorTurn A₁ A₂ j σ) (fun c => pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₁) f (i, j) c : Packet (Both Space3 Space3)) =ᵐ[volume]
+      fun κ => ∑ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) with (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2)) = l,
+          A₁.way φ₁ σ ρ₁ κ.fst i c.1.1 c.2.1 * A₂.way φ₂ σ ρ₁ κ.snd j c.1.2 c.2.2 * f c.1 κ := fun l => by
+    have c1 := Lp.coeFn_finsetSum (s := Finset.univ.filter fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => pairMeet c = l)
+      (f := pathPart (fun j => pairMirrorTurn A₁ A₂ j σ) (fun c => pairSplitTurn A₁ A₂ φ₁ φ₂ c ρ₁) f (i, j))
+    have c2 := ae_all_iff.2 fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => coeFn_mult ((pairSplit_turns (A₁ := A₁) (A₂ := A₂) φ₁ φ₂ c ρ₀ ρ₁).tame (right_mem_Icc.2 R0) (i, j) c.2)
+      (mult (fun κ => pairMirrorTurn A₁ A₂ c.1 σ κ c.2 c.1) (f c.1))
+    have c3 := ae_all_iff.2 fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => coeFn_mult ((pairMirror_turns (A₁ := A₁) (A₂ := A₂) c.1 0 σ).tame (right_mem_Icc.2 T0) c.2 c.1) (f c.1)
+    filter_upwards [c1, c2, c3] with κ d1 d2 d3
+    rw [d1, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [pathPart, d2, d3]
+    simp only [FlyingAtom.way, pairMirrorTurn, pairSplitTurn, Matrix.of_apply]
+    ring
+  simp only [countIn]
+  rw [← integral_finsetSum _ fun l _ => (integrable_norm_sq_packet _).integrableOn]
+  refine setIntegral_congr_ae mD ?_
+  filter_upwards [ae_all_iff.2 ae] with κ hκ _
+  simp only [hκ]
+  exact sum_places_eq φ₁ φ₂ h₁ h₂ k₁ k₂ (fun n => f n) τ i j κ
+
+variable (A₁ A₂) in
+/-- The phase of all paths that end at the place `l`. -/
+noncomputable def placePhase (l : Fin 3 × Fin 3) (κ : Both Space3 Space3) : ℝ := A₁.placeEnergy l.1 κ.fst + A₂.placeEnergy l.2 κ.snd
+
+lemma measurable_placePhase (l : Fin 3 × Fin 3) : Measurable (placePhase A₁ A₂ l) := by
+  have mP : ∀ (A : FlyingAtom) k, Measurable (A.placeEnergy k) := fun A k => by
+    have := A.continuous_energy 0
+    have := A.continuous_energy 1
+    unfold FlyingAtom.placeEnergy FlyingAtom.detuning
+    fun_prop
+  obtain ⟨m1, m2⟩ := measurable_both (S₁ := Space3) (S₂ := Space3)
+  exact ((mP A₁ l.1).comp m1).add ((mP A₂ l.2).comp m2)
+
+lemma pair_energy_eq (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (κ : Both Space3 Space3) :
+    (pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ = placePhase A₁ A₂ (pairMeet c) κ := by
+  have e1 := A₁.energy_place (c.1.1, c.2.1) κ.fst
+  have e2 := A₂.energy_place (c.1.2, c.2.2) κ.snd
+  change A₁.energy c.1.1 κ.fst + A₂.energy c.1.2 κ.snd + (A₁.energy c.2.1 κ.fst + A₂.energy c.2.2 κ.snd) = _
+  rw [placePhase, pairMeet]
+  linear_combination e1 + e2
+
+/-- The paths of a pair, place by place. -/
+lemma sum_paths_eq (t : ℝ) (X : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → Packet (Both Space3 Space3)) :
+    (∑ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2), mult (fun κ => ph (-(t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)))) (X c)) =
+      ∑ l, mult (fun κ => ph (-(t * placePhase A₁ A₂ l κ))) (∑ c with pairMeet c = l, X c) := by
+  have e : ∀ c, mult (fun κ => ph (-(t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)))) (X c) = mult (fun κ => ph (-(t * placePhase A₁ A₂ (pairMeet c) κ))) (X c) :=
+    fun c => by rw [show (fun κ => ph (-(t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)))) = fun κ => ph (-(t * placePhase A₁ A₂ (pairMeet c) κ)) from
+      funext fun κ => by rw [pair_energy_eq]]
+  rw [Finset.sum_congr rfl fun c _ => e c, ← Finset.sum_fiberwise (s := Finset.univ) (g := pairMeet)]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [map_sum]
+  exact Finset.sum_congr rfl fun c hc => by rw [(Finset.mem_filter.1 hc).2]
+
+/-- The energies at two places part with at least the velocity `w₀`. -/
+lemma places_apart {w₀ : ℝ} (h₁ : w₀ ≤ 2 * A₁.c * ‖A₁.p - A₁.p'‖) (h₂ : w₀ ≤ 2 * A₂.c * ‖A₂.p - A₂.p'‖) (l l' : Fin 3 × Fin 3) (hl : l ≠ l') :
+    ∃ w : Both Space3 Space3, w₀ ≤ ‖w‖ ∧ ∃ e : ℝ, ∀ κ : Both Space3 Space3,
+      placePhase A₁ A₂ l κ - placePhase A₁ A₂ l' κ = ⟪κ, w⟫_ℝ + e := by
+  have ne : ∀ k l : Fin 3, k ≠ l → 1 ≤ |(![0, 1, -1] : Fin 3 → ℝ) k - (![0, 1, -1] : Fin 3 → ℝ) l| := fun k l hkl => by
+    fin_cases k <;> fin_cases l <;> first | exact absurd rfl hkl | (norm_num [Matrix.cons_val_zero, Matrix.cons_val_one])
+  have big : ∀ (A : FlyingAtom), w₀ ≤ 2 * A.c * ‖A.p - A.p'‖ → ∀ x : ℝ, 1 ≤ |x| → w₀ ≤ ‖x • ((2 * A.c) • (A.p - A.p'))‖ := fun A b x hx => by
+    have := A.c_pos
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
+    exact b.trans (le_mul_of_one_le_left (by positivity) hx)
+  obtain ⟨w, hw⟩ : ∃ w : Both Space3 Space3, w = WithLp.toLp 2 (((![0, 1, -1] : Fin 3 → ℝ) l.1 - (![0, 1, -1] : Fin 3 → ℝ) l'.1) • ((2 * A₁.c) • (A₁.p - A₁.p')),
+        ((![0, 1, -1] : Fin 3 → ℝ) l.2 - (![0, 1, -1] : Fin 3 → ℝ) l'.2) • ((2 * A₂.c) • (A₂.p - A₂.p'))) := ⟨_, rfl⟩
+  refine ⟨w, ?_, ((![0, 1, -1] : Fin 3 → ℝ) l.1 - (![0, 1, -1] : Fin 3 → ℝ) l'.1) * -⟪A₁.κ₀, (2 * A₁.c) • (A₁.p - A₁.p')⟫_ℝ +
+          ((![0, 1, -1] : Fin 3 → ℝ) l.2 - (![0, 1, -1] : Fin 3 → ℝ) l'.2) * -⟪A₂.κ₀, (2 * A₂.c) • (A₂.p - A₂.p')⟫_ℝ, fun κ => ?_⟩
+  · by_cases h : l.1 = l'.1
+    · have h2 : l.2 ≠ l'.2 := fun h2 => hl (Prod.ext h h2)
+      refine (big A₂ h₂ _ (ne _ _ h2)).trans ?_
+      have := WithLp.norm_snd_le _ w
+      rw [hw] at this ⊢; exact this
+    · refine (big A₁ h₁ _ (ne _ _ h)).trans ?_
+      have := WithLp.norm_fst_le _ w
+      rw [hw] at this ⊢; exact this
+  · have e1 := A₁.placeEnergy_sub l.1 l'.1 κ.fst
+    have e2 := A₂.placeEnergy_sub l.2 l'.2 κ.snd
+    rw [A₁.detuning_eq] at e1
+    rw [A₂.detuning_eq] at e2
+    rw [hw, placePhase, placePhase]
+    refine Eq.trans ?_ (congrArg (· + _) (WithLp.prod_inner_apply κ _)).symm
+    change _ = ⟪κ.fst, _ • _⟫_ℝ + ⟪κ.snd, _ • _⟫_ℝ + _
+    rw [inner_smul_right κ.fst, inner_smul_right κ.snd]
+    linear_combination e1 + e2
+
 /-- **The counts of the model follow from the equation of motion.** The amplitudes before the pulses are `e^{-itE}f` with fixed momenta `f`, as they are long after a collision.
 Then the number of pairs with momenta in `D` and the outcome `(i, j)` settles to the one of the model: each path sees the beam at its own place, and what the mirror pulses miss
 doesn't interfere with the rest. -/
@@ -323,96 +458,20 @@ theorem tendsto_pair_counts (n₁ : A₁.p ≠ A₁.p') (n₂ : A₂.p ≠ A₂.
     A₂.splitProfile_nonneg (B := B) (fun v => (hB _).2.2.2)
   obtain ⟨M, hM⟩ : ∃ M, M = a1 + a2 + a3 + a4 := ⟨_, rfl⟩
   have M0 : 0 ≤ M := by rw [hM]; positivity
-  have z : ∀ (energy : Fin 2 → Space3 → ℝ) P s₀ g φ i s, (beam energy P s₀ g φ).strength i i s = 0 := fun energy P s₀ g φ i s => by
-    fin_cases i <;> simp [beam]
   have R1 : (pairMirror A₁ A₂).Regular M B := pairLasers_regular M0 (r1.mono (by linarith) le_rfl) (r2.mono (by linarith) le_rfl)
   have R2 : (pairSplit A₁ A₂ φ₁ φ₂).Regular M B := pairLasers_regular M0 (r3.mono (by linarith) le_rfl) (r4.mono (by linarith) le_rfl)
-  obtain ⟨W, hW⟩ : ∃ W : Fin 2 × Fin 2 → ℝ → Both Space3 Space3 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ, W = fun c s κ =>
-      Matrix.of fun i j => A₁.mirrorTurn c.1 s κ.fst i.1 j.1 * A₂.mirrorTurn c.2 s κ.snd i.2 j.2 := ⟨_, rfl⟩
-  obtain ⟨W', hW'⟩ : ∃ W' : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → ℝ → Both Space3 Space3 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ, W' = fun c s κ =>
-      Matrix.of fun i j => A₁.splitTurn φ₁ (c.1.1, c.2.1) s κ.fst i.1 j.1 * A₂.splitTurn φ₂ (c.1.2, c.2.2) s κ.snd i.2 j.2 := ⟨_, rfl⟩
-  have T1 : ∀ c : Fin 2 × Fin 2, (pairMirror A₁ A₂).Turns (fun κ => WithLp.toLp 2 (A₁.velocity c.1 κ.fst, A₂.velocity c.2 κ.snd)) 0 σ (W c) := fun c => by
-    rw [hW]; exact pairLasers_turns (A₁.mirror_turns c.1 0 σ) (A₂.mirror_turns c.2 0 σ) (z _ _ _ _ _) (z _ _ _ _ _)
-  have T2 : ∀ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2), (pairSplit A₁ A₂ φ₁ φ₂).Turns (fun κ => (1 / 2 : ℝ) •
-      ((WithLp.toLp 2 (A₁.velocity c.1.1 κ.fst, A₂.velocity c.1.2 κ.snd) : Both Space3 Space3) + WithLp.toLp 2 (A₁.velocity c.2.1 κ.fst, A₂.velocity c.2.2 κ.snd)))
-      ρ₀ ρ₁ (W' c) := fun c => by
-    rw [hW']; exact pairLasers_turns (A₁.split_turns φ₁ (c.1.1, c.2.1) ρ₀ ρ₁) (A₂.split_turns φ₂ (c.1.2, c.2.2) ρ₀ ρ₁) (z _ _ _ _ _) (z _ _ _ _ _)
-  have one : ∀ x y : Fin 2 × Fin 2, (1 : Matrix (Fin 2) (Fin 2) ℂ) x.1 y.1 * (1 : Matrix (Fin 2) (Fin 2) ℂ) x.2 y.2 = (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y :=
-    fun x y => by
-      rcases eq_or_ne x y with rfl | hxy
-      · simp
-      · rw [Matrix.one_apply_ne hxy]
-        rcases eq_or_ne x.1 y.1 with h1 | h1
-        · rw [Matrix.one_apply_ne fun h2 => hxy (Prod.ext h1 h2), mul_zero]
-        · rw [Matrix.one_apply_ne h1, zero_mul]
-  have eW : ∀ c s κ x y, W c s κ x y = A₁.mirrorTurn c.1 s κ.fst x.1 y.1 * A₂.mirrorTurn c.2 s κ.snd x.2 y.2 := fun c s κ x y => by rw [hW]; rfl
-  have eW' : ∀ c s κ x y, W' c s κ x y = A₁.splitTurn φ₁ (c.1.1, c.2.1) s κ.fst x.1 y.1 * A₂.splitTurn φ₂ (c.1.2, c.2.2) s κ.snd x.2 y.2 := fun c s κ x y => by
-    rw [hW']; rfl
-  have W0 : ∀ c κ, W c 0 κ = 1 := fun c κ => by
-    ext x y
-    rw [eW, FlyingAtom.mirrorTurn, FlyingAtom.mirrorTurn, beamMatrix_start _ le_rfl, beamMatrix_start _ le_rfl, one]
-  have W0' : ∀ c κ, W' c ρ₀ κ = 1 := fun c κ => by
-    ext x y
-    rw [eW', FlyingAtom.splitTurn, FlyingAtom.splitTurn, beamMatrix_start _ j₁, beamMatrix_start _ j₂, one]
   have T0 : 0 ≤ σ := A₁.mirror.duration_nonneg.trans h₁
   have R0 : ρ₀ ≤ ρ₁ := by linarith [A₁.split.duration_nonneg]
-  obtain ⟨m1, m2⟩ := measurable_both (S₁ := Space3) (S₂ := Space3)
-  have mP : ∀ (A : FlyingAtom) k, Measurable (A.placeEnergy k) := fun A k => by
-    have := A.continuous_energy 0
-    have := A.continuous_energy 1
-    unfold FlyingAtom.placeEnergy FlyingAtom.detuning
-    fun_prop
-  have w0 : ∀ A : FlyingAtom, A.p ≠ A.p' → (2 * A.c) • (A.p - A.p') ≠ 0 := fun A hA => smul_ne_zero (by have := A.c_pos; positivity) (sub_ne_zero.2 hA)
-  have ne : ∀ k l : Fin 3, k ≠ l → (![0, 1, -1] : Fin 3 → ℝ) k - (![0, 1, -1] : Fin 3 → ℝ) l ≠ 0 := fun k l hkl => by
-    fin_cases k <;> fin_cases l <;> first | exact absurd rfl hkl | (norm_num [Matrix.cons_val_zero, Matrix.cons_val_one])
-  have key := tendsto_count_places (place := fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2)))
-    (θ := fun l κ => A₁.placeEnergy l.1 κ.fst + A₂.placeEnergy l.2 κ.snd) M0 R1 R2 (pairLasers_flies A₁.mirror_flies A₂.mirror_flies) ht T0 R0 T1 W0 T2 W0' f
-    (fun n => (h n).mirror) start (fun n => (h n).split) (fun n => (h n).flight) (fun l => ((mP A₁ l.1).comp m1).add ((mP A₂ l.2).comp m2))
-    (fun c κ => by
-      have e1 := A₁.energy_place (c.1.1, c.2.1) κ.fst
-      have e2 := A₂.energy_place (c.1.2, c.2.2) κ.snd
-      change A₁.energy c.1.1 κ.fst + A₂.energy c.1.2 κ.snd + (A₁.energy c.2.1 κ.fst + A₂.energy c.2.2 κ.snd) = _
-      linear_combination e1 + e2)
-    (fun l l' hl => by
-      refine ⟨WithLp.toLp 2 (((![0, 1, -1] : Fin 3 → ℝ) l.1 - (![0, 1, -1] : Fin 3 → ℝ) l'.1) • ((2 * A₁.c) • (A₁.p - A₁.p')),
-        ((![0, 1, -1] : Fin 3 → ℝ) l.2 - (![0, 1, -1] : Fin 3 → ℝ) l'.2) • ((2 * A₂.c) • (A₂.p - A₂.p'))), fun h0 => ?_,
-        ((![0, 1, -1] : Fin 3 → ℝ) l.1 - (![0, 1, -1] : Fin 3 → ℝ) l'.1) * -⟪A₁.κ₀, (2 * A₁.c) • (A₁.p - A₁.p')⟫_ℝ +
-          ((![0, 1, -1] : Fin 3 → ℝ) l.2 - (![0, 1, -1] : Fin 3 → ℝ) l'.2) * -⟪A₂.κ₀, (2 * A₂.c) • (A₂.p - A₂.p')⟫_ℝ, fun κ => ?_⟩
-      · have h1 := congrArg WithLp.fst h0
-        have h2 := congrArg WithLp.snd h0
-        refine hl (Prod.ext ?_ ?_)
-        · by_contra hne; exact smul_ne_zero (ne _ _ hne) (w0 A₁ n₁) h1
-        · by_contra hne; exact smul_ne_zero (ne _ _ hne) (w0 A₂ n₂) h2
-      · have e1 := A₁.placeEnergy_sub l.1 l'.1 κ.fst
-        have e2 := A₂.placeEnergy_sub l.2 l'.2 κ.snd
-        rw [A₁.detuning_eq] at e1
-        rw [A₂.detuning_eq] at e2
-        refine Eq.trans ?_ (congrArg (· + _) (WithLp.prod_inner_apply κ _)).symm
-        change _ = ⟪κ.fst, _ • _⟫_ℝ + ⟪κ.snd, _ • _⟫_ℝ + _
-        rw [inner_smul_right κ.fst, inner_smul_right κ.snd]
-        linear_combination e1 + e2) mD (i, j)
-  refine (congrArg (fun x => Tendsto (fun n => countIn D (b n ρ₁ (i, j))) atTop (𝓝 x)) ?_).mp key
-  -- the parts at one momentum
-  have ae : ∀ l : Fin 3 × Fin 3, (∑ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) with (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2)) = l,
-      pathPart (fun j => W j σ) (fun c => W' c ρ₁) f (i, j) c : Packet (Both Space3 Space3)) =ᵐ[volume] fun κ =>
-        ∑ c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) with (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2)) = l,
-          A₁.way φ₁ σ ρ₁ κ.fst i c.1.1 c.2.1 * A₂.way φ₂ σ ρ₁ κ.snd j c.1.2 c.2.2 * f c.1 κ := fun l => by
-    have c1 := Lp.coeFn_finsetSum (s := Finset.univ.filter fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => (meet (c.1.1, c.2.1), meet (c.1.2, c.2.2)) = l)
-      (f := pathPart (fun j => W j σ) (fun c => W' c ρ₁) f (i, j))
-    have c2 := ae_all_iff.2 fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => coeFn_mult ((T2 c).tame (right_mem_Icc.2 R0) (i, j) c.2) (mult (fun κ => W c.1 σ κ c.2 c.1) (f c.1))
-    have c3 := ae_all_iff.2 fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => coeFn_mult ((T1 c.1).tame (right_mem_Icc.2 T0) c.2 c.1) (f c.1)
-    filter_upwards [c1, c2, c3] with κ d1 d2 d3
-    rw [d1, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [pathPart, d2, d3, eW, eW']
-    simp only [FlyingAtom.way]
-    ring
-  simp only [countIn]
-  rw [← integral_finsetSum _ fun l _ => (integrable_norm_sq_packet _).integrableOn]
-  refine setIntegral_congr_ae mD ?_
-  filter_upwards [ae_all_iff.2 ae] with κ hκ _
-  simp only [hκ]
-  exact sum_places_eq φ₁ φ₂ h₁ h₂ k₁ k₂ (fun n => f n) τ i j κ
+  have w0 : ∀ A : FlyingAtom, A.p ≠ A.p' → 0 < 2 * A.c * ‖A.p - A.p'‖ := fun A hA => by
+    have := A.c_pos
+    have := norm_pos_iff.2 (sub_ne_zero.2 hA)
+    positivity
+  have key := tendsto_count_places (place := pairMeet) (θ := placePhase A₁ A₂) M0 R1 R2 (pairLasers_flies A₁.mirror_flies A₂.mirror_flies) ht T0 R0
+    (fun c => pairMirror_turns c 0 σ) pairMirrorTurn_start (fun c => pairSplit_turns φ₁ φ₂ c ρ₀ ρ₁) (pairSplitTurn_start j₁ j₂) f (fun n => (h n).mirror) start (fun n => (h n).split)
+    (fun n => (h n).flight) measurable_placePhase pair_energy_eq (fun l l' hl => by
+      obtain ⟨w, hw, e⟩ := places_apart (min_le_left _ _) (min_le_right (2 * A₁.c * ‖A₁.p - A₁.p'‖) (2 * A₂.c * ‖A₂.p - A₂.p'‖)) l l' hl
+      exact ⟨w, norm_pos_iff.1 ((lt_min (w0 A₁ n₁) (w0 A₂ n₂)).trans_le hw), e⟩) mD (i, j)
+  rwa [sum_countIn_places φ₁ φ₂ T0 R0 h₁ h₂ k₁ k₂ f mD i j τ] at key
 
 end Pair
 

@@ -2115,6 +2115,21 @@ PhyslibColdAtoms.Scattering.sum_places_eq	theorem	docs/PhyslibColdAtoms/Scatteri
 PhyslibColdAtoms.Scattering.pairMirror	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The mirror pulses of both atoms.
 PhyslibColdAtoms.Scattering.pairSplit	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The splitting pulses of both atoms, with their laser phases.
 PhyslibColdAtoms.Scattering.PairFlight	structure	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	**The two atoms of a pair fly through their pulses.** `a` are the four amplitudes, without their free phases, during the mirror pulses, which start at the time `t` after the collision and are over within `σ`.
+PhyslibColdAtoms.Scattering.pairVelocity	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The velocities of both atoms.
+PhyslibColdAtoms.Scattering.pairMirrorTurn	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	What the mirror pulses do to a pair from the states `c`.
+PhyslibColdAtoms.Scattering.pairSplitTurn	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	What the splitting pulses do to the part of a pair that goes from `c.1` to `c.2`.
+PhyslibColdAtoms.Scattering.pairMirror_turns	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pairSplit_turns	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pair_one	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pairMirrorTurn_start	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pairSplitTurn_start	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pairMeet	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The place of a pair: the places of both atoms.
+PhyslibColdAtoms.Scattering.sum_countIn_places	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	**The parts of a pair, counted place by place, are what the model says.**
+PhyslibColdAtoms.Scattering.placePhase	def	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The phase of all paths that end at the place `l`.
+PhyslibColdAtoms.Scattering.measurable_placePhase	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.pair_energy_eq	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	
+PhyslibColdAtoms.Scattering.sum_paths_eq	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The paths of a pair, place by place.
+PhyslibColdAtoms.Scattering.places_apart	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	The energies at two places part with at least the velocity `w₀`.
 PhyslibColdAtoms.Scattering.tendsto_pair_counts	theorem	docs/PhyslibColdAtoms/Scattering/AtomPlaces.md	PhyslibColdAtoms/Scattering/AtomPlaces.lean	**The counts of the model follow from the equation of motion.** The amplitudes before the pulses are `e^{-itE}f` with fixed momenta `f`, as they are long after a collision.
 PhyslibColdAtoms.Scattering.placeSpread	def	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	How the places `p x` of a packet are spread.
 PhyslibColdAtoms.Scattering.isFinite_spread	theorem	docs/PhyslibColdAtoms/Scattering/AtomsApart.md	PhyslibColdAtoms/Scattering/AtomsApart.lean	
@@ -2153,6 +2168,7 @@ PhyslibColdAtoms.Scattering.cutPulse_matrix	theorem	docs/PhyslibColdAtoms/Scatte
 PhyslibColdAtoms.Scattering.continuous_matrix_scale	theorem	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	
 PhyslibColdAtoms.Scattering.halfSign	def	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	Half of the detuning goes to each state.
 PhyslibColdAtoms.Scattering.beam	def	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	**A laser beam with the pulse shape `P`**, switched on at the time `s₀`.
+PhyslibColdAtoms.Scattering.beam_diagonal	theorem	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	A beam never leaves an atom in its state and only changes its phase.
 PhyslibColdAtoms.Scattering.pulseTime	def	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	The time in the pulse.
 PhyslibColdAtoms.Scattering.pulseTime_mem	theorem	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	
 PhyslibColdAtoms.Scattering.beamMatrix	def	docs/PhyslibColdAtoms/Scattering/BeamMotion.md	PhyslibColdAtoms/Scattering/BeamMotion.lean	What the beam does to an atom at the place `u κ`: the matrix of the pulse with the strength there, in the frame of the amplitudes without their free phases.
@@ -2340,6 +2356,7 @@ PhyslibColdAtoms.Scattering.integral_modelWave_free	theorem	docs/PhyslibColdAtom
 PhyslibColdAtoms.Scattering.sum_modelCount	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	The four counts of the model add up to the number of pairs with momenta in `D`.
 PhyslibColdAtoms.Scattering.ae_zero_of_sum	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	Without pairs in `D` all four amplitudes vanish there.
 PhyslibColdAtoms.Scattering.LongTail.memLp_near_final	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	The final momenta near the selected ones are square-integrable.
+PhyslibColdAtoms.Scattering.LongTail.ofReal_norm_near_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	**How far each of the four waves near the selected momenta is from its final form**: at most as far as the whole wave of the pair.
 PhyslibColdAtoms.Scattering.LongTail.tendsto_near	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	**Long after the collision the four waves near the selected momenta have fixed momenta and free phases.**
 PhyslibColdAtoms.Scattering.LongTail.near_final_ne_zero	theorem	docs/PhyslibColdAtoms/Scattering/DerivedBell.md	PhyslibColdAtoms/Scattering/DerivedBell.lean	Some pairs have the selected momenta, so the detectors see something.
 PhyslibColdAtoms.Scattering.abs_countIn_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/DerivedCounts.md	PhyslibColdAtoms/Scattering/DerivedCounts.lean	Close packets have close counts.
@@ -2517,6 +2534,47 @@ PhyslibColdAtoms.Scattering.PairPulses.sub	theorem	docs/PhyslibColdAtoms/Scatter
 PhyslibColdAtoms.Scattering.PairPulses.size_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**A pair loses no atoms** in the pulses.
 PhyslibColdAtoms.Scattering.PairPulses.inner_eq	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	**A flight keeps the scalar product** of two pairs.
 PhyslibColdAtoms.Scattering.exists_pairPulses	theorem	docs/PhyslibColdAtoms/Scattering/FlightSize.md	PhyslibColdAtoms/Scattering/FlightSize.lean	Every start has a flight.
+PhyslibColdAtoms.Scattering.chosen	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	The selected momenta as a function.
+PhyslibColdAtoms.Scattering.Edge	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**How many atoms are near the edge of the selected momenta** `D`: those that a change of the momentum by `η/T` takes into `D` or out of it are at most `e` times `1 + |η|`.
+PhyslibColdAtoms.Scattering.norm_chosen_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.tame_chosen	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.integrable_mul_packets	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.norm_overlap_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**What is left of the interference of two parts** that fly apart with the velocity `w`, among the atoms with momenta in `D`, after the time `t`.
+PhyslibColdAtoms.Scattering.abs_countIn_parts_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**Parts at different places are counted one by one**, up to an interference that falls with the time `t`.
+PhyslibColdAtoms.Scattering.Steady.sum	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.integrable_edge	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.Edge.mono	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	A smaller packet has fewer atoms near the edge.
+PhyslibColdAtoms.Scattering.Edge.sum	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.FlightNumbers.slope	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	The slope of all pulses of a pair in the momentum.
+PhyslibColdAtoms.Scattering.FlightNumbers.offPath	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**How far a pair is from the sum over its paths** after the pulses, when it was within `d` of its final momenta at their start.
+PhyslibColdAtoms.Scattering.FlightNumbers.overlap	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**How much the missed parts still interfere**, when `e` of the pairs are within a momentum of `1/t` of the edge of the selection.
+PhyslibColdAtoms.Scattering.FlightNumbers.countError	def	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**How far each count of pairs is from the model.**
+PhyslibColdAtoms.Scattering.FlightNumbers.Wave	structure	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**What the numbers say of the wave** `f` of a pair at the time `t`.
+PhyslibColdAtoms.Scattering.FlyingAtom.regular	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.FlightNumbers.Bound.signs	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	
+PhyslibColdAtoms.Scattering.PairFlight.offPath_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**A pair after both pulses**, against the sum over its paths.
+PhyslibColdAtoms.Scattering.FlightNumbers.Wave.path	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	One path of a pair is as steady as the wave, but for the slopes of the pulses.
+PhyslibColdAtoms.Scattering.card_places	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	How many of the sixteen paths of a pair end at each of the nine places.
+PhyslibColdAtoms.Scattering.PairFlight.norm_end_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	The pulses don't make atoms.
+PhyslibColdAtoms.Scattering.FlightNumbers.Wave.abs_overlap_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**The sixteen paths of a pair, counted place by place.**
+PhyslibColdAtoms.Scattering.PairFlight.abs_count_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTime.md	PhyslibColdAtoms/Scattering/FlightTime.lean	**How far the counts are from those of the model** after a flight of the time `t`.
+PhyslibColdAtoms.Scattering.abs_corr_div_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	A correlation from counts that are off by at most `x`.
+PhyslibColdAtoms.Scattering.abs_countCHSH_sub_le_of_counts	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**`S` from counts that are off by at most `x`**, for `P` selected pairs per trial.
+PhyslibColdAtoms.Scattering.pairsIn	def	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	The pairs per trial with momenta in `D`.
+PhyslibColdAtoms.Scattering.FlightNumbers.pathCost	def	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	The error of the paths, times the flight time.
+PhyslibColdAtoms.Scattering.FlightNumbers.flightCost	def	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**What a finite flight costs**: `S` loses at most this number over the flight time, for each selected pair per trial.
+PhyslibColdAtoms.Scattering.countError_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	The error of the counts falls with the time of flight.
+PhyslibColdAtoms.Scattering.abs_flight_chsh_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**How far `S` is from the one of the model** after a flight of the time `t`.
+PhyslibColdAtoms.Scattering.flight_time_chsh	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**The flight time that keeps `S`.** Any flight of at least `flightCost/(P ε)`, with `P` selected pairs per trial, has an `S` within `ε` of the one of the model, up to the part `d` by which the collision hasn't settled yet when the mirror pulses begin.
+PhyslibColdAtoms.Scattering.steady_of_place	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**A wave that starts near the origin is steady.** Without the free flight the atoms would be at the places `x = 2πy`, with `X²` their mean square distance from the origin, times the number of pairs.
+PhyslibColdAtoms.Scattering.Steady.cut	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**A wave that is cut off at the edge of the selection** is still steady, but only as the root of the number of pairs near the edge.
+PhyslibColdAtoms.Scattering.edge_univ	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	Without a selection there is no edge.
+PhyslibColdAtoms.Scattering.WaveSum.mono	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	
+PhyslibColdAtoms.Scattering.integral_sq_gaussian	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	The mean square of a Gaussian in three dimensions.
+PhyslibColdAtoms.Scattering.waveSum_gaussian	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**A Gaussian beam as a sum of plane waves.** The wider it is, the smaller are the numbers.
+PhyslibColdAtoms.Scattering.waveSum_gaussian_profile	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	The profile of a Gaussian beam of the width `b` in the momentum, for an atom with `ħ/2m = c`.
+PhyslibColdAtoms.Scattering.LongTail.start_le	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**How far a pair is from its final momenta when the pulses begin**: twice what is left of the settling of the whole wave.
+PhyslibColdAtoms.Scattering.LongTail.flight_time_chsh	theorem	docs/PhyslibColdAtoms/Scattering/FlightTimeBell.md	PhyslibColdAtoms/Scattering/FlightTimeBell.lean	**How long the flights must be after a collision.** The pair collides, flies for the time `t`, and then goes through its laser beams.
 PhyslibColdAtoms.Scattering.LongTail.probe	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	The test function `τ(r)/r P_l` about the axis `m`.
 PhyslibColdAtoms.Scattering.LongTail.filled	def	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	A wave function, zero in the core.
 PhyslibColdAtoms.Scattering.LongTail.measurable_filled	theorem	docs/PhyslibColdAtoms/Scattering/FlightsInFlow.md	PhyslibColdAtoms/Scattering/FlightsInFlow.lean	
@@ -3856,6 +3914,30 @@ PhyslibColdAtoms.Scattering.tendsto_planeWave	theorem	docs/PhyslibColdAtoms/Scat
 PhyslibColdAtoms.Scattering.tendsto_place_self	theorem	docs/PhyslibColdAtoms/Scattering/PlaceOfMomentum.md	PhyslibColdAtoms/Scattering/PlaceOfMomentum.lean	**How the places are spread** after a long flight, for one packet: as the velocities `u` are.
 PhyslibColdAtoms.Scattering.tendsto_place_inner	theorem	docs/PhyslibColdAtoms/Scattering/PlaceOfMomentum.md	PhyslibColdAtoms/Scattering/PlaceOfMomentum.lean	The same for two packets.
 PhyslibColdAtoms.Scattering.tendsto_atPlace	theorem	docs/PhyslibColdAtoms/Scattering/PlaceOfMomentum.md	PhyslibColdAtoms/Scattering/PlaceOfMomentum.lean	**After a long flight the place of an atom follows from its momentum.** The packet is `e^{-iΘ}f`, and `Θ` changes by `⟨η, u(κ)⟩` when the momentum changes by `η/T`.
+PhyslibColdAtoms.Scattering.Steady	def	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**How much a packet changes** when the momentum changes by `η/T`: at most `lam` times `1 + |η|`.
+PhyslibColdAtoms.Scattering.Spread	def	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**How fast the atoms of a packet are**: the velocities `v`, weighted with the packet, have at most the size `V` in the mean square.
+PhyslibColdAtoms.Scattering.Steady.nonneg	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.Spread.nonneg	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.shift_sub	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.Steady.mult	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	A factor with a slope `ℓ` and a size of at most `1`.
+PhyslibColdAtoms.Scattering.Spread.mult	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.norm_mult_le_spread	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	A factor that is small for slow atoms.
+PhyslibColdAtoms.Scattering.norm_ph_sub_le	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.norm_placeGap_planeWave_le	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**A plane wave in the place moves the packet in momentum.** The phase `θ` then changes by nearly `⟨η, u⟩`, and the packet by little.
+PhyslibColdAtoms.Scattering.WaveSum	def	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**A beam as a sum of plane waves** `e^{i⟨η, x⟩}` with the weights `G`.
+PhyslibColdAtoms.Scattering.WaveSum.zero	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.integral_waves	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	The sums in the other order.
+PhyslibColdAtoms.Scattering.norm_placeGap_le_rate	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**How far the place is from the one given by the momentum**: the rate.
+PhyslibColdAtoms.Scattering.Steady.mono	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.Lasers.Slopes	structure	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**The velocities of an atom** in its states, with a bound `r` of what the second order of the energy adds.
+PhyslibColdAtoms.Scattering.placeGap_phase	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.sizeOf₂_le_of_forall	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.Lasers.Rated	structure	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	What the lasers and the packets have to be like for a rate: `a` is the sum of all strengths that act on one state, the beams are sums of plane waves, and `r` is the second order of the energies.
+PhyslibColdAtoms.Scattering.Sloped	structure	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	The matrices of a pulse have entries of at most `1`, with a slope of at most `ℓ` in the momentum.
+PhyslibColdAtoms.Scattering.placeRate	def	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**How well the momentum gives the place** in the residual of the equation of motion, for a flight `T`: `lam` says how much the packets change over a momentum `1/T`, `ℓ` is the slope of the pulse, `N` the size of the packets, `V` their velocity in the mean square and `τ` the time during which they fly within the pulses.
+PhyslibColdAtoms.Scattering.Lasers.Moves.branches_le	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**A pulse after a flight of the time `T`**, with the rate at which the places follow from the momenta.
+PhyslibColdAtoms.Scattering.placeRate_mono	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	
+PhyslibColdAtoms.Scattering.two_pulses_le	theorem	docs/PhyslibColdAtoms/Scattering/PlaceRate.md	PhyslibColdAtoms/Scattering/PlaceRate.lean	**Two pulses with a flight of the time `t` before each of them**: how far the atom is from the sum over its paths.
 PhyslibColdAtoms.Scattering.doubleFactorial_odd_succ	theorem	docs/PhyslibColdAtoms/Scattering/PlaneWave.md	PhyslibColdAtoms/Scattering/PlaneWave.lean	
 PhyslibColdAtoms.Scattering.doubleFactorial_odd_pos	theorem	docs/PhyslibColdAtoms/Scattering/PlaneWave.md	PhyslibColdAtoms/Scattering/PlaneWave.lean	
 PhyslibColdAtoms.Scattering.factorial_le_doubleFactorial	theorem	docs/PhyslibColdAtoms/Scattering/PlaneWave.md	PhyslibColdAtoms/Scattering/PlaneWave.lean	`l! ≤ (2l+1)!!`.
@@ -3896,8 +3978,41 @@ PhyslibColdAtoms.Scattering.placeGap	def	docs/PhyslibColdAtoms/Scattering/PulseM
 PhyslibColdAtoms.Scattering.placeGap_apply	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	
 PhyslibColdAtoms.Scattering.norm_placeGap_le	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	
 PhyslibColdAtoms.Scattering.push_term	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	One term of the equation of motion, and what is left when the place is read off from the momentum.
+PhyslibColdAtoms.Scattering.Lasers.placeError	def	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	What is missing in the equation of motion when the places are read off from the momenta.
+PhyslibColdAtoms.Scattering.hasDerivWithinAt_branchSum	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	**The amplitudes of the model nearly solve the equation of motion.**
+PhyslibColdAtoms.Scattering.norm_placeError_le	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	
 PhyslibColdAtoms.Scattering.Lasers.Moves.eventually_branches	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	**What a pulse does to an atom after a long flight**, at all times of the pulse at once.
 PhyslibColdAtoms.Scattering.Lasers.Moves.tendsto_branches	theorem	docs/PhyslibColdAtoms/Scattering/PulseMotion.md	PhyslibColdAtoms/Scattering/PulseMotion.lean	The same at one time of the pulse.
+PhyslibColdAtoms.Scattering.norm_le_of_turn	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**How far a push takes a vector that otherwise only turns.**
+PhyslibColdAtoms.Scattering.WaveSum.bounds	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	A beam that is a sum of plane waves has a bounded strength and slope.
+PhyslibColdAtoms.Scattering.turnBy	def	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The right side of the Schrödinger equation for two amplitudes.
+PhyslibColdAtoms.Scattering.re_inner_turnBy	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	A Hermitian push only turns the amplitudes.
+PhyslibColdAtoms.Scattering.norm_turnBy_le	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.Lasers.generator	def	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The matrix in the equation of motion of an atom at the place `u κ`.
+PhyslibColdAtoms.Scattering.column	def	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	One column of the matrix of a pulse.
+PhyslibColdAtoms.Scattering.Lasers.Turns.hasDerivWithinAt_column	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.Lasers.Turns.continuousOn_column	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.re_inner_generator	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.Lasers.Turns.norm_column_le	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The columns keep their length.
+PhyslibColdAtoms.Scattering.Lasers.Turns.sloped	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**How fast the matrix of a pulse changes with the momentum.** The strength is at most `a`, the beam has the strength and the slope `b` and `g`, and the detuning the slope `w`.
+PhyslibColdAtoms.Scattering.WaveSum.lift	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	A beam that acts on one part of the place only.
+PhyslibColdAtoms.Scattering.pairLasers_rated	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**The two atoms of a pair in their own beams.** The strengths of the lasers add up, and the rest is that of the worse atom.
+PhyslibColdAtoms.Scattering.Sloped.pair	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The slopes of the two matrices add up.
+PhyslibColdAtoms.Scattering.beam_hermitian	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.beam_row	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	Half of the largest Rabi frequency bounds the strengths.
+PhyslibColdAtoms.Scattering.FlightNumbers	structure	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**The numbers of a flight** that don't depend on how long it takes: `a` is half of the largest Rabi frequency, `m` and `n` are the sums over the plane waves of the beams, `r` bounds `ħ/2m`, `q` the kick `|p - p'|` of the lasers, and `w` is the least velocity at which two paths part.
+PhyslibColdAtoms.Scattering.FlightNumbers.Bound	structure	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	What the numbers say of one atom and its lasers.
+PhyslibColdAtoms.Scattering.FlightNumbers.Ordered	structure	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The order of the times.
+PhyslibColdAtoms.Scattering.FlightNumbers.steep	def	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	The slope of the matrix of a pulse for one atom, over the duration of the pulse.
+PhyslibColdAtoms.Scattering.FlyingAtom.energy_slope	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.slopes	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.mirror_rated	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.split_rated	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.velocity_sub	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.detuning_slope	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	
+PhyslibColdAtoms.Scattering.FlyingAtom.profile_slope	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	A profile at a place that moves with twice `c` times the momentum.
+PhyslibColdAtoms.Scattering.FlyingAtom.mirror_sloped	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**The slope of the mirror pulse.**
+PhyslibColdAtoms.Scattering.FlyingAtom.split_sloped	theorem	docs/PhyslibColdAtoms/Scattering/PulseSlope.md	PhyslibColdAtoms/Scattering/PulseSlope.lean	**The slope of the splitting pulse.**
 PhyslibColdAtoms.Scattering.Lasers.Moves.unique	theorem	docs/PhyslibColdAtoms/Scattering/PulseSolutions.md	PhyslibColdAtoms/Scattering/PulseSolutions.lean	**Two solutions with the same start are equal.**
 PhyslibColdAtoms.Scattering.Lasers.Solvable	def	docs/PhyslibColdAtoms/Scattering/PulseSolutions.md	PhyslibColdAtoms/Scattering/PulseSolutions.lean	Every start has a solution.
 PhyslibColdAtoms.Scattering.Lasers.solvable_self	theorem	docs/PhyslibColdAtoms/Scattering/PulseSolutions.md	PhyslibColdAtoms/Scattering/PulseSolutions.lean	

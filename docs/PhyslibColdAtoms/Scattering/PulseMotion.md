@@ -13,6 +13,7 @@ momentum by itself, with the strength of the beam at the place of this momentum.
 * `Lasers`, `Lasers.push` : the lasers and the right side of the equation of motion.
 * `Lasers.Moves` : **a solution of the equation of motion** during a pulse.
 * `Lasers.Turns` : the same for an atom at a known place, a matrix for each momentum.
+* `hasDerivWithinAt_branchSum` : the matrices nearly solve the equation of motion, up to `Lasers.placeError`.
 * `Lasers.Moves.tendsto_branches` : **the solution tends to what the matrices give**, uniformly during the pulse. The atom may consist of several parts with other
   phases, and each part sees the beam at its own place.
 
@@ -433,6 +434,85 @@ Hypotheses:
 - `mθ : Measurable θ`
 - `me : Measurable e`
 - `me' : Measurable e'`
+
+### `PhyslibColdAtoms.Scattering.Lasers.placeError`
+
+What is missing in the equation of motion when the places are read off from the momenta.
+
+```lean
+def PhyslibColdAtoms.Scattering.Lasers.placeError.{u_1, u_2, u_3} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] {β : Type u_3} [Fintype β] (L : PhyslibColdAtoms.Scattering.Lasers ι S)
+  (u : β → S → S) (T : ℝ) (Θ : β → S → ℝ) (s : ℝ)
+  (G : β → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) (i : ι) :
+  ↥(PhyslibColdAtoms.Scattering.Packet S)
+```
+
+Definition:
+
+```lean
+noncomputable def Lasers.placeError (L : Lasers ι S) (u : β → S → S) (T : ℝ) (Θ : β → S → ℝ) (s : ℝ) (G : β → ι → Packet S) (i : ι) : Packet S :=
+  Complex.I • ∑ b, ∑ k, L.strength i k s • mult (fun κ => ph (s * L.energy i κ)) (placeGap (L.profile i k) (u b) T (Θ b) (mult (fun κ => ph (-(s * L.energy k κ))) (G b k)))
+```
+
+### `PhyslibColdAtoms.Scattering.hasDerivWithinAt_branchSum`
+
+**The amplitudes of the model nearly solve the equation of motion.**
+
+```lean
+theorem PhyslibColdAtoms.Scattering.hasDerivWithinAt_branchSum.{u_1, u_2, u_3} {S : Type u_1}
+  [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S]
+  [BorelSpace S] {ι : Type u_2} [Fintype ι] [DecidableEq ι] {β : Type u_3} [Fintype β]
+  {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ} (hL : L.Regular A B) (hA : 0 ≤ A) (T : ℝ)
+  {Θ : β → S → ℝ} (cΘ : ∀ (b : β), Measurable (Θ b)) {u : β → S → S}
+  (cu : ∀ (b : β), Measurable (u b)) {s₀ s₁ : ℝ} {W : β → ℝ → S → Matrix ι ι ℂ}
+  (hW : ∀ (b : β), L.Turns (u b) s₀ s₁ (W b)) (F : β → ι → ↥(PhyslibColdAtoms.Scattering.Packet S))
+  {s : ℝ} (hs : s ∈ Set.Ico s₀ s₁) :
+  HasDerivWithinAt
+    (fun s =>
+      PhyslibColdAtoms.Scattering.branchSum Θ fun b =>
+        PhyslibColdAtoms.Scattering.turned (W b s) (F b))
+    (L.push T s
+        (PhyslibColdAtoms.Scattering.branchSum Θ fun b =>
+          PhyslibColdAtoms.Scattering.turned (W b s) (F b)) +
+      L.placeError u T Θ s fun b => PhyslibColdAtoms.Scattering.turned (W b s) (F b))
+    (Set.Ici s) s
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hL : L.Regular A B`
+- `hA : 0 ≤ A`
+- `cΘ : ∀ (b : β), Measurable (Θ b)`
+- `cu : ∀ (b : β), Measurable (u b)`
+- `hW : ∀ (b : β), L.Turns (u b) s₀ s₁ (W b)`
+- `hs : s ∈ Set.Ico s₀ s₁`
+
+### `PhyslibColdAtoms.Scattering.norm_placeError_le`
+
+```lean
+theorem PhyslibColdAtoms.Scattering.norm_placeError_le.{u_1, u_2, u_3} {S : Type u_1} [NormedAddCommGroup S]
+  [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S] {ι : Type u_2}
+  [Fintype ι] {β : Type u_3} [Fintype β] {L : PhyslibColdAtoms.Scattering.Lasers ι S} {A B : ℝ}
+  (hL : L.Regular A B) (u : β → S → S) (T : ℝ) (Θ : β → S → ℝ) (s : ℝ)
+  (G : β → ι → ↥(PhyslibColdAtoms.Scattering.Packet S)) (i : ι) :
+  ‖L.placeError u T Θ s G i‖ ≤
+    A *
+      ∑ b,
+        ∑ k,
+          ‖(PhyslibColdAtoms.Scattering.placeGap (L.profile i k) (u b) T (Θ b))
+              ((PhyslibColdAtoms.Scattering.mult fun κ =>
+                  PhyslibQuantumMechanics.Bragg.ph (-(s * L.energy k κ)))
+                (G b k))‖
+```
+
+Hypotheses:
+
+- `[FiniteDimensional ℝ S]`
+- `[BorelSpace S]`
+- `hL : L.Regular A B`
 
 ### `PhyslibColdAtoms.Scattering.Lasers.Moves.eventually_branches`
 
