@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Scattering.LevelLasers
+import PhyslibColdAtoms.Scattering.BoundedField
 
 /-!
 # A flying atom in the whole light of its beams
@@ -301,20 +301,23 @@ theorem InField.whole_split (out : ∀ f, (level f).block ≠ 0) {D₁ : Set Spa
   exact light_levels (M := M) (F := ℓ.split) (A := A) (photon := ℓ.photon) (photon' := ℓ.photon) (D := ℓ.mirror.D) (D' := ℓ.mirror.D) (ω := ω) (E := A.rungEnergy r) (h := fun v => √(A.splitProfile v)) (Q := (ℓ.around' φ).side ((ℓ.furtherLevels level M ω).around' φ)) out
     (congrArg (fun P : Lasers (Dressed X Γ K N) Space3 => P.side ((ℓ.furtherLevels level M ω).around' φ)) (e.around_eq.2 φ)) i j s v
 
+omit e in
+variable (A r x γ) in
 omit [Fintype ρ] in
-/-- The states that don't belong to the plain ladder change at most at a rate `a` that knows nothing of the frequency of the light. -/
-lemma InField.exists_rate {B : ℝ} (hB : ∀ κ, A.mirrorBeam.strength κ ≤ B ∧ A.splitBeam.strength κ ≤ B) (level : J → Level K N) : ∃ a : ℝ, 0 ≤ a ∧ ∀ ω s v (y : Dressed X Γ K N ⊕ J → ℂ),
+/-- The states that don't belong to the plain ladder change at most at a rate `a` that knows nothing of the frequency of the light. One `a` holds for all light within `q` that comes in the fields `F` and `F'`. -/
+lemma exists_rate_all (F F' : LightFields) (B q : ℝ) (level : J → Level K N) : ∃ a : ℝ, 0 ≤ a ∧ ∀ {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)}, ℓ.InField M γ photon → ℓ.mirror = F → ℓ.split = F' → M.Within photon q →
+    (∀ κ, A.mirrorBeam.strength κ ≤ B ∧ A.splitBeam.strength κ ≤ B) → ∀ ω s v (y : Dressed X Γ K N ⊕ J → ℂ),
     ‖vec (through (fun e e' => (ℓ.whole level M ω).around.strength e e' s * (ℓ.whole level M ω).around.profile e e' v) y)‖ ≤ a * ‖vec y‖ ∧
       ∀ φ, ‖vec (through (fun e e' => ((ℓ.whole level M ω).around' φ).strength e e' s * ((ℓ.whole level M ω).around' φ).profile e e' v) y)‖ ≤ a * ‖vec y‖ := by
-  obtain ⟨Q, hQ⟩ := Finite.exists_le fun n : Photons K N × Photons K N => ‖M.emit n.1 n.2‖
-  have Q0 : 0 ≤ Q := (norm_nonneg _).trans (hQ (0, 0))
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (ℓ.mirror.continuous_shape.continuousOn (s := Icc 0 A.mirror.duration))
-  obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn (ℓ.split.continuous_shape.continuousOn (s := Icc 0 A.split.duration))
+  obtain ⟨Q, eQ⟩ : ∃ Q, Q = |q| * √(N + 1) := ⟨_, rfl⟩
+  have Q0 : 0 ≤ Q := by rw [eQ]; positivity
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (F.continuous_shape.continuousOn (s := Icc 0 A.mirror.duration))
+  obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn (F'.continuous_shape.continuousOn (s := Icc 0 A.split.duration))
   have root : ∀ {g : ℝ}, g ≤ B → |√g| ≤ √B := fun {g} hg => by rw [abs_of_nonneg (Real.sqrt_nonneg _)]; exact Real.sqrt_le_sqrt hg
-  have w := add_nonneg ℓ.mirror.w₁_nonneg ℓ.mirror.w₂_nonneg
-  have w' := add_nonneg ℓ.split.w₁_nonneg ℓ.split.w₂_nonneg
-  obtain ⟨b, hb⟩ : ∃ b, b = 2 * (ℓ.mirror.w₁ + ℓ.mirror.w₂) * (|C| * √B) + 2 * Q := ⟨_, rfl⟩
-  obtain ⟨b', hb'⟩ : ∃ b', b' = 2 * (ℓ.split.w₁ + ℓ.split.w₂) * (|C'| * √B) + 2 * Q := ⟨_, rfl⟩
+  have w := add_nonneg F.w₁_nonneg F.w₂_nonneg
+  have w' := add_nonneg F'.w₁_nonneg F'.w₂_nonneg
+  obtain ⟨b, hb⟩ : ∃ b, b = 2 * (F.w₁ + F.w₂) * (|C| * √B) + 2 * Q := ⟨_, rfl⟩
+  obtain ⟨b', hb'⟩ : ∃ b', b' = 2 * (F'.w₁ + F'.w₂) * (|C'| * √B) + 2 * Q := ⟨_, rfl⟩
   have b0 : 0 ≤ b := by rw [hb]; positivity
   have b0' : 0 ≤ b' := by rw [hb']; positivity
   obtain ⟨a, ha⟩ : ∃ a, a = (Fintype.card (Dressed X Γ K N) + Fintype.card J : ℝ) * (b + b') := ⟨_, rfl⟩
@@ -323,8 +326,11 @@ lemma InField.exists_rate {B : ℝ} (hB : ∀ κ, A.mirrorBeam.strength κ ≤ B
   have c2 : (Fintype.card J : ℝ) * b ≤ a := by rw [ha]; exact mul_le_mul (by linarith [Nat.cast_nonneg (α := ℝ) (Fintype.card (Dressed X Γ K N)), Nat.cast_nonneg (α := ℝ) (Fintype.card J)]) (by linarith) b0 (by positivity)
   have c3 : (Fintype.card (Dressed X Γ K N) : ℝ) * b' ≤ a := by rw [ha]; exact mul_le_mul (by linarith [Nat.cast_nonneg (α := ℝ) (Fintype.card (Dressed X Γ K N)), Nat.cast_nonneg (α := ℝ) (Fintype.card J)]) (by linarith) b0' (by positivity)
   have c4 : (Fintype.card J : ℝ) * b' ≤ a := by rw [ha]; exact mul_le_mul (by linarith [Nat.cast_nonneg (α := ℝ) (Fintype.card (Dressed X Γ K N)), Nat.cast_nonneg (α := ℝ) (Fintype.card J)]) (by linarith) b0' (by positivity)
+  refine ⟨a, a0, fun {M photon ℓ} e hF hF' within hB ω s v y => ?_⟩
   obtain ⟨e1, e2⟩ := e.around_eq
-  refine ⟨a, a0, fun ω s v y => ⟨?_, fun φ => ?_⟩⟩
+  have hQ : ∀ n : Photons K N × Photons K N, ‖M.emit n.1 n.2‖ ≤ Q := fun n => (within.emit_le n.1 n.2).trans (by rw [eQ]; exact mul_le_mul_of_nonneg_right (le_abs_self q) (Real.sqrt_nonneg _))
+  subst hF hF'
+  refine ⟨?_, fun φ => ?_⟩
   · have f := FieldModes.norm_field_le (F := ℓ.mirror) (T := A.mirror.duration) (s₀ := 0) (h := fun v => √(A.mirrorProfile v)) (S := |C|) (H := √B) (fun s hs => (hC s hs).trans (le_abs_self C)) (abs_nonneg _) (fun v => root (hB _).1) s v
     refine norm_through_side_le (P := ℓ.around) (Q := (ℓ.furtherLevels level M ω).around) a0 (fun y => ?_) (fun y => ?_) y
     · rw [e1]
@@ -357,31 +363,31 @@ omit [Fintype ρ] [Fintype X] [Fintype Γ] [Fintype J] e in
 lemma Even.whole (h : ℓ.Even) (level : J → Level K N) (ω : ℝ) : (ℓ.whole level M ω).Even :=
   Even.join (f := ℓ.furtherLevels level M ω) h (fun i j => M.levels_uniform (uniformContinuous_mirrorProfile h.mirror) i j) fun _ i j => M.levels_uniform (uniformContinuous_splitProfile h.split) i j
 
-/-- **Light with a high enough frequency is as good as in the rotating-wave approximation**, up to any `z > 0`, for momenta in a ball. The further levels may be any finite number, in any blocks. -/
-theorem InField.exists_frequency {D₁ : Set Space3} {B w w' V β Y gM gS R z : ℝ} (c : ℓ.Beams D₁ B w w' V β Y gM gS) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (inj : Function.Injective γ) (injl : Function.Injective level) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) :
-    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∃ a G : ℝ, (ℓ.wholeCounter γ level M ω out).Fast D₁ a G ∧ Counter.off (ℓ.whole level M ω) w w' V β Y a G ≤ ℓ.off w w' V β Y + z := by
-  have R' : Rungs r (dressedRung (Γ := Γ) (K := K) (N := N) x) := by obtain ⟨F, F', same, R, h, h', rfl⟩ := e; exact R.dressed
-  have injL := atomLevel_injective R' inj injl out
-  obtain ⟨a, a0, ha⟩ := e.exists_rate (fun κ => ⟨c.mirror_le κ, c.split_le κ⟩) level
+omit e in
+/-- **The same frequency is high enough for all light within `q`** that comes in the fields `F` and `F'`: from there on it is as good as in the rotating-wave approximation, up to any `z > 0`. -/
+theorem exists_frequency_all (F F' : LightFields) {D₁ : Set Space3} {B w w' V β Y gM gS R z : ℝ} (q : ℝ) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (inj : Function.Injective γ) (injl : Function.Injective level) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) :
+    ∃ ω₀ : ℝ, ∀ {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)}, ℓ.InField M γ photon → ℓ.mirror = F → ℓ.split = F' → M.Within photon q → ℓ.Beams D₁ B w w' V β Y gM gS →
+      ∀ ω ≥ ω₀, ∃ a G : ℝ, (ℓ.wholeCounter γ level M ω out).Fast D₁ a G ∧ Counter.off (ℓ.whole level M ω) w w' V β Y a G ≤ ℓ.off w w' V β Y + z := by
+  obtain ⟨a, a0, ha⟩ := exists_rate_all A r x γ F F' B q level
   -- a bound on all energies, without the frequency of the light
-  have one : ∀ i : Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J)), ∃ k : ℝ, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k := fun i => by
-    have co : Continuous fun κ => M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ := by unfold FieldModes.levelEnergy; fun_prop
-    obtain ⟨k, hk⟩ := (isCompact_closedBall (0 : Space3) R).exists_bound_of_continuousOn co.continuousOn
-    exact ⟨k, fun κ hκ => hk κ (mem_closedBall_zero_iff.2 (hR κ hκ))⟩
-  choose k hk using one
-  obtain ⟨k₀, hk₀⟩ := Finite.exists_le k
+  obtain ⟨k₀, hk₀⟩ := FieldModes.exists_energy_le A F.D R q (atomLevel r x γ level)
   obtain ⟨n, hn⟩ : ∃ n, n = 2 * (2 * w + A.mirror.duration * ((2 * (2 * w + a) + w) * w + w')) + 4 * (2 * w + A.split.duration * ((2 * (2 * w + a) + w) * w + w')) := ⟨_, rfl⟩
-  refine ⟨k₀ + (|n| / z + 1) / 2, fun ω hω => ⟨a, 2 * ω - 2 * k₀, ?_, ?_⟩⟩
-  · have G0 : 0 < 2 * ω - 2 * k₀ := by have : 0 ≤ |n| / z := by positivity
+  refine ⟨k₀ + (|n| / z + 1) / 2, fun {M photon ℓ} e hF hF' within c ω hω => ⟨a, 2 * ω - 2 * k₀, ?_, ?_⟩⟩
+  · have R' : Rungs r (dressedRung (Γ := Γ) (K := K) (N := N) x) := by obtain ⟨F, F', same, R, h, h', rfl⟩ := e; exact R.dressed
+    have injL := atomLevel_injective R' inj injl out
+    have hk : ∀ i, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k₀ := fun i κ hκ => by
+      have hp : ℓ.photon = photon := by obtain ⟨_, _, _, _, _, _, rfl⟩ := e; rfl
+      rw [hp, hF]; exact hk₀ M photon within i κ (hR κ hκ)
+    have G0 : 0 < 2 * ω - 2 * k₀ := by have : 0 ≤ |n| / z := by positivity
                                        linarith
     have gap : ∀ {F : LightFields} {φ₁ φ₂ : ℝ}, ∀ κ ∈ D₁, ∀ i j, counter F φ₁ φ₂ (atomLevel r x γ level) i j ≠ 0 →
         2 * ω - 2 * k₀ ≤ |allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ| := fun {F φ₁ φ₂} κ hκ i j h => by
       rw [e.energy_eq, e.energy_eq]
       rcases counter_ne_zero F φ₁ φ₂ _ h with h | h
       · rw [abs_sub_comm]
-        exact M.gap_of_against F φ₁ φ₂ h ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))
-      · exact M.gap_of_against F φ₁ φ₂ h ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))
-    exact ⟨sum_counter_le _ _ _ _ injL, fun φ => sum_counter_le _ _ _ _ injL, gap, fun φ => gap, fun s v y => (ha ω s v y).1, fun φ s v y => (ha ω s v y).2 φ, a0, G0⟩
+        exact M.gap_of_against F φ₁ φ₂ h (hk _ κ hκ) (hk _ κ hκ)
+      · exact M.gap_of_against F φ₁ φ₂ h (hk _ κ hκ) (hk _ κ hκ)
+    exact ⟨sum_counter_le _ _ _ _ injL, fun φ => sum_counter_le _ _ _ _ injL, gap, fun φ => gap, fun s v y => (ha e hF hF' within (fun κ => ⟨c.mirror_le κ, c.split_le κ⟩) ω s v y).1, fun φ s v y => (ha e hF hF' within (fun κ => ⟨c.mirror_le κ, c.split_le κ⟩) ω s v y).2 φ, a0, G0⟩
   · have G1 : |n| / z + 1 ≤ 2 * ω - 2 * k₀ := by linarith
     have G0 : 0 < 2 * ω - 2 * k₀ := lt_of_lt_of_le (by positivity) G1
     have e1 : Counter.off (ℓ.whole level M ω) w w' V β Y a (2 * ω - 2 * k₀) = ℓ.off w w' V β Y + n / (2 * ω - 2 * k₀) := by
@@ -393,6 +399,13 @@ theorem InField.exists_frequency {D₁ : Set Space3} {B w w' V β Y gM gS R z : 
     have h2 : |n| = z * (|n| / z) := by field_simp
     rw [h2]
     exact mul_le_mul_of_nonneg_left (by linarith) hz.le
+
+/-- **Light with a high enough frequency is as good as in the rotating-wave approximation**, up to any `z > 0`, for momenta in a ball. The further levels may be any finite number, in any blocks. -/
+theorem InField.exists_frequency {D₁ : Set Space3} {B w w' V β Y gM gS R z : ℝ} (c : ℓ.Beams D₁ B w w' V β Y gM gS) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (inj : Function.Injective γ) (injl : Function.Injective level) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) :
+    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∃ a G : ℝ, (ℓ.wholeCounter γ level M ω out).Fast D₁ a G ∧ Counter.off (ℓ.whole level M ω) w w' V β Y a G ≤ ℓ.off w w' V β Y + z := by
+  obtain ⟨q, hq⟩ := M.exists_within photon
+  obtain ⟨ω₀, h⟩ := exists_frequency_all (A := A) (r := r) (x := x) ℓ.mirror ℓ.split q hR inj injl out hz
+  exact ⟨ω₀, h e rfl rfl hq c⟩
 
 end Field
 

@@ -106,59 +106,60 @@ theorem InField.dipole_split (out : ∀ f, (level f).block ≠ 0) (c : (ℓ.whol
 
 /-! ## B. High frequencies -/
 
-/-- **For light with a high enough frequency the virtual photons do as little as we like.** `z` bounds what they add to the errors of the pulses, for any times `σ`, `ρ₀` and `ρ'` that are fixed before. -/
-theorem InField.exists_frequency_dipole {R z : ℝ} (c : ℓ.Beams D₁ B w w' V β Y gM gS) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (σ ρ₀ ρ' : ℝ) :
-    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∃ a v G : ℝ, ((ℓ.wholeCounter γ level M ω out).lasers (c.whole level ω)).Shaken (M.virtual (atomLevel r x γ level)) D₁ a v G ∧ 2 * farOff a v 0 G σ + 4 * farOff a v 0 G (ρ' - ρ₀) ≤ z := by
-  obtain ⟨Q, hQ'⟩ := Finite.exists_le fun n : Photons K N × Photons K N => ‖M.emit n.1 n.2‖
-  have hQ : ∀ n n' : Photons K N, ‖M.emit n' n‖ ≤ Q := fun n n' => hQ' (n', n)
-  have Q0 : 0 ≤ Q := (norm_nonneg _).trans (hQ 0 0)
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (ℓ.mirror.continuous_shape.continuousOn (s := Icc 0 A.mirror.duration))
-  obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn (ℓ.split.continuous_shape.continuousOn (s := Icc 0 A.split.duration))
+omit e in
+/-- **The same frequency is high enough for all light within `q`** that comes in the fields `F` and `F'`: from there on the virtual photons do as little as we like. -/
+theorem exists_frequency_dipole_all (F F' : LightFields) {R z : ℝ} (q : ℝ) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (σ ρ₀ ρ' : ℝ) :
+    ∃ ω₀ : ℝ, ∀ {M : FieldModes K} {photon : Space3} {ℓ : LightAtom A r (dressedRung (Γ := Γ) (K := K) (N := N) x)}, ℓ.InField M γ photon → ℓ.mirror = F → ℓ.split = F' → M.Within photon q → ∀ (c : ℓ.Beams D₁ B w w' V β Y gM gS),
+      ∀ ω ≥ ω₀, ∃ a v G : ℝ, ((ℓ.wholeCounter γ level M ω out).lasers (c.whole level ω)).Shaken (M.virtual (atomLevel r x γ level)) D₁ a v G ∧ 2 * farOff a v 0 G σ + 4 * farOff a v 0 G (ρ' - ρ₀) ≤ z := by
+  obtain ⟨Q, eQ⟩ : ∃ Q, Q = |q| * √(N + 1) := ⟨_, rfl⟩
+  have Q0 : 0 ≤ Q := by rw [eQ]; positivity
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (F.continuous_shape.continuousOn (s := Icc 0 A.mirror.duration))
+  obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn (F'.continuous_shape.continuousOn (s := Icc 0 A.split.duration))
   have root : ∀ {g : ℝ}, g ≤ B → |√g| ≤ √B := fun {g} hg => by rw [abs_of_nonneg (Real.sqrt_nonneg _)]; exact Real.sqrt_le_sqrt hg
-  have w0 := add_nonneg ℓ.mirror.w₁_nonneg ℓ.mirror.w₂_nonneg
-  have w0' := add_nonneg ℓ.split.w₁_nonneg ℓ.split.w₂_nonneg
-  -- the rates between any two states
-  have rate : ∀ (F : LightFields) (φ₁ φ₂ : ℝ) {y : ℂ} {z : ℝ}, ‖y‖ ≤ z → ∀ a b : Level K N, ‖M.dipoleRate F φ₁ φ₂ y a b‖ ≤ 2 * (F.w₁ + F.w₂) * z + 2 * Q := fun F φ₁ φ₂ {y z} hy a b => by
-    have w := add_nonneg F.w₁_nonneg F.w₂_nonneg
-    have f : ∀ a b : Level K N, ‖M.fall a b‖ ≤ Q := fun a b => by
-      unfold FieldModes.fall; split_ifs
-      · exact hQ _ _
-      · simpa using Q0
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_mul]
-      refine mul_le_mul ((norm_add_le _ _).trans ?_) hy (norm_nonneg _) (by positivity)
-      rw [RCLike.norm_conj]
-      linarith [norm_dip_le' F φ₁ φ₂ a b, norm_dip_le' F φ₁ φ₂ b a]
-    · refine (norm_add_le _ _).trans ?_
-      rw [RCLike.norm_conj]
-      linarith [f a b, f b a]
-  obtain ⟨q, hq⟩ : ∃ q, q = 2 * (ℓ.mirror.w₁ + ℓ.mirror.w₂) * (|C| * √B) + 2 * (ℓ.split.w₁ + ℓ.split.w₂) * (|C'| * √B) + 2 * Q := ⟨_, rfl⟩
-  have p1 : 0 ≤ 2 * (ℓ.mirror.w₁ + ℓ.mirror.w₂) * (|C| * √B) := by positivity
-  have p2 : 0 ≤ 2 * (ℓ.split.w₁ + ℓ.split.w₂) * (|C'| * √B) := by positivity
-  have q0 : 0 ≤ q := by rw [hq]; positivity
+  have w0 := add_nonneg F.w₁_nonneg F.w₂_nonneg
+  have w0' := add_nonneg F'.w₁_nonneg F'.w₂_nonneg
+  obtain ⟨q', hq⟩ : ∃ q', q' = 2 * (F.w₁ + F.w₂) * (|C| * √B) + 2 * (F'.w₁ + F'.w₂) * (|C'| * √B) + 2 * Q := ⟨_, rfl⟩
+  have p1 : 0 ≤ 2 * (F.w₁ + F.w₂) * (|C| * √B) := by positivity
+  have p2 : 0 ≤ 2 * (F'.w₁ + F'.w₂) * (|C'| * √B) := by positivity
+  have q0 : 0 ≤ q' := by rw [hq]; positivity
   -- a bound on all energies, without the frequency of the light
-  have one : ∀ i : Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J)), ∃ k : ℝ, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k := fun i => by
-    have co : Continuous fun κ => M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ := by unfold FieldModes.levelEnergy; fun_prop
-    obtain ⟨k, hk⟩ := (isCompact_closedBall (0 : Space3) R).exists_bound_of_continuousOn co.continuousOn
-    exact ⟨k, fun κ hκ => hk κ (mem_closedBall_zero_iff.2 (hR κ hκ))⟩
-  choose k hk using one
-  obtain ⟨k₀, hk₀⟩ := Finite.exists_le k
-  obtain ⟨a, ha⟩ : ∃ a, a = (Fintype.card (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) : ℝ) * q := ⟨_, rfl⟩
+  obtain ⟨k₀, hk₀⟩ := FieldModes.exists_energy_le A F.D R q (atomLevel r x γ level)
+  obtain ⟨a, ha⟩ : ∃ a, a = (Fintype.card (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) : ℝ) * q' := ⟨_, rfl⟩
   obtain ⟨v, hv⟩ : ∃ v, v = (Fintype.card (Fin 2 ⊕ (ρ ⊕ (Dressed X Γ K N ⊕ J))) : ℝ) * (2 * Q) := ⟨_, rfl⟩
   have a0 : 0 ≤ a := by rw [ha]; positivity
   have v0 : 0 ≤ v := by rw [hv]; positivity
   obtain ⟨n, hn⟩ : ∃ n, n = 2 * (2 * v + σ * ((2 * a + v) * v + 0)) + 4 * (2 * v + (ρ' - ρ₀) * ((2 * a + v) * v + 0)) := ⟨_, rfl⟩
-  refine ⟨k₀ + (|n| / z + 1) / 2, fun ω hω => ⟨a, v, 2 * ω - 2 * k₀, ?_, ?_⟩⟩
-  · have G0 : 0 < 2 * ω - 2 * k₀ := by
+  refine ⟨k₀ + (|n| / z + 1) / 2, fun {M photon ℓ} e hF hF' within c ω hω => ⟨a, v, 2 * ω - 2 * k₀, ?_, ?_⟩⟩
+  · have hQ : ∀ n n' : Photons K N, ‖M.emit n' n‖ ≤ Q := fun n n' => (within.emit_le n' n).trans (by rw [eQ]; exact mul_le_mul_of_nonneg_right (le_abs_self q) (Real.sqrt_nonneg _))
+    have hk : ∀ i, ∀ κ ∈ D₁, |M.levelEnergy A ℓ.photon ℓ.mirror.D 0 (atomLevel r x γ level i) κ| ≤ k₀ := fun i κ hκ => by
+      have hp : ℓ.photon = photon := by obtain ⟨_, _, _, _, _, _, rfl⟩ := e; rfl
+      rw [hp, hF]; exact hk₀ M photon within i κ (hR κ hκ)
+    subst hF hF'
+    -- the rates between any two states
+    have rate : ∀ (F : LightFields) (φ₁ φ₂ : ℝ) {y : ℂ} {z : ℝ}, ‖y‖ ≤ z → ∀ a b : Level K N, ‖M.dipoleRate F φ₁ φ₂ y a b‖ ≤ 2 * (F.w₁ + F.w₂) * z + 2 * Q := fun F φ₁ φ₂ {y z} hy a b => by
+      have w := add_nonneg F.w₁_nonneg F.w₂_nonneg
+      have f : ∀ a b : Level K N, ‖M.fall a b‖ ≤ Q := fun a b => by
+        unfold FieldModes.fall; split_ifs
+        · exact hQ _ _
+        · simpa using Q0
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+      · rw [norm_mul]
+        refine mul_le_mul ((norm_add_le _ _).trans ?_) hy (norm_nonneg _) (by positivity)
+        rw [RCLike.norm_conj]
+        linarith [norm_dip_le' F φ₁ φ₂ a b, norm_dip_le' F φ₁ φ₂ b a]
+      · refine (norm_add_le _ _).trans ?_
+        rw [RCLike.norm_conj]
+        linarith [f a b, f b a]
+    have G0 : 0 < 2 * ω - 2 * k₀ := by
       have : 0 ≤ |n| / z := by positivity
       linarith
     refine ⟨v0, fun i => by rw [hv]; exact M.sum_virtual_le hQ i, a0, G0, fun κ hκ i j h => ?_, fun u s κ y => ?_, fun φ u s κ y => ?_⟩
     · change _ ≤ |allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy i κ - allEnergies (A.rungEnergy r) (ℓ.whole level M ω).around.energy j κ|
       rw [e.energy_eq, e.energy_eq]
       rcases M.virtual_ne_zero h with h | h
-      · exact M.gap_of_block (M.rise_ne_zero h).2.2.1 ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))
+      · exact M.gap_of_block (M.rise_ne_zero h).2.2.1 (hk _ κ hκ) (hk _ κ hκ)
       · rw [abs_sub_comm]
-        exact M.gap_of_block (M.rise_ne_zero h).2.2.1 ((hk _ κ hκ).trans (hk₀ _)) ((hk _ κ hκ).trans (hk₀ _))
+        exact M.gap_of_block (M.rise_ne_zero h).2.2.1 (hk _ κ hκ) (hk _ κ hκ)
     · rw [ha]
       refine Lasers.norm_turnRate_le q0 (fun i j s v => ?_) u s κ y
       rw [e.whole_mirror out]
@@ -178,6 +179,13 @@ theorem InField.exists_frequency_dipole {R z : ℝ} (c : ℓ.Beams D₁ B w w' V
     have h2 : |n| = z * (|n| / z) := by field_simp
     rw [h2]
     exact mul_le_mul_of_nonneg_left (by linarith) hz.le
+
+/-- **For light with a high enough frequency the virtual photons do as little as we like.** `z` bounds what they add to the errors of the pulses, for any times `σ`, `ρ₀` and `ρ'` that are fixed before. -/
+theorem InField.exists_frequency_dipole {R z : ℝ} (c : ℓ.Beams D₁ B w w' V β Y gM gS) (hR : ∀ κ ∈ D₁, ‖κ‖ ≤ R) (level : J → Level K N) (out : ∀ f, (level f).block ≠ 0) (hz : 0 < z) (σ ρ₀ ρ' : ℝ) :
+    ∃ ω₀ : ℝ, ∀ ω ≥ ω₀, ∃ a v G : ℝ, ((ℓ.wholeCounter γ level M ω out).lasers (c.whole level ω)).Shaken (M.virtual (atomLevel r x γ level)) D₁ a v G ∧ 2 * farOff a v 0 G σ + 4 * farOff a v 0 G (ρ' - ρ₀) ≤ z := by
+  obtain ⟨q, hq⟩ := M.exists_within photon
+  obtain ⟨ω₀, h⟩ := exists_frequency_dipole_all (A := A) (r := r) (x := x) (γ := γ) ℓ.mirror ℓ.split q hR level out hz σ ρ₀ ρ'
+  exact ⟨ω₀, h e rfl rfl hq c⟩
 
 end Levels
 

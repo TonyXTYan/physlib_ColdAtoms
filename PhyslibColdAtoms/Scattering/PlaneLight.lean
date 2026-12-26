@@ -133,22 +133,21 @@ lemma exists_emit_le (N : ℕ) : ∃ Q, 0 ≤ Q ∧ ∀ n n' : Photons K N, ‖M
   obtain ⟨Q, hQ⟩ := Finite.exists_le fun n : Photons K N × Photons K N => ‖M.emit n.1 n.2‖
   exact ⟨Q, (norm_nonneg _).trans (hQ (0, 0)), fun n n' => hQ (n, n')⟩
 
-/-- So is all that couples the excited states and what they go on to. -/
-lemma planar_around (x : X → ℤ) (γ : Γ → ℤ) {φ₁ : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Space3} {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
-    Planar fun φ => M.around (N := N) x γ F (φ₁ φ) φ₂ T s₀ h A photon D := by
-  obtain ⟨Q, Q0, hQ⟩ := M.exists_emit_le N
+/-- The same for many fields and photon momenta at once, if the couplings to the modes have one bound `Q`. -/
+lemma planar_around_all (x : X → ℤ) (γ : Γ → ℤ) {φ₁ : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Φ → Space3} {M : Φ → FieldModes K} {Q : ℝ} (Q0 : 0 ≤ Q) (hQ : ∀ φ (n n' : Photons K N), ‖(M φ).emit n n'‖ ≤ Q) {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
+    Planar fun φ => (M φ).around (N := N) x γ F (φ₁ φ) φ₂ T s₀ h A (photon φ) D := by
   obtain ⟨P, P0, hP⟩ := exists_window_le (F.continuous_shape.div_const 2) T
   have w0 := add_nonneg F.w₁_nonneg F.w₂_nonneg
   have q : ∀ φ a b, ‖F.amp (φ₁ φ) φ₂ a b‖ ≤ F.w₁ + F.w₂ := fun φ a b => by
     refine (F.norm_amp_le _ _ a b).trans (add_le_add ?_ ?_) <;> split_ifs <;> first | exact le_rfl | exact F.w₁_nonneg | exact F.w₂_nonneg
-  have l : ∀ φ s e a, ‖M.link (N := N) x γ F (φ₁ φ) φ₂ T s₀ s e a‖ ≤ (F.w₁ + F.w₂) * P + Q := fun φ s e a => by
+  have l : ∀ φ s e a, ‖(M φ).link (N := N) x γ F (φ₁ φ) φ₂ T s₀ s e a‖ ≤ (F.w₁ + F.w₂) * P + Q := fun φ s e a => by
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
     · by_cases c : e.2 = a.2.1
       · rw [ite_eq_left c, norm_mul]
         exact mul_le_mul (q φ _ _) (hP s₀ s) (norm_nonneg _) w0
       · rw [ite_eq_right c, norm_zero]; positivity
     · by_cases c : γ a.1 = x e.1
-      · rw [ite_eq_left c, RCLike.norm_conj]; exact hQ _ _
+      · rw [ite_eq_left c, RCLike.norm_conj]; exact hQ _ _ _
       · rw [ite_eq_right c, norm_zero]; exact Q0
   have b0 : 0 ≤ (F.w₁ + F.w₂) * P + Q := by positivity
   refine ⟨⟨(F.w₁ + F.w₂) * P + Q, fun φ i j s => ?_⟩, max 1 m₀, max 0 n₀, fun φ i j => ?_⟩
@@ -163,22 +162,33 @@ lemma planar_around (x : X → ℤ) (γ : Γ → ℤ) {φ₁ : Φ → ℝ} {φ�
     · exact waveSum_ite hh _
     · exact WaveSum.zero (zero_le_one.trans (le_max_left _ _)) (le_max_left _ _)
 
+/-- So is all that couples the excited states and what they go on to. -/
+lemma planar_around (x : X → ℤ) (γ : Γ → ℤ) {φ₁ : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Space3} {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
+    Planar fun φ => M.around (N := N) x γ F (φ₁ φ) φ₂ T s₀ h A photon D := by
+  obtain ⟨Q, Q0, hQ⟩ := M.exists_emit_le N
+  exact planar_around_all (M := fun _ => M) (photon := fun _ => photon) x γ Q0 (fun _ => hQ) hh
+
+/-- The same for many fields at once. -/
+lemma planar_levels_all (level : J → Level K N) {φ₁ ω : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Φ → Space3} {M : Φ → FieldModes K} {Q : ℝ} (Q0 : 0 ≤ Q) (hQ : ∀ φ (n n' : Photons K N), ‖(M φ).emit n n'‖ ≤ Q) {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
+    Planar fun φ => (M φ).levels level F (φ₁ φ) φ₂ T s₀ h A (photon φ) D (ω φ) := by
+  obtain ⟨P, P0, hP⟩ := exists_window_le (F.continuous_shape.div_const 2) T
+  have w0 := add_nonneg F.w₁_nonneg F.w₂_nonneg
+  have f : ∀ φ, ∀ a b : Level K N, ‖(M φ).fall a b‖ ≤ Q := fun φ a b => by
+    unfold FieldModes.fall; split_ifs
+    · exact hQ _ _ _
+    · simpa using Q0
+  refine ⟨⟨(F.w₁ + F.w₂ + (F.w₁ + F.w₂)) * P + (Q + Q), fun φ i j s => ?_⟩, max 1 m₀, max 0 n₀, fun φ i j => waveSum_ite hh _⟩
+  refine (norm_add_le _ _).trans (add_le_add ?_ ((norm_add_le _ _).trans (add_le_add (f _ _ _) ?_)))
+  · rw [norm_mul]
+    refine mul_le_mul ((norm_add_le _ _).trans (add_le_add (norm_along_le F _ _ _ _) ?_)) (hP s₀ s) (norm_nonneg _) (by positivity)
+    rw [RCLike.norm_conj]; exact norm_along_le F _ _ _ _
+  · rw [RCLike.norm_conj]; exact f _ _ _
+
 /-- And all that couples the further levels, for any frequencies `ω` of the light. -/
 lemma planar_levels (level : J → Level K N) {φ₁ ω : Φ → ℝ} {φ₂ T s₀ D : ℝ} {A : FlyingAtom} {photon : Space3} {h : Space3 → ℝ} {m₀ n₀ : ℝ} (hh : WaveSum (fun v => (h v : ℂ)) m₀ n₀) :
     Planar fun φ => M.levels level F (φ₁ φ) φ₂ T s₀ h A photon D (ω φ) := by
   obtain ⟨Q, Q0, hQ⟩ := M.exists_emit_le N
-  obtain ⟨P, P0, hP⟩ := exists_window_le (F.continuous_shape.div_const 2) T
-  have w0 := add_nonneg F.w₁_nonneg F.w₂_nonneg
-  have f : ∀ a b : Level K N, ‖M.fall a b‖ ≤ Q := fun a b => by
-    unfold FieldModes.fall; split_ifs
-    · exact hQ _ _
-    · simpa using Q0
-  refine ⟨⟨(F.w₁ + F.w₂ + (F.w₁ + F.w₂)) * P + (Q + Q), fun φ i j s => ?_⟩, max 1 m₀, max 0 n₀, fun φ i j => waveSum_ite hh _⟩
-  refine (norm_add_le _ _).trans (add_le_add ?_ ((norm_add_le _ _).trans (add_le_add (f _ _) ?_)))
-  · rw [norm_mul]
-    refine mul_le_mul ((norm_add_le _ _).trans (add_le_add (norm_along_le F _ _ _ _) ?_)) (hP s₀ s) (norm_nonneg _) (by positivity)
-    rw [RCLike.norm_conj]; exact norm_along_le F _ _ _ _
-  · rw [RCLike.norm_conj]; exact f _ _
+  exact planar_levels_all (M := fun _ => M) (photon := fun _ => photon) level Q0 (fun _ => hQ) hh
 
 end FieldModes
 
