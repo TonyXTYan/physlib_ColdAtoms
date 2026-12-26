@@ -310,6 +310,7 @@ import PhyslibColdAtoms.Simulation.MovingFrame
 import PhyslibColdAtoms.Simulation.PairCollisions
 import PhyslibColdAtoms.Simulation.ParticleMoves
 import PhyslibColdAtoms.Simulation.PopulationBalance
+import PhyslibColdAtoms.Simulation.PopulationBounds
 import PhyslibColdAtoms.Simulation.ProjectedField
 import PhyslibColdAtoms.Simulation.Sampling
 import PhyslibColdAtoms.Simulation.SplitStep
