@@ -2,6 +2,18 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## A driven atom, photon counts and laser cooling
+
+The [laser-cooling proof](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/122) uses the [driven atom](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/38) that also underlies [resonance fluorescence](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/19). The [combined Lean project and numerical replay](laser-cooling/driven-atom/physlib-driven-atom.zip) checks all three libraries together. Extract it and start with `physlib-driven-atom/README.md`. The archive includes the proof, a temperature-cap calculator and three independent numerical routes to the count variance.
+
+Three ideal emitters give the same mean count of 25 in 100 lifetimes. Their variances are about 6.41, 18.66 and 26.13. For directed absorption that difference in fluctuations contributes to the recoil variance. For six balanced beams with conditionally uncorrelated kick directions, only the mean count enters.
+
+![Three fluorescence curves start at zero delay with zero coincidence. Count distributions have equal means and different widths.](laser-cooling/driven-atom/data/photon-statistics.png)
+
+[Probabilities](laser-cooling/driven-atom/data/photon-counts.csv) · [Cooling settings](laser-cooling/driven-atom/data/cooling-frontier.png) · [Two-beam friction error](laser-cooling/driven-atom/data/two-beam-bias.png) · [Checksums](laser-cooling/driven-atom/SHA256SUMS)
+
+Run `python3 verify.py --exact-only` in the extracted folder for the offline check. Use `python3 design.py --cap 3/4 --lifetimes 100` for the example with a temperature ceiling. The README gives the full Lean audit and identifies the QMKit revision for replaying the numerical checks.
+
 ## Hard-sphere scattering
 
 For the radial shell beam in [pull request #91](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/91), numerical integration puts a crossing of the 1/8 relative error threshold near model time 45.977. The [Lean proof](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/ee20a7cd5af0aee77c3476a49499ee7b458ae660/PhyslibColdAtoms/Scattering/RadialSettling.lean) guarantees the error stays at or below 1/8 for every time from 88 onwards.
