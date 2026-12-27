@@ -2,6 +2,14 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Identifying shelving from two empty photon gates
+
+Two stationary emitters average exactly 2.7 registered counts per gate. One can stay dark throughout both gates. In the [combined Lean project and replay](laser-cooling/quiet-windows/physlib-quiet-windows.zip), the decision rule flags shelving when at least three of 60 independently prepared pairs have no counts in either gate. Each error is below 4.683% under the stated models. The two-level bound covers missed recoils and an unbounded momentum grid.
+
+[Counting and memory](laser-cooling/quiet-windows/data/quiet-windows.png) · [Moving atoms](laser-cooling/quiet-windows/data/moving-recoil.png) · [Six tables](laser-cooling/quiet-windows/data) · [Checksums](laser-cooling/quiet-windows/SHA256SUMS)
+
+Extract the ZIP and run `python3 verify.py --exact-only` in `physlib-quiet-windows`. The README gives the full Lean and QMKit checks and the input format for `python3 classify.py pairs.csv`. The four reviews cover [shelving](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/40), [joint counts](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/20), [detectors](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/21) and [recoil](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/125).
+
 ## A driven atom, photon counts and laser cooling
 
 The [laser-cooling proof](https://github.com/TonyXTYan/physlib_ColdAtoms/pull/122) uses the [driven atom](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/38) that also underlies [resonance fluorescence](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/19). The [combined Lean project and numerical replay](laser-cooling/driven-atom/physlib-driven-atom.zip) checks all three libraries together. Extract it and start with `physlib-driven-atom/README.md`. The archive includes the proof, a temperature-cap calculator and three independent numerical routes to the count variance.
