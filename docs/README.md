@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5356 theorems and 1284 definitions (with structures and instances) in
-366 files.
+5389 theorems and 1308 definitions (with structures and instances) in
+371 files.
 
 **How to find something**
 
@@ -148,7 +148,12 @@ they are out of date.
 - [The fraction of a packet in two transverse balls](PhyslibColdAtoms/Scattering/BallWeight.md): `PhyslibColdAtoms.Scattering.BallWeight`, 3 theorems, 0 definitions
 - [The flight time from the beam alone](PhyslibColdAtoms/Scattering/BeamFlight.md): `PhyslibColdAtoms.Scattering.BeamFlight`, 2 theorems, 0 definitions
 - [The equation of motion of an atom in a pulsed laser beam](PhyslibColdAtoms/Scattering/BeamMotion.md): `PhyslibColdAtoms.Scattering.BeamMotion`, 8 theorems, 5 definitions
+- [Evidence from rare disagreements in a Bell test](PhyslibColdAtoms/Scattering/BellProduct.md): `PhyslibColdAtoms.Scattering.BellProduct`, 6 theorems, 2 definitions
+- [One recorded pair in a four-setting Bell test](PhyslibColdAtoms/Scattering/BellRecord.md): `PhyslibColdAtoms.Scattering.BellRecord`, 13 theorems, 16 definitions
+- [A fixed trial count for a CHSH win-rate test](PhyslibColdAtoms/Scattering/BellWinRate.md): `PhyslibColdAtoms.Scattering.BellWinRate`, 4 theorems, 2 definitions
 - [Bounds for many quantum fields at once](PhyslibColdAtoms/Scattering/BoundedField.md): `PhyslibColdAtoms.Scattering.BoundedField`, 6 theorems, 1 definition
+- [Sufficient incident-pair counts for two Bragg Bell tests](PhyslibColdAtoms/Scattering/BraggEvidence.md): `PhyslibColdAtoms.Scattering.BraggEvidence`, 5 theorems, 3 definitions
+- [How often do two recorded Bragg scores disagree?](PhyslibColdAtoms/Scattering/BraggTrials.md): `PhyslibColdAtoms.Scattering.BraggTrials`, 5 theorems, 1 definition
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions

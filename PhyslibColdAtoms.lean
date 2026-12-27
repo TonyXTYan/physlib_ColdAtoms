@@ -93,7 +93,12 @@ import PhyslibColdAtoms.Scattering.BallSymmetry
 import PhyslibColdAtoms.Scattering.BallWeight
 import PhyslibColdAtoms.Scattering.BeamFlight
 import PhyslibColdAtoms.Scattering.BeamMotion
+import PhyslibColdAtoms.Scattering.BellProduct
+import PhyslibColdAtoms.Scattering.BellRecord
+import PhyslibColdAtoms.Scattering.BellWinRate
 import PhyslibColdAtoms.Scattering.BoundedField
+import PhyslibColdAtoms.Scattering.BraggEvidence
+import PhyslibColdAtoms.Scattering.BraggTrials
 import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CloseStates
 import PhyslibColdAtoms.Scattering.CollidingPacket
