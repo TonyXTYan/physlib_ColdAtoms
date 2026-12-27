@@ -11,3 +11,4 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+- [Dissipation on a lattice](project_dissipative-step.md) covers the discrete gradient, feedback and the scope of the error bounds (27 Dec 2026, awaiting review).

@@ -291,6 +291,7 @@ import PhyslibColdAtoms.Scattering.WholeLight
 import PhyslibColdAtoms.Scattering.WholeLightExist
 import PhyslibColdAtoms.Scattering.WholePair
 import PhyslibColdAtoms.Scattering.WholeWave
+import PhyslibColdAtoms.Simulation.DissipativeStep
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.PairCollisions
