@@ -15,3 +15,4 @@ Index of active memory files. One line per file.
 ## Session handoffs
 
 - [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.
+- [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.

@@ -165,6 +165,26 @@ $$
 
 Integrating this bound to time 50 and using $R_{\rm tot}\ge 1/4$ before the threshold puts the expected count within $0.0001$ of $12.5$ by {`Doppler.Recoil.CoolingRun.mean_sharp`}. These last estimates use instantaneous stationary scattering at the current speed. A coherently driven atom with a transient excited population needs its own intensity bound.
 
+## Can a missed recoil imitate shelving?
+
+Keep a travelling wave on for 50 lifetimes. Record bright photons in the first and last 20, and leave a gap of ten during which the atom can emit and move unobserved. An empty pair has zero clicks in both live gates. An atom in a long-lived dark state can easily give such a record. A two-level atom that accelerates out of resonance might also give one.
+
+For a two-level atom at rest take $d=-1/2$, $\Omega/\Gamma=1$, detection efficiency $1/2$ and an independent background rate $\Gamma/100$. A missed photon gives the same recoil as a detected one. A background event gives none. Take the dimensionless recoil $\hbar k^2/(m\Gamma)\le 1/4500$. Use axial emission cosines $+1,0,-1$ with probabilities $1/6,2/3,1/6$. These weights reproduce the first two axial moments of isotropic emission.
+
+The [combined proof](https://github.com/TonyXTYan/physlib_ColdAtoms/raw/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/physlib-quiet-windows.zip) evolves the internal density matrix at each momentum. Below level 76 the same weighted trace decays throughout a live gate. The contribution of all trajectories reaching the high levels is bounded by {`Doppler.Recoil.record_of_tail`}. The probability of an empty pair therefore satisfies
+
+$$
+p_0 \le (23/15)^2 e^{-5.2} + 0.000372 < 0.0134.
+$$
+
+The full proof allows unbounded momentum. The state in any bin below a numerical cutoff is unchanged on enlarging the grid, because the forward absorption and subsequent emission never reduce the axial momentum. With bins 0 through 304 the probability of any count event changes by less than $4\times10^{-31}$ on removing the cutoff. This bound concerns the grid. Numerical integration and the choice of emission cosines have separate errors.
+
+Now compare a fixed shelving atom with $(\Omega/\Gamma)^2=25/12$, dark branching fraction $1/100$ and return rate $\Gamma/100$. Its stationary mean equals that of the fixed two-level reference, 2.7 registered counts per gate. The stationary dark population alone gives a probability at least $(25/99)e^{-0.9}>0.1026$ of an empty pair. Motion can change the mean of the travelling-wave reference.
+
+Prepare 60 independent pairs. Flag shelving when three or more pairs are empty. Each conditional error is below 4.683% under these two source models. The atom keeps its state across the two gates of a pair. The [empty-pair comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/data/quiet-windows.png) shows the effect of the gap. The [recoil comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/data/moving-recoil.png) distinguishes the time-dependent travelling-wave calculation from the six-beam stationary-rate estimate above.
+
 ## Reproduce the examples
 
-After extracting the combined project, change into `physlib-driven-atom/`. Run `python3 verify.py --exact-only` to check the example fractions without installing Lean. For a temperature ceiling of three quarters in natural units, try `python3 design.py --cap 3/4 --lifetimes 100`. This gives saturation $1/6$ per beam, dimensionless friction $2/27$ and a total rate of $\Gamma/6$. See the [reference tables](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data) and [checksums](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/SHA256SUMS).
+For the two-gate test, extract the [shelving archive](https://github.com/TonyXTYan/physlib_ColdAtoms/raw/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/physlib-quiet-windows.zip), enter `physlib-quiet-windows/` and run `python3 verify.py --exact-only`. The README gives the full Lean and numerical checks. For a file of 60 count pairs with header `first,second`, run `python3 classify.py pairs.csv`.
+
+After extracting the earlier cooling project, change into `physlib-driven-atom/`. Run `python3 verify.py --exact-only` to check the example fractions without installing Lean. For a temperature ceiling of three quarters in natural units, try `python3 design.py --cap 3/4 --lifetimes 100`. This gives saturation $1/6$ per beam, dimensionless friction $2/27$ and a total rate of $\Gamma/6$. See the [reference tables](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data) and [checksums](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/SHA256SUMS).
