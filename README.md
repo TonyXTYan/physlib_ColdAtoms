@@ -148,4 +148,12 @@ The lower comparison at 1137.88 gives 326,771,369,871 pairs for decisions using 
 
 The calculator generates proofs for both decisions at a chosen geometry. It retains the product count and multiplier and adds a sign-test count. For a reproduction, use the [pinned proof revision](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/8fff1f9a61107a94c13689cda73ebb12750127d3) and follow the README in each archive.
 
+## Integrated sign-test project
+
+[Download the three-library project](scattering/bragg-integration/physlib-bragg-evidence.zip) · [SHA-256](scattering/bragg-integration/SHA256SUMS) · [Proof revision](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/8fff1f9a61107a94c13689cda73ebb12750127d3)
+
+The updated project contains ten numerical companions, all fourteen strip geometries, the tally reader and 91 downstream declarations for Cold Atoms, Quantum Mechanics and Quantum Optics. After extraction, `python3 verify.py --exact-only` checks the files and reproduces the rational calculations offline. With Lean via elan and Git available, use `lake exe cache get` and `python3 verify.py` for the full build, pin checks and axiom audit. A first build needs network access.
+
+Use `python3 companions/sharp-evidence/tally.py --pairs 40 companions/sharp-evidence/example.csv` for a synthetic threshold tie. The example tests the software. See the included README for the actual prespecified counts and physical assumptions.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
