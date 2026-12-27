@@ -795,7 +795,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.flight_mirror_mem (S' : PhyslibQuantumMechanics.Bragg.PulseShape)
   (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
-  !![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S' Δ χ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  !![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S' Δ χ ∈ 𝐔[Fin 2]
 ```
 
 Hypotheses:
@@ -808,7 +808,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.atomPulses_mem (S S' : PhyslibQuantumMechanics.Bragg.PulseShape)
   (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
-  PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ ∈ 𝐔[Fin 2]
 ```
 
 Hypotheses:
@@ -837,8 +837,8 @@ Hypotheses:
 theorem PhyslibColdAtoms.Scattering.pulses_mem (M : PhyslibColdAtoms.Scattering.TwoMasses)
   (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
-    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x ∈ 𝐔[Fin 2] ∧
+    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x ∈ 𝐔[Fin 2]
 ```
 
 ### `PhyslibColdAtoms.Scattering.continuous_pulses`

@@ -86,8 +86,7 @@ theorem PhyslibColdAtoms.Scattering.normSq_two (a b : ℂ) :
 ### `PhyslibColdAtoms.Scattering.column_facts`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.column_facts {U : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) :
+theorem PhyslibColdAtoms.Scattering.column_facts {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2]) :
   Complex.normSq (U 0 0) + Complex.normSq (U 1 0) = 1 ∧
     Complex.normSq (U 0 1) + Complex.normSq (U 1 1) = 1 ∧
       Complex.normSq (U 0 0) + Complex.normSq (U 0 1) = 1 ∧
@@ -96,15 +95,15 @@ theorem PhyslibColdAtoms.Scattering.column_facts {U : Matrix (Fin 2) (Fin 2) ℂ
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.sum_outProb`
 
 The outcomes of one offset add up to its weight.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.sum_outProb {U V : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ) (u w : ℂ) :
+theorem PhyslibColdAtoms.Scattering.sum_outProb {U V : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2])
+  (hV : V ∈ 𝐔[Fin 2]) (u w : ℂ) :
   ∑ i,
       ∑ j,
         PhyslibQuantumMechanics.Bell.outProb U V (PhyslibColdAtoms.Scattering.selectedPair u w) i
@@ -114,16 +113,16 @@ theorem PhyslibColdAtoms.Scattering.sum_outProb {U V : Matrix (Fin 2) (Fin 2) �
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
+- `hV : V ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.corr_outProb`
 
 The correlation of one offset, times its weight.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.corr_outProb {U V : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ) (u w : ℂ) :
+theorem PhyslibColdAtoms.Scattering.corr_outProb {U V : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2])
+  (hV : V ∈ 𝐔[Fin 2]) (u w : ℂ) :
   PhyslibQuantumMechanics.Bell.corr
       (PhyslibQuantumMechanics.Bell.outProb U V (PhyslibColdAtoms.Scattering.selectedPair u w)) =
     PhyslibColdAtoms.Scattering.pulseBias U * PhyslibColdAtoms.Scattering.pulseBias V *
@@ -135,16 +134,15 @@ theorem PhyslibColdAtoms.Scattering.corr_outProb {U V : Matrix (Fin 2) (Fin 2) �
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
+- `hV : V ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.normSq_turn_add`
 
 `|turn|² + bias² = 1`: what a pulse does not turn into a difference it leaves as a bias.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.normSq_turn_add {U : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) :
+theorem PhyslibColdAtoms.Scattering.normSq_turn_add {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2]) :
   Complex.normSq (PhyslibColdAtoms.Scattering.pulseTurn U) +
       PhyslibColdAtoms.Scattering.pulseBias U ^ 2 =
     1
@@ -152,29 +150,29 @@ theorem PhyslibColdAtoms.Scattering.normSq_turn_add {U : Matrix (Fin 2) (Fin 2) 
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.abs_bias_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.abs_bias_le {U : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : |PhyslibColdAtoms.Scattering.pulseBias U| ≤ 1
+theorem PhyslibColdAtoms.Scattering.abs_bias_le {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2]) :
+  |PhyslibColdAtoms.Scattering.pulseBias U| ≤ 1
 ```
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.norm_turn_le`
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.norm_turn_le {U : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) : ‖PhyslibColdAtoms.Scattering.pulseTurn U‖ ≤ 1
+theorem PhyslibColdAtoms.Scattering.norm_turn_le {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2]) :
+  ‖PhyslibColdAtoms.Scattering.pulseTurn U‖ ≤ 1
 ```
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.conj_ph'`
 
@@ -333,8 +331,7 @@ theorem PhyslibColdAtoms.Scattering.branchWeight_nonneg.{u_1} {X : Type u_1} [Me
 ```lean
 theorem PhyslibColdAtoms.Scattering.integrable_outProb.{u_1} {X : Type u_1} [MeasurableSpace X]
   {ν : MeasureTheory.Measure X} {u w : X → ℂ} {U V : X → Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
-  (hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
+  (hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]) (hV : ∀ (x : X), V x ∈ 𝐔[Fin 2])
   (mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν)
   (mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν)
   (hu : MeasureTheory.MemLp u 2 ν) (hw : MeasureTheory.MemLp w 2 ν) (i j : Fin 2) :
@@ -347,8 +344,8 @@ theorem PhyslibColdAtoms.Scattering.integrable_outProb.{u_1} {X : Type u_1} [Mea
 
 Hypotheses:
 
-- `hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]`
+- `hV : ∀ (x : X), V x ∈ 𝐔[Fin 2]`
 - `mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν`
 - `mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν`
 - `hu : MeasureTheory.MemLp u 2 ν`
@@ -361,8 +358,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.packetCorr_pulses.{u_1} {X : Type u_1} [MeasurableSpace X]
   {ν : MeasureTheory.Measure X} {u w : X → ℂ} {U V : X → Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
-  (hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
+  (hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]) (hV : ∀ (x : X), V x ∈ 𝐔[Fin 2])
   (mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν)
   (mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν)
   (hu : MeasureTheory.MemLp u 2 ν) (hw : MeasureTheory.MemLp w 2 ν) :
@@ -379,8 +375,8 @@ theorem PhyslibColdAtoms.Scattering.packetCorr_pulses.{u_1} {X : Type u_1} [Meas
 
 Hypotheses:
 
-- `hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]`
+- `hV : ∀ (x : X), V x ∈ 𝐔[Fin 2]`
 - `mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν`
 - `mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν`
 - `hu : MeasureTheory.MemLp u 2 ν`
@@ -690,8 +686,7 @@ at most `δ`. Then the correlation differs from the one with ideal pulses by at 
 ```lean
 theorem PhyslibColdAtoms.Scattering.abs_packetCorr_sub_le.{u_1} {X : Type u_1} [MeasurableSpace X]
   {ν : MeasureTheory.Measure X} {u w : X → ℂ} {U V : X → Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
-  (hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ)
+  (hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]) (hV : ∀ (x : X), V x ∈ 𝐔[Fin 2])
   (mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν)
   (mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν)
   (hu : MeasureTheory.MemLp u 2 ν) (hw : MeasureTheory.MemLp w 2 ν)
@@ -715,8 +710,8 @@ theorem PhyslibColdAtoms.Scattering.abs_packetCorr_sub_le.{u_1} {X : Type u_1} [
 
 Hypotheses:
 
-- `hU : ∀ (x : X), U x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : ∀ (x : X), V x ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : ∀ (x : X), U x ∈ 𝐔[Fin 2]`
+- `hV : ∀ (x : X), V x ∈ 𝐔[Fin 2]`
 - `mU : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => U x i j) ν`
 - `mV : ∀ (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun x => V x i j) ν`
 - `hu : MeasureTheory.MemLp u 2 ν`

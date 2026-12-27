@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5178 theorems and 1256 definitions (with structures and instances) in
+329 files.
 
 **How to find something**
 
@@ -379,4 +379,15 @@ they are out of date.
 - [The product waves are all the levels of the trap](PhyslibColdAtoms/Trap/AllLevels.md): `PhyslibColdAtoms.Trap.AllLevels`, 41 theorems, 8 definitions
 - [Products of oscillator levels are complete in `d` dimensions](PhyslibColdAtoms/Trap/Completeness.md): `PhyslibColdAtoms.Trap.Completeness`, 4 theorems, 0 definitions
 - [Counting points under a sloping plane](PhyslibColdAtoms/Trap/Counting.md): `PhyslibColdAtoms.Trap.Counting`, 15 theorems, 2 definitions
+- [Radiation pressure, friction and the spring in six beams](PhyslibColdAtoms/Trap/Doppler.md): `PhyslibColdAtoms.Trap.Doppler`, 20 theorems, 13 definitions
+- [From the radiative jump to pressure and recoil](PhyslibColdAtoms/Trap/DopplerAtom.md): `PhyslibColdAtoms.Trap.DopplerAtom`, 10 theorems, 2 definitions
+- [Fastest linear cooling for a temperature budget](PhyslibColdAtoms/Trap/DopplerDesign.md): `PhyslibColdAtoms.Trap.DopplerDesign`, 12 theorems, 2 definitions
+- [Recoil and the Doppler limit](PhyslibColdAtoms/Trap/DopplerLimit.md): `PhyslibColdAtoms.Trap.DopplerLimit`, 17 theorems, 6 definitions
+- [A speed range for linear friction](PhyslibColdAtoms/Trap/DopplerRange.md): `PhyslibColdAtoms.Trap.DopplerRange`, 4 theorems, 0 definitions
 - [Levels of an anisotropic harmonic trap](PhyslibColdAtoms/Trap/Levels.md): `PhyslibColdAtoms.Trap.Levels`, 15 theorems, 8 definitions
+- [Recoil when the number of scattered photons fluctuates](PhyslibColdAtoms/Trap/RecoilCounts.md): `PhyslibColdAtoms.Trap.RecoilCounts`, 7 theorems, 3 definitions
+- [A moving atom between two beams on distinct transitions](PhyslibColdAtoms/Trap/VAtom.md): `PhyslibColdAtoms.Trap.VAtom`, 7 theorems, 9 definitions
+- [Two independent emissions in a V atom](PhyslibColdAtoms/Trap/VChannel.md): `PhyslibColdAtoms.Trap.VChannel`, 5 theorems, 1 definition
+- [Friction from two optical Bloch transitions and from a rate model](PhyslibColdAtoms/Trap/VForce.md): `PhyslibColdAtoms.Trap.VForce`, 9 theorems, 4 definitions
+- [A uniform error bound for the two-beam force](PhyslibColdAtoms/Trap/VForceBound.md): `PhyslibColdAtoms.Trap.VForceBound`, 3 theorems, 0 definitions
+- [The stationary density matrix for two distinct transitions](PhyslibColdAtoms/Trap/VState.md): `PhyslibColdAtoms.Trap.VState`, 6 theorems, 5 definitions

@@ -6265,6 +6265,92 @@ PhyslibColdAtoms.count_succ	theorem	docs/PhyslibColdAtoms/Trap/Counting.md	Physl
 PhyslibColdAtoms.count_ge	theorem	docs/PhyslibColdAtoms/Trap/Counting.md	PhyslibColdAtoms/Trap/Counting.lean	**Lower bound on the count**: at least the volume of the simplex under the plane.
 PhyslibColdAtoms.count_le	theorem	docs/PhyslibColdAtoms/Trap/Counting.md	PhyslibColdAtoms/Trap/Counting.lean	**Upper bound on the count**: at most the simplex pushed out by one quantum along each axis.
 PhyslibColdAtoms.tendsto_count	theorem	docs/PhyslibColdAtoms/Trap/Counting.md	PhyslibColdAtoms/Trap/Counting.lean	**The count for high energies**: `count / Eᵈ → 1 / (d! ∏ εᵢ)`.
+PhyslibColdAtoms.Doppler.rate	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Scattered photons per unit time under a single stationary drive.
+PhyslibColdAtoms.Doppler.pressure	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	A photon absorbed from one beam contributes its incident momentum.
+PhyslibColdAtoms.Doppler.rate_rabi	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The saturation parameter of a two-level drive is `2(Ω/Γ)²`.
+PhyslibColdAtoms.Doppler.pressure_bounds	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Radiation pressure in a single beam stays below the saturation bound.
+PhyslibColdAtoms.Doppler.rabi_of_saturation	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	A real drive realising any specified nonnegative saturation.
+PhyslibColdAtoms.Doppler.restRate	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Rate per beam with six equal beams at rest at the centre.
+PhyslibColdAtoms.Doppler.six_rates	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	All six beams share the saturation at the centre.
+PhyslibColdAtoms.Doppler.part	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Contribution of light of saturation `a`, shifted by `x` linewidths.
+PhyslibColdAtoms.Doppler.shared	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The shared saturation for the two axial beams.
+PhyslibColdAtoms.Doppler.shared_nonneg	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Adding the contributions from all six beams preserves nonnegative saturation.
+PhyslibColdAtoms.Doppler.shared_zero	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	When all shifts vanish the six saturations add in full.
+PhyslibColdAtoms.Doppler.line	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Dimensionless denominator of an axial beam, for effective saturation `B`, detuning `d` and shift `u` in linewidths.
+PhyslibColdAtoms.Doppler.line_pos	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The single-beam line denominator is positive at every detuning.
+PhyslibColdAtoms.Doppler.pair	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Product of the two axial line denominators.
+PhyslibColdAtoms.Doppler.pair_pos	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Both opposite-shift denominators are strictly positive.
+PhyslibColdAtoms.Doppler.excess	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Excess rate from the positive side of the axis, in units of `Γ`.
+PhyslibColdAtoms.Doppler.excess_eq	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Factoring the rate difference exposes the sign of the axial force.
+PhyslibColdAtoms.Doppler.axial	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Axial force for total shift `u` and magnetic shift `w`, both in linewidths.
+PhyslibColdAtoms.Doppler.axialRate	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Rate due to the axial beam in the forward direction.
+PhyslibColdAtoms.Doppler.shared_neg	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Simultaneously reversing both shifts leaves their saturation overlap unchanged.
+PhyslibColdAtoms.Doppler.axialRate_zero	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	All six beams have the same rate at rest in the centre.
+PhyslibColdAtoms.Doppler.axialRate_rabi	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Each axial rate is a weighted stationary line shape.
+PhyslibColdAtoms.Doppler.axial_eq	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The axial force is incident momentum times the net rate.
+PhyslibColdAtoms.Doppler.force	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Force at the centre on an atom with signed axial velocity `v`.
+PhyslibColdAtoms.Doppler.force_zero	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The opposing beams balance at zero speed at the trap centre.
+PhyslibColdAtoms.Doppler.force_eq	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	The full nonlinear force has an explicit factor of velocity.
+PhyslibColdAtoms.Doppler.force_cools	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Red detuning removes kinetic energy at every nonzero speed in this model.
+PhyslibColdAtoms.Doppler.damping	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Friction coefficient, with the sign convention `F ≃ -α v`.
+PhyslibColdAtoms.Doppler.damping_pos	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	A red detuning and positive intensity give positive linear damping.
+PhyslibColdAtoms.Doppler.stiffness	def	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Axial stiffness for magnetic moment `μ` and field gradient `b`.
+PhyslibColdAtoms.Doppler.excess_deriv	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	For any continuous common saturation the small-shift response depends only on its central value.
+PhyslibColdAtoms.Doppler.axial_deriv	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	Along a line of positions `t z` and velocities `t v`, friction and the restoring force add to first order at the centre.
+PhyslibColdAtoms.Doppler.force_deriv	theorem	docs/PhyslibColdAtoms/Trap/Doppler.md	PhyslibColdAtoms/Trap/Doppler.lean	At the centre the velocity derivative is minus the friction coefficient.
+PhyslibColdAtoms.Doppler.pressure_jump	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	One momentum ħk per completed scattering cycle recovers the stationary pressure.
+PhyslibColdAtoms.Doppler.pressure_limit	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	The force inferred from the decay rate tends to the stationary pressure.
+PhyslibColdAtoms.Doppler.transient_bound	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	The integrated decay rate from the ground state has a bounded switch-on transient.
+PhyslibColdAtoms.Doppler.axial_jump	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	In the shared-saturation approximation evaluate two stationary two-level atoms at opposite shifts, both with the same effective drive.
+PhyslibColdAtoms.Doppler.effectiveDrive	def	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	A real Rabi frequency realising the sum of the six beam saturations.
+PhyslibColdAtoms.Doppler.effective_saturation	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	The effective Rabi frequency gives exactly six times one beam’s saturation.
+PhyslibColdAtoms.Doppler.rest_jump	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	All six beams together scatter at the two-level rate at the centre.
+PhyslibColdAtoms.Doppler.diffusion_jump	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	Axial absorption and isotropic emission each supply one third of the squared recoil momentum per scattered photon at rest.
+PhyslibColdAtoms.Doppler.temperature_jump	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	The rate needed to maintain a given axial energy is fixed by friction.
+PhyslibColdAtoms.Doppler.driveForce	def	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	The net absorption rate is the drive part of the population derivative.
+PhyslibColdAtoms.Doppler.impulse_eq	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	Net absorption equals completed decays plus the change in population.
+PhyslibColdAtoms.Doppler.driveForce_limit	theorem	docs/PhyslibColdAtoms/Trap/DopplerAtom.md	PhyslibColdAtoms/Trap/DopplerAtom.lean	Mean radiation force after switch-on converges to the steady pressure.
+PhyslibColdAtoms.Doppler.energy_scale	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	Multiply the equilibrium energy in linewidth units by `ħΓ`.
+PhyslibColdAtoms.Doppler.damping_scale	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	Multiply the dimensionless friction coefficient by `ħk²`.
+PhyslibColdAtoms.Doppler.designSaturation	def	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The saturation per beam that reaches `θ` at half a linewidth to the red.
+PhyslibColdAtoms.Doppler.designDamping	def	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The maximum friction at a given equilibrium energy, in units of `ħk²`.
+PhyslibColdAtoms.Doppler.tradeoff	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The exact detuning cost when both temperature and friction matter.
+PhyslibColdAtoms.Doppler.design_at	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The proposed setting reaches the target energy and the corresponding friction simultaneously.
+PhyslibColdAtoms.Doppler.damping_bound	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	No other red-detuned setting cools faster at its equilibrium energy.
+PhyslibColdAtoms.Doppler.damping_bound_iff	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	Equality at fixed temperature forces both the detuning and brightness.
+PhyslibColdAtoms.Doppler.damping_max	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The largest linear friction coefficient across all red detunings and positive intensities is `ħk²/12`.
+PhyslibColdAtoms.Doppler.damping_max_iff	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	The maximum is achieved only with `Δ = -Γ/2` and saturation `1/3` per beam.
+PhyslibColdAtoms.Doppler.design_strict	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	For energies up to one linewidth, more thermal allowance permits strictly faster cooling.
+PhyslibColdAtoms.Doppler.cap_optimum	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	For a ceiling `T` on dimensionless equilibrium energy, the fastest setting reaches the lower of `T` and one linewidth of energy.
+PhyslibColdAtoms.Doppler.cap_unique	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	Equality in the temperature-constrained design fixes the two controls.
+PhyslibColdAtoms.Doppler.fastest_relaxation	theorem	docs/PhyslibColdAtoms/Trap/DopplerDesign.md	PhyslibColdAtoms/Trap/DopplerDesign.lean	At the fastest setting the equilibrium energy is one linewidth and the second moment has time constant `6m/(ħk²)`.
+PhyslibColdAtoms.Doppler.kick	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Change in the squared axial momentum per cycle, averaged over an isotropic emitted direction.
+PhyslibColdAtoms.Doppler.kick_eq	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The emitted photon contributes one third of its squared momentum.
+PhyslibColdAtoms.Doppler.moment_change	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	At fixed momentum the first term is twice momentum times force.
+PhyslibColdAtoms.Doppler.diffusion	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Growth rate of mean squared momentum due to recoil, evaluated at rest.
+PhyslibColdAtoms.Doppler.diffusion_eq	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Equal axial absorption and emission contributions in six beams.
+PhyslibColdAtoms.Doppler.energy	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Equilibrium value of `⟨p²⟩/m` for a red beam pair in six-beam molasses.
+PhyslibColdAtoms.Doppler.balance	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Recoil and friction balance at the Doppler temperature.
+PhyslibColdAtoms.Doppler.balance_iff	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Positive brightness and red detuning fix the equilibrium energy uniquely.
+PhyslibColdAtoms.Doppler.no_light	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	With the light off, energy balance alone fixes no temperature.
+PhyslibColdAtoms.Doppler.bestDetuning	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Detuning that minimises the equilibrium energy at given intensity.
+PhyslibColdAtoms.Doppler.minimumEnergy	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Minimum equilibrium energy for a positive saturation, continued to zero saturation by its faint-light limit.
+PhyslibColdAtoms.Doppler.best_red	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The temperature-minimising detuning lies on the red side of the line.
+PhyslibColdAtoms.Doppler.energy_gap	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Exact excess over the optimum for any red detuning.
+PhyslibColdAtoms.Doppler.minimum_le	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	At any other red detuning the equilibrium energy is higher.
+PhyslibColdAtoms.Doppler.optimal_iff	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Among red detunings, the minimum occurs at exactly one setting.
+PhyslibColdAtoms.Doppler.at_best	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The minimum is attained by the displayed red detuning.
+PhyslibColdAtoms.Doppler.above_limit	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Every strictly positive intensity lies above the faint-light limit.
+PhyslibColdAtoms.Doppler.faint_light	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The best attainable balance approaches `ħΓ/2` as the beams fade.
+PhyslibColdAtoms.Doppler.relaxation	def	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Solution of the second-moment equation.
+PhyslibColdAtoms.Doppler.relaxation_zero	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The relaxation curve starts at the specified initial energy.
+PhyslibColdAtoms.Doppler.relaxation_deriv	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	The displayed trajectory solves the linear second-moment equation.
+PhyslibColdAtoms.Doppler.relaxation_eq	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Every trajectory obeying the linear balance law at nonnegative times has this exponential form.
+PhyslibColdAtoms.Doppler.relaxation_tendsto	theorem	docs/PhyslibColdAtoms/Trap/DopplerLimit.md	PhyslibColdAtoms/Trap/DopplerLimit.lean	Positive light and red detuning make the memory of the initial energy vanish.
+PhyslibColdAtoms.Doppler.saturation_loss	theorem	docs/PhyslibColdAtoms/Trap/DopplerRange.md	PhyslibColdAtoms/Trap/DopplerRange.lean	At every speed, only a quadratic amount of saturation can be lost.
+PhyslibColdAtoms.Doppler.pair_eq	theorem	docs/PhyslibColdAtoms/Trap/DopplerRange.md	PhyslibColdAtoms/Trap/DopplerRange.lean	The product of the two denominators has no linear term in the shift.
+PhyslibColdAtoms.Doppler.linear_error	theorem	docs/PhyslibColdAtoms/Trap/DopplerRange.md	PhyslibColdAtoms/Trap/DopplerRange.lean	Finite-velocity error of the friction approximation, relative to the full model force.
+PhyslibColdAtoms.Doppler.one_percent	theorem	docs/PhyslibColdAtoms/Trap/DopplerRange.md	PhyslibColdAtoms/Trap/DopplerRange.lean	A detuning- and intensity-dependent window where linear friction agrees with the full force to within one per cent of that force.
 PhyslibColdAtoms.HarmonicTrap	structure	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	A harmonic trap for one atom of mass `m`, with a frequency `ωᵢ` along each of `d` axes.
 PhyslibColdAtoms.HarmonicTrap.axis	def	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	The one-dimensional oscillator along axis `i`.
 PhyslibColdAtoms.HarmonicTrap.quantum	def	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	The quantum `ħωᵢ`.
@@ -6288,3 +6374,62 @@ PhyslibColdAtoms.HarmonicTrap.tendsto_numLevels_three	theorem	docs/PhyslibColdAt
 PhyslibColdAtoms.HarmonicTrap.numLevels_three_bounds	theorem	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	**Both bounds in space**, cleared of the denominator.
 PhyslibColdAtoms.HarmonicTrap.ncard_shell_three	theorem	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	A round trap has `(N+1)(N+2)/2` levels with `N` quanta.
 PhyslibColdAtoms.HarmonicTrap.six_mul_numLevels_round	theorem	docs/PhyslibColdAtoms/Trap/Levels.md	PhyslibColdAtoms/Trap/Levels.lean	A round trap has `(N+1)(N+2)(N+3)/6` levels with at most `N` quanta.
+PhyslibColdAtoms.Doppler.Recoil.second	def	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Raw second moment of the sum of n kicks.
+PhyslibColdAtoms.Doppler.Recoil.conditional_second	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	If the conditional second moments have this diagonal and common off-diagonal, their sum is the second moment of the total impulse.
+PhyslibColdAtoms.Doppler.Recoil.variance	def	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Impulse variance for count mean μ and second factorial moment F.
+PhyslibColdAtoms.Doppler.Recoil.sum_mean	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Mean impulse, allowing an arbitrary distribution of the event count.
+PhyslibColdAtoms.Doppler.Recoil.sum_second	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Average the conditional second moments before subtracting the squared mean.
+PhyslibColdAtoms.Doppler.Recoil.balanced	def	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Axial second moment of a single kick at the centre of six equal beams.
+PhyslibColdAtoms.Doppler.Recoil.balanced_eq	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	For zero mean recoil, absorption and emission each contribute one third of q².
+PhyslibColdAtoms.Doppler.Recoil.balanced_variance	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Here q = ħk.
+PhyslibColdAtoms.Doppler.Recoil.balanced_second	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	Summing the balanced second moment only requires a finite mean count.
+PhyslibColdAtoms.Doppler.Recoil.one_beam_variance	theorem	docs/PhyslibColdAtoms/Trap/RecoilCounts.md	PhyslibColdAtoms/Trap/RecoilCounts.lean	In a single beam the mean is q and emission supplies the conditional variance q²/3.
+PhyslibColdAtoms.Doppler.VAtom.Coords	structure	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Real coordinates of the Hermitian, trace-one matrix.
+PhyslibColdAtoms.Doppler.VAtom.Coords.ext	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Two coordinate records agree when all eight real entries agree.
+PhyslibColdAtoms.Doppler.VAtom.Coords.ext_iff	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Equality of coordinate records is equivalent to equality of their eight entries.
+PhyslibColdAtoms.Doppler.VAtom.RealParts	structure	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Population equations and the real parts of the coherence equations.
+PhyslibColdAtoms.Doppler.VAtom.Stationary	structure	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	All eight real optical Bloch equations at stationarity.
+PhyslibColdAtoms.Doppler.VAtom.denominator	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	`r = 4g²` is half of one beam's saturation parameter.
+PhyslibColdAtoms.Doppler.VAtom.denominator_pos	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	The stationary denominator is positive even at coincident resonances.
+PhyslibColdAtoms.Doppler.VAtom.total	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Total stationary excited population.
+PhyslibColdAtoms.Doppler.VAtom.imbalance	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Difference of the stationary excited populations, or dimensionless radiation force measured in units of `ħkΓ`.
+PhyslibColdAtoms.Doppler.VAtom.coherence	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Imaginary part of the stationary coherence between the excited levels.
+PhyslibColdAtoms.Doppler.VAtom.reducedMatrix	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Coefficients in the reduced stationary equations.
+PhyslibColdAtoms.Doppler.VAtom.reduced_det	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	The reduced stationary system has the displayed denominator as its determinant.
+PhyslibColdAtoms.Doppler.VAtom.steady	def	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Solve for all stationary coordinates from the total and difference of populations and the excited-state coherence.
+PhyslibColdAtoms.Doppler.VAtom.steady_solves	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	The proposed coordinates solve all eight real equations.
+PhyslibColdAtoms.Doppler.VAtom.populations	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	Any stationary solution has the same two count rates and coherence.
+PhyslibColdAtoms.Doppler.VAtom.steady_unique	theorem	docs/PhyslibColdAtoms/Trap/VAtom.md	PhyslibColdAtoms/Trap/VAtom.lean	The steady state is unique in the trace-one Hermitian coordinates.
+PhyslibColdAtoms.Doppler.VAtom.jumps	def	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	One lowering operator for each of the two transitions.
+PhyslibColdAtoms.Doppler.VAtom.hamiltonian_hermitian	theorem	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	Both real couplings are symmetric at every Doppler shift.
+PhyslibColdAtoms.Doppler.VAtom.generator_eq	theorem	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	Summing the two independent dissipators recovers the generator used for the stationary solution.
+PhyslibColdAtoms.Doppler.VAtom.fixed	theorem	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	Evolution of the steady state by the two-jump channel.
+PhyslibColdAtoms.Doppler.VAtom.bright_population	theorem	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	The two stationary populations at rest add to the excited fraction of a single bright transition with the sum of the two intensities.
+PhyslibColdAtoms.Doppler.VAtom.unique_stationary	theorem	docs/PhyslibColdAtoms/Trap/VChannel.md	PhyslibColdAtoms/Trap/VChannel.lean	Uniqueness includes matrices specified directly, with no choice of coordinates.
+PhyslibColdAtoms.Doppler.VAtom.overlap	def	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Two equally bright beams separated by `2u` linewidths.
+PhyslibColdAtoms.Doppler.VAtom.overlap_nonneg	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Two beams with nonnegative saturation have nonnegative effective overlap.
+PhyslibColdAtoms.Doppler.VAtom.interpolated	def	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Interpolated radiation force in units of `ħkΓ`.
+PhyslibColdAtoms.Doppler.VAtom.multiplier	def	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Multiplier taking the stationary Bloch force to that of the common saturation model.
+PhyslibColdAtoms.Doppler.VAtom.interpolated_eq	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Ratio of the two signed forces off the zeros, extended through them.
+PhyslibColdAtoms.Doppler.VAtom.denominator_zero	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	At zero velocity the denominator factors into the line denominator and a coherence term.
+PhyslibColdAtoms.Doppler.VAtom.at_rest	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	At rest each axial rate in units of `Γ` is exactly that of the common-saturation rule.
+PhyslibColdAtoms.Doppler.VAtom.slope	def	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	Slope of the dimensionless Bloch force at rest.
+PhyslibColdAtoms.Doppler.VAtom.imbalance_deriv	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	The derivative of the population difference gives the force slope at rest.
+PhyslibColdAtoms.Doppler.VAtom.multiplier_cont	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	The force multiplier is continuous in velocity, including at zero force.
+PhyslibColdAtoms.Doppler.VAtom.slope_bias	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	The rate model's friction multiplier at zero velocity.
+PhyslibColdAtoms.Doppler.VAtom.interpolated_deriv	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	The rate force has this derivative for any detuning and intensity.
+PhyslibColdAtoms.Doppler.VAtom.underestimate_iff	theorem	docs/PhyslibColdAtoms/Trap/VForce.md	PhyslibColdAtoms/Trap/VForce.lean	At nonzero detuning and positive intensity, the rate model underestimates the magnitude of friction precisely for `s < 4`.
+PhyslibColdAtoms.Doppler.VAtom.multiplier_bounds	theorem	docs/PhyslibColdAtoms/Trap/VForceBound.md	PhyslibColdAtoms/Trap/VForceBound.lean	The rate multiplier is positive and within `2r = s` of one.
+PhyslibColdAtoms.Doppler.VAtom.force_error	theorem	docs/PhyslibColdAtoms/Trap/VForceBound.md	PhyslibColdAtoms/Trap/VForceBound.lean	Uniform bound in units of `ħkΓ` for each detuning and velocity, including zeros of the exact force.
+PhyslibColdAtoms.Doppler.VAtom.sharp_constant	theorem	docs/PhyslibColdAtoms/Trap/VForceBound.md	PhyslibColdAtoms/Trap/VForceBound.lean	No smaller constant works uniformly, even on red detunings and strictly positive velocities.
+PhyslibColdAtoms.Doppler.VAtom.density	def	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	Hermitian matrix of trace one, with ground state first.
+PhyslibColdAtoms.Doppler.VAtom.hamiltonian	def	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	Two drives with equal matrix elements and opposite Doppler shifts.
+PhyslibColdAtoms.Doppler.VAtom.ground	def	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	Ground-state projection.
+PhyslibColdAtoms.Doppler.VAtom.excited	def	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	Projection onto the two excited levels.
+PhyslibColdAtoms.Doppler.VAtom.generator	def	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	Master equation with independent jumps from each excited state to the common ground state.
+PhyslibColdAtoms.Doppler.VAtom.density_trace	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The ground population complements the two excited populations to unit trace.
+PhyslibColdAtoms.Doppler.VAtom.density_hermitian	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The conjugate entries built from real coordinates make the state Hermitian.
+PhyslibColdAtoms.Doppler.VAtom.stationary_iff	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The real optical Bloch equations are precisely stationarity.
+PhyslibColdAtoms.Doppler.VAtom.steady_generator	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The explicit matrix solves the stationary master equation.
+PhyslibColdAtoms.Doppler.VAtom.steady_pos	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The stationary solution is a positive semidefinite matrix.
+PhyslibColdAtoms.Doppler.VAtom.stationary_unique	theorem	docs/PhyslibColdAtoms/Trap/VState.md	PhyslibColdAtoms/Trap/VState.lean	The displayed solution is the only trace-one Hermitian stationary matrix.

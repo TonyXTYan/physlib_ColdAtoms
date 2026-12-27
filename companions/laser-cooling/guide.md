@@ -1,0 +1,111 @@
+# Why the force at rest can hide a friction error
+
+Two equal opposing beams give zero force on an atom at rest. The first thing to compare is therefore the **slope** of the force as the atom starts moving. Two models can agree on the photon counts at rest and predict different cooling rates.
+
+Take the linewidth $\Gamma$ as the angular frequency unit. Write $d=\Delta/\Gamma$ for laser detuning, $u=kv/\Gamma$ for the Doppler shift, and $s=2(\Omega/\Gamma)^2$ for the saturation of one beam. Positive velocity is along the forward beam. Red light has $d<0$.
+
+## Two beams on distinct transitions
+
+A forward photon gives the atom momentum $\hbar k$. A backward photon takes the same amount away. In a three-level atom let each beam drive a different excited state. With $g=\Omega/(2\Gamma)$ the rotating-frame Hamiltonian is
+
+$$
+\frac{H}{\hbar\Gamma}=\begin{pmatrix}
+0 & g & g \\
+g & -(d-u) & 0 \\
+g & 0 & -(d+u)
+\end{pmatrix}.
+$$
+
+Both excited states decay independently to the ground state. For prescribed velocity the stationary density matrix is unique and positive by {`VAtom.stationary_unique`} and {`VAtom.steady_pos`}. Let $p_+$ and $p_-$ be its excited populations. Each transition replaces its own spontaneous losses in the steady state. Assuming zero mean emission recoil gives $F_{\rm Bloch}=\hbar k\Gamma(p_+-p_-)$. The difference has a closed formula in {`VAtom.imbalance`}.
+
+A simpler model gives each beam a Lorentzian response. The other beam adds saturation with a weight that decreases with their frequency separation $2u$ in the atom's frame. With $r=s/2$ the common saturation and force are
+
+$$
+B=2r+\frac{2r}{1+16u^2/(1+2r)},
+$$
+
+$$
+\frac{F_{\rm rate}}{\hbar k\Gamma}=
+\frac{r}{1+B+4(d-u)^2}-\frac{r}{1+B+4(d+u)^2}.
+$$
+
+At rest both descriptions give the same individual rates by {`VAtom.at_rest`}. At nonzero detuning the ratio of the friction coefficients is
+
+$$
+\frac{\alpha_{\rm rate}}{\alpha_{\rm Bloch}}=1+\frac{r(r-2)}{1+4r+4d^2}.
+$$
+
+For $s=1$ and $d=-1/2$ the ratio is $13/16$, an underestimate of $18.75\%$. For $s=1/2$ and $d=-1$ that ratio is $89/96$. The rate model predicts about $7.3\%$ less friction. The sign of the error changes at $s=4$ by {`VAtom.slope_bias`} and {`VAtom.underestimate_iff`}.
+
+There is also a guarantee for the whole force curve. The proof bounds the common multiplier after factoring out $du$.
+
+$$
+|F_{\rm rate}-F_{\rm Bloch}|\le s\,|F_{\rm Bloch}|.
+$$
+
+This holds at every detuning and velocity, including force zeros. For $s=0.01$ the error is at most one per cent of the force at each speed. No smaller coefficient of $s$ works universally by {`VAtom.force_error`} and {`VAtom.sharp_constant`}. The proof of sharpness first lets the speed tend to zero and then takes $d=-r$ as the light fades.
+
+The same stationary solution is fixed by the full two-jump channel, as proved by {`VAtom.fixed`} and {`VAtom.unique_stationary`}. When the two laser shifts coincide, only the bright combination couples to the ground state. Its total population equals the two-level excitation at the enhanced drive by {`VAtom.bright_population`}.
+
+## Six beams at the centre of a trap
+
+Adding four transverse beams changes the saturation and the emission recoil. Here the model assumes a line shape with shared saturation. Each beam at rest contributes $R=\Gamma s/(2A)$ photons per unit time, with $A=1+6s+4d^2$. At low velocity its pair gives the force $-\alpha v$ with $\alpha=-8\hbar k^2s d/A^2$. The error in this linear approximation is at most one per cent of the nonlinear rate force when $3000u^2\le A$, by {`Doppler.one_percent`}. This compares two expressions within the six-beam model. The previous bound concerned the accuracy of a two-beam model against a three-level atom.
+
+For emission in an isotropic direction the mean squared direction cosine is $1/3$. Along one axis, two beams contribute absorption noise and all six contribute emission noise. Freezing the recoil rate at rest and retaining linear drag gives the balance law
+
+$$
+\frac{d\langle p^2\rangle}{dt}=(\hbar k)^2\left(2R+\frac{6R}{3}\right)
+-\frac{2\alpha}{m}\langle p^2\rangle.
+$$
+
+With red detuning and positive intensity, $\langle p^2\rangle/m$ approaches the equilibrium value $k_BT=\hbar\Gamma A/(-8d)$ exponentially, as shown by {`Doppler.relaxation_eq`} and {`Doppler.relaxation_tendsto`}. At the best detuning $\Delta_*=-\Gamma\sqrt{1+6s}/2$, the excess over the minimum vanishes quadratically.
+
+$$
+k_BT-\frac{\hbar\Gamma}{2}\sqrt{1+6s}
+=\frac{\hbar(\Delta-\Delta_*)^2}{-2\Delta}.
+$$
+
+This is {`Doppler.energy_gap`}. The Doppler limit $\hbar\Gamma/2$ is approached as $s$ tends to zero from above. Switching the beams off removes the damping as well as the noise, so the balance equation at zero light alone cannot predict a temperature.
+
+## What recoil can tell us about photon noise
+
+Write $q=\hbar k$ and let $N$ be the number of completed scattering cycles. Assume a fixed direction distribution during the observation. Conditional on $N=n$, let the axial kicks each have mean $m$, variance $v$ and zero covariance between different kicks. There are $n$ diagonal terms in the second moment and $n(n-1)$ ordered off-diagonal terms. Summing first over kicks and then over counts gives
+
+$$
+\operatorname{Var}(\Delta p) = v\,\mathbb E[N] + m^2 \operatorname{Var}(N).
+$$
+
+See {`Doppler.Recoil.conditional_second`} and {`Doppler.Recoil.sum_second`}. Two cases show why the direction matters.
+
+- **Six balanced beams.** Absorption contributes $q^2/3$ along an axis and isotropic emission contributes another $q^2/3$. Since $m=0$, {`Doppler.Recoil.balanced_second`} needs just the mean count, even if the variance of $N$ is infinite. At rest the total rate $6R$ is the radiative jump rate of a single two-level emitter with $\Omega=\Gamma\sqrt{3s}$, by {`Doppler.rest_jump`}. Thus the diffusion is $4q^2 R$ without a Poisson assumption. Here diffusion means the recoil contribution to $d\langle p^2\rangle/dt$. It is twice the coefficient of $\partial_p^2 f$ in the Fokker–Planck equation.
+- **One travelling wave.** Here $m=q$ and $v=q^2/3$. Divide the variance by $q^2\mathbb E[N]$ for positive mean. The result is $4/3+Q$, where $Q=\operatorname{Var}(N)/\mathbb E[N]-1$, by {`Doppler.Recoil.one_beam_variance`}. A sub-Poisson count reduces the directed impulse noise.
+
+There is also an endpoint term in the mean optical force. With a plane wave switched on at time zero, write $p_e$ for the excited population and $R_e(t)=\Gamma p_e(t)$. By {`Doppler.impulse_eq`},
+
+$$
+\int_0^T F_{\rm drive}(t)\,dt
+=q\left[p_e(T)-p_e(0)+\int_0^T R_e(t)\,dt\right].
+$$
+
+The difference in population accounts for net absorptions whose excitation is still stored at the endpoint. The variance calculation above concerns completed cycles. It leaves the endpoint fluctuations out.
+
+For a moving atom the six-beam prescription uses an effective saturation $B$ in each shifted line. {`Doppler.axial_jump`} writes the axial force as the difference of the two stationary jump rates at $\Delta\mp\Gamma u$, weighted by $qs/B$. This identifies precisely where the shared-saturation approximation enters.
+
+## Which setting cools fastest?
+
+The coldest setting at fixed brightness and the fastest setting at a fixed target temperature answer different questions. In a linear cooling model the decay rate of an error in $\langle p^2\rangle$ is $2\alpha/m$. To maximise it one can choose both intensity and detuning.
+
+Write $\theta=k_BT/(\hbar\Gamma)$ and $a=\alpha/(\hbar k^2)$. Eliminating brightness gives the identity in {`Doppler.tradeoff`},
+
+$$
+2\theta-1-12a\theta^2=\frac{(2d+1)^2}{-4d}.
+$$
+
+The right-hand side is nonnegative for red light. It vanishes only at $d=-1/2$. For that detuning, set $s=(2\theta-1)/3$ to attain any target $\theta>1/2$. The largest possible friction at this temperature is
+
+$$
+a_{\max}(\theta)=\frac{2\theta-1}{12\theta^2}
+=\frac1{12}\left(1-\frac{(\theta-1)^2}{\theta^2}\right).
+$$
+
+If the target is only an upper limit on temperature, choose the smaller of that target and $\theta=1$. This gives the unique fastest setting by {`Doppler.cap_optimum`} and {`Doppler.cap_unique`}. With no temperature restriction the maximum is at $s=1/3$ per beam. The energy then approaches $\hbar\Gamma$ with time constant $6m/(\hbar k^2)$ by {`Doppler.fastest_relaxation`}. This optimises small-velocity relaxation, leaving the initial capture of fast atoms as a separate question.
