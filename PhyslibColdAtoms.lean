@@ -303,6 +303,7 @@ import PhyslibColdAtoms.Scattering.ScanEvidence
 import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
+import PhyslibColdAtoms.Scattering.ScorePlanes
 import PhyslibColdAtoms.Scattering.SectorFringe
 import PhyslibColdAtoms.Scattering.SelectedTrial
 import PhyslibColdAtoms.Scattering.SelectionEdge
@@ -313,6 +314,7 @@ import PhyslibColdAtoms.Scattering.SettlingRate
 import PhyslibColdAtoms.Scattering.SeveralPairs
 import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.ShapedPulses
+import PhyslibColdAtoms.Scattering.SharpPenalty
 import PhyslibColdAtoms.Scattering.ShellCurvature
 import PhyslibColdAtoms.Scattering.ShellLocalisation
 import PhyslibColdAtoms.Scattering.ShellMass
@@ -346,6 +348,7 @@ import PhyslibColdAtoms.Scattering.StripOverlap
 import PhyslibColdAtoms.Scattering.StripPacking
 import PhyslibColdAtoms.Scattering.StripResidual
 import PhyslibColdAtoms.Scattering.StripRotations
+import PhyslibColdAtoms.Scattering.StripSensitivity
 import PhyslibColdAtoms.Scattering.StripSettling
 import PhyslibColdAtoms.Scattering.SweptBell
 import PhyslibColdAtoms.Scattering.SweptFlight
@@ -362,6 +365,8 @@ import PhyslibColdAtoms.Scattering.TransverseSettling
 import PhyslibColdAtoms.Scattering.TrialBell
 import PhyslibColdAtoms.Scattering.TrialLaw
 import PhyslibColdAtoms.Scattering.TrialMeans
+import PhyslibColdAtoms.Scattering.TunedBell
+import PhyslibColdAtoms.Scattering.TunedRun
 import PhyslibColdAtoms.Scattering.TwoAtoms
 import PhyslibColdAtoms.Scattering.TwoGaussianBell
 import PhyslibColdAtoms.Scattering.TwoGaussians
@@ -382,6 +387,7 @@ import PhyslibColdAtoms.Scattering.WholePair
 import PhyslibColdAtoms.Scattering.WholePairTable
 import PhyslibColdAtoms.Scattering.WholeWave
 import PhyslibColdAtoms.Scattering.WindowMismatch
+import PhyslibColdAtoms.Scattering.YoungBounds
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.PairCollisions

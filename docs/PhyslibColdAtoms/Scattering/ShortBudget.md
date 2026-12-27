@@ -14,8 +14,9 @@ weight of the state is at most 0.0681, so the admitted fraction reaches
 
 ## Key results
 
-* `StripDesign.short_weights` keeps all three bounds in terms of the
-  actual flight cost before normalisation.
+* `StripDesign.tuned_weights` allows three independent positive parameters
+  in the estimates for joint weight, mismatch and one-sided weight.
+* `StripDesign.short_weights` specialises these bounds to fixed parameters.
 * `StripDesign.shortDefect` and `StripDesign.shortSingle` give bounds
   relative to joint weight.
 * `StripDesign.shortBudget` supplies the admission and discrepancy
@@ -72,12 +73,40 @@ theorem PhyslibColdAtoms.Scattering.StripDesign.shortFloor_eq
   D.shortFloor = 27.95 * MeasureTheory.volume.real D.selection.labels
 ```
 
-### `PhyslibColdAtoms.Scattering.StripDesign.short_weights`
+### `PhyslibColdAtoms.Scattering.StripDesign.tuned_weights`
 
 At every allowed time the joint weight, the integrated discrepancy
 and the one-sided weight obey absolute bounds in units of first-input
 volume V. The cost x is the upper bound on the local squared error per
 unit volume.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.tuned_weights (D : PhyslibColdAtoms.Scattering.StripDesign)
+  {s : PhyslibColdAtoms.Scattering.Space3} {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hs : D.Allowed s) (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000)
+  {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+  have y := PhyslibColdAtoms.Scattering.sphereMeasurement D.time g;
+  have V := MeasureTheory.volume.real D.selection.labels;
+  have x := PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share;
+  (2 * (a / (a + 1)) * 0.959 * 0.997 - a * x) * V ≤
+      PhyslibColdAtoms.Scattering.pairedWeight (D.selection.joint s) y ∧
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in D.selection.joint s,
+          PhyslibColdAtoms.Scattering.kickDefect y k ≤
+        (2 * (1 + b) * x + (1 + 1 / b) * (D.width ^ 2 / 3 + 1e-4 * D.width + 1e-4 ^ 2)) * V ∧
+      D.selection.singleWeight s y ≤ (12e-3 * (1 + 1 / c) + 2 * (c + 1) * x) * V
+```
+
+Hypotheses:
+
+- `hs : D.Allowed s`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `ha : 0 < a`
+- `hb : 0 < b`
+- `hc : 0 < c`
+
+### `PhyslibColdAtoms.Scattering.StripDesign.short_weights`
+
+The fixed parameters 500, 4 and 30 give the short-flight estimates.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.short_weights (D : PhyslibColdAtoms.Scattering.StripDesign)

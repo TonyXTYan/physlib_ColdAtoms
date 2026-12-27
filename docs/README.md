@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5653 theorems and 1397 definitions (with structures and instances) in
-409 files.
+5676 theorems and 1408 definitions (with structures and instances) in
+415 files.
 
 **How to find something**
 
@@ -204,7 +204,7 @@ they are out of date.
 - [`S` with couplings on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlightBell.md): `PhyslibColdAtoms.Scattering.FieldFlightBell`, 3 theorems, 1 definition
 - [The flight time for atoms in the quantum field at all times](PhyslibColdAtoms/Scattering/FieldFlightTime.md): `PhyslibColdAtoms.Scattering.FieldFlightTime`, 9 theorems, 1 definition
 - [The quantum field on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldWay.md): `PhyslibColdAtoms.Scattering.FieldWay`, 18 theorems, 2 definitions
-- [One fixed filter and test for a range of flight times](PhyslibColdAtoms/Scattering/FlightInterval.md): `PhyslibColdAtoms.Scattering.FlightInterval`, 4 theorems, 2 definitions
+- [One fixed filter and test for a range of flight times](PhyslibColdAtoms/Scattering/FlightInterval.md): `PhyslibColdAtoms.Scattering.FlightInterval`, 5 theorems, 2 definitions
 - [A flight keeps all scalar products](PhyslibColdAtoms/Scattering/FlightSize.md): `PhyslibColdAtoms.Scattering.FlightSize`, 13 theorems, 1 definition
 - [The counts of a pair after a flight of a given time](PhyslibColdAtoms/Scattering/FlightTime.md): `PhyslibColdAtoms.Scattering.FlightTime`, 17 theorems, 7 definitions
 - [How long the flights must be](PhyslibColdAtoms/Scattering/FlightTimeBell.md): `PhyslibColdAtoms.Scattering.FlightTimeBell`, 14 theorems, 3 definitions
@@ -358,6 +358,7 @@ they are out of date.
 - [How fast each partial wave takes its final form](PhyslibColdAtoms/Scattering/ScatteredRate.md): `PhyslibColdAtoms.Scattering.ScatteredRate`, 9 theorems, 3 definitions
 - [What a collision adds to a wave, to all orders in the interaction](PhyslibColdAtoms/Scattering/ScatteredWave.md): `PhyslibColdAtoms.Scattering.ScatteredWave`, 15 theorems, 2 definitions
 - [The scattering length](PhyslibColdAtoms/Scattering/ScatteringLength.md): `PhyslibColdAtoms.Scattering.ScatteringLength`, 31 theorems, 6 definitions
+- [Two supporting planes for the retuned score](PhyslibColdAtoms/Scattering/ScorePlanes.md): `PhyslibColdAtoms.Scattering.ScorePlanes`, 5 theorems, 4 definitions
 - [Phase scan of the full packet at fixed total momentum](PhyslibColdAtoms/Scattering/SectorFringe.md): `PhyslibColdAtoms.Scattering.SectorFringe`, 4 theorems, 4 definitions
 - [A Bell test on two selected regions of momentum space](PhyslibColdAtoms/Scattering/SelectedTrial.md): `PhyslibColdAtoms.Scattering.SelectedTrial`, 1 theorem, 1 definition
 - [Few pairs are near the edge of a selection with an edge of finite area](PhyslibColdAtoms/Scattering/SelectionEdge.md): `PhyslibColdAtoms.Scattering.SelectionEdge`, 10 theorems, 2 definitions
@@ -368,11 +369,12 @@ they are out of date.
 - [Coincidences in a trial with several pairs](PhyslibColdAtoms/Scattering/SeveralPairs.md): `PhyslibColdAtoms.Scattering.SeveralPairs`, 5 theorems, 3 definitions
 - [Several colliding pairs in each trial](PhyslibColdAtoms/Scattering/SeveralPairsBell.md): `PhyslibColdAtoms.Scattering.SeveralPairsBell`, 7 theorems, 0 definitions
 - [Bragg pulses of any shape in a Bell test](PhyslibColdAtoms/Scattering/ShapedPulses.md): `PhyslibColdAtoms.Scattering.ShapedPulses`, 7 theorems, 1 definition
+- [Sharp bounds on the combined phase and flight penalties](PhyslibColdAtoms/Scattering/SharpPenalty.md): `PhyslibColdAtoms.Scattering.SharpPenalty`, 2 theorems, 0 definitions
 - [The curvature of the radial shell profile](PhyslibColdAtoms/Scattering/ShellCurvature.md): `PhyslibColdAtoms.Scattering.ShellCurvature`, 9 theorems, 3 definitions
 - [Localising the finite-flight error in the momentum slab](PhyslibColdAtoms/Scattering/ShellLocalisation.md): `PhyslibColdAtoms.Scattering.ShellLocalisation`, 3 theorems, 0 definitions
 - [The exact weight of the shell beam](PhyslibColdAtoms/Scattering/ShellMass.md): `PhyslibColdAtoms.Scattering.ShellMass`, 5 theorems, 0 definitions
 - [Joint admission, Bell excess and power without a lower time cut](PhyslibColdAtoms/Scattering/ShortBell.md): `PhyslibColdAtoms.Scattering.ShortBell`, 6 theorems, 4 definitions
-- [Joint and one-sided weights from the local flight error](PhyslibColdAtoms/Scattering/ShortBudget.md): `PhyslibColdAtoms.Scattering.ShortBudget`, 3 theorems, 2 definitions
+- [Joint and one-sided weights from the local flight error](PhyslibColdAtoms/Scattering/ShortBudget.md): `PhyslibColdAtoms.Scattering.ShortBudget`, 4 theorems, 2 definitions
 - [Joint optimum of the short-flight bounds](PhyslibColdAtoms/Scattering/ShortOptimum.md): `PhyslibColdAtoms.Scattering.ShortOptimum`, 8 theorems, 5 definitions
 - [One full strip at time 8000](PhyslibColdAtoms/Scattering/ShortRun.md): `PhyslibColdAtoms.Scattering.ShortRun`, 8 theorems, 0 definitions
 - [Curvature of the radial amplitude with a sine factor](PhyslibColdAtoms/Scattering/SineCurvature.md): `PhyslibColdAtoms.Scattering.SineCurvature`, 1 theorem, 0 definitions
@@ -401,6 +403,7 @@ they are out of date.
 - [How many strips fit best at a fixed phase width?](PhyslibColdAtoms/Scattering/StripPacking.md): `PhyslibColdAtoms.Scattering.StripPacking`, 4 theorems, 4 definitions
 - [Averaging the phase error across each strip](PhyslibColdAtoms/Scattering/StripResidual.md): `PhyslibColdAtoms.Scattering.StripResidual`, 3 theorems, 0 definitions
 - [Disjoint images of a slab containing both momentum inputs](PhyslibColdAtoms/Scattering/StripRotations.md): `PhyslibColdAtoms.Scattering.StripRotations`, 2 theorems, 1 definition
+- [Two limits after retuning the error estimates](PhyslibColdAtoms/Scattering/StripSensitivity.md): `PhyslibColdAtoms.Scattering.StripSensitivity`, 3 theorems, 0 definitions
 - [A flight error bound per unit strip volume](PhyslibColdAtoms/Scattering/StripSettling.md): `PhyslibColdAtoms.Scattering.StripSettling`, 2 theorems, 1 definition
 - [`S > 2√2 - δ` with laser frequencies that change during a pulse](PhyslibColdAtoms/Scattering/SweptBell.md): `PhyslibColdAtoms.Scattering.SweptBell`, 1 theorem, 0 definitions
 - [A pair in lasers whose phase wanders](PhyslibColdAtoms/Scattering/SweptFlight.md): `PhyslibColdAtoms.Scattering.SweptFlight`, 9 theorems, 7 definitions
@@ -417,6 +420,8 @@ they are out of date.
 - [`S` from whole trials, with several pairs and detectors that miss atoms](PhyslibColdAtoms/Scattering/TrialBell.md): `PhyslibColdAtoms.Scattering.TrialBell`, 13 theorems, 5 definitions
 - [Whole trials with pairs that obey the equation of motion](PhyslibColdAtoms/Scattering/TrialLaw.md): `PhyslibColdAtoms.Scattering.TrialLaw`, 8 theorems, 4 definitions
 - [`S` of whole trials from the counts of one pair](PhyslibColdAtoms/Scattering/TrialMeans.md): `PhyslibColdAtoms.Scattering.TrialMeans`, 2 theorems, 1 definition
+- [From tuned inequalities to the moving-pair experiment](PhyslibColdAtoms/Scattering/TunedBell.md): `PhyslibColdAtoms.Scattering.TunedBell`, 2 theorems, 0 definitions
+- [Attaining the minimum with one fixed strip](PhyslibColdAtoms/Scattering/TunedRun.md): `PhyslibColdAtoms.Scattering.TunedRun`, 5 theorems, 4 definitions
 - [From two atoms in space to the radial equation](PhyslibColdAtoms/Scattering/TwoAtoms.md): `PhyslibColdAtoms.Scattering.TwoAtoms`, 8 theorems, 3 definitions
 - [The Bell test on two Gaussian atoms](PhyslibColdAtoms/Scattering/TwoGaussianBell.md): `PhyslibColdAtoms.Scattering.TwoGaussianBell`, 14 theorems, 2 definitions
 - [The wave of two Gaussian atoms in the total and the relative momentum](PhyslibColdAtoms/Scattering/TwoGaussians.md): `PhyslibColdAtoms.Scattering.TwoGaussians`, 15 theorems, 3 definitions
@@ -437,6 +442,7 @@ they are out of date.
 - [Keeping pairs outside the momentum windows in the Bell test](PhyslibColdAtoms/Scattering/WholePairTable.md): `PhyslibColdAtoms.Scattering.WholePairTable`, 4 theorems, 3 definitions
 - [The counts of the selected momenta don't notice the other atoms](PhyslibColdAtoms/Scattering/WholeWave.md): `PhyslibColdAtoms.Scattering.WholeWave`, 22 theorems, 2 definitions
 - [How often may the two local momentum filters disagree?](PhyslibColdAtoms/Scattering/WindowMismatch.md): `PhyslibColdAtoms.Scattering.WindowMismatch`, 4 theorems, 2 definitions
+- [Limits on retuning the error inequalities](PhyslibColdAtoms/Scattering/YoungBounds.md): `PhyslibColdAtoms.Scattering.YoungBounds`, 4 theorems, 3 definitions
 
 `Simulation/`
 

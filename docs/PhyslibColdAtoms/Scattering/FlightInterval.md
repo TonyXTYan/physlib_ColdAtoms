@@ -21,8 +21,8 @@ above 10⁻⁸.
 
 ## Hypotheses
 
-One fixed time throughout a run, possibly unknown. No mixing or drift
-of flight time is needed. Use the common relative shell within 10⁻⁹
+One fixed time throughout a run, possibly unknown. Time variation
+between trials is outside this result. Use the common relative shell within 10⁻⁹
 in L², unit masses and hard sphere, ℏ = 1, fixed coherent filters and
 the fixed momentum kick with a common calibration per arm.
 Square pulses on the full ladders, no further interaction or emission,
@@ -118,6 +118,36 @@ def timedLaw (t : ℝ) (ht : t ∈ Icc 7500 10000) : BellLaw :=
     (p.scan 0) (p.scan (Real.pi / 2)) (q.scan (3 * Real.pi / 4)) (q.scan (5 * Real.pi / 4))
     (hs.mono fun _ h => short.overlap h) ((atTime t ht).full_weight hg).1
 ```
+
+### `PhyslibColdAtoms.Scattering.StripDesign.timed_eq`
+
+The fixed filter and the equivalent time-dependent description
+produce the same law of all nine detector cells.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.timed_eq
+  (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
+  [MeasureTheory.IsProbabilityMeasure ν] (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (hs :
+    ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν,
+      PhyslibColdAtoms.Scattering.StripDesign.short.Allowed s)
+  {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) (t : ℝ)
+  (ht : t ∈ Set.Icc 7500 10000)
+  (hs' :
+    ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν,
+      (PhyslibColdAtoms.Scattering.StripDesign.atTime t ht).Allowed s) :
+  PhyslibColdAtoms.Scattering.StripDesign.timedLaw ν p q hs hg t ht =
+    (PhyslibColdAtoms.Scattering.StripDesign.atTime t ht).presetLaw ν p q hs' hg
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure ν]`
+- `hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, PhyslibColdAtoms.Scattering.StripDesign.short.Allowed s`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `ht : t ∈ Set.Icc 7500 10000`
+- `hs' : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, (PhyslibColdAtoms.Scattering.StripDesign.atTime t ht).Allowed s`
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.interval_run`
 

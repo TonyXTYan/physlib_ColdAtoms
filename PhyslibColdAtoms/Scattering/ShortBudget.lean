@@ -21,8 +21,9 @@ weight of the state is at most 0.0681, so the admitted fraction reaches
 
 ## Key results
 
-* `StripDesign.short_weights` keeps all three bounds in terms of the
-  actual flight cost before normalisation.
+* `StripDesign.tuned_weights` allows three independent positive parameters
+  in the estimates for joint weight, mismatch and one-sided weight.
+* `StripDesign.short_weights` specialises these bounds to fixed parameters.
 * `StripDesign.shortDefect` and `StripDesign.shortSingle` give bounds
   relative to joint weight.
 * `StripDesign.shortBudget` supplies the admission and discrepancy
@@ -69,19 +70,47 @@ private lemma region_le {U W : Set Space3} (hu : U ⊆ W) (hw : pairedRegion W �
   exact integral_mono_measure (Measure.restrict_mono h le_rfl) (ae_of_all _ fun _ => sq_nonneg _)
     (hi.integrable_norm_pow two_ne_zero).integrableOn
 
-private lemma one_sided (hs : D.Allowed s) (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
+private lemma one_sided (hs : D.Allowed s) (hg : ‖g - shellInput‖ ≤ 1 / 1000000000)
+    {c : ℝ} (hc : 0 < c) :
     pairedWeight (D.selection.solo s) (sphereMeasurement D.time g) ≤
-      (0.0062 + 31 * flightCost D.width D.share) * volume.real D.selection.labels := by
+      (0.006 * (1 + 1 / c) + (c + 1) * flightCost D.width D.share) *
+        volume.real D.selection.labels := by
   have ho := D.overlap hs
   have hw : D.selection.solo s ⊆ D.selection.eitherSide s := fun _ h => Or.inl h.1
   have h := boostedWeight_upper_local (D.selection.measurable_solo s) (hw.trans ho.inside)
-    (D.region_le hw (D.slab hs) hg) (c := 30) (by norm_num)
-  linarith only [h, ho.solo_volume]
+    (D.region_le hw (D.slab hs) hg) hc
+  linarith only [h, mul_le_mul_of_nonneg_left ho.solo_volume
+    (by positivity : 0 ≤ 2 * (1 + 1 / c))]
 
 /-- At every allowed time the joint weight, the integrated discrepancy
 and the one-sided weight obey absolute bounds in units of first-input
 volume V. The cost x is the upper bound on the local squared error per
 unit volume. -/
+theorem tuned_weights (hs : D.Allowed s) (hg : ‖g - shellInput‖ ≤ 1 / 1000000000)
+    {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    let y := sphereMeasurement D.time g
+    let V := volume.real D.selection.labels
+    let x := flightCost D.width D.share
+    (2 * (a / (a + 1)) * 0.959 * 0.997 - a * x) * V ≤ pairedWeight (D.selection.joint s) y ∧
+      (∫ k in D.selection.joint s, kickDefect y k) ≤
+        (2 * (1 + b) * x +
+          (1 + 1 / b) * (D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2)) * V ∧
+      D.selection.singleWeight s y ≤ (0.012 * (1 + 1 / c) + 2 * (c + 1) * x) * V := by
+  have ho := D.overlap hs
+  obtain ⟨hw, hd⟩ := translated_pair_local (D.selection.measurable_joint s)
+    (ho.nominal.trans D.selection.subset) (D.region_le ho.nominal D.slab_nominal hg)
+    (fun _ hk => D.shell_lower (ho.nominal hk)) ha hb
+  have hr := integral_mono_measure (Measure.restrict_mono ho.nominal le_rfl)
+    (ae_of_all _ fun _ => sq_nonneg _) (integrable_reference_defect D.time).integrableOn
+  refine ⟨?_, ?_, ?_⟩
+  · linarith only [hw, mul_le_mul_of_nonneg_left ho.volume_le
+      (by positivity : 0 ≤ 2 * (a / (a + 1)) * 0.959)]
+  · linarith only [hd, mul_le_mul_of_nonneg_left (hr.trans D.reference_sq_le)
+      (by positivity : 0 ≤ 1 + 1 / b)]
+  · unfold KickSelection.singleWeight
+    linarith only [D.one_sided hs hg hc, D.one_sided hs.neg hg hc]
+
+/-- The fixed parameters 500, 4 and 30 give the short-flight estimates. -/
 theorem short_weights (hs : D.Allowed s) (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
     let y := sphereMeasurement D.time g
     let V := volume.real D.selection.labels
@@ -90,17 +119,9 @@ theorem short_weights (hs : D.Allowed s) (hg : ‖g - shellInput‖ ≤ 1 / 1000
       (∫ k in D.selection.joint s, kickDefect y k) ≤
         (10 * x + 1.25 * (D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2)) * V ∧
       D.selection.singleWeight s y ≤ (0.0124 + 62 * x) * V := by
-  have ho := D.overlap hs
-  obtain ⟨hw, hd⟩ := translated_pair_local (D.selection.measurable_joint s)
-    (ho.nominal.trans D.selection.subset) (D.region_le ho.nominal D.slab_nominal hg)
-    (fun _ hk => D.shell_lower (ho.nominal hk)) (a := 500) (b := 4) (by norm_num) (by norm_num)
-  have hr := integral_mono_measure (Measure.restrict_mono ho.nominal le_rfl)
-    (ae_of_all _ fun _ => sq_nonneg _) (integrable_reference_defect D.time).integrableOn
-  refine ⟨?_, ?_, ?_⟩
-  · linarith only [hw, ho.volume_le]
-  · linarith only [hd, hr, D.reference_sq_le]
-  · unfold KickSelection.singleWeight
-    linarith only [D.one_sided hs hg, D.one_sided hs.neg hg]
+  obtain ⟨hw, hd, hr⟩ := D.tuned_weights hs hg
+    (a := 500) (b := 4) (c := 30) (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨by linarith only [hw], by linarith only [hd], by linarith only [hr]⟩
 
 /-- A local error bound of 8 × 10⁻⁶ per unit first-input volume suffices
 for the joint fraction floor and both relative weight bounds. -/

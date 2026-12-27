@@ -26,8 +26,8 @@ above 10⁻⁸.
 
 ## Hypotheses
 
-One fixed time throughout a run, possibly unknown. No mixing or drift
-of flight time is needed. Use the common relative shell within 10⁻⁹
+One fixed time throughout a run, possibly unknown. Time variation
+between trials is outside this result. Use the common relative shell within 10⁻⁹
 in L², unit masses and hard sphere, ℏ = 1, fixed coherent filters and
 the fixed momentum kick with a common calibration per arm.
 Square pulses on the full ladders, no further interaction or emission,
@@ -114,7 +114,9 @@ def timedLaw (t : ℝ) (ht : t ∈ Icc 7500 10000) : BellLaw :=
     (p.scan 0) (p.scan (Real.pi / 2)) (q.scan (3 * Real.pi / 4)) (q.scan (5 * Real.pi / 4))
     (hs.mono fun _ h => short.overlap h) ((atTime t ht).full_weight hg).1
 
-private lemma timed_eq (t : ℝ) (ht : t ∈ Icc 7500 10000)
+/-- The fixed filter and the equivalent time-dependent description
+produce the same law of all nine detector cells. -/
+lemma timed_eq (t : ℝ) (ht : t ∈ Icc 7500 10000)
     (hs' : ∀ᵐ s ∂ν, (atTime t ht).Allowed s) :
     timedLaw ν p q hs hg t ht = (atTime t ht).presetLaw ν p q hs' hg := by
   unfold timedLaw presetLaw observedLaw
