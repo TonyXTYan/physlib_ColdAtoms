@@ -109,3 +109,7 @@ a_{\max}(\theta)=\frac{2\theta-1}{12\theta^2}
 $$
 
 If the target is only an upper limit on temperature, choose the smaller of that target and $\theta=1$. This gives the unique fastest setting by {`Doppler.cap_optimum`} and {`Doppler.cap_unique`}. With no temperature restriction the maximum is at $s=1/3$ per beam. The energy then approaches $\hbar\Gamma$ with time constant $6m/(\hbar k^2)$ by {`Doppler.fastest_relaxation`}. This optimises small-velocity relaxation, leaving the initial capture of fast atoms as a separate question.
+
+## Reproduce the examples
+
+After extracting the combined project, change into `physlib-driven-atom/`. Run `python3 verify.py --exact-only` to check the example fractions without installing Lean. For a temperature ceiling of three quarters in natural units, try `python3 design.py --cap 3/4 --lifetimes 100`. This gives saturation $1/6$ per beam, dimensionless friction $2/27$ and a total rate of $\Gamma/6$. See the [reference tables](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data) and [checksums](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/SHA256SUMS).

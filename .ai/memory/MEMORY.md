@@ -11,3 +11,7 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+
+## Session handoffs
+
+- [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.

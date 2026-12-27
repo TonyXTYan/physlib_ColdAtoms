@@ -151,6 +151,9 @@ Files in `Trap/`. Use angular frequencies and decay rate `Γ > 0`. Let `Δ` be t
 the atomic frequency, `s` the saturation of **each** beam, `d = Δ/Γ` and `u = kv/Γ`. The last four rows
 consider two beams, each coupling the same ground state to a different excited state.
 
+[Download the combined Lean project](https://github.com/TonyXTYan/physlib_ColdAtoms/raw/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/physlib-driven-atom.zip) for the photon-count law, the temperature-cap calculator and the independent numerical replay.
+See the [cooling optimum](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/cooling-frontier.png), [two-beam comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/two-beam-bias.png) and [photon-count distributions](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/photon-statistics.png).
+
 <details>
 <summary><b>Show the results</b></summary>
 
