@@ -172,7 +172,9 @@ theorem tendsto_finiteRate (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g :
 
 /-! ## A sequence of physical periodic boxes -/
 
-private theorem velocity_scale {n : ℕ} (hn : 0 < n) (m L : ℝ) (p : Fin 3 → ℤ) :
+/-- Scaling the incident label and the box side by the same positive integer
+leaves the free velocity unchanged. -/
+theorem velocity_scale {n : ℕ} (hn : 0 < n) (m L : ℝ) (p : Fin 3 → ℤ) :
     velocity m (n * L) (n • p) = velocity m L p := by
   ext d
   simp only [velocity, Pi.smul_apply, nsmul_eq_mul, Int.cast_mul, Int.cast_natCast]

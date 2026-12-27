@@ -52,10 +52,29 @@ The real parameter z is the contact matrix element. -/
 def probability (μ : ℝ) (K : Space3) (z t : ℝ) (Q : Space3) : ℝ :=
   modeProbability μ (kinetic μ ‖K‖) (fun _ => z) t ‖K + Q‖
 
-private lemma probability_eq (μ : ℝ) (K : Space3) (z t : ℝ) (Q : Space3) :
+/-- The transfer changes the relative kinetic energy by the gap in the first-order formula. -/
+theorem probability_eq (μ : ℝ) (K : Space3) (z t : ℝ) (Q : Space3) :
     probability μ K z t Q =
       firstProbability ℏ t (kinetic μ ‖K + Q‖ - kinetic μ ‖K‖) (z ^ 2) := by
   rw [probability, modeProbability, Complex.norm_real, norm_eq_abs, sq_abs]
+
+/-- Multiplication by the squared energy gap cancels the denominator in the
+transition probability. The resulting bound is uniform in the observation time. -/
+theorem probability_gap_le (μ : ℝ) (K : Space3) (z t : ℝ) (Q : Space3) :
+    (kinetic μ ‖K + Q‖ - kinetic μ ‖K‖) ^ 2 * ‖probability μ K z t Q‖ ≤ 4 * z ^ 2 := by
+  let Δ := kinetic μ ‖K + Q‖ - kinetic μ ‖K‖
+  let u := Δ * t / (2 * ℏ)
+  let P := firstProbability ℏ t Δ (z ^ 2)
+  have hP : 0 ≤ P := by unfold P firstProbability; positivity
+  rw [probability_eq, Real.norm_of_nonneg hP]
+  change Δ ^ 2 * P ≤ _
+  have hs : sinc u * u = sin u := by
+    by_cases h : u = 0
+    · simp [h]
+    · rw [sinc_of_ne_zero h, div_mul_cancel₀ _ h]
+  calc
+    _ = 4 * z ^ 2 * (sinc u * u) ^ 2 := by unfold P firstProbability u; ring
+    _ ≤ _ := by rw [hs]; exact mul_le_of_le_one_right (by positivity) (sin_sq_le_one u)
 
 private lemma energy_transfer_le (hμ : 0 < μ) (K Q : Space3) :
     (kinetic μ ‖Q‖) ^ 2 ≤ 16 * (kinetic μ ‖K + Q‖ - kinetic μ ‖K‖) ^ 2 +
@@ -81,14 +100,8 @@ private lemma probability_le (hμ : 0 < μ) (K : Space3) (z t : ℝ) (Q : Space3
   have hP : 0 ≤ P := by unfold P firstProbability; positivity
   have h₁ : P ≤ z ^ 2 * (t / ℏ) ^ 2 :=
     mul_le_of_le_one_right (by positivity) ((sq_le_one_iff_abs_le_one _).mpr (abs_sinc_le_one u))
-  have h₂ : Δ ^ 2 * P ≤ 4 * z ^ 2 := by
-    have hs : sinc u * u = sin u := by
-      by_cases h : u = 0
-      · simp [h]
-      · rw [sinc_of_ne_zero h, div_mul_cancel₀ _ h]
-    calc
-      _ = 4 * z ^ 2 * (sinc u * u) ^ 2 := by unfold P firstProbability u; ring
-      _ ≤ _ := by rw [hs]; exact mul_le_of_le_one_right (by positivity) (sin_sq_le_one u)
+  have h₂ := probability_gap_le μ K z t Q
+  rw [probability_eq, Real.norm_of_nonneg hP] at h₂
   rw [probability_eq, Real.norm_of_nonneg hP, le_div_iff₀ (by positivity)]
   calc
     P * (1 + kinetic μ ‖Q‖ ^ 2) ≤ P *
@@ -127,24 +140,36 @@ transfers Q = 2πn/L except the incident channel n = 0. -/
 def boxRate (μ : ℝ) (K : Space3) (g L t : ℝ) : ℝ :=
   (∑' n, transfer (probability μ K (g / L ^ 3) t) (2 * π / L) n) / t
 
+/-- A matrix element g/L³ contributes a factor L⁻⁶ to every transfer probability,
+including the convention that the incident channel contributes zero. -/
+theorem transfer_volume (μ : ℝ) (K : Space3) (g t L : ℝ) (n : Fin 3 → ℤ) :
+    transfer (probability μ K (g / L ^ 3) t) (2 * π / L) n =
+      ((L ^ 3)⁻¹ ^ 2) * transfer (probability μ K g t) (2 * π / L) n := by
+  unfold transfer
+  split
+  · rw [mul_zero]
+  · rw [probability_eq, probability_eq]
+    unfold firstProbability
+    ring
+
 /-- Squaring g/L³ and grouping the volume factors produces exactly the
 reciprocal cell volume (2π/L)³ and the factor 1/(2π)³. -/
-private lemma boxRate_eq (μ : ℝ) (K : Space3) (g t : ℝ) (hL : 0 < L) :
+theorem boxRate_eq (μ : ℝ) (K : Space3) (g t : ℝ) (hL : 0 < L) :
     L ^ 3 * boxRate μ K g L t =
       1 / (2 * π) ^ 3 * ((2 * π / L) ^ 3 *
         ∑' n, transfer (probability μ K g t) (2 * π / L) n) / t := by
-  have h (n : Fin 3 → ℤ) : transfer (probability μ K (g / L ^ 3) t) (2 * π / L) n =
-      ((L ^ 3)⁻¹ ^ 2) * transfer (probability μ K g t) (2 * π / L) n := by
-    unfold transfer
-    split
-    · rw [mul_zero]
-    · rw [probability_eq, probability_eq]
-      unfold firstProbability
-      ring
   unfold boxRate
-  simp_rw [h]
+  simp_rw [transfer_volume μ K g t L]
   rw [tsum_mul_left]
   field_simp
+
+/-- Integration over transfers gives the same total probability as integration
+over outgoing wave vectors, by translation through K. -/
+theorem integral_probability (μ : ℝ) (K : Space3) (g t : ℝ) :
+    (∫ Q, probability μ K g t Q) =
+      ∫ Q : Space3, modeProbability μ (kinetic μ ‖K‖) (fun _ => g) t ‖Q‖ :=
+  integral_add_left_eq_self (fun Q : Space3 =>
+    modeProbability μ (kinetic μ ‖K‖) (fun _ => g) t ‖Q‖) K
 
 /-- **Large box at fixed time.** The volume times the leading rate tends to
 the continuum rate evaluated at unit volume. The incident vector K is fixed.
@@ -162,11 +187,7 @@ theorem tendsto_boxRate (hμ : 0 < μ) (K : Space3) (g t : ℝ) :
   have h := (((tendsto_transfers hc (probability_le hμ K g t)
     (fun _ _ => by unfold bound; positivity) (envelope_antitone hμ _ _ _)
     (envelope_integrable hμ _)).comp hh).const_mul (1 / (2 * π) ^ 3)).div_const t
-  have he : (∫ Q, probability μ K g t Q) =
-      ∫ Q : Space3, modeProbability μ (kinetic μ ‖K‖) (fun _ => g) t ‖Q‖ :=
-    integral_add_left_eq_self (fun Q : Space3 =>
-      modeProbability μ (kinetic μ ‖K‖) (fun _ => g) t ‖Q‖) K
-  rw [he] at h
+  rw [integral_probability] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with L hL
   simpa only [Function.comp_apply, Fintype.card_fin] using (boxRate_eq μ K g t hL).symm

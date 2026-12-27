@@ -46,6 +46,32 @@ def probability (μ : ℝ) (K : Space3) (z t : ℝ) (Q : Space3) : ℝ :=
   modeProbability μ (kinetic μ ‖K‖) (fun _ => z) t ‖K + Q‖
 ```
 
+### `PhyslibColdAtoms.Scattering.RelativeStates.probability_eq`
+
+The transfer changes the relative kinetic energy by the gap in the first-order formula.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.probability_eq (μ : ℝ)
+  (K : PhyslibColdAtoms.Scattering.Space3) (z t : ℝ) (Q : PhyslibColdAtoms.Scattering.Space3) :
+  PhyslibColdAtoms.Scattering.RelativeStates.probability μ K z t Q =
+    PhyslibQuantumMechanics.Dynamics.Transitions.firstProbability (↑Constants.ℏ) t
+      (PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K + Q‖ - PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K‖)
+      (z ^ 2)
+```
+
+### `PhyslibColdAtoms.Scattering.RelativeStates.probability_gap_le`
+
+Multiplication by the squared energy gap cancels the denominator in the
+transition probability. The resulting bound is uniform in the observation time.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.probability_gap_le (μ : ℝ)
+  (K : PhyslibColdAtoms.Scattering.Space3) (z t : ℝ) (Q : PhyslibColdAtoms.Scattering.Space3) :
+  (PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K + Q‖ - PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K‖) ^ 2 *
+      ‖PhyslibColdAtoms.Scattering.RelativeStates.probability μ K z t Q‖ ≤
+    4 * z ^ 2
+```
+
 ### `PhyslibColdAtoms.Scattering.RelativeStates.summable_probabilities`
 
 **The sum over outgoing modes converges.** In particular its value is
@@ -79,6 +105,59 @@ Definition:
 ```lean
 def boxRate (μ : ℝ) (K : Space3) (g L t : ℝ) : ℝ :=
   (∑' n, transfer (probability μ K (g / L ^ 3) t) (2 * π / L) n) / t
+```
+
+### `PhyslibColdAtoms.Scattering.RelativeStates.transfer_volume`
+
+A matrix element g/L³ contributes a factor L⁻⁶ to every transfer probability,
+including the convention that the incident channel contributes zero.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.transfer_volume (μ : ℝ)
+  (K : PhyslibColdAtoms.Scattering.Space3) (g t L : ℝ) (n : Fin 3 → ℤ) :
+  PhyslibColdAtoms.BoxSum.transfer
+      (PhyslibColdAtoms.Scattering.RelativeStates.probability μ K (g / L ^ 3) t) (2 * Real.pi / L)
+      n =
+    (L ^ 3)⁻¹ ^ 2 *
+      PhyslibColdAtoms.BoxSum.transfer
+        (PhyslibColdAtoms.Scattering.RelativeStates.probability μ K g t) (2 * Real.pi / L) n
+```
+
+### `PhyslibColdAtoms.Scattering.RelativeStates.boxRate_eq`
+
+Squaring g/L³ and grouping the volume factors produces exactly the
+reciprocal cell volume (2π/L)³ and the factor 1/(2π)³.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.boxRate_eq {L : ℝ} (μ : ℝ)
+  (K : PhyslibColdAtoms.Scattering.Space3) (g t : ℝ) (hL : 0 < L) :
+  L ^ 3 * PhyslibColdAtoms.Scattering.RelativeStates.boxRate μ K g L t =
+    1 / (2 * Real.pi) ^ 3 *
+        ((2 * Real.pi / L) ^ 3 *
+          ∑' (n : Fin 3 → ℤ),
+            PhyslibColdAtoms.BoxSum.transfer
+              (PhyslibColdAtoms.Scattering.RelativeStates.probability μ K g t) (2 * Real.pi / L)
+              n) /
+      t
+```
+
+Hypotheses:
+
+- `hL : 0 < L`
+
+### `PhyslibColdAtoms.Scattering.RelativeStates.integral_probability`
+
+Integration over transfers gives the same total probability as integration
+over outgoing wave vectors, by translation through K.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.integral_probability (μ : ℝ)
+  (K : PhyslibColdAtoms.Scattering.Space3) (g t : ℝ) :
+  ∫ (Q : PhyslibColdAtoms.Scattering.Space3),
+      PhyslibColdAtoms.Scattering.RelativeStates.probability μ K g t Q =
+    ∫ (Q : PhyslibColdAtoms.Scattering.Space3),
+      PhyslibColdAtoms.Scattering.RelativeStates.modeProbability μ
+        (PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K‖) (fun x => ↑g) t ‖Q‖
 ```
 
 ### `PhyslibColdAtoms.Scattering.RelativeStates.tendsto_boxRate`

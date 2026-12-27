@@ -214,6 +214,21 @@ Hypotheses:
 
 ## A sequence of physical periodic boxes
 
+### `PhyslibColdAtoms.Mixtures.Contact.velocity_scale`
+
+Scaling the incident label and the box side by the same positive integer
+leaves the free velocity unchanged.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.velocity_scale {n : ℕ} (hn : 0 < n) (m L : ℝ) (p : Fin 3 → ℤ) :
+  PhyslibColdAtoms.Mixtures.Contact.velocity m (↑n * L) (n • p) =
+    PhyslibColdAtoms.Mixtures.Contact.velocity m L p
+```
+
+Hypotheses:
+
+- `hn : 0 < n`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_cubic_rate`
 
 Scale both incoming labels and the side of the cube by the same positive

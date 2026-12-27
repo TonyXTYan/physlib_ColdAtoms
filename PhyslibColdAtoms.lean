@@ -87,6 +87,7 @@ import PhyslibColdAtoms.Mixtures.ContactTransition
 import PhyslibColdAtoms.Mixtures.FiniteRates
 import PhyslibColdAtoms.Mixtures.FixedPopulations
 import PhyslibColdAtoms.Mixtures.Occupations
+import PhyslibColdAtoms.Mixtures.RateBudget
 import PhyslibColdAtoms.Mixtures.RateError
 import PhyslibColdAtoms.Mixtures.WeakContact
 import PhyslibColdAtoms.Scattering.AllPackets
@@ -101,6 +102,7 @@ import PhyslibColdAtoms.Scattering.Backwards
 import PhyslibColdAtoms.Scattering.BeamFlight
 import PhyslibColdAtoms.Scattering.BeamMotion
 import PhyslibColdAtoms.Scattering.BoundedField
+import PhyslibColdAtoms.Scattering.BoxError
 import PhyslibColdAtoms.Scattering.BoxRate
 import PhyslibColdAtoms.Scattering.BranchLimits
 import PhyslibColdAtoms.Scattering.CloseStates
@@ -283,7 +285,11 @@ import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailKernel
 import PhyslibColdAtoms.Scattering.TailWaves
 import PhyslibColdAtoms.Scattering.TotalMoments
+import PhyslibColdAtoms.Scattering.TransferCells
+import PhyslibColdAtoms.Scattering.TransferError
+import PhyslibColdAtoms.Scattering.TransferKernel
 import PhyslibColdAtoms.Scattering.TransferSum
+import PhyslibColdAtoms.Scattering.TransferTail
 import PhyslibColdAtoms.Scattering.TrialBell
 import PhyslibColdAtoms.Scattering.TrialLaw
 import PhyslibColdAtoms.Scattering.TrialMeans
