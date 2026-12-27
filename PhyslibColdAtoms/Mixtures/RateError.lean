@@ -23,6 +23,9 @@ therefore uses a state remainder smaller by a factor of √d.
 
 ## Key results
 
+* `pairStateError` measures the error in the full interaction-picture state.
+* `exactRate_error_of_state` and `scaled_exactRate_error_of_state` take
+  any upper bound on this error.
 * `exactRate_incoming_error_le` and `scaled_exactRate_incoming_error_le`
   use the smaller remainder δ/√d for a single incoming ket.
 * `exactRate_error_le` bounds the difference from the leading finite sum F by
@@ -143,45 +146,55 @@ theorem incomingRemainder_le (L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fi
     exact_mod_cast (show 1 ≤ (insert (0 : Fin 3 → ℤ) S).card from
       Finset.card_pos.mpr (Finset.insert_nonempty _ _)))
 
-private theorem channel_sum_error {d : ℕ} (P K : Fin d → Fin 3 → ℤ) (m₁ m₂ : ℝ)
-    (hL : 0 < L) (g : ℝ) (ht : 0 < t) (a : Fin d) {α : Type*} (s : Finset α)
-    (b : α → Fin d) (hb : Function.Injective b) (hP : Function.Injective P)
-    (hdiag : ∀ j k, P j + K j = P k + K k) :
-    let δ := (t * ‖(interaction P K g (L ^ 3)).onSector 1 1‖ / ℏ) ^ 2 / 2 / √(d : ℝ)
-    let R := ∑ q ∈ s, channel P K m₁ m₂ L g t a (b q)
-    |(∑ q ∈ s, exactChannel P K m₁ m₂ L g t a (b q)) - R| ≤ δ * (2 * √R + δ) := by
-  classical
-  intro δ R
-  let n : Label (Fin d) (Fin d) := ({a}, Finsupp.single a 1)
+/-- Norm of the difference between the exact interaction-picture state
+and its first Dyson approximation, before projecting out the incident
+pair. The transfer labels include the origin exactly once. -/
+def pairStateError (m₁ m₂ L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
+  let A := insert (0 : Fin 3 → ℤ) S
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let a := A.equivFin ⟨0, Finset.mem_insert_self ..⟩
+  let n : Label (Fin A.card) (Fin A.card) := ({a}, Finsupp.single a 1)
   let εB := fun j => boxEnergy m₁ L (P j)
   let εF := fun j => boxEnergy m₂ L (K j)
   let H₀ := (free εB εF).onSector (∑ j, n.2 j) n.1.card
   let V := (interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card
   let x := incoming n
+  ‖Transitions.interaction ℏ H₀ V x t - (x + Dyson.term ℏ (heisenberg ℏ H₀ V) x 1 t)‖
+
+/-- **Rate error from any state estimate.** The total probability in
+all outgoing channels is a squared norm. Bessel's inequality bounds its
+error using a single state estimate, without a channel-count factor. -/
+theorem exactRate_error_of_state (m₁ m₂ L g : ℝ) (ht : 0 < t)
+    (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
+    (hδ : pairStateError m₁ m₂ L g t p i S ≤ δ) :
+    let F := finiteRate m₁ m₂ L g t p i S
+    |exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t := by
+  classical
+  let A := insert (0 : Fin 3 → ℤ) S
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let a := A.equivFin ⟨0, Finset.mem_insert_self ..⟩
+  let n : Label (Fin A.card) (Fin A.card) := ({a}, Finsupp.single a 1)
+  let εB := fun j => boxEnergy m₁ L (P j)
+  let εF := fun j => boxEnergy m₂ L (K j)
+  let H₀ := (free εB εF).onSector (∑ j, n.2 j) n.1.card
+  let V := (interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card
+  let x := incoming n
+  let s := S.attach
+  let b : S → Fin A.card := fun q => A.equivFin ⟨q.val, Finset.mem_insert_of_mem q.property⟩
+  have hb : Function.Injective b := by
+    intro j k h
+    exact Subtype.ext (Subtype.mk.inj (A.equivFin.injective h))
+  let R := ∑ q ∈ s, channel P K m₁ m₂ L g t a (b q)
+  dsimp only [finiteRate, exactRate]
+  rw [← sub_div, abs_div, abs_of_pos ht, mul_div_cancel₀ _ ht.ne']
+  refine div_le_div_of_nonneg_right ?_ ht.le
+  change |(∑ q ∈ s, exactChannel P K m₁ m₂ L g t a (b q)) - R| ≤ δ * (2 * √R + δ)
   let u := (Transitions.interaction ℏ H₀ V x t).val
   let v := (x + Dyson.term ℏ (heisenberg ℏ H₀ V) x 1 t).val
-  have hH := (free εB εF).selfAdjoint (free_hermitian εB εF) (∑ j, n.2 j) n.1.card
-  have hV := (interaction P K g (L ^ 3)).selfAdjoint
-    (hermitian P K g (pow_pos hL 3)) (∑ j, n.2 j) n.1.card
-  have he : ‖u - v‖ ≤ δ := by
-    have hd : 0 < (d : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt a.isLt
-    have hnorm : ‖V‖ = ‖(interaction P K g (L ^ 3)).onSector 1 1‖ := by
-      have hn : (∑ j, n.2 j) = 1 := by simp [n, Finsupp.single_apply]
-      have hm : n.1.card = 1 := by simp [n]
-      unfold V
-      rw [hn, hm]
-    have hket : ‖V x‖ = ‖V‖ / √(d : ℝ) := by
-      rw [hnorm, norm_onPair_eq P K g (pow_pos hL 3) hP hdiag,
-        eq_div_iff (by positivity : 0 < √(d : ℝ)).ne']
-      rw [show ‖V x‖ = _ from norm_onPair_ket P K g (pow_pos hL 3) hP hdiag a,
-        mul_right_comm, ← sq, Real.sq_sqrt hd.le]
-    have e := Transitions.interaction_error_eigen_le ℏ_pos hH hV
-      (sector_eigen εB εF x n rfl) ht.le
-    refine e.trans_eq ?_
-    rw [hket, hnorm]
-    unfold δ
-    ring
-  let f : α → Label (Fin d) (Fin d) := fun q => ({b q}, Finsupp.single (b q) 1)
+  have he : ‖u - v‖ ≤ δ := hδ
+  let f : S → Label (Fin A.card) (Fin A.card) := fun q => ({b q}, Finsupp.single (b q) 1)
   have hf : Function.Injective f := by
     intro j k hjk
     exact hb (by simpa [f] using congrArg Prod.fst hjk)
@@ -208,6 +221,49 @@ private theorem channel_sum_error {d : ℕ} (P K : Fin d → Fin 3 → ℤ) (m�
   rw [hu, hv]
   exact detected_error ho D u v he
 
+/-- Use the action on the incident ket once in the first-order remainder.
+This estimate does not require resolving the free energy gaps. -/
+theorem pairStateError_le_incoming (m₁ m₂ : ℝ) (hL : 0 < L) (g : ℝ) (ht : 0 < t)
+    (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+    pairStateError m₁ m₂ L g t p i S ≤ incomingRemainder L g t p i S := by
+  let A := insert (0 : Fin 3 → ℤ) S
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let a := A.equivFin ⟨0, Finset.mem_insert_self ..⟩
+  let n : Label (Fin A.card) (Fin A.card) := ({a}, Finsupp.single a 1)
+  let εB := fun j => boxEnergy m₁ L (P j)
+  let εF := fun j => boxEnergy m₂ L (K j)
+  let H₀ := (free εB εF).onSector (∑ j, n.2 j) n.1.card
+  let V := (interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card
+  let x := incoming n
+  have hP : Function.Injective P := fun _ _ h =>
+    A.equivFin.symm.injective (Subtype.ext (add_left_cancel h))
+  have hdiag : ∀ j k, P j + K j = P k + K k := by
+    intro j k
+    unfold P K
+    abel
+  have hH : IsSelfAdjoint H₀ := (free εB εF).selfAdjoint (free_hermitian εB εF) (∑ j, n.2 j) n.1.card
+  have hV := (interaction P K g (L ^ 3)).selfAdjoint
+    (hermitian P K g (pow_pos hL 3)) (∑ j, n.2 j) n.1.card
+  have hd : 0 < (A.card : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt a.isLt
+  have hnorm : ‖V‖ = ‖(interaction P K g (L ^ 3)).onSector 1 1‖ := by
+    have hn : (∑ j, n.2 j) = 1 := by simp [n, Finsupp.single_apply]
+    have hm : n.1.card = 1 := by simp [n]
+    unfold V
+    rw [hn, hm]
+  have hket : ‖V x‖ = ‖V‖ / √(A.card : ℝ) := by
+    rw [hnorm, norm_onPair_eq P K g (pow_pos hL 3) hP hdiag,
+      eq_div_iff (by positivity : 0 < √(A.card : ℝ)).ne']
+    rw [show ‖V x‖ = _ from norm_onPair_ket P K g (pow_pos hL 3) hP hdiag a,
+      mul_right_comm, ← sq, Real.sq_sqrt hd.le]
+  have e := Transitions.interaction_error_eigen_le ℏ_pos hH hV
+    (sector_eigen εB εF x n rfl) ht.le
+  refine e.trans_eq ?_
+  rw [hket, hnorm]
+  unfold incomingRemainder pairRemainder
+  dsimp only [P, K, A]
+  ring
+
 /-- **Error for a single incoming plane wave.** Applying the perturbation
 to the initial ket saves a factor of √d in the state remainder. Orthogonal
 projection controls the sum over all outgoing channels at once. -/
@@ -215,23 +271,8 @@ theorem exactRate_incoming_error_le (m₁ m₂ : ℝ) (hL : 0 < L) (g : ℝ) (ht
     (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
     let δ := incomingRemainder L g t p i S
     let F := finiteRate m₁ m₂ L g t p i S
-    |exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t := by
-  let e := (insert (0 : Fin 3 → ℤ) S).equivFin
-  let b : S → Fin (insert (0 : Fin 3 → ℤ) S).card :=
-    fun q => e ⟨q.val, Finset.mem_insert_of_mem q.property⟩
-  have hb : Function.Injective b := by
-    intro x y h
-    have he := e.injective h
-    exact Subtype.ext (Subtype.mk.inj he)
-  dsimp only [finiteRate, exactRate]
-  rw [← sub_div, abs_div, abs_of_pos ht, mul_div_cancel₀ _ ht.ne']
-  refine div_le_div_of_nonneg_right (channel_sum_error (fun j => p + labelAt S j)
-    (fun j => i - labelAt S j) m₁ m₂ hL g ht (e ⟨0, Finset.mem_insert_self ..⟩)
-    S.attach b hb ?_ ?_) ht.le
-  · intro j k h
-    exact e.symm.injective (Subtype.ext (add_left_cancel h))
-  · intro j k
-    abel
+    |exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t :=
+  exactRate_error_of_state m₁ m₂ L g ht p i S (pairStateError_le_incoming m₁ m₂ hL g ht p i S)
 
 /-- **Error in the total finite-box rate.** All outgoing kets are orthogonal.
 One bound on the state error therefore controls the entire sum, with no extra
@@ -286,23 +327,34 @@ Here F and δ are computed at the reference coupling g. -/
 def scaledRateError (ε t F δ : ℝ) : ℝ :=
   δ * (2 * |ε| * √(t * F) + ε ^ 2 * δ) / t
 
-/-- The rate bound at coupling εg divided by ε², using the incoming ket
-to evaluate one of the two factors of the interaction. -/
-theorem scaled_exactRate_incoming_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
-    {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+/-- An estimate ε²δ for the error in the state at coupling εg yields
+a bound on the scaled rate at any nonzero ε. -/
+theorem scaled_exactRate_error_of_state (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+    {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ))
+    {δ : ℝ} (hδ : pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ) :
     let F := finiteRate m₁ m₂ L g t p i S
-    |exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤
-      scaledRateError ε t F (incomingRemainder L g t p i S) := by
+    |exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤ scaledRateError ε t F δ := by
   intro F
-  have h := exactRate_incoming_error_le m₁ m₂ hL (ε * g) ht p i S
+  have h := exactRate_error_of_state m₁ m₂ L (ε * g) ht p i S hδ
   dsimp only at h
-  rw [incomingRemainder_scale, finiteRate_scale h₁ h₂ hL g ε ht,
+  rw [finiteRate_scale h₁ h₂ hL g ε ht,
     mul_left_comm t (ε ^ 2), sqrt_mul (sq_nonneg ε), sqrt_sq_eq_abs] at h
   rw [div_sub' (pow_ne_zero 2 hε), abs_div, abs_of_nonneg (sq_nonneg ε),
     div_le_iff₀ (sq_pos_of_ne_zero hε)]
   refine h.trans_eq ?_
   unfold scaledRateError F
   ring
+
+/-- The rate bound at coupling εg divided by ε², using the incoming ket
+to evaluate one of the two factors of the interaction. -/
+theorem scaled_exactRate_incoming_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+    {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+    let F := finiteRate m₁ m₂ L g t p i S
+    |exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤
+      scaledRateError ε t F (incomingRemainder L g t p i S) :=
+  scaled_exactRate_error_of_state h₁ h₂ hL g hε ht p i S
+    ((pairStateError_le_incoming m₁ m₂ hL (ε * g) ht p i S).trans_eq
+      (incomingRemainder_scale L g t ε p i S))
 
 /-- **Quantitative weak coupling.** For fixed modes, box and time the error
 in the scaled exact rate is at most a linear plus a quadratic term in |ε|.

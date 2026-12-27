@@ -81,6 +81,7 @@ import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Mixtures.Collisions
 import PhyslibColdAtoms.Mixtures.Contact
+import PhyslibColdAtoms.Mixtures.ContactModes
 import PhyslibColdAtoms.Mixtures.ContactMomentum
 import PhyslibColdAtoms.Mixtures.ContactNorm
 import PhyslibColdAtoms.Mixtures.ContactRate
@@ -93,6 +94,10 @@ import PhyslibColdAtoms.Mixtures.IncomingCost
 import PhyslibColdAtoms.Mixtures.IncomingLimit
 import PhyslibColdAtoms.Mixtures.JointLimit
 import PhyslibColdAtoms.Mixtures.Occupations
+import PhyslibColdAtoms.Mixtures.PhaseBudget
+import PhyslibColdAtoms.Mixtures.PhaseEstimate
+import PhyslibColdAtoms.Mixtures.PhaseLimit
+import PhyslibColdAtoms.Mixtures.PhaseRemainder
 import PhyslibColdAtoms.Mixtures.RateBudget
 import PhyslibColdAtoms.Mixtures.RateError
 import PhyslibColdAtoms.Mixtures.ScaledRemainder
@@ -296,6 +301,7 @@ import PhyslibColdAtoms.Scattering.TransferCells
 import PhyslibColdAtoms.Scattering.TransferCount
 import PhyslibColdAtoms.Scattering.TransferError
 import PhyslibColdAtoms.Scattering.TransferKernel
+import PhyslibColdAtoms.Scattering.TransferShells
 import PhyslibColdAtoms.Scattering.TransferSum
 import PhyslibColdAtoms.Scattering.TransferTail
 import PhyslibColdAtoms.Scattering.TrialBell

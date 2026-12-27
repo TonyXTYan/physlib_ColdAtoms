@@ -19,6 +19,7 @@ integrated tail of order 1/R beyond wave number R.
 
 * `integral_inv_fourth_tail` evaluates the radial integral outside a sphere.
 * `integral_tail_le` allows an integrand that also depends on direction.
+* `kinetic_gap_lower` bounds the energy gap at large transfers.
 * `probability_tail_le` gives the explicit bound for contact scattering.
 
 ## Hypotheses
@@ -99,6 +100,19 @@ theorem tailConstant_nonneg (μ g : ℝ) : 0 ≤ tailConstant μ g := by
   unfold tailConstant
   positivity
 
+/-- At transfers of length at least four times the incident wave
+number the change in energy is at least half the kinetic energy of
+the transfer. This also holds for zero incident momentum. -/
+theorem kinetic_gap_lower {μ : ℝ} {K Q : Space3} (hμ : 0 < μ) (hK : 4 * ‖K‖ ≤ ‖Q‖) :
+    ℏ ^ 2 * ‖Q‖ ^ 2 / (4 * μ) ≤ kinetic μ ‖K + Q‖ - kinetic μ ‖K‖ := by
+  have h : ‖Q‖ ≤ ‖K + Q‖ + ‖K‖ := by simpa using norm_sub_le (K + Q) K
+  have hk : 3 * ‖Q‖ / 4 ≤ ‖K + Q‖ := by linarith
+  have hs : ‖Q‖ ^ 2 / 2 ≤ ‖K + Q‖ ^ 2 - ‖K‖ ^ 2 := by
+    nlinarith [pow_le_pow_left₀ (by positivity) hk 2, pow_le_pow_left₀ (by positivity) hK 2]
+  unfold kinetic
+  convert mul_le_mul_of_nonneg_left hs (show 0 ≤ (ℏ : ℝ) ^ 2 / (2 * μ) by positivity)
+    using 1 <;> ring
+
 /-- **Uniform bound at large transfer.** Once the transferred wave number
 is at least four times the incident relative wave number, the leading
 probability is at most 64μ²g²/(ℏ⁴‖Q‖⁴) at any observation time. -/
@@ -106,14 +120,7 @@ theorem probability_tail_le {μ : ℝ} {K : Space3} (hμ : 0 < μ) (g t : ℝ) {
     (hK : 4 * ‖K‖ ≤ ‖Q‖) (hQ : 0 < ‖Q‖) :
     ‖probability μ K g t Q‖ ≤ tailConstant μ g / ‖Q‖ ^ 4 := by
   have hh := ℏ_pos
-  have h : ‖Q‖ ≤ ‖K + Q‖ + ‖K‖ := by simpa using norm_sub_le (K + Q) K
-  have hk : 3 * ‖Q‖ / 4 ≤ ‖K + Q‖ := by linarith
-  have hs : ‖Q‖ ^ 2 / 2 ≤ ‖K + Q‖ ^ 2 - ‖K‖ ^ 2 := by
-    nlinarith [pow_le_pow_left₀ (by positivity) hk 2, pow_le_pow_left₀ (by positivity) hK 2]
-  have he : ℏ ^ 2 * ‖Q‖ ^ 2 / (4 * μ) ≤ kinetic μ ‖K + Q‖ - kinetic μ ‖K‖ := by
-    unfold kinetic
-    convert mul_le_mul_of_nonneg_left hs (show 0 ≤ (ℏ : ℝ) ^ 2 / (2 * μ) by positivity)
-      using 1 <;> ring
+  have he := kinetic_gap_lower hμ hK
   have hb := (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) he 2)
     (norm_nonneg _)).trans (probability_gap_le μ K g t Q)
   rw [← le_div_iff₀' (by positivity)] at hb

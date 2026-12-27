@@ -14,6 +14,7 @@ integrated tail of order 1/R beyond wave number R.
 
 * `integral_inv_fourth_tail` evaluates the radial integral outside a sphere.
 * `integral_tail_le` allows an integrand that also depends on direction.
+* `kinetic_gap_lower` bounds the energy gap at large transfers.
 * `probability_tail_le` gives the explicit bound for contact scattering.
 
 ## Hypotheses
@@ -90,6 +91,24 @@ The coefficient is nonnegative for either sign of the interaction.
 theorem PhyslibColdAtoms.Scattering.RelativeStates.tailConstant_nonneg (μ g : ℝ) :
   0 ≤ PhyslibColdAtoms.Scattering.RelativeStates.tailConstant μ g
 ```
+
+### `PhyslibColdAtoms.Scattering.RelativeStates.kinetic_gap_lower`
+
+At transfers of length at least four times the incident wave
+number the change in energy is at least half the kinetic energy of
+the transfer. This also holds for zero incident momentum.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.RelativeStates.kinetic_gap_lower {μ : ℝ}
+  {K Q : PhyslibColdAtoms.Scattering.Space3} (hμ : 0 < μ) (hK : 4 * ‖K‖ ≤ ‖Q‖) :
+  ↑Constants.ℏ ^ 2 * ‖Q‖ ^ 2 / (4 * μ) ≤
+    PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K + Q‖ - PhyslibColdAtoms.Bogoliubov.kinetic μ ‖K‖
+```
+
+Hypotheses:
+
+- `hμ : 0 < μ`
+- `hK : 4 * ‖K‖ ≤ ‖Q‖`
 
 ### `PhyslibColdAtoms.Scattering.RelativeStates.probability_tail_le`
 

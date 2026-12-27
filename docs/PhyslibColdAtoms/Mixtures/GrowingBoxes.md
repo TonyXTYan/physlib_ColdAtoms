@@ -15,10 +15,10 @@ bound increases by at most n³ and the lattice spacing decreases by the same
 factor. Division by the observation time gives a spatial error of order 1/n.
 The continuum time error is of order 1/√n.
 
-For a single incoming plane wave the coupling scale need only satisfy
-n⁶ε → 0. The estimate using the full operator norm twice gave the more
-restrictive condition n¹²ε → 0. Taking ε = c/n⁷ with c nonzero gives an
-explicit sequence. The perturbation cost then falls at least as fast as 1/n²,
+Keeping the free phases gives the sufficient condition n³ε → 0.
+The two bounds that discard the phases use n⁶ε → 0 for the incoming
+ket and n¹²ε → 0 for the full operator norm. Taking ε = c/n⁴ with c
+nonzero gives an explicit sequence. The cost falls at least as fast as 1/n²,
 so the full error bound is of order 1/√n for fixed incident velocities.
 One can also prescribe two arbitrary velocities and round to the nearest
 available modes in each new box.
@@ -28,6 +28,12 @@ available modes in each new box.
 * `spatialError_grow` bounds the combined cost of the cut-off and lattice spacing.
 * `finiteRate_grow_le` compares the finite sum with the collision coefficient.
 * `tendsto_growing_finiteRate` takes a single limit of finite sums.
+* `exactRate_phase_grow_le` bounds the scaled error at ε = c/n⁴.
+* `exactRate_phase_grow_sqrt_le` gives a single constant times 1/√n.
+* `tendsto_phaseCostBound_cubic_iff` identifies the threshold for the scalar bound.
+* `tendsto_exactRate_phase_cubic` gives the exact coefficient for n³ε → 0.
+* `tendsto_phase_velocities_rpow` gives a sequence for any two velocities
+  and any real power greater than three.
 * `exactRate_incoming_grow_le` bounds the scaled error at ε = c/n⁷.
 * `tendsto_exactRate_incoming_cubic` gives the exact coefficient for n⁶ε → 0.
 * `tendsto_incoming_velocities` constructs a sequence for any two velocities.
@@ -138,6 +144,99 @@ Hypotheses:
 
 ## Exact evolution at weak coupling
 
+### `PhyslibColdAtoms.Mixtures.Contact.exactRate_phase_grow_le`
+
+**Finite error with the phases retained.** With time nt, side n³L,
+cut-off nQ and coupling scale c/n⁴ the cost bound B falls as 1/n².
+The bound D on the normalised count already holds at n = 1. The
+initial radius Q is used to separate near and distant transfers.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_phase_grow_le {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (hL : 0 < L) (a : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) {c : ℝ} (hc : c ≠ 0) {n : ℕ}
+  (hn : 0 < n) :
+  have μ := PhyslibColdAtoms.Scattering.reducedMass m₁ m₂;
+  have K := PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i;
+  have h := 2 * Real.pi / L;
+  have Q := 2 * h + 4 * ‖K‖;
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  have N := n ^ 3;
+  have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / (↑N * L)) (↑n * Q);
+  have ε := c / ↑n ^ 4;
+  have A :=
+    4 * Real.pi * a ^ 2 *
+      ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ L p -
+          PhyslibColdAtoms.Mixtures.Contact.velocity m₂ L i‖;
+  have E :=
+    (PhyslibColdAtoms.Scattering.RelativeStates.cutoffError μ g t Q +
+          PhyslibColdAtoms.Scattering.RelativeStates.latticeError μ K g t h Q) /
+        ↑n +
+      PhyslibColdAtoms.Mixtures.Contact.timeError μ g t / √↑n;
+  have D := (1 / Real.pi + 3 / (L * Q)) ^ 3;
+  have B := PhyslibColdAtoms.Mixtures.Contact.phaseCostBound μ L t Q Q D g c / ↑n ^ 2;
+  |(↑N * L) ^ 3 *
+          (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ (↑N * L) (ε * g) (↑n * t) (N • p)
+              (N • i) S /
+            ε ^ 2) -
+        A| ≤
+    2 * √((A + E) * B) + B + E
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hc : c ≠ 0`
+- `hn : 0 < n`
+
+### `PhyslibColdAtoms.Mixtures.Contact.exactRate_phase_grow_sqrt_le`
+
+**A single error constant for all box sizes.** Use the initial
+spatial and time bounds E and the initial squared cost bound B. Even
+when the limiting relative speed vanishes, the error for ε = c/n⁴
+is at most this explicit constant divided by √n.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_phase_grow_sqrt_le {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (hL : 0 < L) (a : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) {c : ℝ} (hc : c ≠ 0) {n : ℕ}
+  (hn : 0 < n) :
+  have μ := PhyslibColdAtoms.Scattering.reducedMass m₁ m₂;
+  have K := PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i;
+  have h := 2 * Real.pi / L;
+  have Q := 2 * h + 4 * ‖K‖;
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  have N := n ^ 3;
+  have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / (↑N * L)) (↑n * Q);
+  have ε := c / ↑n ^ 4;
+  have A :=
+    4 * Real.pi * a ^ 2 *
+      ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ L p -
+          PhyslibColdAtoms.Mixtures.Contact.velocity m₂ L i‖;
+  have E :=
+    PhyslibColdAtoms.Scattering.RelativeStates.cutoffError μ g t Q +
+        PhyslibColdAtoms.Scattering.RelativeStates.latticeError μ K g t h Q +
+      PhyslibColdAtoms.Mixtures.Contact.timeError μ g t;
+  have D := (1 / Real.pi + 3 / (L * Q)) ^ 3;
+  have B := PhyslibColdAtoms.Mixtures.Contact.phaseCostBound μ L t Q Q D g c;
+  |(↑N * L) ^ 3 *
+          (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ (↑N * L) (ε * g) (↑n * t) (N • p)
+              (N • i) S /
+            ε ^ 2) -
+        A| ≤
+    (2 * √((A + E) * B) + B + E) / √↑n
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hc : c ≠ 0`
+- `hn : 0 < n`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_grow_le`
 
 **Finite error with the incoming-state estimate.** Scale the coupling
@@ -228,6 +327,75 @@ Hypotheses:
 - `ht : 0 < t`
 - `hc : c ≠ 0`
 - `hn : 0 < n`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_phaseCostBound_cubic_iff`
+
+**Threshold for the explicit cost bound in cubic boxes.** For
+positive initial parameters and nonzero reference coupling the scalar
+estimate tends to zero exactly when n³ε tends to zero. In particular
+the estimate does not vanish for ε = c/n³ with c nonzero. This gives
+no lower bound on the actual collision error.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_phaseCostBound_cubic_iff {μ L t Q R D g : ℝ} {ε : ℕ → ℝ}
+  (hμ : 0 < μ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q) (hR : 0 < R) (hD : 0 < D) (hg : g ≠ 0) :
+  Filter.Tendsto
+      (fun n =>
+        PhyslibColdAtoms.Mixtures.Contact.phaseCostBound μ (↑n ^ 3 * L) (↑n * t) (↑n * Q) R D g
+          (ε n))
+      Filter.atTop (nhds 0) ↔
+    Filter.Tendsto (fun n => ↑n ^ 3 * ε n) Filter.atTop (nhds 0)
+```
+
+Hypotheses:
+
+- `hμ : 0 < μ`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hR : 0 < R`
+- `hD : 0 < D`
+- `hg : g ≠ 0`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_phase_cubic`
+
+**Cubic growth with cancellation.** At side n³L, time nt and
+cut-off nQ the mesh condition is proportional to 1/n and both
+perturbation scales are proportional to (n³ε)².
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_phase_cubic {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q) {p i : ℕ → Fin 3 → ℤ} {v : ℝ}
+  {ε : ℕ → ℝ}
+  (hv :
+    Filter.Tendsto
+      (fun n =>
+        ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ (↑n ^ 3 * L) (p n) -
+            PhyslibColdAtoms.Mixtures.Contact.velocity m₂ (↑n ^ 3 * L) (i n)‖)
+      Filter.atTop (nhds v))
+  (hε : ∀ᶠ (n : ℕ) in Filter.atTop, ε n ≠ 0)
+  (hweak : Filter.Tendsto (fun n => ↑n ^ 3 * ε n) Filter.atTop (nhds 0)) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε n * g) (↑n * t) (p n) (i n) S /
+          ε n ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * v))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hv : Filter.Tendsto (fun n => ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ (↑n ^ 3 * L) (p n) - PhyslibColdAtoms.Mixtures.Contact.velocity m₂ (↑n ^ 3 * L) (i n)‖) Filter.atTop (nhds v)`
+- `hε : ∀ᶠ (n : ℕ) in Filter.atTop, ε n ≠ 0`
+- `hweak : Filter.Tendsto (fun n => ↑n ^ 3 * ε n) Filter.atTop (nhds 0)`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_incoming_cubic`
 
@@ -389,6 +557,74 @@ Hypotheses:
 - `h₁ : 0 < m₁`
 - `h₂ : 0 < m₂`
 - `hL : Filter.Tendsto L Filter.atTop Filter.atTop`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_phase_velocities_rpow`
+
+**Real power-law coupling for prescribed velocities.** Rounding
+each incident velocity to its nearest mode gives the golden-rule limit
+for any real exponent greater than three. The signs of the scattering
+length and the constant c are unrestricted, with c nonzero.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_phase_velocities_rpow {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q)
+  (v₁ v₂ : PhyslibColdAtoms.Scattering.Space3) {c : ℝ} (hc : c ≠ 0) {k : ℝ} (hk : 3 < k) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      have ε := c / ↑n ^ k;
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε * g) (↑n * t)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₁ l v₁)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₂ l v₂) S /
+          ε ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * ‖v₁ - v₂‖))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hc : c ≠ 0`
+- `hk : 3 < k`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_phase_velocities_pow`
+
+For natural powers k ≥ 4 the scale c/nᵏ works for any prescribed
+velocities, including coincident velocities.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_phase_velocities_pow {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q)
+  (v₁ v₂ : PhyslibColdAtoms.Scattering.Space3) {c : ℝ} (hc : c ≠ 0) {k : ℕ} (hk : 3 < k) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      have ε := c / ↑n ^ k;
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε * g) (↑n * t)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₁ l v₁)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₂ l v₂) S /
+          ε ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * ‖v₁ - v₂‖))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hc : c ≠ 0`
+- `hk : 3 < k`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_incoming_velocities_pow`
 

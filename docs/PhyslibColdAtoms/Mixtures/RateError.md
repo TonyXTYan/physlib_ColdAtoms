@@ -17,6 +17,9 @@ therefore uses a state remainder smaller by a factor of √d.
 
 ## Key results
 
+* `pairStateError` measures the error in the full interaction-picture state.
+* `exactRate_error_of_state` and `scaled_exactRate_error_of_state` take
+  any upper bound on this error.
 * `exactRate_incoming_error_le` and `scaled_exactRate_incoming_error_le`
   use the smaller remainder δ/√d for a single incoming ket.
 * `exactRate_error_le` bounds the difference from the leading finite sum F by
@@ -88,6 +91,70 @@ theorem PhyslibColdAtoms.Mixtures.Contact.incomingRemainder_le (L g t : ℝ) (p 
   PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S ≤
     PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p i S
 ```
+
+### `PhyslibColdAtoms.Mixtures.Contact.pairStateError`
+
+Norm of the difference between the exact interaction-picture state
+and its first Dyson approximation, before projecting out the incident
+pair. The transfer labels include the origin exactly once.
+
+```lean
+def PhyslibColdAtoms.Mixtures.Contact.pairStateError (m₁ m₂ L g t : ℝ) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) : ℝ
+```
+
+Definition:
+
+```lean
+def pairStateError (m₁ m₂ L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
+  let A := insert (0 : Fin 3 → ℤ) S
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let a := A.equivFin ⟨0, Finset.mem_insert_self ..⟩
+  let n : Label (Fin A.card) (Fin A.card) := ({a}, Finsupp.single a 1)
+  let εB := fun j => boxEnergy m₁ L (P j)
+  let εF := fun j => boxEnergy m₂ L (K j)
+  let H₀ := (free εB εF).onSector (∑ j, n.2 j) n.1.card
+  let V := (interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card
+  let x := incoming n
+  ‖Transitions.interaction ℏ H₀ V x t - (x + Dyson.term ℏ (heisenberg ℏ H₀ V) x 1 t)‖
+```
+
+### `PhyslibColdAtoms.Mixtures.Contact.exactRate_error_of_state`
+
+**Rate error from any state estimate.** The total probability in
+all outgoing channels is a squared norm. Bessel's inequality bounds its
+error using a single state estimate, without a channel-count factor.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_error_of_state {t : ℝ} (m₁ m₂ L g : ℝ) (ht : 0 < t)
+  (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ δ) :
+  have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t
+```
+
+Hypotheses:
+
+- `ht : 0 < t`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ δ`
+
+### `PhyslibColdAtoms.Mixtures.Contact.pairStateError_le_incoming`
+
+Use the action on the incident ket once in the first-order remainder.
+This estimate does not require resolving the free energy gaps.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.pairStateError_le_incoming {L t : ℝ} (m₁ m₂ : ℝ) (hL : 0 < L)
+  (g : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+  PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤
+    PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S
+```
+
+Hypotheses:
+
+- `hL : 0 < L`
+- `ht : 0 < t`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_error_le`
 
@@ -179,6 +246,30 @@ Definition:
 def scaledRateError (ε t F δ : ℝ) : ℝ :=
   δ * (2 * |ε| * √(t * F) + ε ^ 2 * δ) / t
 ```
+
+### `PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_error_of_state`
+
+An estimate ε²δ for the error in the state at coupling εg yields
+a bound on the scaled rate at any nonzero ε.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_error_of_state {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ) {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ) :
+  have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤
+    PhyslibColdAtoms.Mixtures.Contact.scaledRateError ε t F δ
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `hε : ε ≠ 0`
+- `ht : 0 < t`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_incoming_error_le`
 
