@@ -26,6 +26,7 @@ times 1/Q².
 ## Key results
 
 * `phaseBound_tail_le` gives a time-independent bound at large transfer.
+* `phaseSum_volume_split_le` keeps the exact sum of weights in the inner cube.
 * `phaseSum_volume_le` bounds the sum per unit volume for an arbitrary
   finite set satisfying the count bound.
 * `phaseCost_le` controls the cost of the squared remainder without
@@ -63,25 +64,33 @@ theorem phaseBound_tail_le (hμ : 0 < μ) (h t : ℝ) {q : Fin 3 → ℤ}
   field_simp
   ring
 
-private lemma phaseSum_split (hμ : 0 < μ) {h : ℝ} (hh : 0 < h) (ht : 0 ≤ t)
-    (hR : 0 < R) (hK : 4 * ‖K‖ ≤ R) (A : Finset (Fin 3 → ℤ)) :
-    phaseSum μ K h t A ≤
-      (cutoffCube h R).card * (t / 2 / ℏ) +
-        8 * μ / ℏ ^ 2 * ∑ q ∈ A, 1 / ‖point h q‖ ^ 2 := by
+/-- **Separate the near transfers.** Leave the sum in the inner cube
+unchanged and estimate only the contribution of the other transfers.
+The inner radius R and the comparison scale Q need not agree. -/
+theorem phaseSum_volume_split_le (hμ : 0 < μ) (hL : 0 < L) (t : ℝ) (hQ : 0 < Q)
+    (hR : 0 < R) (hK : 4 * ‖K‖ ≤ R) (hD : (A.card : ℝ) / (L * Q) ^ 3 ≤ D) :
+    let h := 2 * π / L
+    phaseSum μ K h t A / L ^ 3 ≤ phaseSum μ K h t (A ∩ cutoffCube h R) / L ^ 3 +
+      Q * (8 * μ / ℏ ^ 2 * (26 * (1 + 2 * π / (L * Q)) / (2 * π) ^ 3 + D)) := by
+  intro h
+  have hh := div_pos two_pi_pos hL
+  have := ℏ_pos
   unfold phaseSum
-  rw [← Finset.sum_inter_add_sum_sdiff A (cutoffCube h R)]
-  apply add_le_add
-  · refine (phaseSum_le_time μ K h t (A ∩ cutoffCube h R)).trans ?_
-    exact mul_le_mul_of_nonneg_right
-      (Nat.cast_le.mpr (Finset.card_le_card Finset.inter_subset_right))
-      (div_nonneg (by positivity) ℏ_nonneg)
-  · rw [Finset.mul_sum]
+  rw [← Finset.sum_inter_add_sum_sdiff A (cutoffCube h R), add_div]
+  refine add_le_add le_rfl ?_
+  have ht : phaseSum μ K h t (A \ cutoffCube h R) ≤
+      8 * μ / ℏ ^ 2 * ∑ q ∈ A, 1 / ‖point h q‖ ^ 2 := by
+    rw [Finset.mul_sum]
     refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg
       (Finset.sdiff_subset (t := cutoffCube h R)) (fun _ _ _ => by positivity))
     refine Finset.sum_le_sum fun q hq => ?_
     have hp : R < ‖point h q‖ := lt_of_not_ge fun he =>
       (Finset.mem_sdiff.mp hq).2 (mem_cutoffCube_of_norm_le hh he)
     exact phaseBound_tail_le hμ h t (hK.trans hp.le) (hR.trans hp)
+  refine (div_le_div_of_nonneg_right ht (pow_pos hL 3).le).trans ?_
+  rw [mul_div_assoc]
+  refine (mul_le_mul_of_nonneg_left (sum_inv_sq_volume_le hL hQ hD) (by positivity)).trans_eq ?_
+  ring
 
 /-- **Bound per unit volume.** Use the time estimate inside a cube
 through R, the gap estimate elsewhere and a count bound at scale Q.
@@ -90,16 +99,16 @@ theorem phaseSum_volume_le (hμ : 0 < μ) (hL : 0 < L) (ht : 0 ≤ t) (hQ : 0 < 
     (hR : 0 < R) (hK : 4 * ‖K‖ ≤ R) (hD : (A.card : ℝ) / (L * Q) ^ 3 ≤ D) :
     phaseSum μ K (2 * π / L) t A / L ^ 3 ≤ phaseSumBound μ L t Q R D := by
   have := ℏ_pos
-  refine (div_le_div_of_nonneg_right (phaseSum_split hμ (div_pos two_pi_pos hL) ht hR hK A)
+  let h := 2 * π / L
+  refine (phaseSum_volume_split_le hμ hL t hQ hR hK hD).trans (add_le_add ?_ le_rfl)
+  refine (div_le_div_of_nonneg_right (phaseSum_le_time μ K h t (A ∩ cutoffCube h R))
     (pow_pos hL 3).le).trans ?_
-  rw [add_div, phaseSumBound]
-  refine add_le_add ?_ ?_
-  · rw [← div_mul_eq_mul_div]
-    refine (mul_le_mul_of_nonneg_right (cutoffCube_volume_le hL hR) (by positivity)).trans_eq ?_
-    ring
-  · rw [mul_div_assoc]
-    refine (mul_le_mul_of_nonneg_left (sum_inv_sq_volume_le hL hQ hD) (by positivity)).trans_eq ?_
-    ring
+  rw [← div_mul_eq_mul_div]
+  have hc : ((A ∩ cutoffCube h R).card : ℝ) ≤ (cutoffCube h R).card :=
+    Nat.cast_le.mpr (Finset.card_le_card Finset.inter_subset_right)
+  refine (mul_le_mul_of_nonneg_right ((div_le_div_of_nonneg_right hc
+    (pow_pos hL 3).le).trans (cutoffCube_volume_le hL hR)) (by positivity)).trans_eq ?_
+  ring
 
 /-- **Perturbation cost for a finite set of transfers.** The bound uses
 only the physical parameters and a bound D on the normalised site count. -/

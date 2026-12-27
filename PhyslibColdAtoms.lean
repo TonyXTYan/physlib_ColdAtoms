@@ -79,6 +79,14 @@ import PhyslibColdAtoms.DiluteGas.TrapWave
 import PhyslibColdAtoms.Measurement.ColdDamping
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
+import PhyslibColdAtoms.Mixtures.AdaptiveCutoff
+import PhyslibColdAtoms.Mixtures.CoherentBounds
+import PhyslibColdAtoms.Mixtures.CoherentLimit
+import PhyslibColdAtoms.Mixtures.CoherentLower
+import PhyslibColdAtoms.Mixtures.CoherentPowers
+import PhyslibColdAtoms.Mixtures.CoherentRemainder
+import PhyslibColdAtoms.Mixtures.CoherentScaling
+import PhyslibColdAtoms.Mixtures.CoherentWeight
 import PhyslibColdAtoms.Mixtures.Collisions
 import PhyslibColdAtoms.Mixtures.Contact
 import PhyslibColdAtoms.Mixtures.ContactModes
@@ -97,10 +105,13 @@ import PhyslibColdAtoms.Mixtures.Occupations
 import PhyslibColdAtoms.Mixtures.PhaseBudget
 import PhyslibColdAtoms.Mixtures.PhaseEstimate
 import PhyslibColdAtoms.Mixtures.PhaseLimit
+import PhyslibColdAtoms.Mixtures.PhaseRate
 import PhyslibColdAtoms.Mixtures.PhaseRemainder
 import PhyslibColdAtoms.Mixtures.RateBudget
 import PhyslibColdAtoms.Mixtures.RateError
 import PhyslibColdAtoms.Mixtures.ScaledRemainder
+import PhyslibColdAtoms.Mixtures.TransferWindow
+import PhyslibColdAtoms.Mixtures.UniformRate
 import PhyslibColdAtoms.Mixtures.WeakContact
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AloneCount
@@ -300,6 +311,7 @@ import PhyslibColdAtoms.Scattering.TotalMoments
 import PhyslibColdAtoms.Scattering.TransferCells
 import PhyslibColdAtoms.Scattering.TransferCount
 import PhyslibColdAtoms.Scattering.TransferError
+import PhyslibColdAtoms.Scattering.TransferInnerCube
 import PhyslibColdAtoms.Scattering.TransferKernel
 import PhyslibColdAtoms.Scattering.TransferShells
 import PhyslibColdAtoms.Scattering.TransferSum

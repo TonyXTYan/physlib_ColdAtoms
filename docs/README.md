@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5313 theorems and 1279 definitions (with structures and instances) in
-352 files.
+5360 theorems and 1282 definitions (with structures and instances) in
+364 files.
 
 **How to find something**
 
@@ -134,9 +134,17 @@ they are out of date.
 
 `Mixtures/`
 
+- [Choosing a cut-off after the coupling and time](PhyslibColdAtoms/Mixtures/AdaptiveCutoff.md): `PhyslibColdAtoms.Mixtures.AdaptiveCutoff`, 3 theorems, 1 definition
+- [Growth of the coherent sum in periodic boxes](PhyslibColdAtoms/Mixtures/CoherentBounds.md): `PhyslibColdAtoms.Mixtures.CoherentBounds`, 2 theorems, 0 definitions
+- [The joint collision limit with interference](PhyslibColdAtoms/Mixtures/CoherentLimit.md): `PhyslibColdAtoms.Mixtures.CoherentLimit`, 6 theorems, 0 definitions
+- [The contribution of large transfers to the coherent phase sum](PhyslibColdAtoms/Mixtures/CoherentLower.md): `PhyslibColdAtoms.Mixtures.CoherentLower`, 2 theorems, 0 definitions
+- [Choosing the time, box and cut-off for prescribed velocities](PhyslibColdAtoms/Mixtures/CoherentPowers.md): `PhyslibColdAtoms.Mixtures.CoherentPowers`, 3 theorems, 0 definitions
+- [A coherent error estimate for a contact pair](PhyslibColdAtoms/Mixtures/CoherentRemainder.md): `PhyslibColdAtoms.Mixtures.CoherentRemainder`, 8 theorems, 1 definition
+- [Scaling of the cost of the coherent sum](PhyslibColdAtoms/Mixtures/CoherentScaling.md): `PhyslibColdAtoms.Mixtures.CoherentScaling`, 4 theorems, 0 definitions
+- [Interference in a sum over momentum transfers](PhyslibColdAtoms/Mixtures/CoherentWeight.md): `PhyslibColdAtoms.Mixtures.CoherentWeight`, 4 theorems, 1 definition
 - [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
 - [Contact scattering between a boson and a fermion in a periodic box](PhyslibColdAtoms/Mixtures/Contact.md): `PhyslibColdAtoms.Mixtures.Contact`, 10 theorems, 2 definitions
-- [Free energy modes excited by a contact interaction](PhyslibColdAtoms/Mixtures/ContactModes.md): `PhyslibColdAtoms.Mixtures.ContactModes`, 3 theorems, 1 definition
+- [Free energy modes excited by a contact interaction](PhyslibColdAtoms/Mixtures/ContactModes.md): `PhyslibColdAtoms.Mixtures.ContactModes`, 4 theorems, 1 definition
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
 - [Norm of the contact interaction for a distinguishable pair](PhyslibColdAtoms/Mixtures/ContactNorm.md): `PhyslibColdAtoms.Mixtures.ContactNorm`, 6 theorems, 2 definitions
 - [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
@@ -150,12 +158,15 @@ they are out of date.
 - [A joint limit for the collision coefficient](PhyslibColdAtoms/Mixtures/JointLimit.md): `PhyslibColdAtoms.Mixtures.JointLimit`, 3 theorems, 0 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
 - [Cost of the phase estimate for a growing box](PhyslibColdAtoms/Mixtures/PhaseBudget.md): `PhyslibColdAtoms.Mixtures.PhaseBudget`, 3 theorems, 2 definitions
-- [Bounding the sum of phase weights](PhyslibColdAtoms/Mixtures/PhaseEstimate.md): `PhyslibColdAtoms.Mixtures.PhaseEstimate`, 3 theorems, 0 definitions
+- [Bounding the sum of phase weights](PhyslibColdAtoms/Mixtures/PhaseEstimate.md): `PhyslibColdAtoms.Mixtures.PhaseEstimate`, 4 theorems, 0 definitions
 - [Joint collision limit with the free phases retained](PhyslibColdAtoms/Mixtures/PhaseLimit.md): `PhyslibColdAtoms.Mixtures.PhaseLimit`, 3 theorems, 0 definitions
+- [The phase sum for bounded momentum transfers](PhyslibColdAtoms/Mixtures/PhaseRate.md): `PhyslibColdAtoms.Mixtures.PhaseRate`, 3 theorems, 0 definitions
 - [Energy gaps in the contact remainder](PhyslibColdAtoms/Mixtures/PhaseRemainder.md): `PhyslibColdAtoms.Mixtures.PhaseRemainder`, 9 theorems, 2 definitions
 - [Four sources of error in the collision coefficient](PhyslibColdAtoms/Mixtures/RateBudget.md): `PhyslibColdAtoms.Mixtures.RateBudget`, 6 theorems, 1 definition
 - [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 16 theorems, 3 definitions
 - [Controlling the weak-coupling error as the system grows](PhyslibColdAtoms/Mixtures/ScaledRemainder.md): `PhyslibColdAtoms.Mixtures.ScaledRemainder`, 10 theorems, 1 definition
+- [Energy gaps in a range of momentum transfers](PhyslibColdAtoms/Mixtures/TransferWindow.md): `PhyslibColdAtoms.Mixtures.TransferWindow`, 4 theorems, 0 definitions
+- [Uniform convergence of the leading collision rate over a time interval](PhyslibColdAtoms/Mixtures/UniformRate.md): `PhyslibColdAtoms.Mixtures.UniformRate`, 2 theorems, 0 definitions
 - [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
 
 `Scattering/`
@@ -358,6 +369,7 @@ they are out of date.
 - [Approximating momentum transfers by cubic cells](PhyslibColdAtoms/Scattering/TransferCells.md): `PhyslibColdAtoms.Scattering.TransferCells`, 4 theorems, 2 definitions
 - [Counting momentum transfers in a cube](PhyslibColdAtoms/Scattering/TransferCount.md): `PhyslibColdAtoms.Scattering.TransferCount`, 4 theorems, 0 definitions
 - [Errors from a finite set of momentum transfers and a finite box](PhyslibColdAtoms/Scattering/TransferError.md): `PhyslibColdAtoms.Scattering.TransferError`, 3 theorems, 2 definitions
+- [A lower bound on the number of retained momentum transfers](PhyslibColdAtoms/Scattering/TransferInnerCube.md): `PhyslibColdAtoms.Scattering.TransferInnerCube`, 4 theorems, 0 definitions
 - [Variation of the collision probability with wave vector transfer](PhyslibColdAtoms/Scattering/TransferKernel.md): `PhyslibColdAtoms.Scattering.TransferKernel`, 4 theorems, 1 definition
 - [Inverse-square sums over momentum transfers](PhyslibColdAtoms/Scattering/TransferShells.md): `PhyslibColdAtoms.Scattering.TransferShells`, 8 theorems, 1 definition
 - [Sums over nonzero momentum transfers](PhyslibColdAtoms/Scattering/TransferSum.md): `PhyslibColdAtoms.Scattering.TransferSum`, 2 theorems, 2 definitions

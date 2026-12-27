@@ -18,6 +18,7 @@ times 1/Q².
 ## Key results
 
 * `phaseBound_tail_le` gives a time-independent bound at large transfer.
+* `phaseSum_volume_split_le` keeps the exact sum of weights in the inner cube.
 * `phaseSum_volume_le` bounds the sum per unit volume for an arbitrary
   finite set satisfying the count bound.
 * `phaseCost_le` controls the cost of the squared remainder without
@@ -52,6 +53,33 @@ Hypotheses:
 - `hμ : 0 < μ`
 - `hK : 4 * ‖K‖ ≤ ‖PhyslibColdAtoms.BoxSum.point h q‖`
 - `hq : 0 < ‖PhyslibColdAtoms.BoxSum.point h q‖`
+
+### `PhyslibColdAtoms.Mixtures.Contact.phaseSum_volume_split_le`
+
+**Separate the near transfers.** Leave the sum in the inner cube
+unchanged and estimate only the contribution of the other transfers.
+The inner radius R and the comparison scale Q need not agree.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.phaseSum_volume_split_le {μ L Q R D : ℝ}
+  {K : PhyslibColdAtoms.Scattering.Space3} {A : Finset (Fin 3 → ℤ)} (hμ : 0 < μ) (hL : 0 < L)
+  (t : ℝ) (hQ : 0 < Q) (hR : 0 < R) (hK : 4 * ‖K‖ ≤ R) (hD : ↑A.card / (L * Q) ^ 3 ≤ D) :
+  have h := 2 * Real.pi / L;
+  PhyslibColdAtoms.Mixtures.Contact.phaseSum μ K h t A / L ^ 3 ≤
+    PhyslibColdAtoms.Mixtures.Contact.phaseSum μ K h t
+          (A ∩ PhyslibColdAtoms.BoxSum.cutoffCube h R) /
+        L ^ 3 +
+      Q * (8 * μ / ↑Constants.ℏ ^ 2 * (26 * (1 + 2 * Real.pi / (L * Q)) / (2 * Real.pi) ^ 3 + D))
+```
+
+Hypotheses:
+
+- `hμ : 0 < μ`
+- `hL : 0 < L`
+- `hQ : 0 < Q`
+- `hR : 0 < R`
+- `hK : 4 * ‖K‖ ≤ R`
+- `hD : ↑A.card / (L * Q) ^ 3 ≤ D`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.phaseSum_volume_le`
 

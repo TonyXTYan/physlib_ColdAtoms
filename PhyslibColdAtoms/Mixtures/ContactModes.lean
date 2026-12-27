@@ -15,14 +15,18 @@ interaction produces an equal amplitude in every such mode. The kinetic
 energy of the centre of mass stays fixed, so each mode's energy gap is
 the change in relative kinetic energy.
 
-A second application of the interaction gives the same norm for every
-component of the first sum. Keeping the gaps separate allows each mode
-to accumulate its own phase between the two applications.
+All the modes have the same total momentum. The contact matrix element
+between any two of them is g/L³, so a second application of the interaction
+sends every component of the first sum to the same vector. The phases
+accumulated between the two applications can therefore be added as complex
+amplitudes before taking a norm.
 
 ## Key results
 
 * `transferGap_eq` identifies the relative energy gap with the change in
   the sum of the two one-particle energies.
+* `contact_modes_common` gives the common vector after a second interaction
+  and computes its norm.
 * `contact_modes` decomposes the perturbed state in the original sector
   and gives the energy and second interaction norm of each component.
 
@@ -71,6 +75,64 @@ private lemma energy_matched {d : ℕ} (εB εF : Fin d → ℝ) (j : Fin d) :
     energy εB εF ({j}, Finsupp.single j 1) = εB j + εF j := by
   simp [energy, Finsupp.single_apply]
 
+/-- **Common image of the excited modes.** Write Vx as a sum of free
+eigenvectors indexed by transfer. Applying V to each summand gives the
+same vector, of norm √d (g/L³)², where d counts the labels including zero.
+The eigenvalues may coincide. -/
+theorem contact_modes_common (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+    (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+    let A := insert (0 : Fin 3 → ℤ) S
+    let P := fun j => p + labelAt S j
+    let K := fun j => i - labelAt S j
+    let a := A.equivFin ⟨0, Finset.mem_insert_self ..⟩
+    let n : Label (Fin A.card) (Fin A.card) := ({a}, Finsupp.single a 1)
+    let εB := fun j => boxEnergy m₁ L (P j)
+    let εF := fun j => boxEnergy m₂ L (K j)
+    let H₀ := (free εB εF).onSector (∑ j, n.2 j) n.1.card
+    let V := (interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card
+    let x := incoming n
+    let e := energy εB εF n
+    ∃ (w : A → ↥(sector (Fin A.card) (Fin A.card) (∑ j, n.2 j) n.1.card))
+      (z : ↥(sector (Fin A.card) (Fin A.card) (∑ j, n.2 j) n.1.card)),
+      V x = ∑ q, w q ∧
+      (∀ q, H₀ (w q) = ((e + transferGap (reducedMass m₁ m₂)
+        (relativeVector m₁ m₂ L p i) (2 * π / L) q.val : ℝ) : ℂ) • w q) ∧
+      (∀ q, V (w q) = z) ∧ ‖z‖ = √(A.card : ℝ) * (g / L ^ 3) ^ 2 := by
+  intro A P K a n εB εF H₀ V x e
+  let y : Fin A.card → ↥(sector (Fin A.card) (Fin A.card) (∑ j, n.2 j) n.1.card) :=
+    fun j => ⟨Fock.ket ({j}, Finsupp.single j 1),
+      ket_mem (by simp [n, Finsupp.single_apply]) (by simp [n])⟩
+  have hP : Function.Injective P := fun _ _ h =>
+    A.equivFin.symm.injective (Subtype.ext (add_left_cancel h))
+  have hd : ∀ j k, P j + K j = P k + K k := by
+    intro j k
+    unfold P K
+    abel
+  refine ⟨fun q => ((g / L ^ 3 : ℝ) : ℂ) • y (A.equivFin q),
+    ((g / L ^ 3 : ℝ) : ℂ) • V x, ?_, ?_, ?_, ?_⟩
+  · rw [← Finset.smul_sum, Equiv.sum_comp]
+    apply Subtype.ext
+    rw [Submodule.coe_smul_of_tower, Submodule.coe_sum]
+    exact interaction_matched_ket P K g (pow_pos hL 3) hP hd a
+  · intro q
+    have he : energy εB εF ({A.equivFin q}, Finsupp.single (A.equivFin q) 1) =
+        e + transferGap (reducedMass m₁ m₂) (relativeVector m₁ m₂ L p i) (2 * π / L) q.val := by
+      unfold e n
+      rw [energy_matched, energy_matched, transferGap_eq h₁ h₂ hL]
+      simp [εB, εF, P, K, a, A, labelAt]
+    rw [map_smul, show H₀ (y (A.equivFin q)) = _ from
+      sector_eigen εB εF (y (A.equivFin q)) ({A.equivFin q}, Finsupp.single (A.equivFin q) 1) rfl,
+      he, smul_comm]
+  · intro q
+    have hc : V (y (A.equivFin q)) = V x := by
+      apply Subtype.ext
+      exact (interaction_matched_ket P K g (pow_pos hL 3) hP hd (A.equivFin q)).trans
+        (interaction_matched_ket P K g (pow_pos hL 3) hP hd a).symm
+    rw [map_smul, hc]
+  · have hv : ‖V x‖ = √(A.card : ℝ) * |g / L ^ 3| :=
+      norm_onPair_ket P K g (pow_pos hL 3) hP hd a
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hv, mul_left_comm, ← sq, sq_abs]
+
 /-- **Free modes in the interaction applied to one incident ket.** Each
 component has the free energy of the incoming pair plus its transfer gap.
 Applying the interaction to any one component gives norm √d (g/L³)²,
@@ -94,36 +156,8 @@ theorem contact_modes (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
         (relativeVector m₁ m₂ L p i) (2 * π / L) q.val : ℝ) : ℂ) • w q) ∧
       ∀ q, ‖V (w q)‖ = √(A.card : ℝ) * (g / L ^ 3) ^ 2 := by
   intro A P K a n εB εF H₀ V x e
-  let y : Fin A.card → ↥(sector (Fin A.card) (Fin A.card) (∑ j, n.2 j) n.1.card) :=
-    fun j => ⟨Fock.ket ({j}, Finsupp.single j 1),
-      ket_mem (by simp [n, Finsupp.single_apply]) (by simp [n])⟩
-  have hP : Function.Injective P := fun _ _ h =>
-    A.equivFin.symm.injective (Subtype.ext (add_left_cancel h))
-  have hd : ∀ j k, P j + K j = P k + K k := by
-    intro j k
-    unfold P K
-    abel
-  refine ⟨fun q => ((g / L ^ 3 : ℝ) : ℂ) • y (A.equivFin q), ?_, ?_, ?_⟩
-  · rw [← Finset.smul_sum, Equiv.sum_comp]
-    apply Subtype.ext
-    rw [Submodule.coe_smul_of_tower, Submodule.coe_sum]
-    exact interaction_matched_ket P K g (pow_pos hL 3) hP hd a
-  · intro q
-    have he : energy εB εF ({A.equivFin q}, Finsupp.single (A.equivFin q) 1) =
-        e + transferGap (reducedMass m₁ m₂) (relativeVector m₁ m₂ L p i) (2 * π / L) q.val := by
-      unfold e n
-      rw [energy_matched, energy_matched, transferGap_eq h₁ h₂ hL]
-      simp [εB, εF, P, K, a, A, labelAt]
-    rw [map_smul, show H₀ (y (A.equivFin q)) = _ from
-      sector_eigen εB εF (y (A.equivFin q)) ({A.equivFin q}, Finsupp.single (A.equivFin q) 1) rfl,
-      he, smul_comm]
-  · intro q
-    have hv : ‖V (y (A.equivFin q))‖ = √(A.card : ℝ) * |g / L ^ 3| := by
-      change ‖(interaction P K g (L ^ 3)).hamiltonian
-        (Fock.ket ({A.equivFin q}, Finsupp.single (A.equivFin q) 1))‖ = _
-      exact norm_onPair_ket P K g (pow_pos hL 3) hP hd (A.equivFin q)
-    rw [map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, hv,
-      mul_left_comm, ← sq, sq_abs]
+  obtain ⟨w, z, hw, he, hv, hz⟩ := contact_modes_common h₁ h₂ hL g p i S
+  exact ⟨w, hw, he, fun q => (congrArg norm (hv q)).trans hz⟩
 
 end
 
