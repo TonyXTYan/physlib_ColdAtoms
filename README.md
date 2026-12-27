@@ -82,4 +82,16 @@ For 901 strips at time 10⁹ with the momentum spread above, [the shared-calibra
 
 Extract the archive and follow `observed-fringe/README.md` to recheck the proof arithmetic and recover the nominal curves from the earlier nine-cell tables. The plotted phase response uses a truncated 12-rung calculation. The proved counts include the infinite ladders and the stated errors.
 
+## Choosing strip count, flight time and phase width together
+
+For flights from 10⁸ onwards, [101 strips give the greatest coverage at each width](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/36e898b3b07351d3c0a450a3c2ebd09406826d24/PhyslibColdAtoms/Scattering/StripPacking.lean). The [shortest test and the largest guaranteed excess](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/36e898b3b07351d3c0a450a3c2ebd09406826d24/PhyslibColdAtoms/Scattering/OptimalStrips.lean) use different phase half-widths. These are optima for specified sufficient inequalities under shared calibration.
+
+At time 100,580,316 with phase half-width 0.154221775, [26,623,955,333,661 pairs suffice](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/36e898b3b07351d3c0a450a3c2ebd09406826d24/PhyslibColdAtoms/Scattering/StripBenchmarks.lean). This rounded choice allows more than 153 times the original shear in total momentum. Each testing error is at most 5% under the respective hypothesis, with independent trials and uniform independent settings. The baseline row uses the same sharper estimates.
+
+![Flight-time transitions and two distinct optimum widths in the long-flight regime](scattering/strip-optimisation/strip-optimisation.png)
+
+[Chart](scattering/strip-optimisation/strip-optimisation.png) · [Six designs](scattering/strip-optimisation/designs.csv) · [Optima](scattering/strip-optimisation/optima.csv) · [Nominal model](scattering/strip-optimisation/model.csv) · [Reproduction archive](scattering/strip-optimisation/strip-optimisation.zip)
+
+The archive contains a Lean check plus independent rational and numerical calculations. The nominal simulation uses a finite ladder. Only the analytic estimates enter the infinite-ladder proof.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
