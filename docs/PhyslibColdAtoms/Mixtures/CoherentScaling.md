@@ -116,6 +116,20 @@ Hypotheses:
 - `hwl : ∀ᶠ (n : ℕ) in Filter.atTop, b * Q n - C * Real.log (t n) ≤ W n`
 - `hlog : Filter.Tendsto (fun n => Real.log (t n) / Q n) Filter.atTop (nhds 0)`
 
+### `PhyslibColdAtoms.Mixtures.Contact.const_div_rpow_zero_iff`
+
+For a positive prefactor, a reciprocal power of n tends to zero
+exactly when its exponent x − y in the denominator is positive.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.const_div_rpow_zero_iff {A x y : ℝ} (hA : 0 < A) :
+  Filter.Tendsto (fun n => A / ↑n ^ (x - y)) Filter.atTop (nhds 0) ↔ y < x
+```
+
+Hypotheses:
+
+- `hA : 0 < A`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.coherent_power_scales`
 
 **Power laws for the box, time, cut-off and coupling.** The mesh

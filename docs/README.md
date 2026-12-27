@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5360 theorems and 1282 definitions (with structures and instances) in
-364 files.
+5409 theorems and 1285 definitions (with structures and instances) in
+379 files.
 
 **How to find something**
 
@@ -140,11 +140,11 @@ they are out of date.
 - [The contribution of large transfers to the coherent phase sum](PhyslibColdAtoms/Mixtures/CoherentLower.md): `PhyslibColdAtoms.Mixtures.CoherentLower`, 2 theorems, 0 definitions
 - [Choosing the time, box and cut-off for prescribed velocities](PhyslibColdAtoms/Mixtures/CoherentPowers.md): `PhyslibColdAtoms.Mixtures.CoherentPowers`, 3 theorems, 0 definitions
 - [A coherent error estimate for a contact pair](PhyslibColdAtoms/Mixtures/CoherentRemainder.md): `PhyslibColdAtoms.Mixtures.CoherentRemainder`, 8 theorems, 1 definition
-- [Scaling of the cost of the coherent sum](PhyslibColdAtoms/Mixtures/CoherentScaling.md): `PhyslibColdAtoms.Mixtures.CoherentScaling`, 4 theorems, 0 definitions
+- [Scaling of the cost of the coherent sum](PhyslibColdAtoms/Mixtures/CoherentScaling.md): `PhyslibColdAtoms.Mixtures.CoherentScaling`, 5 theorems, 0 definitions
 - [Interference in a sum over momentum transfers](PhyslibColdAtoms/Mixtures/CoherentWeight.md): `PhyslibColdAtoms.Mixtures.CoherentWeight`, 4 theorems, 1 definition
 - [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
 - [Contact scattering between a boson and a fermion in a periodic box](PhyslibColdAtoms/Mixtures/Contact.md): `PhyslibColdAtoms.Mixtures.Contact`, 10 theorems, 2 definitions
-- [Free energy modes excited by a contact interaction](PhyslibColdAtoms/Mixtures/ContactModes.md): `PhyslibColdAtoms.Mixtures.ContactModes`, 4 theorems, 1 definition
+- [Free energy modes excited by a contact interaction](PhyslibColdAtoms/Mixtures/ContactModes.md): `PhyslibColdAtoms.Mixtures.ContactModes`, 5 theorems, 1 definition
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
 - [Norm of the contact interaction for a distinguishable pair](PhyslibColdAtoms/Mixtures/ContactNorm.md): `PhyslibColdAtoms.Mixtures.ContactNorm`, 6 theorems, 2 definitions
 - [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
@@ -152,6 +152,7 @@ they are out of date.
 - [Growth of the interaction norm and the perturbation bound](PhyslibColdAtoms/Mixtures/CubeRemainder.md): `PhyslibColdAtoms.Mixtures.CubeRemainder`, 6 theorems, 1 definition
 - [The rate coefficient from finite contact Hamiltonians](PhyslibColdAtoms/Mixtures/FiniteRates.md): `PhyslibColdAtoms.Mixtures.FiniteRates`, 11 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
+- [Counting transfers in an energy interval](PhyslibColdAtoms/Mixtures/GapCount.md): `PhyslibColdAtoms.Mixtures.GapCount`, 1 theorem, 0 definitions
 - [Collision rates along a sequence of growing periodic boxes](PhyslibColdAtoms/Mixtures/GrowingBoxes.md): `PhyslibColdAtoms.Mixtures.GrowingBoxes`, 19 theorems, 1 definition
 - [Cost of the remainder for one incident pair](PhyslibColdAtoms/Mixtures/IncomingCost.md): `PhyslibColdAtoms.Mixtures.IncomingCost`, 7 theorems, 1 definition
 - [The golden rule for a single incoming plane wave](PhyslibColdAtoms/Mixtures/IncomingLimit.md): `PhyslibColdAtoms.Mixtures.IncomingLimit`, 3 theorems, 0 definitions
@@ -165,6 +166,19 @@ they are out of date.
 - [Four sources of error in the collision coefficient](PhyslibColdAtoms/Mixtures/RateBudget.md): `PhyslibColdAtoms.Mixtures.RateBudget`, 6 theorems, 1 definition
 - [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 16 theorems, 3 definitions
 - [Controlling the weak-coupling error as the system grows](PhyslibColdAtoms/Mixtures/ScaledRemainder.md): `PhyslibColdAtoms.Mixtures.ScaledRemainder`, 10 theorems, 1 definition
+- [Summing phase bounds about a variable energy](PhyslibColdAtoms/Mixtures/ShiftedPhase.md): `PhyslibColdAtoms.Mixtures.ShiftedPhase`, 3 theorems, 0 definitions
+- [Phase sums on a fixed energy interval](PhyslibColdAtoms/Mixtures/SpectralBounds.md): `PhyslibColdAtoms.Mixtures.SpectralBounds`, 3 theorems, 0 definitions
+- [The cost of the spectral remainder estimate](PhyslibColdAtoms/Mixtures/SpectralBudget.md): `PhyslibColdAtoms.Mixtures.SpectralBudget`, 3 theorems, 1 definition
+- [Squared state error in the scaled collision rate](PhyslibColdAtoms/Mixtures/SpectralCost.md): `PhyslibColdAtoms.Mixtures.SpectralCost`, 4 theorems, 1 definition
+- [A bound uniform in the energy gap](PhyslibColdAtoms/Mixtures/SpectralEnvelope.md): `PhyslibColdAtoms.Mixtures.SpectralEnvelope`, 1 theorem, 0 definitions
+- [Choosing time and cut-off for an arbitrary weak coupling sequence](PhyslibColdAtoms/Mixtures/SpectralGrowth.md): `PhyslibColdAtoms.Mixtures.SpectralGrowth`, 3 theorems, 1 definition
+- [The exact collision coefficient from a bounded energy interval](PhyslibColdAtoms/Mixtures/SpectralLimit.md): `PhyslibColdAtoms.Mixtures.SpectralLimit`, 4 theorems, 0 definitions
+- [Spectral error estimates for a contact pair](PhyslibColdAtoms/Mixtures/SpectralPair.md): `PhyslibColdAtoms.Mixtures.SpectralPair`, 1 theorem, 0 definitions
+- [Weaker coupling conditions for rounded incident velocities](PhyslibColdAtoms/Mixtures/SpectralPowers.md): `PhyslibColdAtoms.Mixtures.SpectralPowers`, 4 theorems, 0 definitions
+- [A uniform error bound for the exact collision coefficient](PhyslibColdAtoms/Mixtures/SpectralRate.md): `PhyslibColdAtoms.Mixtures.SpectralRate`, 3 theorems, 0 definitions
+- [Coupling and cut-off scales for the spectral estimate](PhyslibColdAtoms/Mixtures/SpectralScaling.md): `PhyslibColdAtoms.Mixtures.SpectralScaling`, 7 theorems, 0 definitions
+- [Uniform convergence of the exact collision rate](PhyslibColdAtoms/Mixtures/SpectralUniform.md): `PhyslibColdAtoms.Mixtures.SpectralUniform`, 1 theorem, 0 definitions
+- [The sum of squared phase bounds for a free pair](PhyslibColdAtoms/Mixtures/SquaredPhase.md): `PhyslibColdAtoms.Mixtures.SquaredPhase`, 5 theorems, 0 definitions
 - [Energy gaps in a range of momentum transfers](PhyslibColdAtoms/Mixtures/TransferWindow.md): `PhyslibColdAtoms.Mixtures.TransferWindow`, 4 theorems, 0 definitions
 - [Uniform convergence of the leading collision rate over a time interval](PhyslibColdAtoms/Mixtures/UniformRate.md): `PhyslibColdAtoms.Mixtures.UniformRate`, 2 theorems, 0 definitions
 - [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
@@ -208,6 +222,7 @@ they are out of date.
 - [States far from resonance follow the others](PhyslibColdAtoms/Scattering/Elimination.md): `PhyslibColdAtoms.Scattering.Elimination`, 17 theorems, 7 definitions
 - [Many energies at late times](PhyslibColdAtoms/Scattering/EnergyAverage.md): `PhyslibColdAtoms.Scattering.EnergyAverage`, 3 theorems, 1 definition
 - [The partial waves as functions of the energy](PhyslibColdAtoms/Scattering/EnergyRange.md): `PhyslibColdAtoms.Scattering.EnergyRange`, 9 theorems, 0 definitions
+- [Counting lattice sites in a kinetic energy interval](PhyslibColdAtoms/Scattering/EnergyShell.md): `PhyslibColdAtoms.Scattering.EnergyShell`, 4 theorems, 0 definitions
 - [The partial waves at a fixed distance as smooth functions of the energy](PhyslibColdAtoms/Scattering/EnergySlopes.md): `PhyslibColdAtoms.Scattering.EnergySlopes`, 18 theorems, 4 definitions
 - [The inverse of an energy that is at least one](PhyslibColdAtoms/Scattering/EnergySpace.md): `PhyslibColdAtoms.Scattering.EnergySpace`, 17 theorems, 14 definitions
 - [Hard sphere, square well and square barrier](PhyslibColdAtoms/Scattering/Examples.md): `PhyslibColdAtoms.Scattering.Examples`, 22 theorems, 2 definitions

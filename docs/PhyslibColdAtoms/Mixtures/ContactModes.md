@@ -10,16 +10,18 @@ interaction produces an equal amplitude in every such mode. The kinetic
 energy of the centre of mass stays fixed, so each mode's energy gap is
 the change in relative kinetic energy.
 
-All the modes have the same total momentum. The contact matrix element
-between any two of them is g/L³, so a second application of the interaction
-sends every component of the first sum to the same vector. The phases
-accumulated between the two applications can therefore be added as complex
-amplitudes before taking a norm.
+These orthonormal modes have the same total momentum. The interaction
+restricted to their span has rank at most one. Each matrix element is
+g/L³, so a second application sends every component of the first sum to
+the same vector. The phases accumulated between the two applications
+can therefore be added as complex amplitudes before taking a norm.
 
 ## Key results
 
 * `transferGap_eq` identifies the relative energy gap with the change in
   the sum of the two one-particle energies.
+* `contact_modes_rankOne` gives orthonormal free modes on whose span
+  the interaction has constant matrix elements.
 * `contact_modes_common` gives the common vector after a second interaction
   and computes its norm.
 * `contact_modes` decomposes the perturbed state in the original sector
@@ -72,6 +74,47 @@ theorem PhyslibColdAtoms.Mixtures.Contact.transferGap_eq {m₁ m₂ L : ℝ} (h�
         PhyslibColdAtoms.Mixtures.Contact.boxEnergy m₂ L (i - q) -
       (PhyslibColdAtoms.Mixtures.Contact.boxEnergy m₁ L p +
         PhyslibColdAtoms.Mixtures.Contact.boxEnergy m₂ L i)
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+
+### `PhyslibColdAtoms.Mixtures.Contact.contact_modes_rankOne`
+
+**Contact interaction on the orthonormal transfer modes.** The
+incident ket and each mode have the same image under V, namely g/L³
+times the sum of these modes. The norm of this vector is √d |g/L³|,
+where d counts the incident mode once.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.contact_modes_rankOne {m₁ m₂ L : ℝ} (h₁ : 0 < m₁) (h₂ : 0 < m₂)
+  (hL : 0 < L) (g : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+  let A := insert 0 S;
+  have P := fun j => p + PhyslibColdAtoms.Mixtures.Contact.labelAt S j;
+  have K := fun j => i - PhyslibColdAtoms.Mixtures.Contact.labelAt S j;
+  have a := A.equivFin ⟨0, ⋯⟩;
+  have n := ({a}, Finsupp.single a 1);
+  have εB := fun j => PhyslibColdAtoms.Mixtures.Contact.boxEnergy m₁ L (P j);
+  have εF := fun j => PhyslibColdAtoms.Mixtures.Contact.boxEnergy m₂ L (K j);
+  have H₀ := (PhyslibColdAtoms.Mixtures.Contact.free εB εF).onSector (∑ j, n.2 j) n.1.card;
+  have V :=
+    (PhyslibColdAtoms.Mixtures.Contact.interaction P K g (L ^ 3)).onSector (∑ j, n.2 j) n.1.card;
+  have x := PhyslibColdAtoms.Mixtures.Contact.incoming n;
+  have e := PhyslibColdAtoms.Mixtures.Contact.energy εB εF n;
+  ∃ w,
+    Orthonormal ℂ w ∧
+      (∀ (q : ↥A),
+          H₀ (w q) =
+            ↑(e +
+                  PhyslibColdAtoms.Mixtures.Contact.transferGap
+                    (PhyslibColdAtoms.Scattering.reducedMass m₁ m₂)
+                    (PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i) (2 * Real.pi / L)
+                    ↑q) •
+              w q) ∧
+        V x = ↑(g / L ^ 3) • ∑ q, w q ∧ (∀ (q : ↥A), V (w q) = V x) ∧ ‖V x‖ = √↑A.card * |g / L ^ 3|
 ```
 
 Hypotheses:

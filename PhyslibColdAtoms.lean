@@ -97,6 +97,7 @@ import PhyslibColdAtoms.Mixtures.ContactTransition
 import PhyslibColdAtoms.Mixtures.CubeRemainder
 import PhyslibColdAtoms.Mixtures.FiniteRates
 import PhyslibColdAtoms.Mixtures.FixedPopulations
+import PhyslibColdAtoms.Mixtures.GapCount
 import PhyslibColdAtoms.Mixtures.GrowingBoxes
 import PhyslibColdAtoms.Mixtures.IncomingCost
 import PhyslibColdAtoms.Mixtures.IncomingLimit
@@ -110,6 +111,19 @@ import PhyslibColdAtoms.Mixtures.PhaseRemainder
 import PhyslibColdAtoms.Mixtures.RateBudget
 import PhyslibColdAtoms.Mixtures.RateError
 import PhyslibColdAtoms.Mixtures.ScaledRemainder
+import PhyslibColdAtoms.Mixtures.ShiftedPhase
+import PhyslibColdAtoms.Mixtures.SpectralBounds
+import PhyslibColdAtoms.Mixtures.SpectralBudget
+import PhyslibColdAtoms.Mixtures.SpectralCost
+import PhyslibColdAtoms.Mixtures.SpectralEnvelope
+import PhyslibColdAtoms.Mixtures.SpectralGrowth
+import PhyslibColdAtoms.Mixtures.SpectralLimit
+import PhyslibColdAtoms.Mixtures.SpectralPair
+import PhyslibColdAtoms.Mixtures.SpectralPowers
+import PhyslibColdAtoms.Mixtures.SpectralRate
+import PhyslibColdAtoms.Mixtures.SpectralScaling
+import PhyslibColdAtoms.Mixtures.SpectralUniform
+import PhyslibColdAtoms.Mixtures.SquaredPhase
 import PhyslibColdAtoms.Mixtures.TransferWindow
 import PhyslibColdAtoms.Mixtures.UniformRate
 import PhyslibColdAtoms.Mixtures.WeakContact
@@ -150,6 +164,7 @@ import PhyslibColdAtoms.Scattering.EdgeGrowth
 import PhyslibColdAtoms.Scattering.Elimination
 import PhyslibColdAtoms.Scattering.EnergyAverage
 import PhyslibColdAtoms.Scattering.EnergyRange
+import PhyslibColdAtoms.Scattering.EnergyShell
 import PhyslibColdAtoms.Scattering.EnergySlopes
 import PhyslibColdAtoms.Scattering.EnergySpace
 import PhyslibColdAtoms.Scattering.Examples

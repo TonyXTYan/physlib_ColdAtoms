@@ -124,7 +124,9 @@ theorem tendsto_coherentCost_iff_of_log {g c b : ℝ} (hg : g ≠ 0) (hc : 0 < c
     exact tendsto_coherentCost_of_log g ht hQ hd hw
       (tendsto_coherent_near_of_ratio hQ hlog hfar) hfar
 
-private lemma const_div_rpow_zero_iff {A x y : ℝ} (hA : 0 < A) :
+/-- For a positive prefactor, a reciprocal power of n tends to zero
+exactly when its exponent x − y in the denominator is positive. -/
+theorem const_div_rpow_zero_iff {A x y : ℝ} (hA : 0 < A) :
     Tendsto (fun n : ℕ => A / (n : ℝ) ^ (x - y)) atTop (𝓝 0) ↔ y < x := by
   have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   refine ⟨fun h => ?_, fun he => tendsto_const_nhds.div_atTop
