@@ -94,4 +94,14 @@ At time 100,580,316 with phase half-width 0.154221775, [26,623,955,333,661 pairs
 
 The archive contains a Lean check plus independent rational and numerical calculations. The nominal simulation uses a finite ladder. Only the analytic estimates enter the infinite-ladder proof.
 
+## Joint design at shorter flight times
+
+The [proof](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/a36ae02312c5c29dc0cdfb9861d8468b7f96e4ad/PhyslibColdAtoms/Scattering/TunedRun.lean) uses one strip at time 8208.8. Its residual phase half-width is 0.0256525 radians. The least sufficient count across the three analytic rules is 782,312,311,036 incident pairs. Time 8616.8931632 gives a slightly higher excess floor with the same physical filter. A single count of 800 billion works for every fixed time between 7500 and 10000.
+
+![Trial threshold and all-pair CHSH excess for a full strip](scattering/short-flight/short-flight.png)
+
+[Chart](scattering/short-flight/short-flight.png) · [Five tests](scattering/short-flight/tests.csv) · [Tuning](scattering/short-flight/tuning.csv) · [Geometries](scattering/short-flight/designs.csv) · [Rounded estimates](scattering/short-flight/bounds.csv) · [Nominal model](scattering/short-flight/model.csv) · [Detector outcomes](scattering/short-flight/outcomes.csv) · [Convergence](scattering/short-flight/convergence.csv) · [Finite flight](scattering/short-flight/flight.csv) · [Numerical checks](scattering/short-flight/flight-checks.csv) · [Reproduce](scattering/short-flight/short-flight.zip)
+
+The archive includes an independent rational interval calculation, Lean examples and numerical checks of the finite-time hard-sphere solution. The full-ladder guarantees include every miss and rejection. Truncated ladders and numerical integration enter the illustrative calculation only.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
