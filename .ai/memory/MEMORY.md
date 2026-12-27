@@ -17,3 +17,4 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · All-pair Bragg test](../sessions/2026-12-27-bragg-pairs/handoff.md) covers PR #96 and the 901-strip extension in #100.
 - [27 Dec 2026 · Bell evidence from independent pairs](../sessions/2026-12-27-bell-evidence/handoff.md) covers the two fixed-count tests for #103.
 - [27 Dec 2026 · Moving pairs in the Bragg test](../sessions/2026-12-27-momentum-spread/handoff.md) covers the sheared momentum box, one-sided events and finite evidence for #102.
+- [27 Dec 2026 · Observed Bragg fringe and fixed-count tests](../sessions/2026-12-27-observed-fringe/handoff.md) integrates the quantum mechanics scan with the moving source and records the four related reviews.
