@@ -70,4 +70,16 @@ For the uniform source, a separate calculation with nominal pulses, the outgoing
 
 Extract the archive and follow `momentum-spread/README.md` to repeat the arithmetic, source average, convergence tests and plot.
 
+## One phase scan for the whole source
+
+The [observed correlation](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/d8381ed4dd87f5218aa237c818f0483cce596233/PhyslibColdAtoms/Scattering/ObservedFringe.lean#L77) is a single harmonic when the drive and phase error stay fixed on each arm. Three of the four preset correlations and one full detector table [determine all nine cells](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/d8381ed4dd87f5218aa237c818f0483cce596233/PhyslibColdAtoms/Scattering/DetectorFringe.lean) throughout the scan. No sector-dependent phase choice is needed.
+
+For 901 strips at time 10⁹ with the momentum spread above, [the shared-calibration bound](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/d8381ed4dd87f5218aa237c818f0483cce596233/PhyslibColdAtoms/Scattering/ScanBell.lean#L149) is **S > 2 + 1.78 × 10⁻¹¹**. A fixed [product test](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/d8381ed4dd87f5218aa237c818f0483cce596233/PhyslibColdAtoms/Scattering/ScanEvidence.lean#L65) needs at most **5 × 10¹⁴ incident pairs**. With [separate calibrations](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/d8381ed4dd87f5218aa237c818f0483cce596233/PhyslibColdAtoms/Scattering/SeparateCalibration.lean#L78) the guarantee is **S > 2 + 1.36 × 10⁻¹¹** and **9.6 × 10¹⁴** pairs suffice. The two error probabilities are each at most 5% under the respective hypotheses. Preselect a single test and count. Both hypotheses use independent identically distributed trials with independent uniform settings.
+
+![The nominal fringe for the two example sources and proved sufficient sample sizes at the original phase settings](scattering/observed-fringe/observed-fringe.png)
+
+[Chart](scattering/observed-fringe/observed-fringe.png) · [Sufficient counts](scattering/observed-fringe/tests.csv) · [Nominal coefficients](scattering/observed-fringe/contrast.csv) · [Phase scan](scattering/observed-fringe/scan.csv) · [Reproduction archive](scattering/observed-fringe/observed-fringe.zip)
+
+Extract the archive and follow `observed-fringe/README.md` to recheck the proof arithmetic and recover the nominal curves from the earlier nine-cell tables. The plotted phase response uses a truncated 12-rung calculation. The proved counts include the infinite ladders and the stated errors.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
