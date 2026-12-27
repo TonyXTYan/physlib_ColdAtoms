@@ -46,4 +46,16 @@ Independent integration of the outgoing reference shell with nominal pulses on 1
 
 Extract the archive and follow `phase-strips/README.md` to check the bound arithmetic, repeat the quadrature and pulse calculation, run the convergence tests and regenerate the files.
 
+## Fixed-count evidence from rare disagreements
+
+At flight time 10⁹, the [901-strip product test](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/cdbf0c6fee6407151718e89dd84e5dece212b1f8/PhyslibColdAtoms/Scattering/BraggEvidence.lean#L132) controls false alarms and misses separately at 5% with **5 × 10¹⁴ incident pairs**. The win-rate guarantee uses 1.07 × 10²⁴. A pair with equal scores leaves the product unchanged. Every trial counts, including rejections.
+
+Choose one test and the sample size before observing the data. Both hypotheses use independent, identically distributed trials with uniform independent settings. The alternative uses the correlated shell, calibrated pulses and independent 85% detection above. These counts are sufficient examples. No minimum count or experimental duration follows.
+
+![Sufficient incident-pair counts for five fixed tests. The product uses fewer pairs in both the one-strip and 901-strip comparisons.](scattering/bell-evidence/evidence.png)
+
+[Chart](scattering/bell-evidence/evidence.png) · [Parameters and error bounds](scattering/bell-evidence/comparison.csv) · [Reproduction archive](scattering/bell-evidence/bell-evidence.zip)
+
+Extract the archive and follow `bell-evidence/README.md` to check the constants, reproduce the error bounds and redraw the chart.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
