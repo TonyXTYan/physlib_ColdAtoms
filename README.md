@@ -122,4 +122,12 @@ The [calculator archive](scattering/strip-calculator/strip-calculator.zip) takes
 
 Under the same seventh-power bound, the original 901-strip geometry gives a sufficient count of 254,530,467,318,328. The one-strip optimum needs 724,811,744,430. Both tests allow the same source, calibration and relative input. The counts compare these sufficient inequalities and include every incident pair.
 
+## Integrated Bragg examples for the three libraries
+
+[Download the Lake project](scattering/bragg-integration/physlib-bragg-flight.zip) · [SHA-256](scattering/bragg-integration/SHA256SUMS) · [Proof map](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/64bbc8feca4933f72426d0d4eb54aabc31acf898/.ai/sessions/2026-12-27-fast-settling/handoff.md)
+
+The project imports Cold Atoms, Quantum Mechanics and Quantum Optics at compatible public revisions. It contains all nine numerical companions, a calculator that writes Lean proofs, 69 downstream declarations and a verification script. The Quantum Optics clock check is independent of the two-atom experiment.
+
+Extract the archive and run `python3 verify.py --exact-only` in the project directory for the offline arithmetic checks. With Git and Lean via elan, use `lake exe cache get` followed by `python3 verify.py` for the full build, revision checks and axiom audit. The first full build needs network access. See the included README for the physical and statistical hypotheses.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
