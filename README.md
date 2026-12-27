@@ -58,4 +58,16 @@ Choose one test and the sample size before observing the data. Both hypotheses u
 
 Extract the archive and follow `bell-evidence/README.md` to check the constants, reproduce the error bounds and redraw the chart.
 
+## When only one atom passes its filter
+
+For any source within the [momentum tolerances](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/24fa902c6af847d50d6f8623983d9934010aeb49/PhyslibColdAtoms/Scattering/MomentumSource.lean), [the 901-strip guarantee](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/24fa902c6af847d50d6f8623983d9934010aeb49/PhyslibColdAtoms/Scattering/MixedBell.lean#L124) at time 10⁹ is **S > 2 + 8.5 × 10⁻¹²**. Both detectors are 85% efficient. Neither station needs to know the pair momentum. The bound includes every incident pair.
+
+For the uniform source, a separate calculation with nominal pulses, the outgoing reference shell and 12 rungs estimates **S − 2 ≈ 3.48 × 10⁻¹¹**. The change from the stationary estimate is about 5.86%. Most of the change comes from one-sided admissions. The calculation omits finite-flight corrections and calibration errors.
+
+![Joint gain and the cost of one-sided admissions. The proof uses joint weight as its denominator. The simulation gives the excess on all incident pairs.](scattering/momentum-spread/momentum-spread.png)
+
+[Chart](scattering/momentum-spread/momentum-spread.png) · [Inequalities](scattering/momentum-spread/bounds.csv) · [Nominal model](scattering/momentum-spread/model.csv) · [Detector outcomes](scattering/momentum-spread/outcomes.csv) · [Reproduction archive](scattering/momentum-spread/momentum-spread.zip)
+
+Extract the archive and follow `momentum-spread/README.md` to repeat the arithmetic, source average, convergence tests and plot.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
