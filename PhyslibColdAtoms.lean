@@ -96,6 +96,13 @@ import PhyslibColdAtoms.Scattering.BeamMotion
 import PhyslibColdAtoms.Scattering.BellProduct
 import PhyslibColdAtoms.Scattering.BellRecord
 import PhyslibColdAtoms.Scattering.BellWinRate
+import PhyslibColdAtoms.Scattering.BoostAverage
+import PhyslibColdAtoms.Scattering.BoostBell
+import PhyslibColdAtoms.Scattering.BoostEvidence
+import PhyslibColdAtoms.Scattering.BoostReadout
+import PhyslibColdAtoms.Scattering.BoostTable
+import PhyslibColdAtoms.Scattering.BoostWeight
+import PhyslibColdAtoms.Scattering.BoostedWindows
 import PhyslibColdAtoms.Scattering.BoundedField
 import PhyslibColdAtoms.Scattering.BraggEvidence
 import PhyslibColdAtoms.Scattering.BraggTrials
@@ -207,7 +214,9 @@ import PhyslibColdAtoms.Scattering.MeanFlight
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
 import PhyslibColdAtoms.Scattering.MissedApart
 import PhyslibColdAtoms.Scattering.MissedCollision
+import PhyslibColdAtoms.Scattering.MixedBell
 import PhyslibColdAtoms.Scattering.MomentaSlopes
+import PhyslibColdAtoms.Scattering.MomentumSource
 import PhyslibColdAtoms.Scattering.MotionBell
 import PhyslibColdAtoms.Scattering.NearCore
 import PhyslibColdAtoms.Scattering.NearFlightBell
@@ -309,6 +318,7 @@ import PhyslibColdAtoms.Scattering.SquareLoss
 import PhyslibColdAtoms.Scattering.SquareTrials
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.StrayAtoms
+import PhyslibColdAtoms.Scattering.StripOverlap
 import PhyslibColdAtoms.Scattering.SweptBell
 import PhyslibColdAtoms.Scattering.SweptFlight
 import PhyslibColdAtoms.Scattering.SweptLasers

@@ -42,7 +42,9 @@ namespace PhyslibColdAtoms.Scattering
 open MeasureTheory PhyslibQuantumMechanics.Bragg PhyslibQuantumMechanics.Bell
 noncomputable section
 
-private lemma clickProduct_lower {α β : ℝ} (p : CertifiedPulse α) (q : CertifiedPulse β)
+/-- Two Bragg observations with independent 85% detection disagree on
+at most 85% of the input weight, including unequal local detunings. -/
+theorem clickProduct_kickClicks_lower {α β : ℝ} (p : CertifiedPulse α) (q : CertifiedPulse β)
     (u w : ℂ) :
     -0.7 * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤ clickProduct (kickClicks p q u w) := by
   rw [clickProduct_kickClicks]
@@ -74,7 +76,7 @@ theorem correlation_lower {α β : ℝ} (p : KickSetting α) (q : KickSetting β
   have h : (∫ k in S.labels, -0.7 * kickInput x k) ≤ ∫ k in S.labels, S.corr p q x k :=
     integral_mono ((integrable_kickInput x).const_mul _).integrableOn
       (S.integrable_corr p q x) fun k =>
-        clickProduct_lower (S.pulse p k) (S.pulse q k) (x k) (x (k + kickQ))
+        clickProduct_kickClicks_lower (S.pulse p k) (S.pulse q k) (x k) (x (k + kickQ))
   rw [integral_const_mul] at h
   rw [S.clickProduct_table]
   change -0.7 * pairedWeight S.labels x ≤ _ at h

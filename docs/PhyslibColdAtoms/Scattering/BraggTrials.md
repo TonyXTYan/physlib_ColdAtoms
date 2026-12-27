@@ -30,6 +30,19 @@ before the uniform independent settings. Both detectors have independent
 85% efficiency. Rung one is the only negative port. Every nonempty packet
 and every admissible choice of the window and four pulses are allowed.
 
+### `PhyslibColdAtoms.Scattering.clickProduct_kickClicks_lower`
+
+Two Bragg observations with independent 85% detection disagree on
+at most 85% of the input weight, including unequal local detunings.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.clickProduct_kickClicks_lower {α β : ℝ}
+  (p : PhyslibQuantumMechanics.Bragg.CertifiedPulse α)
+  (q : PhyslibQuantumMechanics.Bragg.CertifiedPulse β) (u w : ℂ) :
+  -0.7 * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤
+    PhyslibColdAtoms.Scattering.clickProduct (PhyslibColdAtoms.Scattering.kickClicks p q u w)
+```
+
 ### `PhyslibColdAtoms.Scattering.KickSelection.double_miss`
 
 Rejection entails two misses. The admitted subensemble can also give two misses.

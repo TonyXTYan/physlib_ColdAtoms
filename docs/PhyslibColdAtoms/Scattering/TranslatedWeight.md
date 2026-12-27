@@ -167,6 +167,25 @@ theorem PhyslibColdAtoms.Scattering.integrable_kickDefect
   MeasureTheory.Integrable (PhyslibColdAtoms.Scattering.kickDefect x) MeasureTheory.volume
 ```
 
+### `PhyslibColdAtoms.Scattering.integral_pairedRegion`
+
+Integrate over both disjoint branches using their common label.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integral_pairedRegion {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hm : MeasurableSet W) (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion)
+  {f : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (hi : MeasureTheory.Integrable f MeasureTheory.volume) :
+  ∫ (k : PhyslibColdAtoms.Scattering.Space3) in W, f k + f (k + PhyslibColdAtoms.Scattering.kickQ) =
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in PhyslibColdAtoms.Scattering.pairedRegion W, f k
+```
+
+Hypotheses:
+
+- `hm : MeasurableSet W`
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
+- `hi : MeasureTheory.Integrable f MeasureTheory.volume`
+
 ### `PhyslibColdAtoms.Scattering.pairedWeight_union`
 
 Translation counts each admitted momentum exactly once.

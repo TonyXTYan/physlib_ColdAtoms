@@ -226,6 +226,53 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.counts_score
       (↑↑x (k + PhyslibColdAtoms.Scattering.kickQ))
 ```
 
+### `PhyslibColdAtoms.Scattering.KickSelection.measurable_ladder_counts`
+
+Dependence on any measurable set of parameters, including both the
+total and relative momenta of a pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.measurable_ladder_counts {α β : ℝ} {ι : Type}
+  [MeasurableSpace ι] (p : ι → PhyslibQuantumMechanics.Bragg.CertifiedPulse α)
+  (q : ι → PhyslibQuantumMechanics.Bragg.CertifiedPulse β)
+  (hp : ∀ (i : Fin 2), Measurable fun k => (p k).negative i)
+  (hq : ∀ (i : Fin 2), Measurable fun k => (q k).negative i) {u w : ι → ℂ} (hu : Measurable u)
+  (hw : Measurable w) (i j : PhyslibQuantumMechanics.Bell.Click) :
+  Measurable fun k => PhyslibColdAtoms.Scattering.kickClicks (p k) (q k) (u k) (w k) i j
+```
+
+Hypotheses:
+
+- `hp : ∀ (i : Fin 2), Measurable fun k => (p k).negative i`
+- `hq : ∀ (i : Fin 2), Measurable fun k => (q k).negative i`
+- `hu : Measurable u`
+- `hw : Measurable w`
+
+### `PhyslibColdAtoms.Scattering.KickSelection.integrable_ladder_counts`
+
+Measurable local transition amplitudes suffice for the nine integrals.
+The two stations may experience different kinetic detunings.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.integrable_ladder_counts {α β : ℝ}
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable)
+  (p : PhyslibColdAtoms.Scattering.Space3 → PhyslibQuantumMechanics.Bragg.CertifiedPulse α)
+  (q : PhyslibColdAtoms.Scattering.Space3 → PhyslibQuantumMechanics.Bragg.CertifiedPulse β)
+  (hp : ∀ (i : Fin 2), Measurable fun k => (p k).negative i)
+  (hq : ∀ (i : Fin 2), Measurable fun k => (q k).negative i)
+  (i j : PhyslibQuantumMechanics.Bell.Click) :
+  MeasureTheory.Integrable
+    (fun k =>
+      PhyslibColdAtoms.Scattering.kickClicks (p k) (q k) (↑↑x k)
+        (↑↑x (k + PhyslibColdAtoms.Scattering.kickQ)) i j)
+    MeasureTheory.volume
+```
+
+Hypotheses:
+
+- `hp : ∀ (i : Fin 2), Measurable fun k => (p k).negative i`
+- `hq : ∀ (i : Fin 2), Measurable fun k => (q k).negative i`
+
 ### `PhyslibColdAtoms.Scattering.KickSelection.integrable_counts`
 
 The incident weight dominates each cell, including the undetected outcomes.

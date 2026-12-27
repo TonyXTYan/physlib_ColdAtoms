@@ -142,49 +142,68 @@ theorem counts_score (k : Space3) :
       ladderScore (S.pulse a k) (S.pulse b k) (x k) (x (k + kickQ)) :=
   clickProduct_kickClicks _ _ _ _
 
-private lemma measurable_outcome (i j : Fin 2) :
-    AEStronglyMeasurable (fun k => BraggPair.outcome (S.pulse a k) (S.pulse b k)
-      (x k) (x (k + kickQ)) i j) volume := by
-  have hu := (Lp.memLp x).aestronglyMeasurable
-  have hw : AEStronglyMeasurable (fun k => x (k + kickQ)) volume :=
-    ((Lp.memLp x).comp_measurePreserving (measurePreserving_add_right volume kickQ)).aestronglyMeasurable
-  have ha (i : Fin 2) := (S.measurable_negative a i).aestronglyMeasurable (μ := volume)
-  have hb (i : Fin 2) := (S.measurable_negative b i).aestronglyMeasurable (μ := volume)
-  have hT := (hu.norm.pow 2).add (hw.norm.pow 2)
-  have hA := hT.sub ((((hu.mul (ha 0)).norm.pow 2).add
-    ((hw.mul (ha 1)).norm.pow 2)).const_mul (2 : ℝ))
-  have hB := hT.sub ((((hu.mul (hb 0)).norm.pow 2).add
-    ((hw.mul (hb 1)).norm.pow 2)).const_mul (2 : ℝ))
+private lemma measurable_outcome {ι : Type} [MeasurableSpace ι]
+    (p : ι → CertifiedPulse α) (q : ι → CertifiedPulse β)
+    (ha : ∀ i, Measurable (fun k => (p k).negative i))
+    (hb : ∀ i, Measurable (fun k => (q k).negative i))
+    {u w : ι → ℂ} (hu : Measurable u) (hw : Measurable w) (i j : Fin 2) :
+    Measurable (fun k => BraggPair.outcome (p k) (q k) (u k) (w k) i j) := by
+  have hT := (hu.norm.pow_const 2).add (hw.norm.pow_const 2)
+  have hA := hT.sub ((((hu.mul (ha 0)).norm.pow_const 2).add
+    ((hw.mul (ha 1)).norm.pow_const 2)).const_mul (2 : ℝ))
+  have hB := hT.sub ((((hu.mul (hb 0)).norm.pow_const 2).add
+    ((hw.mul (hb 1)).norm.pow_const 2)).const_mul (2 : ℝ))
   have hC := ((hA.add hB).sub hT).add
-    (((((hu.mul (ha 0)).mul (hb 0)).add ((hw.mul (ha 1)).mul (hb 1))).norm.pow 2).const_mul (4 : ℝ))
+    (((((hu.mul (ha 0)).mul (hb 0)).add ((hw.mul (ha 1)).mul (hb 1))).norm.pow_const 2).const_mul (4 : ℝ))
   unfold BraggPair.outcome
   dsimp only
   split_ifs
-  · exact ((hT.add hA).add (hB.add hC)).div₀ (aestronglyMeasurable_const (b := (4 : ℝ)))
-  · exact ((hT.add hA).sub (hB.add hC)).div₀ (aestronglyMeasurable_const (b := (4 : ℝ)))
-  · exact ((hT.sub hA).add (hB.sub hC)).div₀ (aestronglyMeasurable_const (b := (4 : ℝ)))
-  · exact ((hT.sub hA).sub (hB.sub hC)).div₀ (aestronglyMeasurable_const (b := (4 : ℝ)))
+  · exact ((hT.add hA).add (hB.add hC)).div_const (4 : ℝ)
+  · exact ((hT.add hA).sub (hB.add hC)).div_const (4 : ℝ)
+  · exact ((hT.sub hA).add (hB.sub hC)).div_const (4 : ℝ)
+  · exact ((hT.sub hA).sub (hB.sub hC)).div_const (4 : ℝ)
 
-private lemma measurable_loss (P : Space3 → Fin 2 → Fin 2 → ℝ)
-    (h : ∀ i j, AEStronglyMeasurable (fun k => P k i j) volume) (i j : Click) :
-    AEStronglyMeasurable (fun k => lossyProb (17/20) (17/20) (P k) i j) volume := by
+private lemma measurable_loss {ι : Type} [MeasurableSpace ι] (P : ι → Fin 2 → Fin 2 → ℝ)
+    (h : ∀ i j, Measurable (fun k => P k i j)) (i j : Click) :
+    Measurable (fun k => lossyProb (17/20) (17/20) (P k) i j) := by
   cases i <;> cases j <;> simp only [lossyProb, Fin.sum_univ_two]
   · exact (((h 0 0).add (h 0 1)).add ((h 1 0).add (h 1 1))).const_mul _
   · exact ((h 0 _).add (h 1 _)).const_mul _
   · exact ((h _ 0).add (h _ 1)).const_mul _
   · exact (h _ _).const_mul _
 
-/-- The incident weight dominates each cell, including the undetected outcomes. -/
-theorem integrable_counts (i j : Click) :
-    Integrable (fun k => S.counts a b x k i j) := by
+/-- Dependence on any measurable set of parameters, including both the
+total and relative momenta of a pair. -/
+theorem measurable_ladder_counts {ι : Type} [MeasurableSpace ι]
+    (p : ι → CertifiedPulse α) (q : ι → CertifiedPulse β)
+    (hp : ∀ i, Measurable (fun k => (p k).negative i))
+    (hq : ∀ i, Measurable (fun k => (q k).negative i))
+    {u w : ι → ℂ} (hu : Measurable u) (hw : Measurable w) (i j : Click) :
+    Measurable (fun k => kickClicks (p k) (q k) (u k) (w k) i j) :=
+  measurable_loss (fun k => BraggPair.outcome (p k) (q k) (u k) (w k))
+    (measurable_outcome p q hp hq hu hw) i j
+
+/-- Measurable local transition amplitudes suffice for the nine integrals.
+The two stations may experience different kinetic detunings. -/
+theorem integrable_ladder_counts (p : Space3 → CertifiedPulse α) (q : Space3 → CertifiedPulse β)
+    (hp : ∀ i, Measurable (fun k => (p k).negative i))
+    (hq : ∀ i, Measurable (fun k => (q k).negative i)) (i j : Click) :
+    Integrable (fun k => kickClicks (p k) (q k) (x k) (x (k + kickQ)) i j) := by
   refine (integrable_kickInput x).mono' ?_ (ae_of_all _ fun k => ?_)
-  · exact measurable_loss (fun k => BraggPair.outcome (S.pulse a k) (S.pulse b k)
-      (x k) (x (k + kickQ))) (S.measurable_outcome a b x) i j
-  · obtain ⟨hn, he⟩ := kickClicks_law (S.pulse a k) (S.pulse b k) (x k) (x (k + kickQ))
-    rw [counts, Real.norm_of_nonneg (hn i j), kickInput, ← he]
-    exact (Finset.single_le_sum (f := fun j => kickClicks (S.pulse a k) (S.pulse b k)
+  · have hm := (Lp.stronglyMeasurable x).measurable
+    exact (measurable_ladder_counts p q hp hq hm (hm.comp (measurable_id.add_const kickQ))
+      i j).aestronglyMeasurable
+  · obtain ⟨hn, he⟩ := kickClicks_law (p k) (q k) (x k) (x (k + kickQ))
+    rw [Real.norm_of_nonneg (hn i j), kickInput, ← he]
+    exact (Finset.single_le_sum (f := fun j => kickClicks (p k) (q k)
       (x k) (x (k + kickQ)) i j) (fun j _ => hn i j) (Finset.mem_univ j)).trans
         (Finset.single_le_sum (fun i _ => Finset.sum_nonneg fun j _ => hn i j) (Finset.mem_univ i))
+
+/-- The incident weight dominates each cell, including the undetected outcomes. -/
+theorem integrable_counts (i j : Click) :
+    Integrable (fun k => S.counts a b x k i j) :=
+  integrable_ladder_counts x (S.pulse a) (S.pulse b)
+    (S.measurable_negative a) (S.measurable_negative b) i j
 
 end KickSelection
 

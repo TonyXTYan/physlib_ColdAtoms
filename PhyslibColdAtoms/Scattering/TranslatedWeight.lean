@@ -82,7 +82,8 @@ lemma integrable_kickDefect (x : SquareIntegrable) : Integrable (kickDefect x) :
   ((Lp.memLp x).sub ((Lp.memLp x).comp_measurePreserving
     (measurePreserving_add_right volume kickQ))).integrable_norm_pow two_ne_zero
 
-private lemma integral_pair {W : Set Space3} (hm : MeasurableSet W)
+/-- Integrate over both disjoint branches using their common label. -/
+lemma integral_pairedRegion {W : Set Space3} (hm : MeasurableSet W)
     (hs : W ⊆ transverseRegion) {f : Space3 → ℝ} (hi : Integrable f) :
     (∫ k in W, f k + f (k + kickQ)) = ∫ k in pairedRegion W, f k := by
   have hd : Disjoint W ((fun k => k + kickQ) '' W) := by
@@ -100,7 +101,7 @@ private lemma integral_pair {W : Set Space3} (hm : MeasurableSet W)
 theorem pairedWeight_union {W : Set Space3} (hm : MeasurableSet W)
     (hs : W ⊆ transverseRegion) (x : SquareIntegrable) :
     pairedWeight W x = ∫ k in pairedRegion W, ‖x k‖ ^ 2 :=
-  integral_pair hm hs ((Lp.memLp x).integrable_norm_pow two_ne_zero)
+  integral_pairedRegion hm hs ((Lp.memLp x).integrable_norm_pow two_ne_zero)
 
 /-- The same identity for the original central window. -/
 theorem kickWeight_union (x : SquareIntegrable) :
@@ -151,7 +152,7 @@ private lemma pair_bounds_of_close {W : Set Space3} (hm : MeasurableSet W)
   have hf : Integrable F := hi.add hj
   have hF : (∫ k in W, F k) ≤ 2 / 10 ^ 18 := by
     unfold F
-    rw [integral_pair hm hs hi]
+    rw [integral_pairedRegion hm hs hi]
     exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
   have hv := ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
   constructor
