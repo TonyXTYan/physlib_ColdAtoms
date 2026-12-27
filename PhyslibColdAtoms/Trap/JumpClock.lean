@@ -99,21 +99,28 @@ theorem JumpLaw.stop (h : JumpLaw P N r T) (m : ℕ) :
         exact hk (he ▸ hl), setIntegral_empty]
       exact hasDerivAt_const s _
 
+/-- The stopped clock satisfies the crossing inequality with any
+nonnegative rate cap valid strictly below the stopping level. -/
+theorem JumpLaw.stop_flux (h : JumpLaw P N r T)
+    {m : ℕ} (hΛ : 0 ≤ Λ)
+    (hr : ∀ s ∈ Ioo 0 T, ∀ ω, N s ω < m → r s ω ≤ Λ) :
+    BoundedFlux (countTail P (fun s ω => min (N s ω) m)) Λ T := by
+  have h' := h.stop m
+  refine flux_of_intensity h'.start (fun s hs => h'.measurable s (Ioo_subset_Icc_self hs))
+    h'.continuous h'.integrable ?_ h'.forward
+  intro s hs
+  refine ae_of_all _ (fun ω => ?_)
+  by_cases hk : N s ω < m
+  · exact (indicator_of_mem hk (r s)).le.trans (hr s hs ω hk)
+  · simpa only [indicator_of_notMem (show ω ∉ {ω | N s ω < m} from hk)] using hΛ
+
 /-- A rate bound valid until the m-th jump suffices to bound the chance
 of reaching m. Later jumps may be arbitrarily fast. -/
 theorem JumpLaw.before (h : JumpLaw P N r T)
     {m : ℕ} (hΛ : 0 ≤ Λ)
     (hr : ∀ s ∈ Ioo 0 T, ∀ ω, N s ω < m → r s ω ≤ Λ) (ht : t ∈ Icc 0 T) :
     countTail P N m t ≤ poissonTail m (Λ * t) := by
-  have h' := h.stop m
-  have hb : BoundedFlux (countTail P (fun s ω => min (N s ω) m)) Λ T := by
-    refine flux_of_intensity h'.start (fun s hs => h'.measurable s (Ioo_subset_Icc_self hs))
-      h'.continuous h'.integrable ?_ h'.forward
-    intro s hs
-    refine ae_of_all _ (fun ω => ?_)
-    by_cases hk : N s ω < m
-    · exact (indicator_of_mem hk (r s)).le.trans (hr s hs ω hk)
-    · simpa only [indicator_of_notMem (show ω ∉ {ω | N s ω < m} from hk)] using hΛ
+  have hb := h.stop_flux hΛ hr
   simpa only [countTail, le_min_iff, le_refl, and_true] using hb.le_poisson hΛ m ht
 
 omit [IsProbabilityMeasure P] in
@@ -161,12 +168,14 @@ private theorem mean_eq (h : JumpLaw P N r T) (hT : 0 ≤ T)
   simpa only [he, hx] using hasSum_integral_of_summable_integral_norm hi hn
 
 /-- A lower bound on the ensemble rate below level m and an upper
-bound across all paths give lower and upper bounds on the expected
-count. No interchange of an infinite sum with a derivative is needed. -/
-theorem JumpLaw.mean_bounds (h : JumpLaw P N r T) (hT : 0 ≤ T) {m : ℕ} {a b : ℝ}
+bound B′ across all paths give bounds on the expected count in terms
+of the primitive B starting at zero. No interchange of an infinite
+sum with a derivative is needed. -/
+theorem JumpLaw.mean_envelope (h : JumpLaw P N r T) (hT : 0 ≤ T) {m : ℕ} {a : ℝ} {B : ℝ → ℝ}
     (ha : ∀ s ∈ Ioo 0 T, a ≤ ∫ ω in {ω | N s ω < m}, r s ω ∂P)
-    (hb : ∀ s ∈ Ioo 0 T, (∫ ω, r s ω ∂P) ≤ b) :
-    a * T ≤ (∫ ω, (N T ω : ℝ) ∂P) ∧ (∫ ω, (N T ω : ℝ) ∂P) ≤ b * T := by
+    (hcB : ContinuousOn B (Icc 0 T)) (hB : B 0 = 0)
+    (hb : ∀ s ∈ Ioo 0 T, ∃ b, HasDerivAt B b s ∧ (∫ ω, r s ω ∂P) ≤ b) :
+    a * T ≤ (∫ ω, (N T ω : ℝ) ∂P) ∧ (∫ ω, (N T ω : ℝ) ∂P) ≤ B T := by
   let f := fun n : ℕ => fun s => ∑ k ∈ Finset.range n, countTail P N (k + 1) s
   have hc (n : ℕ) : ContinuousOn (f n) (Icc 0 T) :=
     continuousOn_finsetSum _ (fun i _ => h.continuous i)
@@ -185,20 +194,29 @@ theorem JumpLaw.mean_bounds (h : JumpLaw P N r T) (hT : 0 ≤ T) {m : ℕ} {a b 
       exact ha s hs
     simpa only [h0, sub_zero] using
       (convex_Icc _ _).mul_sub_le_image_sub_of_le_deriv (hc _) (hd _) hh 0 hi T hj hT
-  have hu (n : ℕ) : f n T ≤ b * T := by
-    have hh : ∀ s ∈ interior (Icc 0 T), deriv (f n) s ≤ b := by
-      rw [interior_Icc]
-      intro s hs
-      unfold f
-      rw [(sum_deriv h n hs).deriv]
-      exact (setIntegral_le_integral (h.integrable s hs) (ae_of_all _ (h.nonneg s hs))).trans
-        (hb s hs)
-    simpa only [h0, sub_zero] using
-      (convex_Icc _ _).image_sub_le_mul_sub_of_deriv_le (hc _) (hd _) hh 0 hi T hj hT
+  have hu (n : ℕ) : f n T ≤ B T := by
+    rw [← sub_nonpos]
+    refine flux_comparison (f := fun s => f n s - B s) (Λ := 0) ((hc _).sub hcB)
+      (by simp [h0, hB]) ?_ hj
+    intro s hs
+    obtain ⟨b, d, hrate⟩ := hb s hs
+    refine ⟨_, (sum_deriv h n hs).fun_sub d, ?_⟩
+    rw [neg_zero, zero_mul, sub_nonpos]
+    exact (setIntegral_le_integral (h.integrable s hs) (ae_of_all _ (h.nonneg s hs))).trans hrate
   have hp (k : ℕ) : 0 ≤ countTail P N (k + 1) T := measureReal_nonneg
   have he := mean_eq h hT (summable_of_sum_range_le hp hu)
   exact ⟨hl.trans (sum_le_hasSum (Finset.range m) (fun k _ => hp k) he),
     le_of_tendsto he.tendsto_sum_nat (Filter.Eventually.of_forall hu)⟩
+
+/-- Constant upper and lower bounds on the ensemble rate give
+corresponding linear bounds on the expected count. -/
+theorem JumpLaw.mean_bounds (h : JumpLaw P N r T) (hT : 0 ≤ T) {m : ℕ} {a b : ℝ}
+    (ha : ∀ s ∈ Ioo 0 T, a ≤ ∫ ω in {ω | N s ω < m}, r s ω ∂P)
+    (hb : ∀ s ∈ Ioo 0 T, (∫ ω, r s ω ∂P) ≤ b) :
+    a * T ≤ (∫ ω, (N T ω : ℝ) ∂P) ∧ (∫ ω, (N T ω : ℝ) ∂P) ≤ b * T := by
+  refine h.mean_envelope (B := fun s => b * s) hT ha (by fun_prop) (by simp) ?_
+  intro s hs
+  exact ⟨b, by simpa using (hasDerivAt_id' s).const_mul b, hb s hs⟩
 
 end
 end PhyslibColdAtoms.Doppler.Recoil

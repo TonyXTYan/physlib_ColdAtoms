@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Trap.JumpClock
+import PhyslibColdAtoms.Trap.StoppedMoment
 import PhyslibColdAtoms.Trap.CoolingWindow
 
 /-!
@@ -13,18 +13,19 @@ import PhyslibColdAtoms.Trap.CoolingWindow
 At maximum linear damping the total rate at rest is a quarter of a
 photon per lifetime. During 50 lifetimes the estimate at rest is 12.5
 photons. Re-evaluating the six-beam rate after every cycle changes the
-expected count by less than 0.01 for sufficiently small kicks.
+expected count by less than 0.0001 for sufficiently small kicks.
 
 Up to and including the 75th kick the shift stays within 1/30 of a
 linewidth. The rate is at most 0.2502 in this interval. Stop the clock
 after 76 events to bound the probability of ever leaving the interval.
-On the exceptional paths use a separate cap valid at every velocity.
+Use the second moment of the stopped count to control the quadratic
+rate correction. On exceptional paths use a cap valid at every speed.
 
 ## Key results
 
 * `CoolingRun.count_bound` bounds the probability of reaching 76 cycles.
 * `CoolingRun.exit` bounds the probability of an excursion at any time.
-* `CoolingRun.mean` bounds the bias of using the scattering rate at rest.
+* `CoolingRun.mean_sharp` bounds the bias of using the scattering rate at rest.
 
 ## Hypotheses
 
@@ -77,17 +78,21 @@ private theorem small_tail : poissonTail 76 (1251 / 5000 * 50) < 1 / 10 ^ 33 := 
 
 variable {P : Measure Ω} {N : ℝ → Ω → ℕ} {u : ℕ → Ω → ℝ} {t : ℝ}
 
+private theorem local_shift (h : CoolingRun P N u) (ht : t ∈ Icc 0 50)
+    {ω : Ω} (hn : N t ω < 76) :
+    |u (N t ω) ω| ≤ N t ω * (2 / 4500 : ℝ) ∧ |u (N t ω) ω| ≤ 1 / 30 := by
+  have h' := partial_shift (v := fun i => u i ω) (h.step ω)
+    (h.law.increasing ω ht (show (50 : ℝ) ∈ Icc 0 50 by norm_num) ht.2)
+  rw [h.rest, abs_zero, zero_add] at h'
+  have hn' : (N t ω : ℝ) ≤ 75 := by exact_mod_cast Nat.le_of_lt_succ hn
+  exact ⟨h', by linarith⟩
+
 /-- Rate envelope before the threshold, regardless of the directions of
 the preceding kicks. -/
 theorem CoolingRun.local_rate (h : CoolingRun P N u) (ht : t ∈ Icc 0 50)
     {ω : Ω} (hn : N t ω < 76) :
     1 / 4 ≤ cycleRate N u t ω ∧ cycleRate N u t ω ≤ (1 + 1 / 1350) / 4 := by
-  have hu : |u (N t ω) ω| ≤ 1 / 30 := by
-    have h' := partial_shift (v := fun i => u i ω) (h.step ω)
-      (h.law.increasing ω ht (show (50 : ℝ) ∈ Icc 0 50 by norm_num) ht.2)
-    rw [h.rest, abs_zero] at h'
-    have hn' : (N t ω : ℝ) ≤ 75 := by exact_mod_cast Nat.le_of_lt_succ hn
-    linarith
+  have hu := (local_shift h ht hn).2
   have hx := pow_le_pow_left₀ (abs_nonneg _) hu 2
   rw [sq_abs] at hx
   obtain ⟨_, hlow⟩ := rate_correction (show (u (N t ω) ω) ^ 2 ≤ 1 / 24 by linarith)
@@ -98,6 +103,10 @@ theorem CoolingRun.local_rate (h : CoolingRun P N u) (ht : t ∈ Icc 0 50)
       sq_nonneg (u (N t ω) ω)]
   · linarith
 
+private theorem pre_cap (h : CoolingRun P N u) (s : ℝ) (hs : s ∈ Ioo 0 50)
+    (ω : Ω) (hn : N s ω < 76) : cycleRate N u s ω ≤ 1251 / 5000 :=
+  (h.local_rate (Ioo_subset_Icc_self hs) hn).2.trans (by norm_num)
+
 variable [IsProbabilityMeasure P]
 
 set_option maxRecDepth 4096 in
@@ -105,10 +114,7 @@ set_option maxRecDepth 4096 in
 threshold the motion itself preserves the tighter rate cap. -/
 theorem CoolingRun.count_bound (h : CoolingRun P N u) :
     countTail P N 76 50 < 1 / 10 ^ 33 := by
-  refine lt_of_le_of_lt (h.law.before (by norm_num : (0 : ℝ) ≤ 1251 / 5000)
-    ?_ ⟨by norm_num, le_rfl⟩) small_tail
-  intro s hs ω hn
-  exact (h.local_rate (Ioo_subset_Icc_self hs) hn).2.trans (by norm_num)
+  exact lt_of_le_of_lt (h.law.before (by norm_num) (pre_cap h) ⟨by norm_num, le_rfl⟩) small_tail
 
 /-- Excursions beyond 1/30 of a linewidth require at least 76 cycles. -/
 theorem CoolingRun.exit (h : CoolingRun P N u) :
@@ -117,10 +123,20 @@ theorem CoolingRun.exit (h : CoolingRun P N u) :
     (by norm_num) (by norm_num : (0 : ℝ) + (75 : ℕ) * (2 / 4500 : ℝ) ≤ 1 / 30)
   exact lt_of_le_of_lt (measureReal_mono hs) h.count_bound
 
+-- Cap times t bounds the mean of the stopped process. Its second
+-- moment, times the quadratic rate correction per kick squared,
+-- bounds the additional mean rate on paths with fewer than 76 kicks.
+private def rateEnvelope (t : ℝ) : ℝ :=
+  let x := 1251 / 5000 * t
+  1 / 4 + (2 / 4500) ^ 2 / 6 * (x + x ^ 2) + 1 / 10 ^ 33
+
 private theorem expected_rate (h : CoolingRun P N u) (ht : t ∈ Ioo 0 50) :
     (1 - 1 / 10 ^ 33) / 4 ≤ ∫ ω in {ω | N t ω < 76}, cycleRate N u t ω ∂P ∧
-      (∫ ω, cycleRate N u t ω ∂P) ≤ (1 + 1 / 1350) / 4 + 1 / 10 ^ 33 := by
+      (∫ ω, cycleRate N u t ω ∂P) ≤ rateEnvelope t := by
   let S := {ω | N t ω < 76}
+  let c : ℝ := (2 / 4500) ^ 2 / 6
+  let Y := fun ω => (↑(min (N t ω) 76) : ℝ) ^ 2
+  let g := fun ω => 1 / 4 + c * Y ω
   have ht' := Ioo_subset_Icc_self ht
   have hm : MeasurableSet S := measurableSet_lt (h.law.measurable _ ht') measurable_const
   have hp : P.real Sᶜ ≤ 1 / 10 ^ 33 := by
@@ -130,29 +146,74 @@ private theorem expected_rate (h : CoolingRun P N u) (ht : t ∈ Ioo 0 50) :
   have hi := h.law.integrable _ ht
   have hlow := setIntegral_mono_on (integrable_const (1 / 4 : ℝ)).integrableOn
     hi.integrableOn hm (fun _ hω => (h.local_rate ht' hω).1)
-  have hhigh := setIntegral_mono_on hi.integrableOn
-    (integrable_const ((1 + 1 / 1350) / 4 : ℝ)).integrableOn hm
-    (fun _ hω => (h.local_rate ht' hω).2)
+  have hy : Integrable Y P := stopped_integrable (N := N) (h.law.measurable t ht') 76
+  have hg : Integrable g P := (integrable_const _).add (hy.const_mul c)
+  have hhigh : (∫ ω in S, cycleRate N u t ω ∂P) ≤ ∫ ω, g ω ∂P := by
+    refine le_trans (setIntegral_mono_on hi.integrableOn hg.integrableOn hm ?_)
+      (setIntegral_le_integral hg (ae_of_all _ (fun ω => by unfold g Y c; positivity)))
+    intro ω hω
+    obtain ⟨ha, hb⟩ := local_shift h ht' (ω := ω) hω
+    have hs := pow_le_pow_left₀ (abs_nonneg _) ha 2
+    have hs' := pow_le_pow_left₀ (abs_nonneg _) hb 2
+    rw [sq_abs] at hs hs'
+    have hu := (rate_correction (show (u (N t ω) ω) ^ 2 ≤ 1 / 24 by linarith)).1
+    unfold g c Y cycleRate
+    rw [min_eq_left (le_of_lt (show N t ω < 76 from hω))]
+    linarith
   have hbad := setIntegral_mono_on hi.integrableOn
     (integrable_const (1 : ℝ)).integrableOn hm.compl (fun ω _ => by
       unfold cycleRate
       exact (moving_cap (by norm_num) (by norm_num) _ _).2.trans (by norm_num))
-  rw [setIntegral_const, smul_eq_mul] at hlow hhigh hbad
+  rw [setIntegral_const, smul_eq_mul] at hlow hbad
   constructor
   · rw [measureReal_compl hm, probReal_univ] at hp
     apply le_trans _ hlow
     linarith
   · rw [← integral_add_compl hm hi]
-    linarith [show P.real S ≤ 1 from measureReal_le_one]
+    unfold g at hhigh
+    rw [integral_add (integrable_const _) (hy.const_mul c), integral_const, probReal_univ,
+      one_smul, integral_const_mul] at hhigh
+    have hh := h.law.stopped_second (by norm_num) (pre_cap h) ht'
+    change (∫ ω, Y ω ∂P) ≤ _ at hh
+    unfold rateEnvelope
+    apply (add_le_add hhigh hbad).trans
+    unfold c
+    linarith [mul_le_mul_of_nonneg_left hh (show 0 ≤ c by unfold c; norm_num)]
+
+private def countEnvelope (t : ℝ) : ℝ :=
+  let a : ℝ := 1251 / 5000
+  1 / 4 * t + (2 / 4500) ^ 2 / 6 * (a / 2 * t ^ 2 + a ^ 2 / 3 * t ^ 3) +
+    1 / 10 ^ 33 * t
+
+private theorem count_deriv (t : ℝ) : HasDerivAt countEnvelope (rateEnvelope t) t := by
+  let a : ℝ := 1251 / 5000
+  have d := hasDerivAt_id' t
+  have h := (((d.fun_pow 2).const_mul (a / 2)).fun_add
+    ((d.fun_pow 3).const_mul (a ^ 2 / 3))).const_mul ((2 / 4500) ^ 2 / 6)
+  refine (((d.const_mul (1 / 4)).fun_add h).fun_add (d.const_mul (1 / 10 ^ 33))).congr_deriv ?_
+  unfold rateEnvelope a
+  norm_num
+  ring
+
+/-- Allowing every recoil to shift the next rate changes the expected
+number of photons from 12.5 by less than one ten-thousandth of a photon.
+The estimate includes paths which leave the controlled interval. -/
+theorem CoolingRun.mean_sharp (h : CoolingRun P N u) :
+    Integrable (fun ω => (N 50 ω : ℝ)) P ∧
+    |(∫ ω, (N 50 ω : ℝ) ∂P) - 25 / 2| < 1 / 10000 := by
+  obtain ⟨hl, hh⟩ := h.law.mean_envelope (B := countEnvelope) (by norm_num)
+    (fun _ hs => (expected_rate h hs).1)
+    (fun s _ => (count_deriv s).continuousAt.continuousWithinAt) (by simp [countEnvelope])
+    (fun s hs => ⟨_, count_deriv s, (expected_rate h hs).2⟩)
+  norm_num [countEnvelope] at hl hh
+  exact ⟨Integrable.of_integral_ne_zero (by linarith), abs_lt.mpr ⟨by linarith, by linarith⟩⟩
 
 /-- With the rate updated after each kick, the expectation differs
 from the frozen prediction of 12.5 photons by less than 0.01. -/
 theorem CoolingRun.mean (h : CoolingRun P N u) :
     Integrable (fun ω => (N 50 ω : ℝ)) P ∧
-    |(∫ ω, (N 50 ω : ℝ) ∂P) - 25 / 2| < 1 / 100 := by
-  obtain ⟨hl, hh⟩ := h.law.mean_bounds (by norm_num)
-    (fun _ hs => (expected_rate h hs).1) (fun _ hs => (expected_rate h hs).2)
-  exact ⟨Integrable.of_integral_ne_zero (by linarith), abs_lt.mpr ⟨by linarith, by linarith⟩⟩
+    |(∫ ω, (N 50 ω : ℝ) ∂P) - 25 / 2| < 1 / 100 :=
+  ⟨h.mean_sharp.1, h.mean_sharp.2.trans (by norm_num)⟩
 
 end
 end PhyslibColdAtoms.Doppler.Recoil

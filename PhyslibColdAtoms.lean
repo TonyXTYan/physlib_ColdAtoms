@@ -316,6 +316,7 @@ import PhyslibColdAtoms.Trap.MovingRates
 import PhyslibColdAtoms.Trap.MovingRecoil
 import PhyslibColdAtoms.Trap.RecoilCounts
 import PhyslibColdAtoms.Trap.RecoilFlux
+import PhyslibColdAtoms.Trap.StoppedMoment
 import PhyslibColdAtoms.Trap.VAtom
 import PhyslibColdAtoms.Trap.VChannel
 import PhyslibColdAtoms.Trap.VForce

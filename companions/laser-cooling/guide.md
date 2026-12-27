@@ -154,7 +154,16 @@ $$
 
 Throughout $|u|\le 1/30$ the relative errors are at most $1/1350$ in rate and $1/900$ in heating, both relative to rest. The difference between $F$ and $-u/12$ is at most $|F|/540$ by {`Doppler.cooling_window`}.
 
-Before cycle 76 the total rate stays below $0.2502$. Stopping the count at 76 therefore gives a Poisson comparison with mean $12.51$ over 50 lifetimes, even if the rate increases later. {`Doppler.Recoil.CoolingRun.exit`} bounds the chance of any excursion by $10^{-33}$. For the expected count we also need an upper rate bound outside the interval. Using {`Doppler.moving_cap`} there, {`Doppler.Recoil.CoolingRun.mean`} puts the expected count within $0.01$ of $12.5$. These last estimates use instantaneous stationary scattering at the current speed. A coherently driven atom with a transient excited population needs its own intensity bound.
+Before cycle 76 the total rate stays below $0.2502$. Stopping the count at 76 therefore gives a Poisson comparison with mean $12.51$ over 50 lifetimes, even if the rate increases later. {`Doppler.Recoil.CoolingRun.exit`} bounds the chance of any excursion by $10^{-33}$.
+
+For the expected count, use the square of the stopped count $M(t)=\min(N(t),76)$. Its expectation satisfies $\mathbb E[M(t)^2]\le \Lambda t+(\Lambda t)^2$ with $\Lambda=0.2502$ by {`Doppler.Recoil.JumpLaw.stopped_second`}. Before the threshold, $R_{\rm tot}-1/4\le u^2/6$ and $|u|\le (2/4500)M(t)$. Combining this with the global bound in {`Doppler.moving_cap`} on the exceptional paths gives
+
+$$
+\mathbb E[R_{\rm tot}(t)]\le
+\frac14+\frac{(2/4500)^2}{6}\left[\Lambda t+(\Lambda t)^2\right]+10^{-33}.
+$$
+
+Integrating this bound to time 50 and using $R_{\rm tot}\ge 1/4$ before the threshold puts the expected count within $0.0001$ of $12.5$ by {`Doppler.Recoil.CoolingRun.mean_sharp`}. These last estimates use instantaneous stationary scattering at the current speed. A coherently driven atom with a transient excited population needs its own intensity bound.
 
 ## Reproduce the examples
 

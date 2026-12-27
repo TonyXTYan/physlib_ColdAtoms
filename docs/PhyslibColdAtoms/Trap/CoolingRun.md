@@ -7,18 +7,19 @@ Module `PhyslibColdAtoms.Trap.CoolingRun`, source [`PhyslibColdAtoms/Trap/Coolin
 At maximum linear damping the total rate at rest is a quarter of a
 photon per lifetime. During 50 lifetimes the estimate at rest is 12.5
 photons. Re-evaluating the six-beam rate after every cycle changes the
-expected count by less than 0.01 for sufficiently small kicks.
+expected count by less than 0.0001 for sufficiently small kicks.
 
 Up to and including the 75th kick the shift stays within 1/30 of a
 linewidth. The rate is at most 0.2502 in this interval. Stop the clock
 after 76 events to bound the probability of ever leaving the interval.
-On the exceptional paths use a separate cap valid at every velocity.
+Use the second moment of the stopped count to control the quadratic
+rate correction. On exceptional paths use a cap valid at every speed.
 
 ## Key results
 
 * `CoolingRun.count_bound` bounds the probability of reaching 76 cycles.
 * `CoolingRun.exit` bounds the probability of an excursion at any time.
-* `CoolingRun.mean` bounds the bias of using the scattering rate at rest.
+* `CoolingRun.mean_sharp` bounds the bias of using the scattering rate at rest.
 
 ## Hypotheses
 
@@ -116,6 +117,24 @@ theorem PhyslibColdAtoms.Doppler.Recoil.CoolingRun.exit.{u_1} {Ω : Type u_1} [M
   {P : MeasureTheory.Measure Ω} {N : ℝ → Ω → ℕ} {u : ℕ → Ω → ℝ}
   [MeasureTheory.IsProbabilityMeasure P] (h : PhyslibColdAtoms.Doppler.Recoil.CoolingRun P N u) :
   P.real (PhyslibColdAtoms.Doppler.Recoil.exitSet (N 50) u (1 / 30)) < 1 / 10 ^ 33
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure P]`
+- `h : PhyslibColdAtoms.Doppler.Recoil.CoolingRun P N u`
+
+### `PhyslibColdAtoms.Doppler.Recoil.CoolingRun.mean_sharp`
+
+Allowing every recoil to shift the next rate changes the expected
+number of photons from 12.5 by less than one ten-thousandth of a photon.
+The estimate includes paths which leave the controlled interval.
+
+```lean
+theorem PhyslibColdAtoms.Doppler.Recoil.CoolingRun.mean_sharp.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} {N : ℝ → Ω → ℕ} {u : ℕ → Ω → ℝ}
+  [MeasureTheory.IsProbabilityMeasure P] (h : PhyslibColdAtoms.Doppler.Recoil.CoolingRun P N u) :
+  MeasureTheory.Integrable (fun ω => ↑(N 50 ω)) P ∧ |∫ (ω : Ω), ↑(N 50 ω) ∂P - 25 / 2| < 1 / 10000
 ```
 
 Hypotheses:

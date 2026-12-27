@@ -73,6 +73,27 @@ Hypotheses:
 
 - `h : PhyslibColdAtoms.Doppler.Recoil.JumpLaw P N r T`
 
+### `PhyslibColdAtoms.Doppler.Recoil.JumpLaw.stop_flux`
+
+The stopped clock satisfies the crossing inequality with any
+nonnegative rate cap valid strictly below the stopping level.
+
+```lean
+theorem PhyslibColdAtoms.Doppler.Recoil.JumpLaw.stop_flux.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] {N : ℝ → Ω → ℕ}
+  {r : ℝ → Ω → ℝ} {Λ T : ℝ} (h : PhyslibColdAtoms.Doppler.Recoil.JumpLaw P N r T) {m : ℕ}
+  (hΛ : 0 ≤ Λ) (hr : ∀ s ∈ Set.Ioo 0 T, ∀ (ω : Ω), N s ω < m → r s ω ≤ Λ) :
+  PhyslibColdAtoms.Doppler.Recoil.BoundedFlux
+    (PhyslibColdAtoms.Doppler.Recoil.countTail P fun s ω => min (N s ω) m) Λ T
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure P]`
+- `h : PhyslibColdAtoms.Doppler.Recoil.JumpLaw P N r T`
+- `hΛ : 0 ≤ Λ`
+- `hr : ∀ s ∈ Set.Ioo 0 T, ∀ (ω : Ω), N s ω < m → r s ω ≤ Λ`
+
 ### `PhyslibColdAtoms.Doppler.Recoil.JumpLaw.before`
 
 A rate bound valid until the m-th jump suffices to bound the chance
@@ -95,11 +116,37 @@ Hypotheses:
 - `hr : ∀ s ∈ Set.Ioo 0 T, ∀ (ω : Ω), N s ω < m → r s ω ≤ Λ`
 - `ht : t ∈ Set.Icc 0 T`
 
-### `PhyslibColdAtoms.Doppler.Recoil.JumpLaw.mean_bounds`
+### `PhyslibColdAtoms.Doppler.Recoil.JumpLaw.mean_envelope`
 
 A lower bound on the ensemble rate below level m and an upper
-bound across all paths give lower and upper bounds on the expected
-count. No interchange of an infinite sum with a derivative is needed.
+bound B′ across all paths give bounds on the expected count in terms
+of the primitive B starting at zero. No interchange of an infinite
+sum with a derivative is needed.
+
+```lean
+theorem PhyslibColdAtoms.Doppler.Recoil.JumpLaw.mean_envelope.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
+  {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] {N : ℝ → Ω → ℕ}
+  {r : ℝ → Ω → ℝ} {T : ℝ} (h : PhyslibColdAtoms.Doppler.Recoil.JumpLaw P N r T) (hT : 0 ≤ T) {m : ℕ}
+  {a : ℝ} {B : ℝ → ℝ} (ha : ∀ s ∈ Set.Ioo 0 T, a ≤ ∫ (ω : Ω) in {ω | N s ω < m}, r s ω ∂P)
+  (hcB : ContinuousOn B (Set.Icc 0 T)) (hB : B 0 = 0)
+  (hb : ∀ s ∈ Set.Ioo 0 T, ∃ b, HasDerivAt B b s ∧ ∫ (ω : Ω), r s ω ∂P ≤ b) :
+  a * T ≤ ∫ (ω : Ω), ↑(N T ω) ∂P ∧ ∫ (ω : Ω), ↑(N T ω) ∂P ≤ B T
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure P]`
+- `h : PhyslibColdAtoms.Doppler.Recoil.JumpLaw P N r T`
+- `hT : 0 ≤ T`
+- `ha : ∀ s ∈ Set.Ioo 0 T, a ≤ ∫ (ω : Ω) in {ω | N s ω < m}, r s ω ∂P`
+- `hcB : ContinuousOn B (Set.Icc 0 T)`
+- `hB : B 0 = 0`
+- `hb : ∀ s ∈ Set.Ioo 0 T, ∃ b, HasDerivAt B b s ∧ ∫ (ω : Ω), r s ω ∂P ≤ b`
+
+### `PhyslibColdAtoms.Doppler.Recoil.JumpLaw.mean_bounds`
+
+Constant upper and lower bounds on the ensemble rate give
+corresponding linear bounds on the expected count.
 
 ```lean
 theorem PhyslibColdAtoms.Doppler.Recoil.JumpLaw.mean_bounds.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
