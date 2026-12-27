@@ -1,0 +1,9 @@
+design,time,width,radius
+boundary,1000,.003125,0
+early,1100,.0034375,0
+witness,1137.88,.003555875,0
+signal,1166.16,.00364425,0
+later,1200,.00375,0
+endpoint,2000,.00625,0
+short,8000,.025,0
+previous_114,8208.8,.0256525,0

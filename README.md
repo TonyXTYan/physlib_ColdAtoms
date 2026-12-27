@@ -104,4 +104,14 @@ The [proof](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/a36ae02312c5c29d
 
 The archive includes an independent rational interval calculation, Lean examples and numerical checks of the finite-time hard-sphere solution. The full-ladder guarantees include every miss and rejection. Truncated ladders and numerical integration enter the illustrative calculation only.
 
+## Earlier flight and tolerances for one strip
+
+[The joint optimum](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/2542c64a4f705ad89534282f4b3388453a714c30/PhyslibColdAtoms/Scattering/RapidRun.lean) is attained at time 1137.88 with phase half-width 0.003555875 radians and a physical shear width of 1/80000. The inverse seventh power estimate puts the least sufficient count across four analytic rules at **724,811,744,430** pairs. With a fresh, unobserved time from any common distribution on [1000,2000], [the same filter](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/2542c64a4f705ad89534282f4b3388453a714c30/PhyslibColdAtoms/Scattering/TimeVariation.lean) permits a fixed count of 730 billion. Allowing a fixed width up to 4% narrower raises this to 760 billion and requires a correspondingly smaller source shear.
+
+![Trial counts for fixed and random times](scattering/fast-settling/fast-settling.png)
+
+[Six tests](scattering/fast-settling/tests.csv) · [Exact bounds](scattering/fast-settling/earlier.csv) · [Nominal model](scattering/fast-settling/earlier-model/model.csv) · [Detector outcomes](scattering/fast-settling/earlier-model/outcomes.csv) · [Finite flight](scattering/fast-settling/earlier-model/flight.csv) · [Reproduce](scattering/fast-settling/fast-settling.zip)
+
+Choose one test before collecting independent identically distributed trials with independent fair settings. Every pair contributes. The archive includes Lean checks, rational interval calculations and a finite-ladder illustration with direct and contour integration. Only the analytic bounds enter the full-ladder proof.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
