@@ -32,7 +32,9 @@ model. It does not bound the error of the rate model itself.
 
 namespace PhyslibColdAtoms.Doppler
 
-private theorem part_loss {s : ℝ} (hs : 0 ≤ s) (x : ℝ) :
+/-- A relative shift x reduces a beam’s contribution to shared saturation
+by at most 4x²/3, uniformly in the per-beam saturation. -/
+theorem part_loss {s : ℝ} (hs : 0 ≤ s) (x : ℝ) :
     0 ≤ s - part s s x ∧ s - part s s x ≤ 4 / 3 * x ^ 2 := by
   have he : s - part s s x = s * 4 * x ^ 2 / (1 + 3 * s + 4 * x ^ 2) := by
     unfold part

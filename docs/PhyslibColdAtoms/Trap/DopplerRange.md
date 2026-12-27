@@ -24,6 +24,21 @@ along one beam at the centre, with positive linewidth and nonnegative
 saturation. The comparison is between two forces in that same rate
 model. It does not bound the error of the rate model itself.
 
+### `PhyslibColdAtoms.Doppler.part_loss`
+
+A relative shift x reduces a beam’s contribution to shared saturation
+by at most 4x²/3, uniformly in the per-beam saturation.
+
+```lean
+theorem PhyslibColdAtoms.Doppler.part_loss {s : ℝ} (hs : 0 ≤ s) (x : ℝ) :
+  0 ≤ s - PhyslibColdAtoms.Doppler.part s s x ∧
+    s - PhyslibColdAtoms.Doppler.part s s x ≤ 4 / 3 * x ^ 2
+```
+
+Hypotheses:
+
+- `hs : 0 ≤ s`
+
 ### `PhyslibColdAtoms.Doppler.saturation_loss`
 
 At every speed, only a quadratic amount of saturation can be lost.

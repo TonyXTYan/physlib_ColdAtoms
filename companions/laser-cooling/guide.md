@@ -110,6 +110,52 @@ $$
 
 If the target is only an upper limit on temperature, choose the smaller of that target and $\theta=1$. This gives the unique fastest setting by {`Doppler.cap_optimum`} and {`Doppler.cap_unique`}. With no temperature restriction the maximum is at $s=1/3$ per beam. The energy then approaches $\hbar\Gamma$ with time constant $6m/(\hbar k^2)$ by {`Doppler.fastest_relaxation`}. This optimises small-velocity relaxation, leaving the initial capture of fast atoms as a separate question.
 
+## How long can we use the rate at rest?
+
+A completed cycle with absorption and emission direction cosines $c_a,c_e$ changes the Doppler shift by
+
+$$
+\delta u=\frac{\hbar k^2}{m\Gamma}(c_a-c_e).
+$$
+
+Suppose $\hbar k^2/(m\Gamma)\le 1/4500$ and the atom starts at rest. After 75 cycles even perfectly aligned kicks can only reach $|u|=1/30$. Leaving this interval, even briefly, takes at least 76 cycles by {`Doppler.Recoil.exit_subset`}. This counts all scattered photons, including ones missed by the detector. The shift is held fixed between kicks.
+
+Write $p_n(t)=\Pr[N(t)\ge n]$ and measure time in lifetimes. If the instantaneous intensity is bounded by $\Lambda$, the flow into level $n+1$ is at most $\Lambda$ times the probability of being at level $n$,
+
+$$
+p'_{n+1}(t)\le \Lambda[p_n(t)-p_{n+1}(t)].
+$$
+
+This is the assumption needed on the count law. {`Doppler.Recoil.flux_of_intensity`} derives it from the forward equation with a bounded rate that may depend on the path. Comparing one level at a time, using the integrating factor $e^{\Lambda t}$, gives the Poisson upper bound in {`Doppler.Recoil.BoundedFlux.le_poisson`}. The waiting times may be correlated.
+
+With the intensity capped at one, the chance of any excursion in 50 lifetimes is bounded by
+
+$$
+1-e^{-50}\sum_{j=0}^{75}\frac{50^j}{j!}<0.000372.
+$$
+
+The Poisson expression is attained at constant unit rate with all kicks maximal and aligned, by {`Doppler.Recoil.unit_rate_witness`} and {`Doppler.Recoil.benchmark_range`}. The witness couples one-time count distributions using one uniform variable. It verifies the forward equation, leaving the joint distribution of actual waiting times open. To bound any record event, first bound its probability **jointly with staying in range**, then add $0.000372$ by {`Doppler.Recoil.benchmark_record_sharp`}. This step uses no independence between the record and the kicks.
+
+### Updating six-beam rates during a run
+
+In the stationary six-beam model each kick changes the axial scattering rates $R_+,R_-$ and the common transverse rate $R_\perp$. Even the four transverse beams see a different saturation because the axial beams have moved off their line. The total rate $R_{\rm tot}$ and the heating term $D$ in $d\langle p^2\rangle/dt$ are given by {`Doppler.moving_moment`},
+
+$$
+R_{\rm tot}=R_++R_-+4R_\perp,\qquad
+D=(\hbar k)^2(R_++R_-+R_{\rm tot}/3).
+$$
+
+Here $D$ assumes isotropic emission. The work term $2pF$ is separate. Set $\hbar=k=\Gamma=1$ and choose the fastest linear setting $d=-1/2$, $s=1/3$. The rate at rest is $1/4$ and the heating is $1/6$. For $u^2\le 1/24$, {`Doppler.rate_correction`} and {`Doppler.heating_correction`} give
+
+$$
+0\le \frac23 u^2-(4R_{\rm tot}-1)\le 3u^4,\qquad
+0\le u^2-(6D-1)\le 5u^4.
+$$
+
+Throughout $|u|\le 1/30$ the relative errors are at most $1/1350$ in rate and $1/900$ in heating, both relative to rest. The difference between $F$ and $-u/12$ is at most $|F|/540$ by {`Doppler.cooling_window`}.
+
+Before cycle 76 the total rate stays below $0.2502$. Stopping the count at 76 therefore gives a Poisson comparison with mean $12.51$ over 50 lifetimes, even if the rate increases later. {`Doppler.Recoil.CoolingRun.exit`} bounds the chance of any excursion by $10^{-33}$. For the expected count we also need an upper rate bound outside the interval. Using {`Doppler.moving_cap`} there, {`Doppler.Recoil.CoolingRun.mean`} puts the expected count within $0.01$ of $12.5$. These last estimates use instantaneous stationary scattering at the current speed. A coherently driven atom with a transient excited population needs its own intensity bound.
+
 ## Reproduce the examples
 
 After extracting the combined project, change into `physlib-driven-atom/`. Run `python3 verify.py --exact-only` to check the example fractions without installing Lean. For a temperature ceiling of three quarters in natural units, try `python3 design.py --cap 3/4 --lifetimes 100`. This gives saturation $1/6$ per beam, dimensionless friction $2/27$ and a total rate of $\Gamma/6$. See the [reference tables](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data) and [checksums](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/SHA256SUMS).
