@@ -20,3 +20,4 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Observed Bragg fringe and fixed-count tests](../sessions/2026-12-27-observed-fringe/handoff.md) integrates the quantum mechanics scan with the moving source and records the four related reviews.
 - [27 Dec 2026 · Long-flight Bragg strip optimisation](../sessions/2026-12-27-strip-optimisation/handoff.md) compares the 99- and 101-strip choices and locates both continuous optima from time 10⁸.
 - [27 Dec 2026 · Single-strip Bragg optimum](../sessions/2026-12-27-short-flight/handoff.md) covers the all-time comparison, retuned count, timing interval and reproducible checks.
+- [27 Dec 2026 · Earlier Bragg flights](../sessions/2026-12-27-fast-settling/handoff.md) One strip at 1137.88 attains 724,811,744,430 pairs under four rules. Random flight times and a 4% width tolerance.
