@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibColdAtoms.Mixtures.RateError
+import PhyslibColdAtoms.Mixtures.WeakContact
 
 /-!
 # Norm of the contact interaction for a distinguishable pair
@@ -17,11 +17,15 @@ d nonzero entries. The bound on the full one-pair sector is therefore d|g/Ω|.
 For d positive, if all the pairs with matching indices have the same total
 momentum, their equal superposition attains this bound. This includes every
 finite set of transfers, with the incident pair counted once.
+On a single incident ket the interaction produces a sum of d orthogonal
+kets with equal amplitudes g/Ω. Its norm is therefore √d |g/Ω|.
 
 ## Key results
 
 * `norm_onPair_le` bounds the operator norm on arbitrary superpositions.
 * `norm_onPair_eq` proves equality when the matched pairs have common momentum.
+* `interaction_matched_ket` and `norm_onPair_ket` give the action on one pair
+  of matched modes and the norm of the resulting vector.
 * `norm_onPair_transfers` counts the modes for a finite transfer set.
 * `pairRemainder_eq` evaluates the bound on the first-order Dyson remainder.
 
@@ -207,6 +211,61 @@ theorem norm_onPair_eq (hΩ : 0 < Ω) (hP : Function.Injective P)
     _ ≤ ‖V‖ * ‖x‖ * ‖x‖ := mul_le_mul_of_nonneg_right (V.le_opNorm x) (norm_nonneg _)
     _ = ‖V‖ * d := by rw [mul_assoc, ← sq, show ‖x‖ ^ 2 = (d : ℝ) from norm_matched_sum d]
 
+private lemma mixed_matched (A : Matrix (Pair d) (Pair d) ℂ) (a : Fin d) :
+    (mixed A).hamiltonian (matched a) =
+      ∑ b, A b (a, a) • createTwo Fock.raise Fock.fill b (Fock.ket (∅, 0)) := by
+  simp only [mixed, Coefficients.hamiltonian, block, Matrix.zero_apply, zero_smul,
+    Finset.sum_const_zero, zero_add, add_zero, LinearMap.sum_apply, LinearMap.smul_apply,
+    mul_apply_eq_comp]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Finset.sum_eq_single_of_mem (a, a) (Finset.mem_univ _)]
+  · rw [show removeTwo Fock.lower Fock.empty (a, a) (matched a) = Fock.ket (∅, 0) from
+      (remove_matched (a, a) a).trans (ite_eq_left rfl)]
+  · intro c _ hc
+    rw [show removeTwo Fock.lower Fock.empty c (matched a) = 0 from
+      (remove_matched c a).trans (ite_eq_right hc), map_zero, smul_zero]
+
+/-- **Contact interaction on a single incident pair.** If the matched pairs
+all have the same total momentum and the first species has distinct labels,
+the interaction sends each of these kets to the same sum, including the
+incident ket itself. -/
+theorem interaction_matched_ket (hΩ : 0 < Ω) (hP : Function.Injective P)
+    (hdiag : ∀ i j, P i + K i = P j + K j) (a : Fin d) :
+    (interaction P K g Ω).hamiltonian (Fock.ket ({a}, Finsupp.single a 1)) =
+      ((g / Ω : ℝ) : ℂ) • ∑ i : Fin d, Fock.ket ({i}, Finsupp.single i 1) := by
+  refine (mixed_matched (interaction P K g Ω).bf a).trans ?_
+  rw [Fintype.sum_prod_type, Finset.sum_comm, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ _)]
+  · rw [coefficient P K g hΩ, ite_eq_left (hdiag j a)]
+    simp [createTwo, Fock.raise, Fock.fill, Fock.sgn]
+  · intro i _ hi
+    have hm : P i + K j ≠ P a + K a :=
+      fun e => hi (hP (add_right_cancel (e.trans (hdiag a j))))
+    rw [coefficient P K g hΩ, ite_eq_right hm, zero_smul]
+
+/-- **Norm on one incident ket.** For d matched pairs of common total
+momentum the d orthogonal terms each contribute |g/Ω|² to the squared norm.
+The result applies to either sign of the coupling. -/
+theorem norm_onPair_ket (hΩ : 0 < Ω) (hP : Function.Injective P)
+    (hdiag : ∀ i j, P i + K i = P j + K j) (a : Fin d) :
+    let n : Label (Fin d) (Fin d) := ({a}, Finsupp.single a 1)
+    ‖(interaction P K g Ω).onSector (∑ j, n.2 j) n.1.card (incoming n)‖ =
+      Real.sqrt (d : ℝ) * |g / Ω| := by
+  intro n
+  change ‖(interaction P K g Ω).hamiltonian (Fock.ket n)‖ = _
+  have hs : (↑(∑ i : Fin d, matched i) : Fock (Fin d) (Fin d)) =
+      ∑ i : Fin d, Fock.ket ({i}, Finsupp.single i 1) := by
+    change (sector (Fin d) (Fin d) 1 1).subtype (∑ i : Fin d, matched i) = _
+    rw [map_sum]
+    rfl
+  have hn := congrArg Real.sqrt (norm_matched_sum d)
+  rw [Real.sqrt_sq (norm_nonneg _)] at hn
+  unfold n
+  rw [interaction_matched_ket P K g hΩ hP hdiag, norm_smul, Complex.norm_real,
+    Real.norm_eq_abs, ← hs, mul_comm]
+  exact congrArg (· * |g / Ω|) hn
+
 /-- Operator norm on the one-pair sector for the modes specified by the
 incoming labels p, i and the finite transfer set S. -/
 def pairNorm (L g : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
@@ -227,6 +286,15 @@ theorem norm_onPair_transfers {L : ℝ} (hL : 0 < L) (g : ℝ) (p i : Fin 3 → 
       (Subtype.ext (add_left_cancel h))
   · intro a b
     abel
+
+/-- Bound on the error in the state vector at time t, after keeping the first
+Dyson correction. The norm uses the full sector with one atom of each species.
+The incident modes are included even if the transfer set omits zero. -/
+def pairRemainder (L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let V := (interaction P K g (L ^ 3)).onSector 1 1
+  (t * ‖V‖ / ℏ) ^ 2 / 2
 
 /-- **Explicit first-order remainder bound.** The norm entering the bound
 depends only on the number of included modes and the matrix element g/L³. -/

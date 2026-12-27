@@ -18,10 +18,14 @@ computed at g. The squared state error contributes at most
 B = L³(εδ)²/t to the rate after multiplication by the volume and division
 by ε². Interference with the leading term costs at most 2√(FB), where
 F is the leading rate times the volume. Along a sequence for which F
-converges, it therefore suffices to show that B tends to zero.
+converges, it therefore suffices to show that B tends to zero. A single
+incoming plane wave admits a state remainder smaller by a factor of √d
+than the full norm bound, where d counts the transfers including zero.
 
 ## Key results
 
+* `coefficient_incoming_error_le`, `coefficient_incoming_target_le` and
+  `tendsto_exactRate_of_incomingCost` use the action on the incoming ket.
 * `coefficient_error_le` bounds the error by 2√(FB) + B for one finite system.
 * `coefficient_target_le` combines this with a bound on the leading error.
 * `tendsto_exactRate_of_cost` gives the exact coefficient the same limit as
@@ -50,19 +54,34 @@ variable {m₁ m₂ L t : ℝ}
 its squared norm after scaling the rate by L³/ε². -/
 def perturbationCost (L t ε δ : ℝ) : ℝ := L ^ 3 / t * (ε * δ) ^ 2
 
-/-- **Error in the collision coefficient.** At nonzero coupling scale ε, the
-cost B controls both the interference with the leading outgoing amplitudes
-and the squared remainder. The leading coefficient F may vanish. -/
-theorem coefficient_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+/-- The cost of the incoming ket estimate is at most the cost computed
+from the full operator norm for both factors of the interaction. -/
+theorem incomingCost_le (hL : 0 < L) (ht : 0 < t) (g ε : ℝ) (p i : Fin 3 → ℤ)
+    (S : Finset (Fin 3 → ℤ)) :
+    perturbationCost L t ε (incomingRemainder L g t p i S) ≤
+      perturbationCost L t ε (pairRemainder L g t p i S) := by
+  have hi : 0 ≤ incomingRemainder L g t p i S := by
+    unfold incomingRemainder pairRemainder
+    dsimp only
+    positivity
+  unfold perturbationCost
+  rw [mul_pow ε, mul_pow ε]
+  gcongr
+  exact incomingRemainder_le L g t p i S
+
+/-- **Error for one incoming ket.** Interference contributes at most
+2√(FB) and the squared error at most B, with the smaller remainder
+computed from the action of the interaction on the incident state. -/
+theorem coefficient_incoming_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
     {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
     let F := L ^ 3 * finiteRate m₁ m₂ L g t p i S
-    let B := perturbationCost L t ε (pairRemainder L g t p i S)
+    let B := perturbationCost L t ε (incomingRemainder L g t p i S)
     |L ^ 3 * (exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - F| ≤ 2 * √(F * B) + B := by
   intro F B
   let f := finiteRate m₁ m₂ L g t p i S
-  let δ := pairRemainder L g t p i S
+  let δ := incomingRemainder L g t p i S
   have hd : 0 ≤ δ := by
-    unfold δ pairRemainder
+    unfold δ incomingRemainder pairRemainder
     dsimp only
     positivity
   have he : F * B = (L ^ 3 / t * (ε * δ)) ^ 2 * (t * f) := by
@@ -74,17 +93,29 @@ theorem coefficient_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g
   unfold F
   rw [← mul_sub, abs_mul, abs_of_pos (pow_pos hL 3)]
   refine (mul_le_mul_of_nonneg_left
-    (scaled_exactRate_error_le h₁ h₂ hL g hε ht p i S) (pow_pos hL 3).le).trans_eq ?_
+    (scaled_exactRate_incoming_error_le h₁ h₂ hL g hε ht p i S) (pow_pos hL 3).le).trans_eq ?_
   unfold scaledRateError B perturbationCost f δ
   ring
 
-/-- A bound of E on the leading error against a target A and a bound of B
-on the perturbation cost give a bound for the exact coefficient without
-evaluating the leading finite sum. -/
-theorem coefficient_target_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+/-- **Error in the collision coefficient.** At nonzero coupling scale ε, the
+cost B controls both the interference with the leading outgoing amplitudes
+and the squared remainder. The leading coefficient F may vanish. -/
+theorem coefficient_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+    {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+    let F := L ^ 3 * finiteRate m₁ m₂ L g t p i S
+    let B := perturbationCost L t ε (pairRemainder L g t p i S)
+    |L ^ 3 * (exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - F| ≤ 2 * √(F * B) + B := by
+  have hF := mul_nonneg (pow_pos hL 3).le (finiteRate_nonneg h₁ h₂ hL g ht p i S)
+  have hb := incomingCost_le hL ht g ε p i S
+  refine (coefficient_incoming_error_le h₁ h₂ hL g hε ht p i S).trans ?_
+  gcongr
+
+/-- Combine a leading error bound E with any upper bound B on the cost
+for the incoming plane wave. The resulting bound uses no finite sum. -/
+theorem coefficient_incoming_target_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
     {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ))
     {A E B : ℝ} (hf : |L ^ 3 * finiteRate m₁ m₂ L g t p i S - A| ≤ E)
-    (hb : perturbationCost L t ε (pairRemainder L g t p i S) ≤ B) :
+    (hb : perturbationCost L t ε (incomingRemainder L g t p i S) ≤ B) :
     |L ^ 3 * (exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - A| ≤
       2 * √((A + E) * B) + B + E := by
   let F := L ^ 3 * finiteRate m₁ m₂ L g t p i S
@@ -94,9 +125,40 @@ theorem coefficient_target_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (
   have hp : 0 ≤ A + E := (mul_nonneg (pow_pos hL 3).le
     (finiteRate_nonneg h₁ h₂ hL g ht p i S)).trans hF
   refine (abs_sub_le _ F A).trans (add_le_add ?_ hf)
-  refine (coefficient_error_le h₁ h₂ hL g hε ht p i S).trans (add_le_add ?_ hb)
+  refine (coefficient_incoming_error_le h₁ h₂ hL g hε ht p i S).trans (add_le_add ?_ hb)
   exact mul_le_mul_of_nonneg_left (sqrt_le_sqrt
     (mul_le_mul hF hb (by unfold perturbationCost; positivity) hp)) zero_le_two
+
+/-- A bound of E on the leading error against a target A and a bound of B
+on the perturbation cost give a bound for the exact coefficient without
+evaluating the leading finite sum. -/
+theorem coefficient_target_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ)
+    {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ))
+    {A E B : ℝ} (hf : |L ^ 3 * finiteRate m₁ m₂ L g t p i S - A| ≤ E)
+    (hb : perturbationCost L t ε (pairRemainder L g t p i S) ≤ B) :
+    |L ^ 3 * (exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - A| ≤
+      2 * √((A + E) * B) + B + E :=
+  coefficient_incoming_target_le h₁ h₂ hL g hε ht p i S hf
+    ((incomingCost_le hL ht g ε p i S).trans hb)
+
+/-- **Transfer of a limit for a single incident ket.** The leading limit
+and vanishing cost suffice even when the bound using two operator norms
+grows. The incident labels and transfer sets may vary with the system. -/
+theorem tendsto_exactRate_of_incomingCost (h₁ : 0 < m₁) (h₂ : 0 < m₂) (g : ℝ)
+    (L t ε : ℕ → ℝ) (p i : ℕ → Fin 3 → ℤ) (S : ℕ → Finset (Fin 3 → ℤ)) {A : ℝ}
+    (he : ∀ᶠ n in atTop, 0 < L n ∧ 0 < t n ∧ ε n ≠ 0)
+    (hf : Tendsto (fun n => L n ^ 3 * finiteRate m₁ m₂ (L n) g (t n) (p n) (i n) (S n))
+      atTop (𝓝 A))
+    (hb : Tendsto (fun n => perturbationCost (L n) (t n) (ε n)
+      (incomingRemainder (L n) g (t n) (p n) (i n) (S n))) atTop (𝓝 0)) :
+    Tendsto (fun n => L n ^ 3 *
+      (exactRate m₁ m₂ (L n) (ε n * g) (t n) (p n) (i n) (S n) / ε n ^ 2)) atTop (𝓝 A) := by
+  have herr := ((hf.mul hb).sqrt.const_mul 2).add hb
+  rw [mul_zero, sqrt_zero, mul_zero, add_zero] at herr
+  refine hf.congr_dist (squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_ herr)
+  filter_upwards [he] with n hn
+  rw [dist_comm, Real.dist_eq]
+  exact coefficient_incoming_error_le h₁ h₂ hn.1 g hn.2.2 hn.2.1 (p n) (i n) (S n)
 
 /-- **Transfer of a limit along finite systems.** The box, time, incident
 labels and transfer set may all vary. If the leading coefficient converges
@@ -112,12 +174,10 @@ theorem tendsto_exactRate_of_cost (h₁ : 0 < m₁) (h₂ : 0 < m₂) (g : ℝ)
       (pairRemainder (L n) g (t n) (p n) (i n) (S n))) atTop (𝓝 0)) :
     Tendsto (fun n => L n ^ 3 *
       (exactRate m₁ m₂ (L n) (ε n * g) (t n) (p n) (i n) (S n) / ε n ^ 2)) atTop (𝓝 A) := by
-  have herr := ((hf.mul hb).sqrt.const_mul 2).add hb
-  rw [mul_zero, sqrt_zero, mul_zero, add_zero] at herr
-  refine hf.congr_dist (squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_ herr)
-  filter_upwards [he] with n hn
-  rw [dist_comm, Real.dist_eq]
-  exact coefficient_error_le h₁ h₂ hn.1 g hn.2.2 hn.2.1 (p n) (i n) (S n)
+  refine tendsto_exactRate_of_incomingCost h₁ h₂ g L t ε p i S he hf (squeeze_zero' ?_ ?_ hb)
+  · filter_upwards [he] with n hn
+    exact mul_nonneg (div_nonneg (pow_pos hn.1 3).le hn.2.1.le) (sq_nonneg _)
+  · exact he.mono fun n hn => incomingCost_le hn.1 hn.2.1 g (ε n) (p n) (i n) (S n)
 
 end
 end PhyslibColdAtoms.Mixtures.Contact

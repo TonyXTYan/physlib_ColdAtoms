@@ -12,11 +12,15 @@ d nonzero entries. The bound on the full one-pair sector is therefore d|g/Ω|.
 For d positive, if all the pairs with matching indices have the same total
 momentum, their equal superposition attains this bound. This includes every
 finite set of transfers, with the incident pair counted once.
+On a single incident ket the interaction produces a sum of d orthogonal
+kets with equal amplitudes g/Ω. Its norm is therefore √d |g/Ω|.
 
 ## Key results
 
 * `norm_onPair_le` bounds the operator norm on arbitrary superpositions.
 * `norm_onPair_eq` proves equality when the matched pairs have common momentum.
+* `interaction_matched_ket` and `norm_onPair_ket` give the action on one pair
+  of matched modes and the norm of the resulting vector.
 * `norm_onPair_transfers` counts the modes for a finite transfer set.
 * `pairRemainder_eq` evaluates the bound on the first-order Dyson remainder.
 
@@ -59,6 +63,50 @@ Hypotheses:
 - `hP : Function.Injective P`
 - `hdiag : ∀ (i j : Fin d), P i + K i = P j + K j`
 
+### `PhyslibColdAtoms.Mixtures.Contact.interaction_matched_ket`
+
+**Contact interaction on a single incident pair.** If the matched pairs
+all have the same total momentum and the first species has distinct labels,
+the interaction sends each of these kets to the same sum, including the
+incident ket itself.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.interaction_matched_ket {d : ℕ} (P K : Fin d → Fin 3 → ℤ) (g : ℝ)
+  {Ω : ℝ} (hΩ : 0 < Ω) (hP : Function.Injective P) (hdiag : ∀ (i j : Fin d), P i + K i = P j + K j)
+  (a : Fin d) :
+  (PhyslibColdAtoms.Mixtures.Contact.interaction P K g Ω).hamiltonian
+      (PhyslibQuantumMechanics.ManyParticles.Fock.ket ({a}, Finsupp.single a 1)) =
+    ↑(g / Ω) • ∑ i, PhyslibQuantumMechanics.ManyParticles.Fock.ket ({i}, Finsupp.single i 1)
+```
+
+Hypotheses:
+
+- `hΩ : 0 < Ω`
+- `hP : Function.Injective P`
+- `hdiag : ∀ (i j : Fin d), P i + K i = P j + K j`
+
+### `PhyslibColdAtoms.Mixtures.Contact.norm_onPair_ket`
+
+**Norm on one incident ket.** For d matched pairs of common total
+momentum the d orthogonal terms each contribute |g/Ω|² to the squared norm.
+The result applies to either sign of the coupling.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.norm_onPair_ket {d : ℕ} (P K : Fin d → Fin 3 → ℤ) (g : ℝ) {Ω : ℝ}
+  (hΩ : 0 < Ω) (hP : Function.Injective P) (hdiag : ∀ (i j : Fin d), P i + K i = P j + K j)
+  (a : Fin d) :
+  have n := ({a}, Finsupp.single a 1);
+  ‖((PhyslibColdAtoms.Mixtures.Contact.interaction P K g Ω).onSector (∑ j, n.2 j) n.1.card)
+        (PhyslibColdAtoms.Mixtures.Contact.incoming n)‖ =
+    √↑d * |g / Ω|
+```
+
+Hypotheses:
+
+- `hΩ : 0 < Ω`
+- `hP : Function.Injective P`
+- `hdiag : ∀ (i j : Fin d), P i + K i = P j + K j`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.pairNorm`
 
 Operator norm on the one-pair sector for the modes specified by the
@@ -92,6 +140,27 @@ theorem PhyslibColdAtoms.Mixtures.Contact.norm_onPair_transfers {L : ℝ} (hL : 
 Hypotheses:
 
 - `hL : 0 < L`
+
+### `PhyslibColdAtoms.Mixtures.Contact.pairRemainder`
+
+Bound on the error in the state vector at time t, after keeping the first
+Dyson correction. The norm uses the full sector with one atom of each species.
+The incident modes are included even if the transfer set omits zero.
+
+```lean
+def PhyslibColdAtoms.Mixtures.Contact.pairRemainder (L g t : ℝ) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) : ℝ
+```
+
+Definition:
+
+```lean
+def pairRemainder (L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
+  let P := fun j => p + labelAt S j
+  let K := fun j => i - labelAt S j
+  let V := (interaction P K g (L ^ 3)).onSector 1 1
+  (t * ‖V‖ / ℏ) ^ 2 / 2
+```
 
 ### `PhyslibColdAtoms.Mixtures.Contact.pairRemainder_eq`
 

@@ -15,9 +15,10 @@ bound increases by at most n³ and the lattice spacing decreases by the same
 factor. Division by the observation time gives a spatial error of order 1/n.
 The continuum time error is of order 1/√n.
 
-For the exact dynamics, a sufficient weak-coupling condition is that
-n¹²ε tends to zero. Taking ε = c/n¹³ with c nonzero gives an explicit
-sequence. The perturbation cost then falls at least as fast as 1/n²,
+For a single incoming plane wave the coupling scale need only satisfy
+n⁶ε → 0. The estimate using the full operator norm twice gave the more
+restrictive condition n¹²ε → 0. Taking ε = c/n⁷ with c nonzero gives an
+explicit sequence. The perturbation cost then falls at least as fast as 1/n²,
 so the full error bound is of order 1/√n for fixed incident velocities.
 One can also prescribe two arbitrary velocities and round to the nearest
 available modes in each new box.
@@ -27,9 +28,11 @@ available modes in each new box.
 * `spatialError_grow` bounds the combined cost of the cut-off and lattice spacing.
 * `finiteRate_grow_le` compares the finite sum with the collision coefficient.
 * `tendsto_growing_finiteRate` takes a single limit of finite sums.
-* `exactRate_grow_le` bounds the error of the scaled exact coefficient for each n.
-* `tendsto_exactRate_cubic` gives the exact coefficient for a class of couplings.
-* `tendsto_collision_velocities` constructs a sequence for any two incident velocities.
+* `exactRate_incoming_grow_le` bounds the scaled error at ε = c/n⁷.
+* `tendsto_exactRate_incoming_cubic` gives the exact coefficient for n⁶ε → 0.
+* `tendsto_incoming_velocities` constructs a sequence for any two velocities.
+* `exactRate_grow_le`, `tendsto_exactRate_cubic` and `tendsto_collision_velocities`
+  also give the estimates and limits with the smaller coupling scales.
 
 ## Hypotheses
 
@@ -135,6 +138,52 @@ Hypotheses:
 
 ## Exact evolution at weak coupling
 
+### `PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_grow_le`
+
+**Finite error with the incoming-state estimate.** Scale the coupling
+by c/n⁷ and keep both incident velocities fixed. The explicit bound has
+a leading error E and a cost B that falls as 1/n². It requires no finite
+sum or operator norm.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_grow_le {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (hL : 0 < L) (a : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) {c : ℝ} (hc : c ≠ 0) {n : ℕ}
+  (hn : 0 < n) :
+  have μ := PhyslibColdAtoms.Scattering.reducedMass m₁ m₂;
+  have K := PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i;
+  have h := 2 * Real.pi / L;
+  have Q := 2 * h + 4 * ‖K‖;
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  have N := n ^ 3;
+  have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / (↑N * L)) (↑n * Q);
+  have ε := c / ↑n ^ 7;
+  have A :=
+    4 * Real.pi * a ^ 2 *
+      ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ L p -
+          PhyslibColdAtoms.Mixtures.Contact.velocity m₂ L i‖;
+  have E :=
+    (PhyslibColdAtoms.Scattering.RelativeStates.cutoffError μ g t Q +
+          PhyslibColdAtoms.Scattering.RelativeStates.latticeError μ K g t h Q) /
+        ↑n +
+      PhyslibColdAtoms.Mixtures.Contact.timeError μ g t / √↑n;
+  have B := PhyslibColdAtoms.Mixtures.Contact.incomingCubeBound L t Q g c / ↑n ^ 2;
+  |(↑N * L) ^ 3 *
+          (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ (↑N * L) (ε * g) (↑n * t) (N • p)
+              (N • i) S /
+            ε ^ 2) -
+        A| ≤
+    2 * √((A + E) * B) + B + E
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hc : c ≠ 0`
+- `hn : 0 < n`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.exactRate_grow_le`
 
 **Finite error along the joint limit.** With fixed incident velocities,
@@ -179,6 +228,46 @@ Hypotheses:
 - `ht : 0 < t`
 - `hc : c ≠ 0`
 - `hn : 0 < n`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_incoming_cubic`
+
+**Simultaneous scaling for one incoming plane wave.** With side
+n³L, time nt and cut-off nQ, the two scale conditions reduce to the
+decay of 1/n and (n⁶ε)². The relative speed may approach any limit.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_incoming_cubic {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q) {p i : ℕ → Fin 3 → ℤ} {v : ℝ}
+  {ε : ℕ → ℝ}
+  (hv :
+    Filter.Tendsto
+      (fun n =>
+        ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ (↑n ^ 3 * L) (p n) -
+            PhyslibColdAtoms.Mixtures.Contact.velocity m₂ (↑n ^ 3 * L) (i n)‖)
+      Filter.atTop (nhds v))
+  (hε : ∀ᶠ (n : ℕ) in Filter.atTop, ε n ≠ 0)
+  (hweak : Filter.Tendsto (fun n => ↑n ^ 6 * ε n) Filter.atTop (nhds 0)) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε n * g) (↑n * t) (p n) (i n) S /
+          ε n ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * v))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hv : Filter.Tendsto (fun n => ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ (↑n ^ 3 * L) (p n) - PhyslibColdAtoms.Mixtures.Contact.velocity m₂ (↑n ^ 3 * L) (i n)‖) Filter.atTop (nhds v)`
+- `hε : ∀ᶠ (n : ℕ) in Filter.atTop, ε n ≠ 0`
+- `hweak : Filter.Tendsto (fun n => ↑n ^ 6 * ε n) Filter.atTop (nhds 0)`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_cubic`
 
@@ -300,6 +389,73 @@ Hypotheses:
 - `h₁ : 0 < m₁`
 - `h₂ : 0 < m₂`
 - `hL : Filter.Tendsto L Filter.atTop Filter.atTop`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_incoming_velocities_pow`
+
+**Prescribed velocities and power-law coupling.** Round both
+velocities to available plane waves. For any natural exponent k > 6
+the scale c/nᵏ gives the distinguishable cross section times the
+prescribed relative speed, including for equal velocities.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_incoming_velocities_pow {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q)
+  (v₁ v₂ : PhyslibColdAtoms.Scattering.Space3) {c : ℝ} (hc : c ≠ 0) {k : ℕ} (hk : 6 < k) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      have ε := c / ↑n ^ k;
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε * g) (↑n * t)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₁ l v₁)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₂ l v₂) S /
+          ε ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * ‖v₁ - v₂‖))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hc : c ≠ 0`
+- `hk : 6 < k`
+
+### `PhyslibColdAtoms.Mixtures.Contact.tendsto_incoming_velocities`
+
+With rounded velocities, the explicit choice ε = c/n⁷ allows
+either sign of c and arbitrary positive initial scales.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_incoming_velocities {m₁ m₂ L t Q : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (a : ℝ) (hL : 0 < L) (ht : 0 < t) (hQ : 0 < Q)
+  (v₁ v₂ : PhyslibColdAtoms.Scattering.Space3) {c : ℝ} (hc : c ≠ 0) :
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  Filter.Tendsto
+    (fun n =>
+      have l := ↑n ^ 3 * L;
+      have S := PhyslibColdAtoms.BoxSum.cutoffCube (2 * Real.pi / l) (↑n * Q);
+      have ε := c / ↑n ^ 7;
+      l ^ 3 *
+        (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ l (ε * g) (↑n * t)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₁ l v₁)
+            (PhyslibColdAtoms.Mixtures.Contact.velocityLabel m₂ l v₂) S /
+          ε ^ 2))
+    Filter.atTop (nhds (4 * Real.pi * a ^ 2 * ‖v₁ - v₂‖))
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 0 < Q`
+- `hc : c ≠ 0`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_collision_velocities`
 

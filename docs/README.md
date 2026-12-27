@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5247 theorems and 1270 definitions (with structures and instances) in
-344 files.
+5271 theorems and 1272 definitions (with structures and instances) in
+346 files.
 
 **How to find something**
 
@@ -137,18 +137,20 @@ they are out of date.
 - [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
 - [Contact scattering between a boson and a fermion in a periodic box](PhyslibColdAtoms/Mixtures/Contact.md): `PhyslibColdAtoms.Mixtures.Contact`, 10 theorems, 2 definitions
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
-- [Norm of the contact interaction for a distinguishable pair](PhyslibColdAtoms/Mixtures/ContactNorm.md): `PhyslibColdAtoms.Mixtures.ContactNorm`, 4 theorems, 1 definition
+- [Norm of the contact interaction for a distinguishable pair](PhyslibColdAtoms/Mixtures/ContactNorm.md): `PhyslibColdAtoms.Mixtures.ContactNorm`, 6 theorems, 2 definitions
 - [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
 - [Finite-time scattering in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/ContactTransition.md): `PhyslibColdAtoms.Mixtures.ContactTransition`, 6 theorems, 4 definitions
 - [Growth of the interaction norm and the perturbation bound](PhyslibColdAtoms/Mixtures/CubeRemainder.md): `PhyslibColdAtoms.Mixtures.CubeRemainder`, 6 theorems, 1 definition
 - [The rate coefficient from finite contact Hamiltonians](PhyslibColdAtoms/Mixtures/FiniteRates.md): `PhyslibColdAtoms.Mixtures.FiniteRates`, 11 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
-- [Collision rates along a sequence of growing periodic boxes](PhyslibColdAtoms/Mixtures/GrowingBoxes.md): `PhyslibColdAtoms.Mixtures.GrowingBoxes`, 9 theorems, 1 definition
+- [Collision rates along a sequence of growing periodic boxes](PhyslibColdAtoms/Mixtures/GrowingBoxes.md): `PhyslibColdAtoms.Mixtures.GrowingBoxes`, 13 theorems, 1 definition
+- [Cost of the remainder for one incident pair](PhyslibColdAtoms/Mixtures/IncomingCost.md): `PhyslibColdAtoms.Mixtures.IncomingCost`, 7 theorems, 1 definition
+- [The golden rule for a single incoming plane wave](PhyslibColdAtoms/Mixtures/IncomingLimit.md): `PhyslibColdAtoms.Mixtures.IncomingLimit`, 3 theorems, 0 definitions
 - [A joint limit for the collision coefficient](PhyslibColdAtoms/Mixtures/JointLimit.md): `PhyslibColdAtoms.Mixtures.JointLimit`, 3 theorems, 0 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
 - [Four sources of error in the collision coefficient](PhyslibColdAtoms/Mixtures/RateBudget.md): `PhyslibColdAtoms.Mixtures.RateBudget`, 6 theorems, 1 definition
-- [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 9 theorems, 2 definitions
-- [Controlling the weak-coupling error as the system grows](PhyslibColdAtoms/Mixtures/ScaledRemainder.md): `PhyslibColdAtoms.Mixtures.ScaledRemainder`, 3 theorems, 1 definition
+- [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 13 theorems, 2 definitions
+- [Controlling the weak-coupling error as the system grows](PhyslibColdAtoms/Mixtures/ScaledRemainder.md): `PhyslibColdAtoms.Mixtures.ScaledRemainder`, 7 theorems, 1 definition
 - [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
 
 `Scattering/`

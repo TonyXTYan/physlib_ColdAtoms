@@ -11,10 +11,14 @@ Compare this rate with the sum obtained by keeping only the first Dyson correcti
 The outgoing kets are orthogonal. Projecting the state error onto all of them
 at once costs at most its norm, by Bessel's inequality. This avoids adding a
 separate error bound for every transfer. The interaction norm itself can grow
-as the set of modes increases.
+as the set of modes increases. With d transfer labels including zero, the
+incoming plane wave reduces one factor of ‖V‖ to ‖V‖/√d. The error estimate
+therefore uses a state remainder smaller by a factor of √d.
 
 ## Key results
 
+* `exactRate_incoming_error_le` and `scaled_exactRate_incoming_error_le`
+  use the smaller remainder δ/√d for a single incoming ket.
 * `exactRate_error_le` bounds the difference from the leading finite sum F by
   δ(2√(tF) + δ)/t, where δ = (t‖V‖/ħ)²/2 on the one-pair sector.
 * `scaled_exactRate_error_le` bounds the error after dividing the exact rate
@@ -33,27 +37,6 @@ The scaled statements take ε ≠ 0. For the continuum comparison take the
 reference coupling g = 2πħ²a/μ. The finite sum can differ substantially from
 the continuum value. The bounds retain this discrepancy explicitly.
 
-### `PhyslibColdAtoms.Mixtures.Contact.pairRemainder`
-
-Bound on the error in the state vector at time t, after keeping the first
-Dyson correction. The norm uses the full sector with one atom of each species.
-The incident modes are included even if the transfer set omits zero.
-
-```lean
-def PhyslibColdAtoms.Mixtures.Contact.pairRemainder (L g t : ℝ) (p i : Fin 3 → ℤ)
-  (S : Finset (Fin 3 → ℤ)) : ℝ
-```
-
-Definition:
-
-```lean
-def pairRemainder (L g t : ℝ) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) : ℝ :=
-  let P := fun j => p + labelAt S j
-  let K := fun j => i - labelAt S j
-  let V := (interaction P K g (L ^ 3)).onSector 1 1
-  (t * ‖V‖ / ℏ) ^ 2 / 2
-```
-
 ### `PhyslibColdAtoms.Mixtures.Contact.pairRemainder_scale`
 
 The bound on the state error is quadratic in the strength of the interaction.
@@ -64,6 +47,66 @@ theorem PhyslibColdAtoms.Mixtures.Contact.pairRemainder_scale (L g t ε : ℝ) (
   PhyslibColdAtoms.Mixtures.Contact.pairRemainder L (ε * g) t p i S =
     ε ^ 2 * PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p i S
 ```
+
+### `PhyslibColdAtoms.Mixtures.Contact.incomingRemainder`
+
+The state remainder bound for one incident pair. Inserting zero counts
+the incident mode exactly once, even when it is already in the set.
+
+```lean
+def PhyslibColdAtoms.Mixtures.Contact.incomingRemainder (L g t : ℝ) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) : ℝ
+```
+
+Definition:
+
+```lean
+def incomingRemainder (L g t : ℝ) (p i : Fin 3 → ℤ)
+    (S : Finset (Fin 3 → ℤ)) : ℝ :=
+  pairRemainder L g t p i S / √((insert (0 : Fin 3 → ℤ) S).card : ℝ)
+```
+
+### `PhyslibColdAtoms.Mixtures.Contact.incomingRemainder_scale`
+
+Scaling the interaction by ε multiplies the remainder bound by ε².
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.incomingRemainder_scale (L g t ε : ℝ) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) :
+  PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L (ε * g) t p i S =
+    ε ^ 2 * PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S
+```
+
+### `PhyslibColdAtoms.Mixtures.Contact.incomingRemainder_le`
+
+The incident mode always contributes one label. The estimate using
+the incoming ket can therefore only improve the full norm estimate.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.incomingRemainder_le (L g t : ℝ) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) :
+  PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S ≤
+    PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p i S
+```
+
+### `PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_error_le`
+
+**Error for a single incoming plane wave.** Applying the perturbation
+to the initial ket saves a factor of √d in the state remainder. Orthogonal
+projection controls the sum over all outgoing channels at once.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_error_le {L t : ℝ} (m₁ m₂ : ℝ) (hL : 0 < L)
+  (g : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
+  have δ := PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S;
+  have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t
+```
+
+Hypotheses:
+
+- `hL : 0 < L`
+- `ht : 0 < t`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.exactRate_error_le`
 
@@ -136,6 +179,29 @@ Definition:
 def scaledRateError (ε t F δ : ℝ) : ℝ :=
   δ * (2 * |ε| * √(t * F) + ε ^ 2 * δ) / t
 ```
+
+### `PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_incoming_error_le`
+
+The rate bound at coupling εg divided by ε², using the incoming ket
+to evaluate one of the two factors of the interaction.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_incoming_error_le {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
+  (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ) {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ)
+  (S : Finset (Fin 3 → ℤ)) :
+  have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤
+    PhyslibColdAtoms.Mixtures.Contact.scaledRateError ε t F
+      (PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S)
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `hε : ε ≠ 0`
+- `ht : 0 < t`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_error_le`
 

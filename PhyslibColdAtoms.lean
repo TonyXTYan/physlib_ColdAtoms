@@ -89,6 +89,8 @@ import PhyslibColdAtoms.Mixtures.CubeRemainder
 import PhyslibColdAtoms.Mixtures.FiniteRates
 import PhyslibColdAtoms.Mixtures.FixedPopulations
 import PhyslibColdAtoms.Mixtures.GrowingBoxes
+import PhyslibColdAtoms.Mixtures.IncomingCost
+import PhyslibColdAtoms.Mixtures.IncomingLimit
 import PhyslibColdAtoms.Mixtures.JointLimit
 import PhyslibColdAtoms.Mixtures.Occupations
 import PhyslibColdAtoms.Mixtures.RateBudget
