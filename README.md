@@ -114,4 +114,12 @@ The archive includes an independent rational interval calculation, Lean examples
 
 Choose one test before collecting independent identically distributed trials with independent fair settings. Every pair contributes. The archive includes Lean checks, rational interval calculations and a finite-ladder illustration with direct and contour integration. Only the analytic bounds enter the full-ladder proof.
 
+## Checking a custom flight time, strip width and count
+
+The [calculator archive](scattering/strip-calculator/strip-calculator.zip) takes exact decimal or fractional inputs, chooses rational parameters for a fixed-time test, and can write a Lean proof for the specified geometry. The [comparison table](scattering/strip-calculator/comparison.csv) contains fourteen examples. Run the checks against the [Cold Atoms proof revision](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/2542c64a4f705ad89534282f4b3388453a714c30).
+
+![Effect of strip count, width and flight time under the same analytic rule](scattering/strip-calculator/comparison.png)
+
+Under the same seventh-power bound, the original 901-strip geometry gives a sufficient count of 254,530,467,318,328. The one-strip optimum needs 724,811,744,430. Both tests allow the same source, calibration and relative input. The counts compare these sufficient inequalities and include every incident pair.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
