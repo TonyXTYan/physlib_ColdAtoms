@@ -12,8 +12,9 @@ A local filter must preserve coherence between corresponding modes.
 
 * `pairedWeight_union` identifies the admission numerator for any
   measurable selection in the first ball and its translate.
-* `translated_pair_bounds` controls the weight and mismatch of the actual
-  state using the selection volume and a uniform reference error.
+* `translated_pair_integral` controls weight and mismatch using the
+  integrated squared difference of the two reference amplitudes.
+* `translated_pair_bounds` specialises to a uniform reference error.
 * `kickWindow_pair` bounds this weight below and the mismatch between the
   two amplitudes above for the actual finite-time scattering state.
 
@@ -228,6 +229,60 @@ theorem PhyslibColdAtoms.Scattering.sphereMeasurement_weight_le (t : ℝ)
 Hypotheses:
 
 - `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+
+### `PhyslibColdAtoms.Scattering.integrable_reference_defect`
+
+The squared reference mismatch is integrable over all labels.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integrable_reference_defect (t : ℝ) :
+  MeasureTheory.Integrable
+    (fun k =>
+      ‖PhyslibColdAtoms.Scattering.shellReference t k -
+            PhyslibColdAtoms.Scattering.shellReference t (k + PhyslibColdAtoms.Scattering.kickQ)‖ ^
+        2)
+    MeasureTheory.volume
+```
+
+### `PhyslibColdAtoms.Scattering.translated_pair_integral`
+
+On a measurable selection, a lower bound L on each reference weight
+and the integrated squared mismatch suffice. Increasing a or b retains more
+reference weight or charges less for mismatch at the expense of sensitivity
+to finite flight and preparation errors.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.translated_pair_integral {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hm : MeasurableSet W) (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion) {t : ℝ}
+  (ht : 100000000 ≤ t) {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) {L a b : ℝ}
+  (hl :
+    ∀ k ∈ W,
+      L ≤ ‖PhyslibColdAtoms.Scattering.shellBeam k‖ ^ 2 ∧
+        L ≤ ‖PhyslibColdAtoms.Scattering.shellBeam (k + PhyslibColdAtoms.Scattering.kickQ)‖ ^ 2)
+  (ha : 0 < a) (hb : 0 < b) :
+  have x := PhyslibColdAtoms.Scattering.sphereMeasurement t g;
+  2 * (a / (a + 1)) * L * MeasureTheory.volume.real W - a * (2 / 10 ^ 18) ≤
+      PhyslibColdAtoms.Scattering.pairedWeight W x ∧
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in W, PhyslibColdAtoms.Scattering.kickDefect x k ≤
+      2 * (1 + b) * (2 / 10 ^ 18) +
+        (1 + 1 / b) *
+          ∫ (k : PhyslibColdAtoms.Scattering.Space3) in W,
+            ‖PhyslibColdAtoms.Scattering.shellReference t k -
+                  PhyslibColdAtoms.Scattering.shellReference t
+                    (k + PhyslibColdAtoms.Scattering.kickQ)‖ ^
+              2
+```
+
+Hypotheses:
+
+- `hm : MeasurableSet W`
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
+- `ht : 100000000 ≤ t`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `hl : ∀ k ∈ W, L ≤ ‖PhyslibColdAtoms.Scattering.shellBeam k‖ ^ 2 ∧ L ≤ ‖PhyslibColdAtoms.Scattering.shellBeam (k + PhyslibColdAtoms.Scattering.kickQ)‖ ^ 2`
+- `ha : 0 < a`
+- `hb : 0 < b`
 
 ### `PhyslibColdAtoms.Scattering.translated_pair_bounds`
 

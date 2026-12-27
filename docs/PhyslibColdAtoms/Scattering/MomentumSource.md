@@ -12,6 +12,7 @@ flight times.
 
 ## Key results
 
+* `uniformBox_variance` allows any positive shear bound up to 10⁻⁵.
 * `boxSource_small` gives the required support property almost surely.
 * `boxSource_mean` and `boxSource_variance` describe the actual total
   momentum, twice the random half momentum.
@@ -24,6 +25,143 @@ Classical mixing over the centre-of-mass motion, independent of the
 settings, with the same relative shell in all sectors. The arms are
 distinguishable, the masses and sphere radius are one and ℏ = 1.
 There is no lower bound on a laboratory production rate.
+
+### `PhyslibColdAtoms.Scattering.momentumBox`
+
+A centred sheared box of half total momenta with shear bound b.
+
+```lean
+def PhyslibColdAtoms.Scattering.momentumBox (b : ℝ) : Set PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+def momentumBox (b : ℝ) : Set Space3 := kickCell (-(1 / 4)) b (1 / 10 ^ 5)
+```
+
+### `PhyslibColdAtoms.Scattering.mem_momentumBox`
+
+Half total momenta in the box satisfy three independent bounds
+in the sheared frame.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.mem_momentumBox {s : PhyslibColdAtoms.Scattering.Space3} {b : ℝ} :
+  s ∈ PhyslibColdAtoms.Scattering.momentumBox b ↔
+    |s.ofLp 0 - s.ofLp 1| ≤ b ∧ |s.ofLp 1| ≤ 1 / 10 ^ 5 ∧ |s.ofLp 2| ≤ 1 / 10 ^ 5
+```
+
+### `PhyslibColdAtoms.Scattering.momentumBox_volume`
+
+The volume of the box scales linearly with its shear bound.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.momentumBox_volume {b : ℝ} (hb : 0 ≤ b) :
+  MeasureTheory.volume.real (PhyslibColdAtoms.Scattering.momentumBox b) = 8 * b / 10 ^ 10
+```
+
+Hypotheses:
+
+- `hb : 0 ≤ b`
+
+### `PhyslibColdAtoms.Scattering.uniformBox`
+
+Uniform law on the sheared box of half total momenta for b positive.
+
+```lean
+def PhyslibColdAtoms.Scattering.uniformBox (b : ℝ) :
+  MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+def uniformBox (b : ℝ) : Measure Space3 :=
+  (volume (momentumBox b))⁻¹ • volume.restrict (momentumBox b)
+```
+
+### `PhyslibColdAtoms.Scattering.uniformBox_probability`
+
+Positive shear gives a nonzero, finite normalising constant.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.uniformBox_probability {b : ℝ} (hb : 0 < b) :
+  MeasureTheory.IsProbabilityMeasure (PhyslibColdAtoms.Scattering.uniformBox b)
+```
+
+Hypotheses:
+
+- `hb : 0 < b`
+
+### `PhyslibColdAtoms.Scattering.uniformBox_mem`
+
+The uniform law is supported on the stated box.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.uniformBox_mem (b : ℝ) :
+  ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂PhyslibColdAtoms.Scattering.uniformBox b,
+    s ∈ PhyslibColdAtoms.Scattering.momentumBox b
+```
+
+### `PhyslibColdAtoms.Scattering.uniformBox_inner`
+
+The probability of a narrower centred box is exactly the ratio
+of the shear bounds. The two transverse tolerances stay fixed.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.uniformBox_inner {b c : ℝ} (hc : 0 ≤ c) (h : c ≤ b) :
+  (PhyslibColdAtoms.Scattering.uniformBox b).real (PhyslibColdAtoms.Scattering.momentumBox c) =
+    c / b
+```
+
+Hypotheses:
+
+- `hc : 0 ≤ c`
+- `h : c ≤ b`
+
+### `PhyslibColdAtoms.Scattering.totalComponent`
+
+A projection of the actual total momentum P = 2s along a fixed vector.
+
+```lean
+def PhyslibColdAtoms.Scattering.totalComponent (v s : PhyslibColdAtoms.Scattering.Space3) : ℝ
+```
+
+Definition:
+
+```lean
+def totalComponent (v s : Space3) : ℝ := ⟪v, (2 : ℝ) • s⟫
+```
+
+### `PhyslibColdAtoms.Scattering.uniformBox_mean`
+
+Reflection symmetry gives zero mean total momentum in every direction.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.uniformBox_mean (b : ℝ) (v : PhyslibColdAtoms.Scattering.Space3) :
+  ∫ (s : PhyslibColdAtoms.Scattering.Space3),
+      PhyslibColdAtoms.Scattering.totalComponent v s ∂PhyslibColdAtoms.Scattering.uniformBox b =
+    0
+```
+
+### `PhyslibColdAtoms.Scattering.uniformBox_variance`
+
+For every positive shear bound up to 10⁻⁵ each nonzero linear
+projection of the actual total momentum has positive variance.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.uniformBox_variance {b : ℝ} (hb : 0 < b) (hu : b ≤ 1 / 10 ^ 5)
+  {v : PhyslibColdAtoms.Scattering.Space3} (hv : v ≠ 0) :
+  0 <
+    ProbabilityTheory.variance (PhyslibColdAtoms.Scattering.totalComponent v)
+      (PhyslibColdAtoms.Scattering.uniformBox b)
+```
+
+Hypotheses:
+
+- `hb : 0 < b`
+- `hu : b ≤ 1 / 10 ^ 5`
+- `hv : v ≠ 0`
 
 ### `PhyslibColdAtoms.Scattering.boostBox`
 
@@ -38,6 +176,15 @@ Definition:
 
 ```lean
 def boostBox : Set Space3 := {s | SmallBoost s}
+```
+
+### `PhyslibColdAtoms.Scattering.boostBox_eq`
+
+The original source uses the fixed shear allowance for the 901 strips.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.boostBox_eq :
+  PhyslibColdAtoms.Scattering.boostBox = PhyslibColdAtoms.Scattering.momentumBox (2 / 10 ^ 14)
 ```
 
 ### `PhyslibColdAtoms.Scattering.boxSource`
@@ -71,20 +218,6 @@ Every sector outside the prescribed tolerances has probability zero.
 theorem PhyslibColdAtoms.Scattering.boxSource_small :
   ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂PhyslibColdAtoms.Scattering.boxSource,
     PhyslibColdAtoms.Scattering.SmallBoost s
-```
-
-### `PhyslibColdAtoms.Scattering.totalComponent`
-
-A projection of the actual total momentum P = 2s along a fixed vector.
-
-```lean
-def PhyslibColdAtoms.Scattering.totalComponent (v s : PhyslibColdAtoms.Scattering.Space3) : ℝ
-```
-
-Definition:
-
-```lean
-def totalComponent (v s : Space3) : ℝ := ⟪v, (2 : ℝ) • s⟫
 ```
 
 ### `PhyslibColdAtoms.Scattering.boxSource_mean`

@@ -37,6 +37,35 @@ theorem PhyslibColdAtoms.Scattering.sphereMeasurement_invariant (t : ℝ)
       ↑↑(PhyslibColdAtoms.Scattering.sphereMeasurement t PhyslibColdAtoms.Scattering.shellInput) K
 ```
 
+### `PhyslibColdAtoms.Scattering.integral_disjoint_copies`
+
+A nonnegative integrable density invariant under orthogonal maps
+has the same integral over each image. Summing over finitely many
+disjoint copies bounds their total contribution by the full integral.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.integral_disjoint_copies.{u_1} {ι : Type u_1} [Fintype ι]
+  {g : PhyslibColdAtoms.Scattering.Space3 → ℝ}
+  (hi : MeasureTheory.Integrable g MeasureTheory.volume)
+  (hp : ∀ (K : PhyslibColdAtoms.Scattering.Space3), 0 ≤ g K)
+  (he :
+    ∀ (T : PhyslibColdAtoms.Scattering.Space3 ≃ₗᵢ[ℝ] PhyslibColdAtoms.Scattering.Space3),
+      ∀ᵐ (K : PhyslibColdAtoms.Scattering.Space3), g (T K) = g K)
+  {A : Set PhyslibColdAtoms.Scattering.Space3} (ha : MeasurableSet A)
+  (T : ι → PhyslibColdAtoms.Scattering.Space3 ≃ₗᵢ[ℝ] PhyslibColdAtoms.Scattering.Space3)
+  (h : Set.univ.PairwiseDisjoint fun i => ⇑(T i) '' A) :
+  ↑(Fintype.card ι) * ∫ (K : PhyslibColdAtoms.Scattering.Space3) in A, g K ≤
+    ∫ (K : PhyslibColdAtoms.Scattering.Space3), g K
+```
+
+Hypotheses:
+
+- `hi : MeasureTheory.Integrable g MeasureTheory.volume`
+- `hp : ∀ (K : PhyslibColdAtoms.Scattering.Space3), 0 ≤ g K`
+- `he : ∀ (T : PhyslibColdAtoms.Scattering.Space3 ≃ₗᵢ[ℝ] PhyslibColdAtoms.Scattering.Space3), ∀ᵐ (K : PhyslibColdAtoms.Scattering.Space3), g (T K) = g K`
+- `ha : MeasurableSet A`
+- `h : Set.univ.PairwiseDisjoint fun i => ⇑(T i) '' A`
+
 ### `PhyslibColdAtoms.Scattering.radial_restriction_bound`
 
 If 48 orthogonal images of the transverse ball are disjoint, its squared

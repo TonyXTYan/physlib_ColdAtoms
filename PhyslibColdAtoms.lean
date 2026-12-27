@@ -122,6 +122,11 @@ import PhyslibColdAtoms.Scattering.CutPacket
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.DerivedTrials
+import PhyslibColdAtoms.Scattering.DesignBell
+import PhyslibColdAtoms.Scattering.DesignBudget
+import PhyslibColdAtoms.Scattering.DesignGains
+import PhyslibColdAtoms.Scattering.DesignOverlap
+import PhyslibColdAtoms.Scattering.DesignSource
 import PhyslibColdAtoms.Scattering.DetectorFringe
 import PhyslibColdAtoms.Scattering.DipoleAtom
 import PhyslibColdAtoms.Scattering.Directions
@@ -235,6 +240,7 @@ import PhyslibColdAtoms.Scattering.OnlySolution
 import PhyslibColdAtoms.Scattering.OnlyWave
 import PhyslibColdAtoms.Scattering.OppositeMomenta
 import PhyslibColdAtoms.Scattering.OpticalTheorem
+import PhyslibColdAtoms.Scattering.OptimalStrips
 import PhyslibColdAtoms.Scattering.OtherStates
 import PhyslibColdAtoms.Scattering.OutMomenta
 import PhyslibColdAtoms.Scattering.OutcomeLimit
@@ -327,7 +333,11 @@ import PhyslibColdAtoms.Scattering.SquareLoss
 import PhyslibColdAtoms.Scattering.SquareTrials
 import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.StrayAtoms
+import PhyslibColdAtoms.Scattering.StripBenchmarks
+import PhyslibColdAtoms.Scattering.StripDesign
 import PhyslibColdAtoms.Scattering.StripOverlap
+import PhyslibColdAtoms.Scattering.StripPacking
+import PhyslibColdAtoms.Scattering.StripResidual
 import PhyslibColdAtoms.Scattering.SweptBell
 import PhyslibColdAtoms.Scattering.SweptFlight
 import PhyslibColdAtoms.Scattering.SweptLasers

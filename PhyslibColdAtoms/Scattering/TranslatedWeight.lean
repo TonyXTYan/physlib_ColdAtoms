@@ -17,8 +17,9 @@ A local filter must preserve coherence between corresponding modes.
 
 * `pairedWeight_union` identifies the admission numerator for any
   measurable selection in the first ball and its translate.
-* `translated_pair_bounds` controls the weight and mismatch of the actual
-  state using the selection volume and a uniform reference error.
+* `translated_pair_integral` controls weight and mismatch using the
+  integrated squared difference of the two reference amplitudes.
+* `translated_pair_bounds` specialises to a uniform reference error.
 * `kickWindow_pair` bounds this weight below and the mismatch between the
   two amplitudes above for the actual finite-time scattering state.
 
@@ -108,22 +109,27 @@ theorem kickWeight_union (x : SquareIntegrable) :
     kickWeight x = ∫ k in kickUnion, ‖x k‖ ^ 2 :=
   pairedWeight_union measurableSet_kickWindow kickWindow_subset x
 
--- Retain 99% of each reference weight and charge the squared error 99 times.
-private lemma branch_lower (a c : ℂ) (hc : ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖c‖ ^ 2) :
-    0.99 * ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖a‖ ^ 2 + 99 * ‖a - c‖ ^ 2 := by
-  have h := norm_le_norm_add_norm_sub' c a
+-- Retain a fraction A/(A+1) of each reference weight and charge the
+-- squared error A times.
+private lemma branch_lower (u c : ℂ) {L A : ℝ} (hA : 0 < A) (hc : L ≤ ‖c‖ ^ 2) :
+    A / (A + 1) * L ≤ ‖u‖ ^ 2 + A * ‖u - c‖ ^ 2 := by
+  have h := norm_le_norm_add_norm_sub' c u
   rw [norm_sub_rev] at h
-  nlinarith only [hc, pow_le_pow_left₀ (norm_nonneg _) h 2, sq_nonneg (‖a‖ - 99 * ‖a - c‖)]
+  have h' := hc.trans (pow_le_pow_left₀ (norm_nonneg _) h 2)
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left h' hA.le, sq_nonneg (‖u‖ - A * ‖u - c‖)]
 
--- Give the small integrated errors a larger coefficient so that the
--- uniform reference bound enters with a coefficient close to one.
-private lemma three_errors (a b c d : ℂ) {ε : ℝ} (h : ‖c - d‖ ≤ ε) :
-    ‖a - b‖ ^ 2 ≤ 12 * (‖a - c‖ ^ 2 + ‖b - d‖ ^ 2) + 1.2 * ε ^ 2 := by
-  have h' : ‖a - b‖ ≤ ‖a - c‖ + ‖b - d‖ + ε := by
-    linarith only [norm_sub_le_norm_sub_add_norm_sub a c b,
-      norm_sub_le_norm_sub_add_norm_sub c d b, norm_sub_rev d b, h]
-  nlinarith only [pow_le_pow_left₀ (norm_nonneg _) h' 2,
-    sq_nonneg (‖a - c‖ - ‖b - d‖), sq_nonneg (5 * (‖a - c‖ + ‖b - d‖) - ε)]
+-- A larger B lowers the coefficient of the reference error.
+private lemma three_errors (u v c d : ℂ) {B : ℝ} (hB : 0 < B) :
+    ‖u - v‖ ^ 2 ≤ 2 * (1 + B) * (‖u - c‖ ^ 2 + ‖v - d‖ ^ 2) +
+      (1 + 1 / B) * ‖c - d‖ ^ 2 := by
+  have h : ‖u - v‖ ≤ ‖u - c‖ + ‖v - d‖ + ‖c - d‖ := by
+    linarith only [norm_sub_le_norm_sub_add_norm_sub u c v,
+      norm_sub_le_norm_sub_add_norm_sub c d v, norm_sub_rev d v]
+  field_simp
+  linarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h 2) hB.le,
+    mul_nonneg (show 0 ≤ B * (1+B) by positivity) (sq_nonneg (‖u - c‖ - ‖v - d‖)),
+    sq_nonneg (B * (‖u - c‖ + ‖v - d‖) - ‖c - d‖)]
 
 /-- With the stated input tolerance the full weight stays below 0.07 at every time. -/
 theorem sphereMeasurement_weight_le (t : ℝ) {g : SquareIntegrable}
@@ -137,13 +143,28 @@ theorem sphereMeasurement_weight_le (t : ℝ) {g : SquareIntegrable}
     linarith only [hx, norm_sub_norm_le g shellInput, hg, hz]
   exact (pow_le_pow_left₀ (norm_nonneg _) hx' 2).trans (by norm_num)
 
-private lemma pair_bounds_of_close {W : Set Space3} (hm : MeasurableSet W)
-    (hs : W ⊆ transverseRegion) {t : ℝ} (x : SquareIntegrable)
-    (hy : MemLp (shellReference t) 2 volume)
-    (he : (∫ k, ‖x k - shellReference t k‖ ^ 2) ≤ 2 / 10 ^ 18)
-    {ε : ℝ} (href : ∀ k ∈ W, ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ ε) :
-    1.98 * ((15 / 16 : ℝ) ^ 3) ^ 2 * volume.real W - 99 * (2 / 10 ^ 18) ≤ pairedWeight W x ∧
-    (∫ k in W, kickDefect x k) ≤ 12 * (2 / 10 ^ 18) + 1.2 * ε ^ 2 * volume.real W := by
+/-- The squared reference mismatch is integrable over all labels. -/
+lemma integrable_reference_defect (t : ℝ) :
+    Integrable (fun k => ‖shellReference t k - shellReference t (k + kickQ)‖ ^ 2) := by
+  have hy := shellReference_memLp t
+  have hz := hy.comp_measurePreserving (measurePreserving_add_right volume kickQ)
+  exact (hy.sub hz).integrable_norm_pow two_ne_zero
+
+/-- On a measurable selection, a lower bound L on each reference weight
+and the integrated squared mismatch suffice. Increasing a or b retains more
+reference weight or charges less for mismatch at the expense of sensitivity
+to finite flight and preparation errors. -/
+theorem translated_pair_integral {W : Set Space3} (hm : MeasurableSet W)
+    (hs : W ⊆ transverseRegion) {t : ℝ} (ht : 100000000 ≤ t)
+    {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000)
+    {L a b : ℝ} (hl : ∀ k ∈ W, L ≤ ‖shellBeam k‖ ^ 2 ∧ L ≤ ‖shellBeam (k + kickQ)‖ ^ 2)
+    (ha : 0 < a) (hb : 0 < b) :
+    let x := sphereMeasurement t g
+    2 * (a / (a+1)) * L * volume.real W - a * (2 / 10 ^ 18) ≤ pairedWeight W x ∧
+    (∫ k in W, kickDefect x k) ≤ 2 * (1+b) * (2 / 10 ^ 18) +
+      (1+1/b) * (∫ k in W, ‖shellReference t k - shellReference t (k + kickQ)‖ ^ 2) := by
+  obtain ⟨hy, he⟩ := translated_settling ht hg
+  let x := sphereMeasurement t g
   let y := shellReference t
   let E := fun k => ‖x k - y k‖ ^ 2
   let F := fun k => E k + E (k + kickQ)
@@ -156,34 +177,34 @@ private lemma pair_bounds_of_close {W : Set Space3} (hm : MeasurableSet W)
     exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
   have hv := ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
   constructor
-  · let B := 1.98 * ((15 / 16 : ℝ) ^ 3) ^ 2
-    have h : (∫ _ in W, B) ≤ ∫ k in W, kickInput x k + 99 * F k := by
+  · let B := 2 * (a / (a+1)) * L
+    have h : (∫ _ in W, B) ≤ ∫ k in W, kickInput x k + a * F k := by
       refine setIntegral_mono_on (integrableOn_const hv)
-        (((integrable_kickInput x).add (hf.const_mul 99)).integrableOn) hm ?_
+        (((integrable_kickInput x).add (hf.const_mul a)).integrableOn) hm ?_
       intro k hk
-      obtain ⟨ha, hb⟩ := transverse_kick_norm (hs hk)
-      have low (j : Space3) (hr : |‖j‖ - 1 / 4| ≤ 1 / 32) :
-          0.99 * ((15 / 16 : ℝ) ^ 3) ^ 2 ≤ ‖x j‖ ^ 2 + 99 * ‖x j - y j‖ ^ 2 := by
-        apply branch_lower
-        rw [show ‖y j‖ = ‖shellBeam j‖ from norm_shellReference t j]
-        exact shellBeam_sq_lower hr
-      change B ≤ kickInput x k + 99 * F k
+      obtain ⟨h₁, h₂⟩ := hl k hk
+      have low (j : Space3) (hr : L ≤ ‖shellBeam j‖ ^ 2) :
+          a / (a+1) * L ≤ ‖x j‖ ^ 2 + a * ‖x j - y j‖ ^ 2 := by
+        apply branch_lower _ _ ha
+        rwa [show ‖y j‖ = ‖shellBeam j‖ from norm_shellReference t j]
+      change B ≤ kickInput x k + a * F k
       dsimp only [B, kickInput, F, E]
-      linarith only [low k ha, low (k + kickQ) hb]
+      linarith only [low k h₁, low (k + kickQ) h₂]
     rw [setIntegral_const, smul_eq_mul, integral_add (integrable_kickInput x).integrableOn
-      (hf.const_mul 99).integrableOn, integral_const_mul] at h
-    change B * volume.real W - 99 * (2 / 10 ^ 18) ≤ pairedWeight W x
+      (hf.const_mul a).integrableOn, integral_const_mul] at h
+    change B * volume.real W - a * (2 / 10 ^ 18) ≤ pairedWeight W x
     rw [mul_comm B, sub_le_iff_le_add]
-    exact h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF (by norm_num)))
-  · have hc : IntegrableOn (fun _ : Space3 => 1.2 * ε ^ 2) W := integrableOn_const hv
-    have h : (∫ k in W, kickDefect x k) ≤ ∫ k in W, 12 * F k + 1.2 * ε ^ 2 := by
-      exact setIntegral_mono_on (integrable_kickDefect x).integrableOn
-        ((hf.const_mul 12).integrableOn.add hc) hm
-        (fun k hk => three_errors (x k) (x (k + kickQ)) (y k) (y (k + kickQ)) (href k hk))
-    rw [integral_add (hf.const_mul 12).integrableOn hc, integral_const_mul, setIntegral_const,
-      smul_eq_mul] at h
-    change (∫ k in W, kickDefect x k) ≤ _
-    linarith only [h, hF]
+    exact h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF ha.le))
+  · let R := fun k => ‖y k - y (k + kickQ)‖ ^ 2
+    have hr : Integrable R := integrable_reference_defect t
+    have h : (∫ k in W, kickDefect x k) ≤ ∫ k in W,
+        2 * (1+b) * F k + (1+1/b) * R k :=
+      setIntegral_mono_on (integrable_kickDefect x).integrableOn
+        (((hf.const_mul _).add (hr.const_mul _)).integrableOn) hm
+        (fun k _ => three_errors (x k) (x (k + kickQ)) (y k) (y (k + kickQ)) hb)
+    rw [integral_add (hf.const_mul _).integrableOn (hr.const_mul _).integrableOn,
+      integral_const_mul, integral_const_mul] at h
+    exact h.trans (add_le_add (mul_le_mul_of_nonneg_left hF (by positivity)) le_rfl)
 
 /-- For a measurable set of first inputs the two branch errors draw on
 one global squared error bound, since the translated inputs are disjoint.
@@ -195,8 +216,17 @@ theorem translated_pair_bounds {W : Set Space3} (hm : MeasurableSet W)
     let x := sphereMeasurement t g
     1.98 * ((15 / 16 : ℝ) ^ 3) ^ 2 * volume.real W - 99 * (2 / 10 ^ 18) ≤ pairedWeight W x ∧
     (∫ k in W, kickDefect x k) ≤ 12 * (2 / 10 ^ 18) + 1.2 * ε ^ 2 * volume.real W := by
-  obtain ⟨hy, he⟩ := translated_settling ht hg
-  exact pair_bounds_of_close hm hs (sphereMeasurement t g) hy he href
+  have hl (k : Space3) (hk : k ∈ W) := transverse_kick_norm (hs hk)
+  obtain ⟨hw, hd⟩ := translated_pair_integral hm hs ht hg
+    (fun k hk => ⟨shellBeam_sq_lower (hl k hk).1, shellBeam_sq_lower (hl k hk).2⟩)
+    (a := 99) (b := 5) (by norm_num) (by norm_num)
+  have hv := ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
+  have h : (∫ k in W, ‖shellReference t k - shellReference t (k + kickQ)‖ ^ 2) ≤
+      ∫ _ in W, ε ^ 2 :=
+    setIntegral_mono_on (integrable_reference_defect t).integrableOn (integrableOn_const hv)
+      hm (fun k hk => pow_le_pow_left₀ (norm_nonneg _) (href k hk) 2)
+  rw [setIntegral_const, smul_eq_mul] at h
+  exact ⟨by linarith only [hw], by linarith only [hd, h]⟩
 
 /-- Both weights are retained. The mismatch costs at most four parts in a
 thousand of the joint weight, also for perturbations without radial symmetry. -/

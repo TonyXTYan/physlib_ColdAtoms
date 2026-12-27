@@ -54,7 +54,10 @@ theorem sphereMeasurement_invariant (t : ℝ) (T : Space3 ≃ₗᵢ[ℝ] Space3)
   rw [← hout] at he
   exact he.symm
 
-private lemma integral_disjoint_copies {ι : Type*} [Fintype ι]
+/-- A nonnegative integrable density invariant under orthogonal maps
+has the same integral over each image. Summing over finitely many
+disjoint copies bounds their total contribution by the full integral. -/
+lemma integral_disjoint_copies {ι : Type*} [Fintype ι]
     {g : Space3 → ℝ} (hi : Integrable g) (hp : ∀ K, 0 ≤ g K)
     (he : ∀ T : Space3 ≃ₗᵢ[ℝ] Space3, ∀ᵐ K : Space3, g (T K) = g K)
     {A : Set Space3} (ha : MeasurableSet A) (T : ι → (Space3 ≃ₗᵢ[ℝ] Space3))

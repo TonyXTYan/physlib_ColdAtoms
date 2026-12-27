@@ -12,6 +12,8 @@ refer to the relative momentum after the flight.
 
 ## Key results
 
+* `boostedWeight_upper_scaled` allows a trade between volume and
+  scattering error when estimating the weight of a boundary region.
 * `boostedWeight_upper` bounds the two-branch weight on a measurable
   set of relative labels by its volume and the scattering error.
 * `KickSelection.central_budget` bounds joint admission, the squared
@@ -24,6 +26,28 @@ refer to the relative momentum after the flight.
 Unit masses, unit hard sphere and ℏ = 1. In each total-momentum sector the
 relative input is within 10⁻⁹ in absolute L² norm of the correlated shell.
 No pointwise density bound on the perturbed state is assumed.
+
+### `PhyslibColdAtoms.Scattering.boostedWeight_upper_scaled`
+
+A higher c reduces the volume coefficient towards two, while
+charging more for the discrepancy of the state from the reference.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.boostedWeight_upper_scaled {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hm : MeasurableSet W) (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion) {t : ℝ}
+  (ht : 100000000 ≤ t) {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) {c : ℝ} (hc : 0 < c) :
+  PhyslibColdAtoms.Scattering.pairedWeight W (PhyslibColdAtoms.Scattering.sphereMeasurement t g) ≤
+    2 * (1 + 1 / c) * MeasureTheory.volume.real W + (c + 1) * (2 / 10 ^ 18)
+```
+
+Hypotheses:
+
+- `hm : MeasurableSet W`
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
+- `ht : 100000000 ≤ t`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `hc : 0 < c`
 
 ### `PhyslibColdAtoms.Scattering.boostedWeight_upper`
 

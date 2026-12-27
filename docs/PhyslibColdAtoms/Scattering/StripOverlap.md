@@ -4,14 +4,15 @@ Module `PhyslibColdAtoms.Scattering.StripOverlap`, source [`PhyslibColdAtoms/Sca
 
 ## Overview
 
-Contract each parallel strip by 0.999 about its own centre. This inner
-box passes both tests. Its volume is 0.999³ times the original volume.
-Conversely, the two shifts cannot take a label to different turns.
-A jointly admitted label is therefore still on its original strip,
-including its boundary.
+At time 10⁹ with phase half-width 0.01, the general strip geometry
+recovers the original one-strip and 901-strip filters. In both cases
+the same bound on half total momentum permits the local shifts. Each
+contracted strip passes both tests and distinct turns remain separate.
 
 ## Key results
 
+* `StripDesign.baseline_selection` identifies the 901-strip design with
+  the original filter, including the boundaries of the strips.
 * `KickSelection.central_overlap` gives the joint volume and transverse
   bounds for a single pair of windows.
 * `KickSelection.strips_overlap` gives the same fractional tolerance
@@ -22,6 +23,48 @@ including its boundary.
 The two unit masses have half total momentum satisfying `SmallBoost`.
 The filter centres are fixed in the laboratory. The shifts are used
 only to describe which relative momenta these filters admit.
+
+### `PhyslibColdAtoms.Scattering.StripDesign.baseline`
+
+The original 901 strips at time 10⁹ with residual phase at most
+0.01 radians.
+
+```lean
+def PhyslibColdAtoms.Scattering.StripDesign.baseline : PhyslibColdAtoms.Scattering.StripDesign
+```
+
+Definition:
+
+```lean
+def baseline : StripDesign where
+  time := 1000000000
+  width := 0.01
+  radius := 450
+  positive := by norm_num
+  narrow := by norm_num
+  fits := by norm_num; linarith only [Real.pi_lt_d4]
+```
+
+### `PhyslibColdAtoms.Scattering.StripDesign.baseline_allowed_iff`
+
+The original sheared momentum condition is recovered exactly.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.baseline_allowed_iff
+  {s : PhyslibColdAtoms.Scattering.Space3} :
+  PhyslibColdAtoms.Scattering.StripDesign.baseline.Allowed s ↔
+    PhyslibColdAtoms.Scattering.SmallBoost s
+```
+
+### `PhyslibColdAtoms.Scattering.StripDesign.baseline_selection`
+
+The filter is precisely the earlier 901-strip selection.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.baseline_selection :
+  PhyslibColdAtoms.Scattering.StripDesign.baseline.selection =
+    PhyslibColdAtoms.Scattering.KickSelection.strips
+```
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.central_overlap`
 

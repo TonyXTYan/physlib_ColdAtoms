@@ -25,6 +25,17 @@ The distribution describes a classical mixture of total momenta.
 The incident relative weight is nonzero. The geometric overlap
 conditions need only hold almost surely.
 
+### `PhyslibColdAtoms.Scattering.KickSelection.measurable_jointWeight`
+
+Joint admission weight is measurable in the unobserved half momentum.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.measurable_jointWeight
+  (S : PhyslibColdAtoms.Scattering.KickSelection)
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) :
+  Measurable fun s => PhyslibColdAtoms.Scattering.pairedWeight (S.joint s) x
+```
+
 ### `PhyslibColdAtoms.Scattering.KickSelection.measurable_unseen`
 
 Rejection at both stations is measurable in the sector momentum.

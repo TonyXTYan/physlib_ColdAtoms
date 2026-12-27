@@ -18,8 +18,9 @@ radians of phase. The hard-sphere phase and radial amplitude also vary.
 
 ## Key results
 
-* `translated_reference_mod` bounds the complex amplitude difference
-  when the two free phases agree to within 0.01 radians modulo 2π.
+* `translated_reference_width` adds at most 0.0001 to the phase tolerance
+  throughout the certified detuning range.
+* `translated_reference_mod` specialises this to 0.01 radians modulo 2π.
 * `translated_reference` applies the zero-turn case to the central window.
 * `translated_settling` controls the actual momentum state in squared
   L² distance from that reference.
@@ -79,17 +80,17 @@ private lemma ph_turn (x : ℝ) (m : ℤ) : ph (x + 2 * Real.pi * m) = ph x := b
 /-- Close free phases modulo a whole number of turns suffice even when
 the unreduced kinetic phases differ greatly. The energy bound controls
 the radial profile and the extra hard-sphere phase. -/
-theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
-    (hE : |‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2| ≤ 0.00000283) {t : ℝ} {m : ℤ}
-    (hturn : |t * (‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2) - 2 * Real.pi * m| ≤ 0.01) :
-    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ 0.0101 := by
+theorem translated_reference_width {k : Space3} (hk : k ∈ transverseRegion)
+    (hE : |‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2| ≤ 1 / 320000) {t h : ℝ} {m : ℤ}
+    (hturn : |t * (‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2) - 2 * Real.pi * m| ≤ h) :
+    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ h + 0.0001 := by
   let r := ‖k‖
   let s := ‖k + kickQ‖
   obtain ⟨hr, hs⟩ := transverse_kick_norm hk
   change |r - 1/4| ≤ _ at hr
   change |s - 1/4| ≤ _ at hs
   change |r ^ 2 - s ^ 2| ≤ _ at hE
-  have hdiff : |r - s| ≤ 0.0000065 := by
+  have hdiff : |r - s| ≤ (1 / 140000) := by
     have hsum : 7 / 16 ≤ |r + s| :=
       le_trans (by linarith [(abs_le.mp hr).1, (abs_le.mp hs).1]) (le_abs_self _)
     rw [sq_sub_sq, abs_mul] at hE
@@ -98,7 +99,7 @@ theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
     change ‖((max 0 (1 - (8 * r - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ≤ 1
     rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), max_eq_right (profile_one hr).1]
     exact pow_le_one₀ (profile_one hr).1 (profile_one hr).2
-  have hshape : ‖shellBeam k - shellBeam (k + kickQ)‖ ≤ 0.000078 := by
+  have hshape : ‖shellBeam k - shellBeam (k + kickQ)‖ ≤ 12 / 140000 := by
     change ‖((max 0 (1 - (8 * r - 2) ^ 2) ^ 3 : ℝ) : ℂ) -
       ((max 0 (1 - (8 * s - 2) ^ 2) ^ 3 : ℝ) : ℂ)‖ ≤ _
     rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
@@ -110,9 +111,9 @@ theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
     rw [show (1 - (8*r-2)^2) - (1 - (8*s-2)^2) =
         8 * (s-r) * ((8*r-2) + (8*s-2)) by ring,
       abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 8), abs_sub_comm s r]
-    refine le_trans (b := (8 : ℝ) * 0.0000065 * (1 / 2) * 3) ?_ (by norm_num)
+    refine le_trans (b := (8 : ℝ) * (1 / 140000) * (1 / 2) * 3) ?_ (by norm_num)
     gcongr
-  have hp : ‖ph (-(r ^ 2 * t + 2*r)) - ph (-(s ^ 2 * t + 2*s))‖ ≤ 0.010013 := by
+  have hp : ‖ph (-(r ^ 2 * t + 2*r)) - ph (-(s ^ 2 * t + 2*s))‖ ≤ h + 2 / 140000 := by
     rw [← ph_turn (-(r ^ 2 * t + 2*r)) m]
     apply (norm_ph_sub_le _ _).trans
     change |t * (r ^ 2 - s ^ 2) - 2 * Real.pi * m| ≤ _ at hturn
@@ -125,6 +126,14 @@ theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
   rw [← sub_mul, ← mul_sub, norm_mul, norm_mul, norm_ph, one_mul]
   linarith only [hshape, (mul_le_of_le_one_right (norm_nonneg _) hn).trans hp]
 
+/-- With the original energy cut and phase tolerance of 0.01 radians,
+the two reference amplitudes differ by at most 0.0101. -/
+theorem translated_reference_mod {k : Space3} (hk : k ∈ transverseRegion)
+    (hE : |‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2| ≤ 0.00000283) {t : ℝ} {m : ℤ}
+    (hturn : |t * (‖k‖ ^ 2 - ‖k + kickQ‖ ^ 2) - 2 * Real.pi * m| ≤ 0.01) :
+    ‖shellReference t k - shellReference t (k + kickQ)‖ ≤ 0.0101 :=
+  (translated_reference_width hk (by linarith only [hE]) hturn).trans (by norm_num)
+
 /-- Small change of kinetic and scattering phase across the paired modes. -/
 theorem translated_reference {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1000000000)
     {k : Space3} (hk : k ∈ kickWindow) :
@@ -134,6 +143,29 @@ theorem translated_reference {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1000000000)
     (t := t) (m := 0) ?_) (by norm_num)
   rw [Int.cast_zero, mul_zero, sub_zero, abs_mul, abs_of_nonneg ht]
   exact (mul_le_mul hu he (abs_nonneg _) (by norm_num)).trans (by norm_num)
+
+private theorem reference_comparison (t : ℝ) :
+    ∃ hm : MemLp (shellReference t) 2 volume,
+      ‖sphereMeasurement t shellInput - hm.toLp (shellReference t)‖ = shellDistance t := by
+  let S := hardSphere 1 (by norm_num)
+  have hr := S.core_lt_ofShortRange
+  have hd := S.tail_ofShortRange
+  have hθ := isPacket_outMomenta hr hd shellBeam_isPacket
+  obtain ⟨hm, _, he⟩ := measuredFlight_comparison hr hd (by norm_num : (0 : ℝ) < 1)
+    shellInput hθ.memLp t
+  rw [← scatteringOperator_toLp hr hd shellBeam_isPacket] at he
+  exact ⟨hm, he⟩
+
+/-- The outgoing reference is square integrable at every flight time. -/
+lemma shellReference_memLp (t : ℝ) : MemLp (shellReference t) 2 volume :=
+  (reference_comparison t).choose
+
+/-- The comparison in the rotating frame measures exactly the same
+distance as the two momentum amplitudes in the laboratory frame. -/
+theorem shellReference_distance (t : ℝ) :
+    ‖sphereMeasurement t shellInput - (shellReference_memLp t).toLp (shellReference t)‖ =
+      shellDistance t :=
+  (reference_comparison t).choose_spec
 
 /-- From time 10⁸ onwards the integrated squared discrepancy from the
 outgoing reference is small even on the scale of the narrow window. -/
@@ -146,12 +178,9 @@ theorem translated_settling {t : ℝ} (ht : 100000000 ≤ t) {g : SquareIntegrab
   let y := sphereMeasurement t shellInput
   have hr := S.core_lt_ofShortRange
   have hd := S.tail_ofShortRange
-  have hθ := isPacket_outMomenta hr hd shellBeam_isPacket
-  obtain ⟨hm, _, he⟩ := measuredFlight_comparison hr hd (by norm_num : (0 : ℝ) < 1)
-    shellInput hθ.memLp t
-  rw [← scatteringOperator_toLp hr hd shellBeam_isPacket] at he
+  have hm := shellReference_memLp t
   let z := hm.toLp (shellReference t)
-  have he' : ‖y - z‖ = shellDistance t := he
+  have he' : ‖y - z‖ = shellDistance t := shellReference_distance t
   have he₁ : ‖x - y‖ = ‖g - shellInput‖ :=
     norm_measuredFlight_sub hr hd (by norm_num : (0 : ℝ) < 1) t g shellInput
   have he₂ : shellDistance t ≤ 1 / 10 ^ 10 := by

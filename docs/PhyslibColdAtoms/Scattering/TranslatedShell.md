@@ -11,8 +11,9 @@ radians of phase. The hard-sphere phase and radial amplitude also vary.
 
 ## Key results
 
-* `translated_reference_mod` bounds the complex amplitude difference
-  when the two free phases agree to within 0.01 radians modulo 2π.
+* `translated_reference_width` adds at most 0.0001 to the phase tolerance
+  throughout the certified detuning range.
+* `translated_reference_mod` specialises this to 0.01 radians modulo 2π.
 * `translated_reference` applies the zero-turn case to the central window.
 * `translated_settling` controls the actual momentum state in squared
   L² distance from that reference.
@@ -50,11 +51,32 @@ theorem PhyslibColdAtoms.Scattering.norm_shellReference (t : ℝ) (k : PhyslibCo
   ‖PhyslibColdAtoms.Scattering.shellReference t k‖ = ‖PhyslibColdAtoms.Scattering.shellBeam k‖
 ```
 
-### `PhyslibColdAtoms.Scattering.translated_reference_mod`
+### `PhyslibColdAtoms.Scattering.translated_reference_width`
 
 Close free phases modulo a whole number of turns suffice even when
 the unreduced kinetic phases differ greatly. The energy bound controls
 the radial profile and the extra hard-sphere phase.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.translated_reference_width {k : PhyslibColdAtoms.Scattering.Space3}
+  (hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion)
+  (hE : |‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2| ≤ 1 / 320000) {t h : ℝ} {m : ℤ}
+  (hturn : |t * (‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2) - 2 * Real.pi * ↑m| ≤ h) :
+  ‖PhyslibColdAtoms.Scattering.shellReference t k -
+        PhyslibColdAtoms.Scattering.shellReference t (k + PhyslibColdAtoms.Scattering.kickQ)‖ ≤
+    h + 1e-4
+```
+
+Hypotheses:
+
+- `hk : k ∈ PhyslibColdAtoms.Scattering.transverseRegion`
+- `hE : |‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2| ≤ 1 / 320000`
+- `hturn : |t * (‖k‖ ^ 2 - ‖k + PhyslibColdAtoms.Scattering.kickQ‖ ^ 2) - 2 * Real.pi * ↑m| ≤ h`
+
+### `PhyslibColdAtoms.Scattering.translated_reference_mod`
+
+With the original energy cut and phase tolerance of 0.01 radians,
+the two reference amplitudes differ by at most 0.0101.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.translated_reference_mod {k : PhyslibColdAtoms.Scattering.Space3}
@@ -90,6 +112,27 @@ Hypotheses:
 - `ht : 0 ≤ t`
 - `hu : t ≤ 1000000000`
 - `hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow`
+
+### `PhyslibColdAtoms.Scattering.shellReference_memLp`
+
+The outgoing reference is square integrable at every flight time.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.shellReference_memLp (t : ℝ) :
+  MeasureTheory.MemLp (PhyslibColdAtoms.Scattering.shellReference t) 2 MeasureTheory.volume
+```
+
+### `PhyslibColdAtoms.Scattering.shellReference_distance`
+
+The comparison in the rotating frame measures exactly the same
+distance as the two momentum amplitudes in the laboratory frame.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.shellReference_distance (t : ℝ) :
+  ‖PhyslibColdAtoms.Scattering.sphereMeasurement t PhyslibColdAtoms.Scattering.shellInput -
+        MeasureTheory.MemLp.toLp (PhyslibColdAtoms.Scattering.shellReference t) ⋯‖ =
+    PhyslibColdAtoms.Scattering.shellDistance t
+```
 
 ### `PhyslibColdAtoms.Scattering.translated_settling`
 

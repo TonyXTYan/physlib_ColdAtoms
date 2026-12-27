@@ -12,6 +12,7 @@ directions still 1/50 wide.
 
 ## Key results
 
+* `kickCell_volume` gives the volume for arbitrary centres and half-widths.
 * `kickWindow_disjoint` separates the first window from its translate.
 * `kickWindow_energy` bounds the squared momentum difference by `10⁻¹¹`.
 * `kickWindow_weight` gives at least `10⁻¹⁴` of unnormalised squared
@@ -172,6 +173,81 @@ theorem PhyslibColdAtoms.Scattering.kickWindow_norm {k : PhyslibColdAtoms.Scatte
 Hypotheses:
 
 - `hk : k ∈ PhyslibColdAtoms.Scattering.kickWindow`
+
+### `PhyslibColdAtoms.Scattering.kickFrame`
+
+Keep the transverse pair and use the displacement from resonance
+as the last coordinate.
+
+```lean
+def PhyslibColdAtoms.Scattering.kickFrame (k : PhyslibColdAtoms.Scattering.Space3) : (Fin 2 → ℝ) × ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def kickFrame (k : Space3) : (Fin 2 → ℝ) × ℝ :=
+  (fun i => k i.succ, k 0 + (-(k 1) - 1 / 4))
+```
+
+### `PhyslibColdAtoms.Scattering.kickFrame_volume`
+
+Shearing the first coordinate preserves momentum volume.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickFrame_volume :
+  MeasureTheory.MeasurePreserving PhyslibColdAtoms.Scattering.kickFrame MeasureTheory.volume
+    MeasureTheory.volume
+```
+
+### `PhyslibColdAtoms.Scattering.kickCell`
+
+A box centred at displacement a in the sheared frame, with half-width
+b along the shear and d in each of the other two coordinates.
+
+```lean
+def PhyslibColdAtoms.Scattering.kickCell (a b d : ℝ) : Set PhyslibColdAtoms.Scattering.Space3
+```
+
+Definition:
+
+```lean
+noncomputable def kickCell (a b d : ℝ) : Set Space3 :=
+  kickFrame ⁻¹' ((univ.pi fun _ => Icc (-d) d) ×ˢ Icc (a - b) (a + b))
+```
+
+### `PhyslibColdAtoms.Scattering.mem_kickCell`
+
+The three bounds defining a box in laboratory coordinates.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.mem_kickCell {k : PhyslibColdAtoms.Scattering.Space3} {a b d : ℝ} :
+  k ∈ PhyslibColdAtoms.Scattering.kickCell a b d ↔
+    |k.ofLp 0 - k.ofLp 1 - 1 / 4 - a| ≤ b ∧ |k.ofLp 1| ≤ d ∧ |k.ofLp 2| ≤ d
+```
+
+### `PhyslibColdAtoms.Scattering.measurableSet_kickCell`
+
+Any sheared box is measurable.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.measurableSet_kickCell (a b d : ℝ) :
+  MeasurableSet (PhyslibColdAtoms.Scattering.kickCell a b d)
+```
+
+### `PhyslibColdAtoms.Scattering.kickCell_volume`
+
+Multiply the three full widths to obtain the exact volume.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.kickCell_volume (a : ℝ) {b d : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) :
+  MeasureTheory.volume.real (PhyslibColdAtoms.Scattering.kickCell a b d) = (2 * d) ^ 2 * (2 * b)
+```
+
+Hypotheses:
+
+- `hb : 0 ≤ b`
+- `hd : 0 ≤ d`
 
 ### `PhyslibColdAtoms.Scattering.measurableSet_kickWindow`
 

@@ -17,6 +17,8 @@ refer to the relative momentum after the flight.
 
 ## Key results
 
+* `boostedWeight_upper_scaled` allows a trade between volume and
+  scattering error when estimating the weight of a boundary region.
 * `boostedWeight_upper` bounds the two-branch weight on a measurable
   set of relative labels by its volume and the scattering error.
 * `KickSelection.central_budget` bounds joint admission, the squared
@@ -42,17 +44,19 @@ private lemma reference_upper (k : Space3) (t : ℝ) : ‖shellReference t k‖ 
   rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   exact pow_le_one₀ (by positivity) (max_le zero_le_one (sub_le_self _ (sq_nonneg _)))
 
-private lemma amplitude_upper (a b : ℂ) (hb : ‖b‖ ≤ 1) :
-    ‖a‖ ^ 2 ≤ 1.25 + 5 * ‖a - b‖ ^ 2 := by
+private lemma amplitude_upper (a b : ℂ) (hb : ‖b‖ ≤ 1) {c : ℝ} (hc : 0 < c) :
+    ‖a‖ ^ 2 ≤ (1 + 1 / c) + (c + 1) * ‖a - b‖ ^ 2 := by
   have h : ‖a‖ ≤ 1 + ‖a - b‖ := by
     linarith only [norm_le_norm_add_norm_sub' a b, norm_sub_rev b a, hb]
-  nlinarith only [pow_le_pow_left₀ (norm_nonneg _) h 2, sq_nonneg (2 * ‖a - b‖ - 1/2)]
+  field_simp
+  linarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h 2) hc.le,
+    sq_nonneg (c * ‖a - b‖ - 1)]
 
 private lemma weight_of_close {W : Set Space3} (hm : MeasurableSet W)
     (hs : W ⊆ transverseRegion) (x : SquareIntegrable) {y : Space3 → ℂ}
     (hy : MemLp y 2 volume) (hB : ∀ k, ‖y k‖ ≤ 1)
-    (he : (∫ k, ‖x k - y k‖ ^ 2) ≤ 2 / 10 ^ 18) :
-    pairedWeight W x ≤ 2.5 * volume.real W + 1 / 10 ^ 17 := by
+    (he : (∫ k, ‖x k - y k‖ ^ 2) ≤ 2 / 10 ^ 18) {c : ℝ} (hp : 0 < c) :
+    pairedWeight W x ≤ 2 * (1 + 1 / c) * volume.real W + (c + 1) * (2 / 10 ^ 18) := by
   let E := fun k => ‖x k - y k‖ ^ 2
   let F := fun k => E k + E (k + kickQ)
   have hi : Integrable E := ((Lp.memLp x).sub hy).integrable_norm_pow two_ne_zero
@@ -62,21 +66,31 @@ private lemma weight_of_close {W : Set Space3} (hm : MeasurableSet W)
     unfold F
     rw [integral_pairedRegion hm hs hi]
     exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
-  have hc : IntegrableOn (fun _ => (2.5 : ℝ)) W :=
+  have hc : IntegrableOn (fun _ => 2 * (1 + 1 / c)) W :=
     integrableOn_const ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
-  have ht : IntegrableOn (fun k => 5 * F k + 2.5) W :=
-    (hf.const_mul 5).integrableOn.add hc
-  have h : (∫ k in W, kickInput x k) ≤ ∫ k in W, 5 * F k + 2.5 := by
+  have ht : IntegrableOn (fun k => (c + 1) * F k + 2 * (1 + 1 / c)) W :=
+    (hf.const_mul _).integrableOn.add hc
+  have h : (∫ k in W, kickInput x k) ≤ ∫ k in W, (c + 1) * F k + 2 * (1 + 1 / c) := by
     refine setIntegral_mono_on (integrable_kickInput x).integrableOn ht hm ?_
     intro k _
-    change kickInput x k ≤ 5 * F k + 2.5
+    change kickInput x k ≤ (c + 1) * F k + 2 * (1 + 1 / c)
     dsimp only [kickInput, F, E]
-    linarith only [amplitude_upper (x k) _ (hB k),
-      amplitude_upper (x (k + kickQ)) _ (hB (k + kickQ))]
-  rw [integral_add (hf.const_mul 5).integrableOn hc, setIntegral_const,
+    linarith only [amplitude_upper (x k) _ (hB k) hp,
+      amplitude_upper (x (k + kickQ)) _ (hB (k + kickQ)) hp]
+  rw [integral_add (hf.const_mul _).integrableOn hc, setIntegral_const,
     smul_eq_mul, integral_const_mul] at h
   unfold pairedWeight
-  linarith only [h, hF]
+  linarith only [h, mul_le_mul_of_nonneg_left hF (by positivity : 0 ≤ c + 1)]
+
+/-- A higher c reduces the volume coefficient towards two, while
+charging more for the discrepancy of the state from the reference. -/
+theorem boostedWeight_upper_scaled {W : Set Space3} (hm : MeasurableSet W)
+    (hs : W ⊆ transverseRegion) {t : ℝ} (ht : 100000000 ≤ t)
+    {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) {c : ℝ} (hc : 0 < c) :
+    pairedWeight W (sphereMeasurement t g) ≤
+      2 * (1 + 1 / c) * volume.real W + (c + 1) * (2 / 10 ^ 18) := by
+  obtain ⟨hy, he⟩ := translated_settling ht hg
+  exact weight_of_close hm hs _ hy (fun k => reference_upper k t) he hc
 
 /-- Both branches of one boundary region draw on a single allowance
 for the squared error of the entire scattered state. -/
@@ -84,8 +98,7 @@ theorem boostedWeight_upper {W : Set Space3} (hm : MeasurableSet W)
     (hs : W ⊆ transverseRegion) {t : ℝ} (ht : 100000000 ≤ t)
     {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
     pairedWeight W (sphereMeasurement t g) ≤ 2.5 * volume.real W + 1 / 10 ^ 17 := by
-  obtain ⟨hy, he⟩ := translated_settling ht hg
-  exact weight_of_close hm hs _ hy (fun k => reference_upper k t) he
+  linarith only [boostedWeight_upper_scaled hm hs ht hg (c := 4) (by norm_num)]
 
 namespace KickSelection
 

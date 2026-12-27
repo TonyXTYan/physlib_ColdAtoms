@@ -70,6 +70,14 @@ private lemma admissible :
   ⟨S.measurable.preimage (measurable_snd.add measurable_fst),
     S.measurable.preimage (measurable_snd.add measurable_fst.neg)⟩
 
+/-- Joint admission weight is measurable in the unobserved half momentum. -/
+lemma measurable_jointWeight : Measurable fun s => pairedWeight (S.joint s) x := by
+  have hx := (Lp.stronglyMeasurable x).measurable
+  unfold pairedWeight
+  refine moving_integral S.measurable_joint (S.admissible.1.inter S.admissible.2) ?_
+  exact ((hx.comp measurable_snd).norm.pow_const 2).add
+    ((hx.comp (measurable_snd.add_const kickQ)).norm.pow_const 2)
+
 private lemma measurable_single (i : Click) : Measurable fun s => S.single s a x i :=
   Finset.measurable_sum _ fun j _ =>
     S.measurable_block x a (.nominal 0) S.measurable_solo

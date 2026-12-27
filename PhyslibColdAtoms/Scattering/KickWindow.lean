@@ -17,6 +17,7 @@ directions still 1/50 wide.
 
 ## Key results
 
+* `kickCell_volume` gives the volume for arbitrary centres and half-widths.
 * `kickWindow_disjoint` separates the first window from its translate.
 * `kickWindow_energy` bounds the squared momentum difference by `10⁻¹¹`.
 * `kickWindow_weight` gives at least `10⁻¹⁴` of unnormalised squared
@@ -119,10 +120,13 @@ theorem kickWindow_norm {k : Space3} (hk : k ∈ kickWindow) :
     |‖k‖ - 1 / 4| ≤ 1 / 32 ∧ |‖k + kickQ‖ - 1 / 4| ≤ 1 / 32 :=
   transverse_kick_norm (kickWindow_subset hk)
 
-private noncomputable def kickFrame (k : Space3) : (Fin 2 → ℝ) × ℝ :=
+/-- Keep the transverse pair and use the displacement from resonance
+as the last coordinate. -/
+noncomputable def kickFrame (k : Space3) : (Fin 2 → ℝ) × ℝ :=
   (fun i => k i.succ, k 0 + (-(k 1) - 1 / 4))
 
-private lemma kickFrame_volume : MeasurePreserving kickFrame := by
+/-- Shearing the first coordinate preserves momentum volume. -/
+lemma kickFrame_volume : MeasurePreserving kickFrame := by
   have h₀ := (volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) 0).comp
     (PiLp.volume_preserving_ofLp (Fin 3))
   have h₁ : MeasurePreserving (fun z : (Fin 2 → ℝ) × ℝ => (z.1, z.2 + (-(z.1 0) - 1 / 4)))
@@ -132,33 +136,56 @@ private lemma kickFrame_volume : MeasurePreserving kickFrame := by
       (by fun_prop) (ae_of_all _ fun v => (measurePreserving_add_right volume (-(v 0) - 1 / 4)).map_eq)
   exact h₁.comp (Measure.measurePreserving_swap.comp h₀)
 
-private noncomputable def kickBox : Set ((Fin 2 → ℝ) × ℝ) :=
-  (univ.pi fun _ => Icc (-(1 / 100 : ℝ)) (1 / 100)) ×ˢ Icc (-(1 / 50000000000 : ℝ)) (1 / 50000000000)
+/-- A box centred at displacement a in the sheared frame, with half-width
+b along the shear and d in each of the other two coordinates. -/
+noncomputable def kickCell (a b d : ℝ) : Set Space3 :=
+  kickFrame ⁻¹' ((univ.pi fun _ => Icc (-d) d) ×ˢ Icc (a - b) (a + b))
 
-private lemma measurableSet_kickBox : MeasurableSet kickBox :=
+/-- The three bounds defining a box in laboratory coordinates. -/
+theorem mem_kickCell {k : Space3} {a b d : ℝ} :
+    k ∈ kickCell a b d ↔
+      |k 0 - k 1 - 1 / 4 - a| ≤ b ∧ |k 1| ≤ d ∧ |k 2| ≤ d := by
+  change ((∀ i : Fin 2, i ∈ univ → k i.succ ∈ Icc (-d) d) ∧
+    k 0 + (-(k 1) - 1 / 4) ∈ Icc (a - b) (a + b)) ↔ _
+  rw [and_comm]
+  apply and_congr
+  · rw [mem_Icc, abs_le]
+    constructor <;> rintro ⟨_, _⟩ <;> constructor <;> linarith
+  · simp only [mem_univ, forall_const, Fin.forall_fin_two, mem_Icc, abs_le]
+    rfl
+
+private lemma measurable_frame_box (a b d : ℝ) :
+    MeasurableSet ((univ.pi fun _ : Fin 2 => Icc (-d) d) ×ˢ Icc (a - b) (a + b)) :=
   (MeasurableSet.pi (to_countable _) fun _ _ => measurableSet_Icc).prod measurableSet_Icc
 
-private lemma kickWindow_eq : kickWindow = kickFrame ⁻¹' kickBox := by
+/-- Any sheared box is measurable. -/
+lemma measurableSet_kickCell (a b d : ℝ) : MeasurableSet (kickCell a b d) :=
+  (measurable_frame_box a b d).preimage kickFrame_volume.measurable
+
+/-- Multiply the three full widths to obtain the exact volume. -/
+theorem kickCell_volume (a : ℝ) {b d : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) :
+    volume.real (kickCell a b d) = (2 * d) ^ 2 * (2 * b) := by
+  rw [Measure.real, kickCell, kickFrame_volume.measure_preimage
+    (measurable_frame_box a b d).nullMeasurableSet, Measure.volume_eq_prod,
+    Measure.prod_prod, volume_pi_pi]
+  simp only [Real.volume_Icc, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    ENNReal.toReal_mul, ENNReal.toReal_pow]
+  rw [ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal (by linarith)]
+  ring
+
+private lemma kickWindow_eq : kickWindow = kickCell 0 (1 / 50000000000) (1 / 100) := by
   ext k
-  change (|k 0 - k 1 - 1 / 4| ≤ 1 / 50000000000 ∧ |k 1| ≤ 1 / 100 ∧ |k 2| ≤ 1 / 100) ↔
-    (∀ i : Fin 2, i ∈ univ → k i.succ ∈ Icc (-(1 / 100 : ℝ)) (1 / 100)) ∧
-    k 0 + (-(k 1) - 1 / 4) ∈ Icc (-(1 / 50000000000 : ℝ)) (1 / 50000000000)
-  rw [and_comm]
-  simp only [mem_univ, forall_const, Fin.forall_fin_two, mem_Icc, abs_le, sub_eq_add_neg, add_assoc]
+  rw [mem_kickCell, sub_zero]
   rfl
 
 /-- The sheared window is measurable for the momentum integrals. -/
 lemma measurableSet_kickWindow : MeasurableSet kickWindow := by
   rw [kickWindow_eq]
-  exact measurableSet_kickBox.preimage kickFrame_volume.measurable
+  exact measurableSet_kickCell _ _ _
 
 /-- The shear preserves volume, so the three widths multiply. -/
 theorem kickWindow_volume : volume.real kickWindow = 1 / 62500000000000 := by
-  rw [Measure.real, kickWindow_eq, kickFrame_volume.measure_preimage
-    measurableSet_kickBox.nullMeasurableSet, kickBox, Measure.volume_eq_prod,
-    Measure.prod_prod, volume_pi_pi]
-  simp only [Real.volume_Icc, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ENNReal.toReal_mul, ENNReal.toReal_pow]
+  rw [kickWindow_eq, kickCell_volume _ (by norm_num) (by norm_num)]
   norm_num
 
 /-- Lower bound for the squared shell profile on either transverse input. -/
