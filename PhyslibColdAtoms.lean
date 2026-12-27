@@ -15,6 +15,7 @@ import PhyslibColdAtoms.ClassicalField.Flow
 import PhyslibColdAtoms.ClassicalField.FokkerPlanck
 import PhyslibColdAtoms.ClassicalField.FreeEnergy
 import PhyslibColdAtoms.ClassicalField.Gap
+import PhyslibColdAtoms.ClassicalField.GaussianPairs
 import PhyslibColdAtoms.ClassicalField.IdealModes
 import PhyslibColdAtoms.ClassicalField.ModeSpace
 import PhyslibColdAtoms.ClassicalField.PhaseSpace
