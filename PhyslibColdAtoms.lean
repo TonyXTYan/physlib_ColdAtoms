@@ -348,6 +348,10 @@ import PhyslibColdAtoms.Scattering.ShortBell
 import PhyslibColdAtoms.Scattering.ShortBudget
 import PhyslibColdAtoms.Scattering.ShortOptimum
 import PhyslibColdAtoms.Scattering.ShortRun
+import PhyslibColdAtoms.Scattering.SignDesign
+import PhyslibColdAtoms.Scattering.SignRun
+import PhyslibColdAtoms.Scattering.SignTable
+import PhyslibColdAtoms.Scattering.SignTiming
 import PhyslibColdAtoms.Scattering.SineCurvature
 import PhyslibColdAtoms.Scattering.SlopesOfPulses
 import PhyslibColdAtoms.Scattering.SmoothPairs

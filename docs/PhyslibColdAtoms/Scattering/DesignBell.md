@@ -15,6 +15,7 @@ moment estimates can be made quadratic in the chosen width.
 * `StripDesign.joint_admission` guarantees a fraction passing both
   local filters, before detector loss.
 * `StripDesign.bell` gives the corresponding excess on all pairs.
+* `StripDesign.long_scores` gives the two score estimates together.
 * `StripDesign.test` bounds each testing error by 5% for a count
   satisfying the explicit rate inequality.
 
@@ -150,6 +151,37 @@ theorem PhyslibColdAtoms.Scattering.StripDesign.bell (D : PhyslibColdAtoms.Scatt
   (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
   (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) :
   2 + D.excess ≤ (D.scanLaw ν p q he hs hg).chsh
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure ν]`
+- `he : D.Eligible`
+- `hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+
+### `PhyslibColdAtoms.Scattering.StripDesign.long_scores`
+
+The common seen fraction controls both the excess and the fourth
+correlation in the long-flight estimate.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.long_scores (D : PhyslibColdAtoms.Scattering.StripDesign)
+  (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
+  [MeasureTheory.IsProbabilityMeasure ν] {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (p q : PhyslibColdAtoms.Scattering.KickSetting 0) (he : D.Eligible)
+  (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) :
+  have Q := D.scanLaw ν p q he hs hg;
+  have u := D.selection.fraction (PhyslibColdAtoms.Scattering.sphereMeasurement D.time g) ν;
+  D.admission ≤ u ∧
+    2 + PhyslibColdAtoms.Scattering.StripDesign.margin D.width * u ≤ Q.chsh ∧
+      1 -
+          4 *
+              (PhyslibColdAtoms.Scattering.StripDesign.moment D.width +
+                PhyslibColdAtoms.Scattering.StripDesign.margin D.width / 8) *
+            u ≤
+        PhyslibColdAtoms.Scattering.clickProduct (Q.cell true true)
 ```
 
 Hypotheses:

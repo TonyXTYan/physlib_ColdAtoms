@@ -15,6 +15,7 @@ pair reduces the fixed-count test to a single rate comparison.
 
 * `StripDesign.short_joint` bounds admission by both filters.
 * `StripDesign.short_bell` bounds the CHSH score of the entire ensemble.
+* `StripDesign.short_scores` gives the two score estimates together.
 * `StripDesign.short_test` controls both errors under the short-flight rule.
 * `StripDesign.short_test_of_bounds` also allows one fixed bet to
   serve a whole interval of possible flight times.
@@ -193,6 +194,37 @@ Hypotheses:
 - `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
 - `he : PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share ≤ 8e-6`
 - `hz : 0 ≤ D.shortMargin`
+
+### `PhyslibColdAtoms.Scattering.StripDesign.short_scores`
+
+The short-flight bounds on the score and fourth correlation use
+the same fraction of pairs seen by at least one filter.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.short_scores (D : PhyslibColdAtoms.Scattering.StripDesign)
+  (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
+  [MeasureTheory.IsProbabilityMeasure ν] {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000)
+  (he : PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share ≤ 8e-6) {z v : ℝ}
+  (hz : 0 ≤ z) (hm : z ≤ D.shortMargin) (hr : 1.516 + 17 * D.shortDefect ≤ 4 * (v + z / 8)) :
+  have Q := D.presetLaw ν p q hs hg;
+  have u := D.selection.fraction (PhyslibColdAtoms.Scattering.sphereMeasurement D.time g) ν;
+  D.shortFloor ≤ u ∧
+    2 + z * u ≤ Q.chsh ∧
+      1 - 4 * (v + z / 8) * u ≤ PhyslibColdAtoms.Scattering.clickProduct (Q.cell true true)
+```
+
+Hypotheses:
+
+- `[MeasureTheory.IsProbabilityMeasure ν]`
+- `hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `he : PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share ≤ 8e-6`
+- `hz : 0 ≤ z`
+- `hm : z ≤ D.shortMargin`
+- `hr : 1.516 + 17 * D.shortDefect ≤ 4 * (v + z / 8)`
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.short_test_of_bounds`
 

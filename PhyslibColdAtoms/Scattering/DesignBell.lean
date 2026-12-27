@@ -21,6 +21,7 @@ moment estimates can be made quadratic in the chosen width.
 * `StripDesign.joint_admission` guarantees a fraction passing both
   local filters, before detector loss.
 * `StripDesign.bell` gives the corresponding excess on all pairs.
+* `StripDesign.long_scores` gives the two score estimates together.
 * `StripDesign.test` bounds each testing error by 5% for a count
   satisfying the explicit rate inequality.
 
@@ -129,14 +130,24 @@ theorem bell : 2 + D.excess ≤ (D.scanLaw ν p q he hs hg).chsh := by
   exact (add_le_add le_rfl (mul_le_mul_of_nonneg_left hf
     (margin_pos D.positive.le D.narrow).le)).trans hm
 
-/-- The product test has false-alarm and miss probability at most
-1/20 each. The count, bet and design are fixed before collecting data. -/
-theorem test (L : BellLaw) (hl : L.IsLocal) {n : ℕ} (hn : 1536 ≤ (n : ℝ) * D.rate) :
-    L.ControlsErrors (D.scanLaw ν p q he hs hg) (productReject D.bet n) := by
+/-- The common seen fraction controls both the excess and the fourth
+correlation in the long-flight estimate. -/
+theorem long_scores :
+    let Q := D.scanLaw ν p q he hs hg
+    let u := D.selection.fraction (sphereMeasurement D.time g) ν
+    D.admission ≤ u ∧ 2 + margin D.width * u ≤ Q.chsh ∧
+      1 - 4 * (moment D.width + margin D.width / 8) * u ≤ clickProduct (Q.cell true true) := by
   obtain ⟨hf, hm⟩ := D.scan_estimate ν p q he hs hg
   have hc := D.selection.mixed_fourth p q (sphereMeasurement D.time g) ν
     (hs.mono fun _ h => D.overlap h) (hs.mono fun _ h => D.budget he h hg)
     D.fourth_bound.1 D.fourth_bound.2
+  exact ⟨hf, hm, hc⟩
+
+/-- The product test has false-alarm and miss probability at most
+1/20 each. The count, bet and design are fixed before collecting data. -/
+theorem test (L : BellLaw) (hl : L.IsLocal) {n : ℕ} (hn : 1536 ≤ (n : ℝ) * D.rate) :
+    L.ControlsErrors (D.scanLaw ν p q he hs hg) (productReject D.bet n) := by
+  obtain ⟨hf, hm, hc⟩ := D.long_scores ν p q he hs hg
   refine product_errors_of_fourth _ L hl D.bet_mem.1 D.bet_mem.2
     (D.admission_pos.le.trans hf) hm hc ?_ ?_
   · linarith only [D.bet_eq]

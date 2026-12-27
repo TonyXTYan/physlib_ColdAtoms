@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5806 theorems and 1453 definitions (with structures and instances) in
-444 files.
+5831 theorems and 1459 definitions (with structures and instances) in
+448 files.
 
 **How to find something**
 
@@ -193,7 +193,7 @@ they are out of date.
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 23 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
 - [`S` near `2√2` from whole trials, with real pulses](PhyslibColdAtoms/Scattering/DerivedTrials.md): `PhyslibColdAtoms.Scattering.DerivedTrials`, 7 theorems, 4 definitions
-- [From a strip design to a fixed-count Bell test](PhyslibColdAtoms/Scattering/DesignBell.md): `PhyslibColdAtoms.Scattering.DesignBell`, 5 theorems, 2 definitions
+- [From a strip design to a fixed-count Bell test](PhyslibColdAtoms/Scattering/DesignBell.md): `PhyslibColdAtoms.Scattering.DesignBell`, 6 theorems, 2 definitions
 - [Weight and mismatch for a variable strip design](PhyslibColdAtoms/Scattering/DesignBudget.md): `PhyslibColdAtoms.Scattering.DesignBudget`, 3 theorems, 1 definition
 - [Quantities to optimise in a moving-source Bell test](PhyslibColdAtoms/Scattering/DesignGains.md): `PhyslibColdAtoms.Scattering.DesignGains`, 9 theorems, 9 definitions
 - [Opposite local shifts for a variable strip design](PhyslibColdAtoms/Scattering/DesignOverlap.md): `PhyslibColdAtoms.Scattering.DesignOverlap`, 6 theorems, 1 definition
@@ -399,10 +399,14 @@ they are out of date.
 - [Localising the finite-flight error in the momentum slab](PhyslibColdAtoms/Scattering/ShellLocalisation.md): `PhyslibColdAtoms.Scattering.ShellLocalisation`, 3 theorems, 0 definitions
 - [The exact weight of the shell beam](PhyslibColdAtoms/Scattering/ShellMass.md): `PhyslibColdAtoms.Scattering.ShellMass`, 5 theorems, 0 definitions
 - [A downward contour shift for the radial shell](PhyslibColdAtoms/Scattering/ShellRays.md): `PhyslibColdAtoms.Scattering.ShellRays`, 5 theorems, 1 definition
-- [Joint admission, Bell excess and power without a lower time cut](PhyslibColdAtoms/Scattering/ShortBell.md): `PhyslibColdAtoms.Scattering.ShortBell`, 6 theorems, 4 definitions
+- [Joint admission, Bell excess and power without a lower time cut](PhyslibColdAtoms/Scattering/ShortBell.md): `PhyslibColdAtoms.Scattering.ShortBell`, 7 theorems, 4 definitions
 - [Joint and one-sided weights from the local flight error](PhyslibColdAtoms/Scattering/ShortBudget.md): `PhyslibColdAtoms.Scattering.ShortBudget`, 5 theorems, 2 definitions
 - [Joint optimum of the short-flight bounds](PhyslibColdAtoms/Scattering/ShortOptimum.md): `PhyslibColdAtoms.Scattering.ShortOptimum`, 8 theorems, 5 definitions
 - [One full strip at time 8000](PhyslibColdAtoms/Scattering/ShortRun.md): `PhyslibColdAtoms.Scattering.ShortRun`, 8 theorems, 0 definitions
+- [A common sign test for the strip designs](PhyslibColdAtoms/Scattering/SignDesign.md): `PhyslibColdAtoms.Scattering.SignDesign`, 2 theorems, 1 definition
+- [Minimum certified run for the Bragg sign test](PhyslibColdAtoms/Scattering/SignRun.md): `PhyslibColdAtoms.Scattering.SignRun`, 6 theorems, 0 definitions
+- [Computing the sign test from aggregated records](PhyslibColdAtoms/Scattering/SignTable.md): `PhyslibColdAtoms.Scattering.SignTable`, 5 theorems, 5 definitions
+- [The sign test under uncertain flight times and widths](PhyslibColdAtoms/Scattering/SignTiming.md): `PhyslibColdAtoms.Scattering.SignTiming`, 9 theorems, 0 definitions
 - [Curvature of the radial amplitude with a sine factor](PhyslibColdAtoms/Scattering/SineCurvature.md): `PhyslibColdAtoms.Scattering.SineCurvature`, 1 theorem, 0 definitions
 - [How fast the matrix of a pulse changes with the momentum, for any number of states](PhyslibColdAtoms/Scattering/SlopesOfPulses.md): `PhyslibColdAtoms.Scattering.SlopesOfPulses`, 2 theorems, 0 definitions
 - [The wave of a pair after the collision of a smooth beam](PhyslibColdAtoms/Scattering/SmoothPairs.md): `PhyslibColdAtoms.Scattering.SmoothPairs`, 11 theorems, 1 definition
@@ -447,7 +451,7 @@ they are out of date.
 - [`S` from whole trials, with several pairs and detectors that miss atoms](PhyslibColdAtoms/Scattering/TrialBell.md): `PhyslibColdAtoms.Scattering.TrialBell`, 13 theorems, 5 definitions
 - [Whole trials with pairs that obey the equation of motion](PhyslibColdAtoms/Scattering/TrialLaw.md): `PhyslibColdAtoms.Scattering.TrialLaw`, 8 theorems, 4 definitions
 - [`S` of whole trials from the counts of one pair](PhyslibColdAtoms/Scattering/TrialMeans.md): `PhyslibColdAtoms.Scattering.TrialMeans`, 2 theorems, 1 definition
-- [From tuned inequalities to the moving-pair experiment](PhyslibColdAtoms/Scattering/TunedBell.md): `PhyslibColdAtoms.Scattering.TunedBell`, 2 theorems, 0 definitions
+- [From tuned inequalities to the moving-pair experiment](PhyslibColdAtoms/Scattering/TunedBell.md): `PhyslibColdAtoms.Scattering.TunedBell`, 3 theorems, 0 definitions
 - [Attaining the minimum with one fixed strip](PhyslibColdAtoms/Scattering/TunedRun.md): `PhyslibColdAtoms.Scattering.TunedRun`, 5 theorems, 4 definitions
 - [From two atoms in space to the radial equation](PhyslibColdAtoms/Scattering/TwoAtoms.md): `PhyslibColdAtoms.Scattering.TwoAtoms`, 8 theorems, 3 definitions
 - [The Bell test on two Gaussian atoms](PhyslibColdAtoms/Scattering/TwoGaussianBell.md): `PhyslibColdAtoms.Scattering.TwoGaussianBell`, 14 theorems, 2 definitions

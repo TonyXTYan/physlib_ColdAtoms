@@ -21,6 +21,7 @@ pair reduces the fixed-count test to a single rate comparison.
 
 * `StripDesign.short_joint` bounds admission by both filters.
 * `StripDesign.short_bell` bounds the CHSH score of the entire ensemble.
+* `StripDesign.short_scores` gives the two score estimates together.
 * `StripDesign.short_test` controls both errors under the short-flight rule.
 * `StripDesign.short_test_of_bounds` also allows one fixed bet to
   serve a whole interval of possible flight times.
@@ -125,17 +126,15 @@ theorem short_bell (he : flightCost D.width D.share ≤ 0.000008)
   rw [shortExcess, mul_comm]
   exact (add_le_add le_rfl (mul_le_mul_of_nonneg_left hp hz)).trans hm
 
-variable (L : BellLaw) (hl : L.IsLocal) {n : ℕ}
-include hl
-
-/-- Use a common bet, count and moment allowance whenever they fit all
-the designs under consideration. The actual time is fixed for the run. -/
-theorem short_test_of_bounds (he : flightCost D.width D.share ≤ 0.000008)
-    {z v b : ℝ} (hz : 0 ≤ z) (hm : z ≤ D.shortMargin)
-    (hv : 0 ≤ v) (hr : 1.516 + 17 * D.shortDefect ≤ 4 * (v + z / 8))
-    (hb : 0 < b) (hu : b < 1) (hbv : 16 * b * v ≤ z)
-    (hn : 6 ≤ (n : ℝ) * b ^ 2 * (v * D.shortFloor)) :
-    L.ControlsErrors (D.presetLaw ν p q hs hg) (productReject b n) := by
+/-- The short-flight bounds on the score and fourth correlation use
+the same fraction of pairs seen by at least one filter. -/
+theorem short_scores (he : flightCost D.width D.share ≤ 0.000008)
+    {z v : ℝ} (hz : 0 ≤ z) (hm : z ≤ D.shortMargin)
+    (hr : 1.516 + 17 * D.shortDefect ≤ 4 * (v + z / 8)) :
+    let Q := D.presetLaw ν p q hs hg
+    let u := D.selection.fraction (sphereMeasurement D.time g) ν
+    D.shortFloor ≤ u ∧ 2 + z * u ≤ Q.chsh ∧
+      1 - 4 * (v + z / 8) * u ≤ clickProduct (Q.cell true true) := by
   obtain ⟨hp, hs'⟩ := D.short_estimate ν p q hs hg he (hz.trans hm)
   have hf : 0 ≤ D.shortFloor := mul_nonneg (by norm_num) D.share_pos.le
   have ha : 0 ≤ D.shortDefect := by
@@ -148,6 +147,21 @@ theorem short_test_of_bounds (he : flightCost D.width D.share ≤ 0.000008)
     hr (by linarith only [hr, ha])
   have hw := (add_le_add (le_refl (2 : ℝ)) (mul_le_mul_of_nonneg_right hm
     (hf.trans hp))).trans hs'
+  exact ⟨hp, hw, hc⟩
+
+variable (L : BellLaw) (hl : L.IsLocal) {n : ℕ}
+include hl
+
+/-- Use a common bet, count and moment allowance whenever they fit all
+the designs under consideration. The actual time is fixed for the run. -/
+theorem short_test_of_bounds (he : flightCost D.width D.share ≤ 0.000008)
+    {z v b : ℝ} (hz : 0 ≤ z) (hm : z ≤ D.shortMargin)
+    (hv : 0 ≤ v) (hr : 1.516 + 17 * D.shortDefect ≤ 4 * (v + z / 8))
+    (hb : 0 < b) (hu : b < 1) (hbv : 16 * b * v ≤ z)
+    (hn : 6 ≤ (n : ℝ) * b ^ 2 * (v * D.shortFloor)) :
+    L.ControlsErrors (D.presetLaw ν p q hs hg) (productReject b n) := by
+  obtain ⟨hp, hw, hc⟩ := D.short_scores ν p q hs hg he hz hm hr
+  have hf : 0 ≤ D.shortFloor := mul_nonneg (by norm_num) D.share_pos.le
   refine product_errors_of_fourth _ L hl hb hu (hf.trans hp) hw hc ?_ ?_
   · linarith only [hbv]
   · rw [show 4 * (v + z / 8) / 4 - z / 8 = v by ring]

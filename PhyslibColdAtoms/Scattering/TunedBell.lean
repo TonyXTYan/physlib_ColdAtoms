@@ -21,6 +21,7 @@ and detector misses.
 
 * `StripDesign.Tuned.budget` applies the chosen coefficients to a
   single total momentum sector.
+* `StripDesign.Tuned.scores` gives the two score bounds at a common fraction.
 * `StripDesign.Tuned.run` gives joint admission, a CHSH excess and
   bounds on both testing errors for the mixed source.
 
@@ -100,16 +101,16 @@ private lemma power {Q L : BellLaw} (hl : L.IsLocal) {f : ℝ} (hf : E.fraction 
     field_simp
     linarith only [hn]
 
-/-- Whenever the count condition holds, the same experiment achieves
-the joint admission floor and CHSH excess and controls both errors
-of the fixed-count product test. -/
-theorem run (ν : Measure Space3) [IsProbabilityMeasure ν] (p q : KickSetting 0)
+/-- Joint admission and the two score inequalities for a tuned
+geometry. They apply before choosing a statistical test. -/
+theorem scores (ν : Measure Space3) [IsProbabilityMeasure ν] (p q : KickSetting 0)
     (hs : ∀ᵐ s ∂ν, D.Allowed s) {g : SquareIntegrable}
-    (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) (L : BellLaw) (hl : L.IsLocal)
-    {n : ℕ} (hn : 1536 * E.v ≤ (n : ℝ) * E.fraction * E.z ^ 2) :
+    (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
     let Q := D.presetLaw ν p q hs hg
+    let u := D.selection.fraction (sphereMeasurement D.time g) ν
     E.fraction ≤ D.jointFraction ν (sphereMeasurement D.time g) ∧
-      2 + E.fraction * E.z ≤ Q.chsh ∧ L.ControlsErrors Q (productReject E.bet n) := by
+      2 + E.fraction * E.z ≤ Q.chsh ∧ E.fraction ≤ u ∧ 2 + E.z * u ≤ Q.chsh ∧
+      1 - 4 * (E.v + E.z / 8) * u ≤ clickProduct (Q.cell true true) := by
   let x := sphereMeasurement D.time g
   have ho := hs.mono fun _ h => D.overlap h
   have H := hs.mono fun _ h => E.budget h hg
@@ -117,7 +118,7 @@ theorem run (ν : Measure Space3) [IsProbabilityMeasure ν] (p q : KickSetting 0
   obtain ⟨hf, hz⟩ := D.selection.mixed_scan_margin p q x ν ho H hτ E.margin hscan
   let Q := D.presetLaw ν p q hs hg
   change 2 + E.z * D.selection.fraction x ν ≤ Q.chsh at hz
-  refine ⟨D.joint_of_budget ν hs H, ?_, E.power (Q := Q) hl hf hz ?_ hn⟩
+  refine ⟨D.joint_of_budget ν hs H, ?_, hf, hz, ?_⟩
   · rw [mul_comm E.fraction]
     exact (add_le_add le_rfl (mul_le_mul_of_nonneg_left hf E.margin)).trans hz
   · change 1 - 4 * (E.v + E.z / 8) * D.selection.fraction x ν ≤
@@ -130,6 +131,19 @@ theorem run (ν : Measure Space3) [IsProbabilityMeasure ν] (p q : KickSetting 0
       exact sub_le_sub_left (mul_le_mul_of_nonneg_right hr (E.fraction_nonneg.trans hf)) 1
     · exact D.selection.mixed_fourth p q x ν ho H
         (by linarith only [hu]) (by linarith only [hu, E.defect])
+
+/-- Whenever the count condition holds, the same experiment achieves
+the joint admission floor and CHSH excess and controls both errors
+of the fixed-count product test. -/
+theorem run (ν : Measure Space3) [IsProbabilityMeasure ν] (p q : KickSetting 0)
+    (hs : ∀ᵐ s ∂ν, D.Allowed s) {g : SquareIntegrable}
+    (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) (L : BellLaw) (hl : L.IsLocal)
+    {n : ℕ} (hn : 1536 * E.v ≤ (n : ℝ) * E.fraction * E.z ^ 2) :
+    let Q := D.presetLaw ν p q hs hg
+    E.fraction ≤ D.jointFraction ν (sphereMeasurement D.time g) ∧
+      2 + E.fraction * E.z ≤ Q.chsh ∧ L.ControlsErrors Q (productReject E.bet n) := by
+  obtain ⟨hj, he, hf, hz, hc⟩ := E.scores ν p q hs hg
+  exact ⟨hj, he, E.power hl hf hz hc hn⟩
 
 end
 
