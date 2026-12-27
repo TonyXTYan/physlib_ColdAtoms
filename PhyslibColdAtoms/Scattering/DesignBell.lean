@@ -50,13 +50,10 @@ variable (D : StripDesign)
 def jointFraction (x : SquareIntegrable) : ℝ :=
   ∫ s, pairedWeight (D.selection.joint s) x / ‖x‖ ^ 2 ∂ν
 
-/-- The floor on the probability of joint admission survives averaging
-over the unobserved total momentum. -/
-theorem joint_admission (he : D.Eligible) (hs : ∀ᵐ s ∂ν, D.Allowed s)
-    (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
-    D.admission ≤ D.jointFraction ν (sphereMeasurement D.time g) := by
-  let x := sphereMeasurement D.time g
-  have hx : 0 < ‖x‖ ^ 2 := (D.budget he D.allowed_zero hg).positive
+/-- Any common sector budget bounds joint admission after averaging. -/
+theorem joint_of_budget {x : SquareIntegrable} {f δ ρ : ℝ} (hs : ∀ᵐ s ∂ν, D.Allowed s)
+    (H : ∀ᵐ s ∂ν, D.selection.Budget s x f δ ρ) : f ≤ D.jointFraction ν x := by
+  have hx := H.exists.choose_spec.positive
   have hi := D.selection.integrable_seen_fraction x ν (hs.mono fun _ h => D.overlap h) hx
   have hj : Integrable (fun s => pairedWeight (D.selection.joint s) x / ‖x‖ ^ 2) ν := by
     refine hi.mono' ((D.selection.measurable_jointWeight x).div_const _).aestronglyMeasurable ?_
@@ -65,10 +62,17 @@ theorem joint_admission (he : D.Eligible) (hs : ∀ᵐ s ∂ν, D.Allowed s)
     filter_upwards with s
     rw [Real.norm_of_nonneg (div_nonneg (hw _) hx.le)]
     exact div_le_div_of_nonneg_right (le_add_of_nonneg_right (add_nonneg (hw _) (hw _))) hx.le
-  have h := integral_mono_ae (integrable_const (μ := ν) D.admission) hj
-    (hs.mono fun _ h => (le_div_iff₀ hx).mpr (D.budget he h hg).passed)
+  have h := integral_mono_ae (integrable_const (μ := ν) f) hj
+    (H.mono fun _ h => (le_div_iff₀ hx).mpr h.passed)
   rw [integral_const, probReal_univ, one_smul] at h
   exact h
+
+/-- The floor on the probability of joint admission survives averaging
+over the unobserved total momentum. -/
+theorem joint_admission (he : D.Eligible) (hs : ∀ᵐ s ∂ν, D.Allowed s)
+    (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
+    D.admission ≤ D.jointFraction ν (sphereMeasurement D.time g) :=
+  D.joint_of_budget ν hs (hs.mono fun _ h => D.budget he h hg)
 
 private def auxiliary (h : ℝ) : ℝ := 0.3 * h + 0.0034
 

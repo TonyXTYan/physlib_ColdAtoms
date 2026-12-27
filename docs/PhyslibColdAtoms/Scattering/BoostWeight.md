@@ -5,13 +5,14 @@ Module `PhyslibColdAtoms.Scattering.BoostWeight`, source [`PhyslibColdAtoms/Scat
 ## Overview
 
 The outgoing reference has amplitude at most one. A local upper bound
-on its weight and a global bound on the squared error limit how much
+on its weight and an integrated squared error bound limit how much
 probability the thin boundary regions can carry. In the shared region,
 the paired amplitudes still obey the original comparison. All weights
 refer to the relative momentum after the flight.
 
 ## Key results
 
+* `boostedWeight_upper_local` uses the error on both translated inputs.
 * `boostedWeight_upper_scaled` allows a trade between volume and
   scattering error when estimating the weight of a boundary region.
 * `boostedWeight_upper` bounds the two-branch weight on a measurable
@@ -23,9 +24,37 @@ refer to the relative momentum after the flight.
 
 ## Hypotheses
 
-Unit masses, unit hard sphere and ℏ = 1. In each total-momentum sector the
-relative input is within 10⁻⁹ in absolute L² norm of the correlated shell.
-No pointwise density bound on the perturbed state is assumed.
+The local upper bound requires an integrated error on the input regions.
+The moving-pair estimates use unit masses, a unit hard sphere and ℏ = 1.
+In each total-momentum sector the relative input is within 10⁻⁹ in
+absolute L² norm of the correlated shell. No pointwise density bound
+on the perturbed state is assumed.
+
+### `PhyslibColdAtoms.Scattering.boostedWeight_upper_local`
+
+An integrated squared error bound on the two input regions gives
+an upper weight bound at any time. A larger c charges more for that
+error and less for the volume of the selection.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.boostedWeight_upper_local {W : Set PhyslibColdAtoms.Scattering.Space3}
+  (hm : MeasurableSet W) (hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion)
+  {x : PhyslibColdAtoms.Scattering.SquareIntegrable} {t ε : ℝ}
+  (he :
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in PhyslibColdAtoms.Scattering.pairedRegion W,
+        ‖↑↑x k - PhyslibColdAtoms.Scattering.shellReference t k‖ ^ 2 ≤
+      ε)
+  {c : ℝ} (hp : 0 < c) :
+  PhyslibColdAtoms.Scattering.pairedWeight W x ≤
+    2 * (1 + 1 / c) * MeasureTheory.volume.real W + (c + 1) * ε
+```
+
+Hypotheses:
+
+- `hm : MeasurableSet W`
+- `hs : W ⊆ PhyslibColdAtoms.Scattering.transverseRegion`
+- `he : ∫ (k : PhyslibColdAtoms.Scattering.Space3) in PhyslibColdAtoms.Scattering.pairedRegion W, ‖↑↑x k - PhyslibColdAtoms.Scattering.shellReference t k‖ ^ 2 ≤ ε`
+- `hp : 0 < c`
 
 ### `PhyslibColdAtoms.Scattering.boostedWeight_upper_scaled`
 

@@ -10,13 +10,14 @@ import PhyslibColdAtoms.Scattering.StripOverlap
 ## Overview
 
 The outgoing reference has amplitude at most one. A local upper bound
-on its weight and a global bound on the squared error limit how much
+on its weight and an integrated squared error bound limit how much
 probability the thin boundary regions can carry. In the shared region,
 the paired amplitudes still obey the original comparison. All weights
 refer to the relative momentum after the flight.
 
 ## Key results
 
+* `boostedWeight_upper_local` uses the error on both translated inputs.
 * `boostedWeight_upper_scaled` allows a trade between volume and
   scattering error when estimating the weight of a boundary region.
 * `boostedWeight_upper` bounds the two-branch weight on a measurable
@@ -28,9 +29,11 @@ refer to the relative momentum after the flight.
 
 ## Hypotheses
 
-Unit masses, unit hard sphere and ℏ = 1. In each total-momentum sector the
-relative input is within 10⁻⁹ in absolute L² norm of the correlated shell.
-No pointwise density bound on the perturbed state is assumed.
+The local upper bound requires an integrated error on the input regions.
+The moving-pair estimates use unit masses, a unit hard sphere and ℏ = 1.
+In each total-momentum sector the relative input is within 10⁻⁹ in
+absolute L² norm of the correlated shell. No pointwise density bound
+on the perturbed state is assumed.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -52,20 +55,25 @@ private lemma amplitude_upper (a b : ℂ) (hb : ‖b‖ ≤ 1) {c : ℝ} (hc : 0
   linarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h 2) hc.le,
     sq_nonneg (c * ‖a - b‖ - 1)]
 
-private lemma weight_of_close {W : Set Space3} (hm : MeasurableSet W)
-    (hs : W ⊆ transverseRegion) (x : SquareIntegrable) {y : Space3 → ℂ}
-    (hy : MemLp y 2 volume) (hB : ∀ k, ‖y k‖ ≤ 1)
-    (he : (∫ k, ‖x k - y k‖ ^ 2) ≤ 2 / 10 ^ 18) {c : ℝ} (hp : 0 < c) :
-    pairedWeight W x ≤ 2 * (1 + 1 / c) * volume.real W + (c + 1) * (2 / 10 ^ 18) := by
+/-- An integrated squared error bound on the two input regions gives
+an upper weight bound at any time. A larger c charges more for that
+error and less for the volume of the selection. -/
+theorem boostedWeight_upper_local {W : Set Space3} (hm : MeasurableSet W)
+    (hs : W ⊆ transverseRegion) {x : SquareIntegrable} {t ε : ℝ}
+    (he : (∫ k in pairedRegion W, ‖x k - shellReference t k‖ ^ 2) ≤ ε) {c : ℝ} (hp : 0 < c) :
+    pairedWeight W x ≤ 2 * (1 + 1 / c) * volume.real W + (c + 1) * ε := by
+  let y := shellReference t
+  have hy := shellReference_memLp t
+  have hB (k : Space3) : ‖y k‖ ≤ 1 := reference_upper k t
   let E := fun k => ‖x k - y k‖ ^ 2
   let F := fun k => E k + E (k + kickQ)
   have hi : Integrable E := ((Lp.memLp x).sub hy).integrable_norm_pow two_ne_zero
   have hj := (measurePreserving_add_right volume kickQ).integrable_comp_of_integrable hi
   have hf : Integrable F := hi.add hj
-  have hF : (∫ k in W, F k) ≤ 2 / 10 ^ 18 := by
+  have hF : (∫ k in W, F k) ≤ ε := by
     unfold F
     rw [integral_pairedRegion hm hs hi]
-    exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
+    exact he
   have hc : IntegrableOn (fun _ => 2 * (1 + 1 / c)) W :=
     integrableOn_const ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
   have ht : IntegrableOn (fun k => (c + 1) * F k + 2 * (1 + 1 / c)) W :=
@@ -89,8 +97,7 @@ theorem boostedWeight_upper_scaled {W : Set Space3} (hm : MeasurableSet W)
     {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) {c : ℝ} (hc : 0 < c) :
     pairedWeight W (sphereMeasurement t g) ≤
       2 * (1 + 1 / c) * volume.real W + (c + 1) * (2 / 10 ^ 18) := by
-  obtain ⟨hy, he⟩ := translated_settling ht hg
-  exact weight_of_close hm hs _ hy (fun k => reference_upper k t) he hc
+  exact boostedWeight_upper_local hm hs (translated_error_on _ ht hg) hc
 
 /-- Both branches of one boundary region draw on a single allowance
 for the squared error of the entire scattered state. -/

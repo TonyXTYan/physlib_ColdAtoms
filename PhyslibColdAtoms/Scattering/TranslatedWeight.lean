@@ -17,18 +17,20 @@ A local filter must preserve coherence between corresponding modes.
 
 * `pairedWeight_union` identifies the admission numerator for any
   measurable selection in the first ball and its translate.
-* `translated_pair_integral` controls weight and mismatch using the
-  integrated squared difference of the two reference amplitudes.
+* `translated_pair_local` controls weight and mismatch given an error
+  bound on the paired region and the integrated reference discrepancy.
+* `translated_pair_integral` uses the global settling estimate.
 * `translated_pair_bounds` specialises to a uniform reference error.
 * `kickWindow_pair` bounds this weight below and the mismatch between the
   two amplitudes above for the actual finite-time scattering state.
 
 ## Hypotheses
 
-The unit hard sphere and input tolerance of `TranslatedShell`. The general
-estimate applies from time 10⁸ whenever the reference mismatch bound holds.
-The central window uses the interval from 10⁸ to 10⁹. Weight and squared
-mismatch are unnormalised.
+The reference is the radial shell scattered by the unit hard sphere.
+The local estimate assumes an integrated error on both input regions.
+The global estimate uses the input tolerance of `TranslatedShell` and
+time at least 10⁸. The central window uses the interval from 10⁸ to 10⁹.
+Weight and squared mismatch are unnormalised.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -151,30 +153,28 @@ lemma integrable_reference_defect (t : ℝ) :
   exact (hy.sub hz).integrable_norm_pow two_ne_zero
 
 /-- On a measurable selection, a lower bound L on each reference weight
-and the integrated squared mismatch suffice. Increasing a or b retains more
+and a squared error bound on the two input regions suffice. Increasing a or b retains more
 reference weight or charges less for mismatch at the expense of sensitivity
 to finite flight and preparation errors. -/
-theorem translated_pair_integral {W : Set Space3} (hm : MeasurableSet W)
-    (hs : W ⊆ transverseRegion) {t : ℝ} (ht : 100000000 ≤ t)
-    {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000)
+theorem translated_pair_local {W : Set Space3} (hm : MeasurableSet W)
+    (hs : W ⊆ transverseRegion) {x : SquareIntegrable} {t ε : ℝ}
+    (he : (∫ k in pairedRegion W, ‖x k - shellReference t k‖ ^ 2) ≤ ε)
     {L a b : ℝ} (hl : ∀ k ∈ W, L ≤ ‖shellBeam k‖ ^ 2 ∧ L ≤ ‖shellBeam (k + kickQ)‖ ^ 2)
     (ha : 0 < a) (hb : 0 < b) :
-    let x := sphereMeasurement t g
-    2 * (a / (a+1)) * L * volume.real W - a * (2 / 10 ^ 18) ≤ pairedWeight W x ∧
-    (∫ k in W, kickDefect x k) ≤ 2 * (1+b) * (2 / 10 ^ 18) +
+    2 * (a / (a+1)) * L * volume.real W - a * ε ≤ pairedWeight W x ∧
+    (∫ k in W, kickDefect x k) ≤ 2 * (1+b) * ε +
       (1+1/b) * (∫ k in W, ‖shellReference t k - shellReference t (k + kickQ)‖ ^ 2) := by
-  obtain ⟨hy, he⟩ := translated_settling ht hg
-  let x := sphereMeasurement t g
   let y := shellReference t
+  have hy := shellReference_memLp t
   let E := fun k => ‖x k - y k‖ ^ 2
   let F := fun k => E k + E (k + kickQ)
   have hi : Integrable E := ((Lp.memLp x).sub hy).integrable_norm_pow two_ne_zero
   have hj := (measurePreserving_add_right volume kickQ).integrable_comp_of_integrable hi
   have hf : Integrable F := hi.add hj
-  have hF : (∫ k in W, F k) ≤ 2 / 10 ^ 18 := by
+  have hF : (∫ k in W, F k) ≤ ε := by
     unfold F
     rw [integral_pairedRegion hm hs hi]
-    exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
+    exact he
   have hv := ((measure_mono hs).trans_lt volume_transverseRegion_lt_top).ne
   constructor
   · let B := 2 * (a / (a+1)) * L
@@ -192,7 +192,7 @@ theorem translated_pair_integral {W : Set Space3} (hm : MeasurableSet W)
       linarith only [low k h₁, low (k + kickQ) h₂]
     rw [setIntegral_const, smul_eq_mul, integral_add (integrable_kickInput x).integrableOn
       (hf.const_mul a).integrableOn, integral_const_mul] at h
-    change B * volume.real W - a * (2 / 10 ^ 18) ≤ pairedWeight W x
+    change B * volume.real W - a * ε ≤ pairedWeight W x
     rw [mul_comm B, sub_le_iff_le_add]
     exact h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hF ha.le))
   · let R := fun k => ‖y k - y (k + kickQ)‖ ^ 2
@@ -205,6 +205,27 @@ theorem translated_pair_integral {W : Set Space3} (hm : MeasurableSet W)
     rw [integral_add (hf.const_mul _).integrableOn (hr.const_mul _).integrableOn,
       integral_const_mul, integral_const_mul] at h
     exact h.trans (add_le_add (mul_le_mul_of_nonneg_left hF (by positivity)) le_rfl)
+
+/-- The global squared settling error controls that on any subset. -/
+lemma translated_error_on (W : Set Space3) {t : ℝ} (ht : 100000000 ≤ t)
+    {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000) :
+    (∫ k in W, ‖sphereMeasurement t g k - shellReference t k‖ ^ 2) ≤ 2 / 10 ^ 18 := by
+  obtain ⟨hy, he⟩ := translated_settling ht hg
+  have hi := ((Lp.memLp (sphereMeasurement t g)).sub hy).integrable_norm_pow two_ne_zero
+  exact (setIntegral_le_integral hi (ae_of_all _ fun _ => sq_nonneg _)).trans he
+
+/-- From time 10⁸ the global allowance for the two input errors gives
+weight and mismatch bounds for any measurable selection in the first ball. -/
+theorem translated_pair_integral {W : Set Space3} (hm : MeasurableSet W)
+    (hs : W ⊆ transverseRegion) {t : ℝ} (ht : 100000000 ≤ t)
+    {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 1000000000)
+    {L a b : ℝ} (hl : ∀ k ∈ W, L ≤ ‖shellBeam k‖ ^ 2 ∧ L ≤ ‖shellBeam (k + kickQ)‖ ^ 2)
+    (ha : 0 < a) (hb : 0 < b) :
+    let x := sphereMeasurement t g
+    2 * (a / (a+1)) * L * volume.real W - a * (2 / 10 ^ 18) ≤ pairedWeight W x ∧
+    (∫ k in W, kickDefect x k) ≤ 2 * (1+b) * (2 / 10 ^ 18) +
+      (1+1/b) * (∫ k in W, ‖shellReference t k - shellReference t (k + kickQ)‖ ^ 2) := by
+  exact translated_pair_local hm hs (translated_error_on _ ht hg) hl ha hb
 
 /-- For a measurable set of first inputs the two branch errors draw on
 one global squared error bound, since the translated inputs are disjoint.

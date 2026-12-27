@@ -149,6 +149,7 @@ import PhyslibColdAtoms.Scattering.FieldFlight
 import PhyslibColdAtoms.Scattering.FieldFlightBell
 import PhyslibColdAtoms.Scattering.FieldFlightTime
 import PhyslibColdAtoms.Scattering.FieldWay
+import PhyslibColdAtoms.Scattering.FlightInterval
 import PhyslibColdAtoms.Scattering.FlightSize
 import PhyslibColdAtoms.Scattering.FlightTime
 import PhyslibColdAtoms.Scattering.FlightTimeBell
@@ -313,7 +314,12 @@ import PhyslibColdAtoms.Scattering.SeveralPairs
 import PhyslibColdAtoms.Scattering.SeveralPairsBell
 import PhyslibColdAtoms.Scattering.ShapedPulses
 import PhyslibColdAtoms.Scattering.ShellCurvature
+import PhyslibColdAtoms.Scattering.ShellLocalisation
 import PhyslibColdAtoms.Scattering.ShellMass
+import PhyslibColdAtoms.Scattering.ShortBell
+import PhyslibColdAtoms.Scattering.ShortBudget
+import PhyslibColdAtoms.Scattering.ShortOptimum
+import PhyslibColdAtoms.Scattering.ShortRun
 import PhyslibColdAtoms.Scattering.SineCurvature
 import PhyslibColdAtoms.Scattering.SlopesOfPulses
 import PhyslibColdAtoms.Scattering.SmoothPairs
@@ -335,9 +341,12 @@ import PhyslibColdAtoms.Scattering.Statistics
 import PhyslibColdAtoms.Scattering.StrayAtoms
 import PhyslibColdAtoms.Scattering.StripBenchmarks
 import PhyslibColdAtoms.Scattering.StripDesign
+import PhyslibColdAtoms.Scattering.StripLimits
 import PhyslibColdAtoms.Scattering.StripOverlap
 import PhyslibColdAtoms.Scattering.StripPacking
 import PhyslibColdAtoms.Scattering.StripResidual
+import PhyslibColdAtoms.Scattering.StripRotations
+import PhyslibColdAtoms.Scattering.StripSettling
 import PhyslibColdAtoms.Scattering.SweptBell
 import PhyslibColdAtoms.Scattering.SweptFlight
 import PhyslibColdAtoms.Scattering.SweptLasers
