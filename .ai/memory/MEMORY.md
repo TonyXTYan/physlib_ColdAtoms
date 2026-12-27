@@ -19,3 +19,4 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Moving pairs in the Bragg test](../sessions/2026-12-27-momentum-spread/handoff.md) covers the sheared momentum box, one-sided events and finite evidence for #102.
 - [27 Dec 2026 · Observed Bragg fringe and fixed-count tests](../sessions/2026-12-27-observed-fringe/handoff.md) integrates the quantum mechanics scan with the moving source and records the four related reviews.
 - [27 Dec 2026 · Long-flight Bragg strip optimisation](../sessions/2026-12-27-strip-optimisation/handoff.md) compares the 99- and 101-strip choices and locates both continuous optima from time 10⁸.
+- [27 Dec 2026 · Single-strip Bragg optimum](../sessions/2026-12-27-short-flight/handoff.md) covers the all-time comparison, retuned count, timing interval and reproducible checks.
