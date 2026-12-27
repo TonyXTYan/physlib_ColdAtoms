@@ -130,4 +130,22 @@ The project imports Cold Atoms, Quantum Mechanics and Quantum Optics at compatib
 
 Extract the archive and run `python3 verify.py --exact-only` in the project directory for the offline arithmetic checks. With Git and Lean via elan, use `lake exe cache get` followed by `python3 verify.py` for the full build, revision checks and axiom audit. The first full build needs network access. See the included README for the physical and statistical hypotheses.
 
+## Sharper evidence from the same incident pairs
+
+The [sign test](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/8fff1f9a61107a94c13689cda73ebb12750127d3/PhyslibColdAtoms/Scattering/BellSigns.lean) compares the two possible signs of a change in score. A [calculation on the 36 tallies](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/8fff1f9a61107a94c13689cda73ebb12750127d3/PhyslibColdAtoms/Scattering/SignTable.lean) gives the same decision as processing the ordered records. Prespecify the test and count. Use independent, identically distributed trials and independent fair settings. A missed detection or rejected input scores +1. Every incident pair counts.
+
+![Comparison of sign and product tests in six timing and calibration scenarios](scattering/sharp-evidence/signs.png)
+
+The [minimum across four sign-test estimates](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/8fff1f9a61107a94c13689cda73ebb12750127d3/PhyslibColdAtoms/Scattering/SignRun.lean) is **333,885,285,084 incident pairs**, a reduction of **53.93%** at the same flight time of 1137.88. The phase half-width is 0.003555875 radians. Under the stated source and pulse assumptions with independent 85% detection, the two error probabilities are each at most 5%. With one calibration per arm and an [unknown time on the full interval](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/8fff1f9a61107a94c13689cda73ebb12750127d3/PhyslibColdAtoms/Scattering/SignTiming.lean) the full strip needs 335,713,353,881 pairs.
+
+[Six budgets](scattering/sharp-evidence/signs.csv) · [Individual error intervals](scattering/sharp-evidence/errors.csv) · [Lower comparison](scattering/sharp-evidence/risk.csv) · [Example CSV](scattering/sharp-evidence/example.csv) · [Decision and replay archive](scattering/sharp-evidence/sharp-evidence.zip)
+
+The lower comparison at 1137.88 gives 326,771,369,871 pairs for decisions using the disagreement and positive counts under two matched abstract laws. The numerical crossing uses outward-rounded integer intervals. These tables need not arise from the physical source. The lower comparison does not apply to tests using the full setting and outcome records.
+
+![Two tests across the same strip geometries](scattering/sharp-evidence/comparison.png)
+
+[Fourteen designs](scattering/sharp-evidence/comparison.csv) · [Updated calculator and Lean witnesses](scattering/sharp-evidence/strip-calculator.zip) · [Archive checksums](scattering/sharp-evidence/SHA256SUMS)
+
+The calculator generates proofs for both decisions at a chosen geometry. It retains the product count and multiplier and adds a sign-test count. For a reproduction, use the [pinned proof revision](https://github.com/TonyXTYan/physlib_ColdAtoms/tree/8fff1f9a61107a94c13689cda73ebb12750127d3) and follow the README in each archive.
+
 These files use the library’s [Apache 2.0 licence](LICENSE).
