@@ -47,11 +47,6 @@ namespace PhyslibColdAtoms.Scattering
 open BellLaw KickSelection
 noncomputable section
 
-/-- False alarm under the local law L and miss under the alternative Q
-each have probability at most 5%, with the same rejection region R. -/
-def BellLaw.ControlsErrors (L Q : BellLaw) {n : ℕ} (R : Set (Fin n → Shot)) : Prop :=
-  (L.trials n).real R ≤ 1/20 ∧ (Q.trials n).real Rᶜ ≤ 1/20
-
 variable (a : KickSetting 0) (b : KickSetting (Real.pi / 2))
   (c : KickSetting (3 * Real.pi / 4)) (d : KickSetting (5 * Real.pi / 4))
   {t : ℝ} {g : SquareIntegrable}

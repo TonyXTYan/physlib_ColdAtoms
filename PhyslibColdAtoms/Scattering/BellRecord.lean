@@ -26,6 +26,8 @@ agree. This matters when almost all trials are double misses.
 * `BellLaw.change_mean` gives the mean change from two positive scores.
 * `BellLaw.change_sq_le` bounds its second moment using a uniform upper
   bound on the chance of at least one click.
+* `BellLaw.ControlsErrors` asks for both errors to be at most 5% with
+  the same fixed rejection event.
 * `BellLaw.change_moments` gives a sharper identity using the fourth
   correlation alone.
 
@@ -166,6 +168,11 @@ theorem setting_mass (a b : Bool) :
 
 /-- A fixed number of independent records from the same source and detector law. -/
 def trials (n : ℕ) : Measure (Fin n → Shot) := Measure.pi fun _ => Q.shot
+
+/-- False alarm under the local law L and miss under the alternative Q
+each have probability at most 5%, with the same rejection region R. -/
+def ControlsErrors (L Q : BellLaw) {n : ℕ} (R : Set (Fin n → Shot)) : Prop :=
+  (L.trials n).real R ≤ 1/20 ∧ (Q.trials n).real Rᶜ ≤ 1/20
 
 /-- The product measure also has total probability one. -/
 instance (n : ℕ) : IsProbabilityMeasure (Q.trials n) := by unfold trials; infer_instance

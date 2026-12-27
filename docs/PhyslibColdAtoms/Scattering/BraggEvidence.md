@@ -34,23 +34,6 @@ efficient on each side. The choice of test and number of trials are
 fixed in advance. Both hypotheses use independent, identically distributed
 trials. The results give neither necessary counts nor a source rate.
 
-### `PhyslibColdAtoms.Scattering.BellLaw.ControlsErrors`
-
-False alarm under the local law L and miss under the alternative Q
-each have probability at most 5%, with the same rejection region R.
-
-```lean
-def PhyslibColdAtoms.Scattering.BellLaw.ControlsErrors (L Q : PhyslibColdAtoms.Scattering.BellLaw)
-  {n : ℕ} (R : Set (Fin n → PhyslibColdAtoms.Scattering.BellLaw.Shot)) : Prop
-```
-
-Definition:
-
-```lean
-def BellLaw.ControlsErrors (L Q : BellLaw) {n : ℕ} (R : Set (Fin n → Shot)) : Prop :=
-  (L.trials n).real R ≤ 1/20 ∧ (Q.trials n).real Rᶜ ≤ 1/20
-```
-
 ### `PhyslibColdAtoms.Scattering.centralTrialLaw`
 
 The law at one fixed time in the original flight interval, with the central strip only.

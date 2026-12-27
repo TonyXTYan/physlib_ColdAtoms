@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5731 theorems and 1433 definitions (with structures and instances) in
-430 files.
+5806 theorems and 1453 definitions (with structures and instances) in
+444 files.
 
 **How to find something**
 
@@ -148,10 +148,24 @@ they are out of date.
 - [The fraction of a packet in two transverse balls](PhyslibColdAtoms/Scattering/BallWeight.md): `PhyslibColdAtoms.Scattering.BallWeight`, 3 theorems, 0 definitions
 - [The flight time from the beam alone](PhyslibColdAtoms/Scattering/BeamFlight.md): `PhyslibColdAtoms.Scattering.BeamFlight`, 2 theorems, 0 definitions
 - [The equation of motion of an atom in a pulsed laser beam](PhyslibColdAtoms/Scattering/BeamMotion.md): `PhyslibColdAtoms.Scattering.BeamMotion`, 8 theorems, 5 definitions
+- [Equal-cost benchmark for decisions based on two counts](PhyslibColdAtoms/Scattering/BellBenchmark.md): `PhyslibColdAtoms.Scattering.BellBenchmark`, 6 theorems, 4 definitions
+- [Binomial averages for signed Bell records](PhyslibColdAtoms/Scattering/BellBinomial.md): `PhyslibColdAtoms.Scattering.BellBinomial`, 17 theorems, 2 definitions
+- [Matched score tables for the count benchmark](PhyslibColdAtoms/Scattering/BellBoundary.md): `PhyslibColdAtoms.Scattering.BellBoundary`, 10 theorems, 2 definitions
+- [Concentration for the number of changes and for small sign samples](PhyslibColdAtoms/Scattering/BellConcentration.md): `PhyslibColdAtoms.Scattering.BellConcentration`, 3 theorems, 0 definitions
+- [Conditioning on the number of disagreements](PhyslibColdAtoms/Scattering/BellConditioning.md): `PhyslibColdAtoms.Scattering.BellConditioning`, 14 theorems, 4 definitions
+- [A quadratic bound for conditional sign errors](PhyslibColdAtoms/Scattering/BellEnvelope.md): `PhyslibColdAtoms.Scattering.BellEnvelope`, 3 theorems, 1 definition
+- [Averaging a conditional error over the disagreement count](PhyslibColdAtoms/Scattering/BellFluctuations.md): `PhyslibColdAtoms.Scattering.BellFluctuations`, 3 theorems, 0 definitions
 - [Averaging Bell records over a common source of variation](PhyslibColdAtoms/Scattering/BellMixture.md): `PhyslibColdAtoms.Scattering.BellMixture`, 3 theorems, 1 definition
 - [Evidence from rare disagreements in a Bell test](PhyslibColdAtoms/Scattering/BellProduct.md): `PhyslibColdAtoms.Scattering.BellProduct`, 6 theorems, 2 definitions
-- [One recorded pair in a four-setting Bell test](PhyslibColdAtoms/Scattering/BellRecord.md): `PhyslibColdAtoms.Scattering.BellRecord`, 13 theorems, 16 definitions
+- [One recorded pair in a four-setting Bell test](PhyslibColdAtoms/Scattering/BellRecord.md): `PhyslibColdAtoms.Scattering.BellRecord`, 13 theorems, 17 definitions
+- [Sign separation at moderate disagreement counts](PhyslibColdAtoms/Scattering/BellSeparation.md): `PhyslibColdAtoms.Scattering.BellSeparation`, 1 theorem, 0 definitions
+- [A sufficient incident count from two score estimates](PhyslibColdAtoms/Scattering/BellSignBudget.md): `PhyslibColdAtoms.Scattering.BellSignBudget`, 3 theorems, 1 definition
+- [Finite-sample error control for the sign test](PhyslibColdAtoms/Scattering/BellSignErrors.md): `PhyslibColdAtoms.Scattering.BellSignErrors`, 2 theorems, 0 definitions
+- [A fixed-count sign test for Bell evidence](PhyslibColdAtoms/Scattering/BellSigns.md): `PhyslibColdAtoms.Scattering.BellSigns`, 2 theorems, 4 definitions
 - [A fixed trial count for a CHSH win-rate test](PhyslibColdAtoms/Scattering/BellWinRate.md): `PhyslibColdAtoms.Scattering.BellWinRate`, 4 theorems, 2 definitions
+- [A local upper bound for the binomial law](PhyslibColdAtoms/Scattering/BinomialMass.md): `PhyslibColdAtoms.Scattering.BinomialMass`, 2 theorems, 0 definitions
+- [A finite Mills bound for the binomial upper tail](PhyslibColdAtoms/Scattering/BinomialMills.md): `PhyslibColdAtoms.Scattering.BinomialMills`, 3 theorems, 2 definitions
+- [Finite one-sided binomial evidence bounds](PhyslibColdAtoms/Scattering/BinomialTails.md): `PhyslibColdAtoms.Scattering.BinomialTails`, 6 theorems, 0 definitions
 - [Averaging the detector law over total momentum](PhyslibColdAtoms/Scattering/BoostAverage.md): `PhyslibColdAtoms.Scattering.BoostAverage`, 10 theorems, 2 definitions
 - [How much Bell excess remains when the filters disagree?](PhyslibColdAtoms/Scattering/BoostBell.md): `PhyslibColdAtoms.Scattering.BoostBell`, 10 theorems, 2 definitions
 - [Finite Bell evidence with a spread in total momentum](PhyslibColdAtoms/Scattering/BoostEvidence.md): `PhyslibColdAtoms.Scattering.BoostEvidence`, 7 theorems, 3 definitions
@@ -160,7 +174,7 @@ they are out of date.
 - [Joint and one-sided probabilities for moving pairs](PhyslibColdAtoms/Scattering/BoostWeight.md): `PhyslibColdAtoms.Scattering.BoostWeight`, 5 theorems, 2 definitions
 - [Local momentum filters at nonzero total momentum](PhyslibColdAtoms/Scattering/BoostedWindows.md): `PhyslibColdAtoms.Scattering.BoostedWindows`, 9 theorems, 6 definitions
 - [Bounds for many quantum fields at once](PhyslibColdAtoms/Scattering/BoundedField.md): `PhyslibColdAtoms.Scattering.BoundedField`, 6 theorems, 1 definition
-- [Sufficient incident-pair counts for two Bragg Bell tests](PhyslibColdAtoms/Scattering/BraggEvidence.md): `PhyslibColdAtoms.Scattering.BraggEvidence`, 5 theorems, 3 definitions
+- [Sufficient incident-pair counts for two Bragg Bell tests](PhyslibColdAtoms/Scattering/BraggEvidence.md): `PhyslibColdAtoms.Scattering.BraggEvidence`, 5 theorems, 2 definitions
 - [How often do two recorded Bragg scores disagree?](PhyslibColdAtoms/Scattering/BraggTrials.md): `PhyslibColdAtoms.Scattering.BraggTrials`, 6 theorems, 1 definition
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
