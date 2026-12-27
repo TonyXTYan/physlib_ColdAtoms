@@ -26,6 +26,7 @@ in these two variables makes it applicable at short and long times.
 * `StripDesign.flightCost` separates flight and preparation costs.
 * `StripDesign.slab_error` bounds the local squared discrepancy relative
   to first-input volume.
+* `StripDesign.Allowance` pairs a cost with its uniform error proof.
 
 ## Hypotheses
 
@@ -86,6 +87,29 @@ theorem slab_error {g : SquareIntegrable} (hg : ‖g - shellInput‖ ≤ 1 / 100
     ring
   refine (local_settling (r := r) (Real.sqrt_nonneg _) hs hg).trans (le_trans ?_ D.cost_le)
   linarith only [hr, sq_nonneg (r - 50 / 1000000000)]
+
+/-- An error allowance per unit nominal volume, uniform in every permitted
+preparation. Packaging the estimate with the cost ensures that optimisation
+and the physical prediction always use the same hypothesis. -/
+structure Allowance (D : StripDesign) where
+  /-- Nonnegative upper bound on the squared discrepancy per unit volume. -/
+  cost : ℝ
+  /-- The root discrepancy is real and nonnegative. -/
+  nonneg : 0 ≤ cost
+  /-- Local estimate for the full perturbed wave on the two input bands. -/
+  error : ∀ {g : SquareIntegrable}, ‖g - shellInput‖ ≤ 1 / 1000000000 →
+    (∫ k in shearSlab, ‖sphereMeasurement D.time g k - shellReference D.time k‖ ^ 2) ≤
+      cost * volume.real D.selection.labels
+
+/-- The inverse-cubic estimate gives the original local error allowance. -/
+def cubic : D.Allowance where
+  cost := flightCost D.width D.share
+  nonneg := by
+    have := D.positive
+    have := D.share_pos
+    unfold flightCost
+    positivity
+  error := D.slab_error
 
 end StripDesign
 

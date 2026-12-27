@@ -70,9 +70,9 @@ def trialEstimate : Tuned trialPlan where
   single := by norm_num
   margin := by norm_num
   moment := (min_le_right _ _).trans (by norm_num)
-  weight := ⟨566.66596541, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
-  mismatch := ⟨4.32423795, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
-  solo := ⟨31.79776543, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
+  weight := ⟨566.66596541, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
+  mismatch := ⟨4.32423795, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
+  solo := ⟨31.79776543, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
   scan := ⟨0.00939572, by norm_num, by norm_num⟩
 
 /-- Parameters for the slightly longer flight with a higher excess. -/
@@ -87,9 +87,9 @@ def signalEstimate : Tuned signalPlan where
   single := by norm_num
   margin := by norm_num
   moment := (min_le_right _ _).trans (by norm_num)
-  weight := ⟨609.437120457248, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
-  mismatch := ⟨4.879877100451, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
-  solo := ⟨34.193588401563, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
+  weight := ⟨609.437120457248, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
+  mismatch := ⟨4.879877100451, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
+  solo := ⟨34.193588401563, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
   scan := ⟨0.009648045553, by norm_num, by norm_num⟩
 
 /-- The minimum-count plan reaches the required threshold. -/

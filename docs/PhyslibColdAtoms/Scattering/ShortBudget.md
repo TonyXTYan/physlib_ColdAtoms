@@ -14,6 +14,7 @@ weight of the state is at most 0.0681, so the admitted fraction reaches
 
 ## Key results
 
+* `StripDesign.weights_of_allowance` accepts any certified local cost.
 * `StripDesign.tuned_weights` allows three independent positive parameters
   in the estimates for joint weight, mismatch and one-sided weight.
 * `StripDesign.short_weights` specialises these bounds to fixed parameters.
@@ -72,6 +73,38 @@ theorem PhyslibColdAtoms.Scattering.StripDesign.shortFloor_eq
   (D : PhyslibColdAtoms.Scattering.StripDesign) :
   D.shortFloor = 27.95 * MeasureTheory.volume.real D.selection.labels
 ```
+
+### `PhyslibColdAtoms.Scattering.StripDesign.weights_of_allowance`
+
+For any certified local error allowance the joint weight, discrepancy
+and the one-sided weight obey absolute bounds in units of first-input
+volume V. The cost x is the upper bound on the local squared error per
+unit volume.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.weights_of_allowance
+  (D : PhyslibColdAtoms.Scattering.StripDesign) {s : PhyslibColdAtoms.Scattering.Space3}
+  {g : PhyslibColdAtoms.Scattering.SquareIntegrable} (J : D.Allowance) (hs : D.Allowed s)
+  (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) {a b c : ℝ} (ha : 0 < a)
+  (hb : 0 < b) (hc : 0 < c) :
+  have y := PhyslibColdAtoms.Scattering.sphereMeasurement D.time g;
+  have V := MeasureTheory.volume.real D.selection.labels;
+  have x := J.cost;
+  (2 * (a / (a + 1)) * 0.959 * 0.997 - a * x) * V ≤
+      PhyslibColdAtoms.Scattering.pairedWeight (D.selection.joint s) y ∧
+    ∫ (k : PhyslibColdAtoms.Scattering.Space3) in D.selection.joint s,
+          PhyslibColdAtoms.Scattering.kickDefect y k ≤
+        (2 * (1 + b) * x + (1 + 1 / b) * (D.width ^ 2 / 3 + 1e-4 * D.width + 1e-4 ^ 2)) * V ∧
+      D.selection.singleWeight s y ≤ (12e-3 * (1 + 1 / c) + 2 * (c + 1) * x) * V
+```
+
+Hypotheses:
+
+- `hs : D.Allowed s`
+- `hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000`
+- `ha : 0 < a`
+- `hb : 0 < b`
+- `hc : 0 < c`
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.tuned_weights`
 

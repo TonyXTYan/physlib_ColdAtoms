@@ -42,7 +42,7 @@ namespace PhyslibColdAtoms.Scattering.StripDesign.Tuned
 open MeasureTheory BellLaw
 noncomputable section
 
-variable {D : StripDesign} (E : Tuned D)
+variable {D : StripDesign} {J : D.Allowance} (E : Tuned D J)
 
 private lemma fraction_nonneg : 0 ≤ E.fraction := by
   have ht := E.T_pos
@@ -58,7 +58,7 @@ theorem budget {s : Space3} (hs : D.Allowed s) {g : SquareIntegrable}
   obtain ⟨a, ha, h₁⟩ := E.weight
   obtain ⟨b, hb, h₂⟩ := E.mismatch
   obtain ⟨c, hc, h₃⟩ := E.solo
-  obtain ⟨hw, hd, hr⟩ := D.tuned_weights hs hg ha hb hc
+  obtain ⟨hw, hd, hr⟩ := D.weights_of_allowance J hs hg ha hb hc
   obtain ⟨hx, hn⟩ := D.full_weight hg
   have hv : 0 ≤ volume.real D.selection.labels := measureReal_nonneg
   have ht := (mul_le_mul_of_nonneg_right h₁ hv).trans hw

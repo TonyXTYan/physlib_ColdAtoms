@@ -90,9 +90,9 @@ def trialEstimate : Tuned trialPlan where
   single := by norm_num
   margin := by norm_num
   moment := (min_le_right _ _).trans (by norm_num)
-  weight := ⟨566.66596541, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
-  mismatch := ⟨4.32423795, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
-  solo := ⟨31.79776543, by norm_num, by norm_num [trialPlan, atTime, flightCost, share]⟩
+  weight := ⟨566.66596541, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
+  mismatch := ⟨4.32423795, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
+  solo := ⟨31.79776543, by norm_num, by norm_num [trialPlan, atTime, cubic, flightCost, share]⟩
   scan := ⟨0.00939572, by norm_num, by norm_num⟩
 ```
 
@@ -119,9 +119,9 @@ def signalEstimate : Tuned signalPlan where
   single := by norm_num
   margin := by norm_num
   moment := (min_le_right _ _).trans (by norm_num)
-  weight := ⟨609.437120457248, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
-  mismatch := ⟨4.879877100451, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
-  solo := ⟨34.193588401563, by norm_num, by norm_num [signalPlan, atTime, flightCost, share]⟩
+  weight := ⟨609.437120457248, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
+  mismatch := ⟨4.879877100451, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
+  solo := ⟨34.193588401563, by norm_num, by norm_num [signalPlan, atTime, cubic, flightCost, share]⟩
   scan := ⟨0.009648045553, by norm_num, by norm_num⟩
 ```
 
@@ -131,9 +131,13 @@ The minimum-count plan reaches the required threshold.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.trial_count :
-  1536 * PhyslibColdAtoms.Scattering.StripDesign.trialEstimate.v ≤
+  1536 *
+      PhyslibColdAtoms.Scattering.StripDesign.trialEstimate.v
+        PhyslibColdAtoms.Scattering.StripDesign.trialPlan.cubic ≤
     782312311036 * PhyslibColdAtoms.Scattering.StripDesign.trialEstimate.fraction *
-      PhyslibColdAtoms.Scattering.StripDesign.trialEstimate.z ^ 2
+      PhyslibColdAtoms.Scattering.StripDesign.trialEstimate.z
+          PhyslibColdAtoms.Scattering.StripDesign.trialPlan.cubic ^
+        2
 ```
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.tuned_minimum`
@@ -147,7 +151,8 @@ theorem PhyslibColdAtoms.Scattering.StripDesign.tuned_minimum :
     {n |
       ∃ D,
         D.Eligible ∧ 1536 ≤ ↑n * D.rate ∨
-          D.Ready ∧ 1536 ≤ ↑n * D.shortRate ∨ ∃ E, 1536 * E.v ≤ ↑n * E.fraction * E.z ^ 2}
+          D.Ready ∧ 1536 ≤ ↑n * D.shortRate ∨
+            ∃ E, 1536 * E.v D.cubic ≤ ↑n * E.fraction * E.z D.cubic ^ 2}
     782312311036
 ```
 
@@ -159,9 +164,10 @@ A feasible excess floor and a common upper bound on all such floors.
 theorem PhyslibColdAtoms.Scattering.StripDesign.signal_bounds :
   1009237742745e-20 <
       PhyslibColdAtoms.Scattering.StripDesign.signalEstimate.fraction *
-        PhyslibColdAtoms.Scattering.StripDesign.signalEstimate.z ∧
+        PhyslibColdAtoms.Scattering.StripDesign.signalEstimate.z
+          PhyslibColdAtoms.Scattering.StripDesign.signalPlan.cubic ∧
     ∀ (D : PhyslibColdAtoms.Scattering.StripDesign) (E : D.Tuned),
-      E.fraction * E.z < 1009237742746e-20
+      E.fraction * E.z D.cubic < 1009237742746e-20
 ```
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.tuned_run`

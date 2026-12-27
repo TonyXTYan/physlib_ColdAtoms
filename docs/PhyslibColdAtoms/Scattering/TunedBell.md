@@ -37,7 +37,7 @@ and one-sided weight for each allowed half total momentum.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.budget {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) {s : PhyslibColdAtoms.Scattering.Space3} (hs : D.Allowed s)
+  {J : D.Allowance} (E : D.Tuned J) {s : PhyslibColdAtoms.Scattering.Space3} (hs : D.Allowed s)
   {g : PhyslibColdAtoms.Scattering.SquareIntegrable}
   (hg : ‖g - PhyslibColdAtoms.Scattering.shellInput‖ ≤ 1 / 1000000000) :
   D.selection.Budget s (PhyslibColdAtoms.Scattering.sphereMeasurement D.time g) E.fraction E.δ E.ρ
@@ -56,7 +56,7 @@ of the fixed-count product test.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.run {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
+  {J : D.Allowance} (E : D.Tuned J) (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
   [MeasureTheory.IsProbabilityMeasure ν] (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
   (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
   {g : PhyslibColdAtoms.Scattering.SquareIntegrable}

@@ -16,23 +16,25 @@ choice in this family.
 
 ## Hypotheses
 
-The algebra uses the local flight cost and the same shell, overlap and
+The algebra uses a certified local flight cost and the same shell, overlap and
 pulse estimates as the short experiment. The bounds constrain this
 family of estimates. They do not give an obstruction for other methods.
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.Tuned`
 
 Coefficients obtained by independently tuning four positive parameters
-for one strip design. The volume used for T is the nominal first-input volume.
+for one strip design and a certified local allowance. The default uses
+the inverse-cubic estimate. The volume used for T is the nominal first-input volume.
 
 ```lean
-structure PhyslibColdAtoms.Scattering.StripDesign.Tuned (D : PhyslibColdAtoms.Scattering.StripDesign) : Type
+structure PhyslibColdAtoms.Scattering.StripDesign.Tuned (D : PhyslibColdAtoms.Scattering.StripDesign)
+  (J : D.Allowance := D.cubic) : Type
 ```
 
 Definition:
 
 ```lean
-structure Tuned (D : StripDesign) where
+structure Tuned (D : StripDesign) (J : D.Allowance := D.cubic) where
   /-- Joint weight floor per unit volume. -/
   T : ℝ
   /-- Squared amplitude mismatch allowance relative to joint weight. -/
@@ -55,14 +57,14 @@ structure Tuned (D : StripDesign) where
   moment : min 0.425 (0.379 + 4.25 * δ) ≤ v + z / 8
   /-- The lower weight estimate permits a positive trade parameter. -/
   weight : ∃ a : ℝ, 0 < a ∧
-    T ≤ 2 * (a / (a + 1)) * 0.959 * 0.997 - a * flightCost D.width D.share
+    T ≤ 2 * (a / (a + 1)) * 0.959 * 0.997 - a * J.cost
   /-- The mismatch estimate balances flight and reference discrepancies. -/
   mismatch : ∃ b : ℝ, 0 < b ∧
-    2 * (1 + b) * flightCost D.width D.share +
+    2 * (1 + b) * J.cost +
       (1 + 1 / b) * (D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2) ≤ δ * T
   /-- The one-sided estimate balances boundary volume and flight error. -/
   solo : ∃ c : ℝ, 0 < c ∧
-    0.012 * (1 + 1 / c) + 2 * (c + 1) * flightCost D.width D.share ≤ ρ * T
+    0.012 * (1 + 1 / c) + 2 * (c + 1) * J.cost ≤ ρ * T
   /-- The scan allows a positive parameter for the interference term. -/
   scan : ∃ τ : ℝ, 0 < τ ∧
     z + (1.734 + z) * ρ ≤ 0.08632 - 0.09195 * τ - (2.04355 + 0.09195 / (2 * τ)) * δ
@@ -75,10 +77,9 @@ any lower estimate on the root mean square reference error.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.mismatch_lower
-  {D : PhyslibColdAtoms.Scattering.StripDesign} (E : D.Tuned) {r : ℝ}
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J) {r : ℝ}
   (hr : r ^ 2 ≤ D.width ^ 2 / 3 + 1e-4 * D.width + 1e-4 ^ 2) :
-  r + 1.414213562373095 * √(PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share) ≤
-    √E.δ * √E.T
+  r + 1.414213562373095 * √J.cost ≤ √E.δ * √E.T
 ```
 
 Hypotheses:
@@ -93,8 +94,8 @@ are rounded in directions that preserve every feasible choice.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.relax {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) :
-  have y := √(PhyslibColdAtoms.Scattering.StripDesign.flightCost D.width D.share);
+  {J : D.Allowance} (E : D.Tuned J) :
+  have y := √J.cost;
   have w := √E.T;
   w + y ≤ 1.382839831650796 ∧
     0.577347017245277 * D.width + 8676986970408e-17 + 1.414213562373095 * y ≤ √E.δ * w ∧
@@ -108,7 +109,7 @@ Joint admission floor obtained before rounding the weight ratio.
 
 ```lean
 def PhyslibColdAtoms.Scattering.StripDesign.Tuned.fraction {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) : ℝ
+  {J : D.Allowance} (E : D.Tuned J) : ℝ
 ```
 
 Definition:
@@ -123,7 +124,7 @@ Product multiplier at the chosen margin and second moment allowance.
 
 ```lean
 def PhyslibColdAtoms.Scattering.StripDesign.Tuned.bet {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) : ℝ
+  {J : D.Allowance} (E : D.Tuned J) : ℝ
 ```
 
 Definition:
@@ -138,7 +139,7 @@ The fully coherent scan sets an upper limit on the margin.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.z_le {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) : E.z ≤ 8632e-5
+  {J : D.Allowance} (E : D.Tuned J) : E.z ≤ 8632e-5
 ```
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.moment_le`
@@ -148,5 +149,5 @@ second moment allowance.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.moment_le
-  {D : PhyslibColdAtoms.Scattering.StripDesign} (E : D.Tuned) : 0.3682 ≤ E.v
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J) : 0.3682 ≤ E.v
 ```

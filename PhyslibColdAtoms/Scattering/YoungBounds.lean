@@ -21,7 +21,7 @@ choice in this family.
 
 ## Hypotheses
 
-The algebra uses the local flight cost and the same shell, overlap and
+The algebra uses a certified local flight cost and the same shell, overlap and
 pulse estimates as the short experiment. The bounds constrain this
 family of estimates. They do not give an obstruction for other methods.
 -/
@@ -31,8 +31,9 @@ namespace PhyslibColdAtoms.Scattering.StripDesign
 noncomputable section
 
 /-- Coefficients obtained by independently tuning four positive parameters
-for one strip design. The volume used for T is the nominal first-input volume. -/
-structure Tuned (D : StripDesign) where
+for one strip design and a certified local allowance. The default uses
+the inverse-cubic estimate. The volume used for T is the nominal first-input volume. -/
+structure Tuned (D : StripDesign) (J : D.Allowance := D.cubic) where
   /-- Joint weight floor per unit volume. -/
   T : ℝ
   /-- Squared amplitude mismatch allowance relative to joint weight. -/
@@ -55,14 +56,14 @@ structure Tuned (D : StripDesign) where
   moment : min 0.425 (0.379 + 4.25 * δ) ≤ v + z / 8
   /-- The lower weight estimate permits a positive trade parameter. -/
   weight : ∃ a : ℝ, 0 < a ∧
-    T ≤ 2 * (a / (a + 1)) * 0.959 * 0.997 - a * flightCost D.width D.share
+    T ≤ 2 * (a / (a + 1)) * 0.959 * 0.997 - a * J.cost
   /-- The mismatch estimate balances flight and reference discrepancies. -/
   mismatch : ∃ b : ℝ, 0 < b ∧
-    2 * (1 + b) * flightCost D.width D.share +
+    2 * (1 + b) * J.cost +
       (1 + 1 / b) * (D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2) ≤ δ * T
   /-- The one-sided estimate balances boundary volume and flight error. -/
   solo : ∃ c : ℝ, 0 < c ∧
-    0.012 * (1 + 1 / c) + 2 * (c + 1) * flightCost D.width D.share ≤ ρ * T
+    0.012 * (1 + 1 / c) + 2 * (c + 1) * J.cost ≤ ρ * T
   /-- The scan allows a positive parameter for the interference term. -/
   scan : ∃ τ : ℝ, 0 < τ ∧
     z + (1.734 + z) * ρ ≤ 0.08632 - 0.09195 * τ - (2.04355 + 0.09195 / (2 * τ)) * δ
@@ -79,14 +80,12 @@ private lemma weighted_square {a x y A B : ℝ} (ha : 0 < a)
 
 /-- A lower bound on the required root discrepancy allowance from
 any lower estimate on the root mean square reference error. -/
-theorem Tuned.mismatch_lower {D : StripDesign} (E : Tuned D) {r : ℝ}
+theorem Tuned.mismatch_lower {D : StripDesign} {J : D.Allowance} (E : Tuned D J) {r : ℝ}
     (hr : r ^ 2 ≤ D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2) :
-    r + 1.414213562373095 * √(flightCost D.width D.share) ≤ √E.δ * √E.T := by
-  have hu := D.share_pos
-  have hw := D.positive
-  have hf : 0 ≤ flightCost D.width D.share := by unfold flightCost; positivity
-  have hy : (1.414213562373095 * √(flightCost D.width D.share)) ^ 2 ≤
-      2 * flightCost D.width D.share := by
+    r + 1.414213562373095 * √J.cost ≤ √E.δ * √E.T := by
+  have hf := J.nonneg
+  have hy : (1.414213562373095 * √J.cost) ^ 2 ≤
+      2 * J.cost := by
     rw [mul_pow, Real.sq_sqrt hf]
     linarith only [hf]
   obtain ⟨b, hb, h⟩ := E.mismatch
@@ -97,17 +96,15 @@ theorem Tuned.mismatch_lower {D : StripDesign} (E : Tuned D) {r : ℝ}
 /-- Eliminating the four tuning parameters gives necessary bounds on joint
 weight, mismatch, one-sided weight and CHSH excess. The numerical constants
 are rounded in directions that preserve every feasible choice. -/
-theorem Tuned.relax {D : StripDesign} (E : Tuned D) :
-    let y := Real.sqrt (flightCost D.width D.share)
+theorem Tuned.relax {D : StripDesign} {J : D.Allowance} (E : Tuned D J) :
+    let y := Real.sqrt (J.cost)
     let w := Real.sqrt E.T
     w + y ≤ 1.382839831650796 ∧
       0.577347017245277 * D.width + 0.00008676986970408 + 1.414213562373095 * y ≤ Real.sqrt E.δ * w ∧
       0.109544511501033 + 1.414213562373095 * y ≤ Real.sqrt E.ρ * w ∧
       E.z + (1.734 + E.z) * E.ρ + 2.04355 * E.δ + 0.130036937060206 * Real.sqrt E.δ ≤ 0.08632 := by
-  have hw := D.positive
-  have hu := D.share_pos
-  have hf : 0 ≤ flightCost D.width D.share := by unfold flightCost; positivity
-  have hy : (1.414213562373095 * √(flightCost D.width D.share)) ^ 2 ≤ 2 * flightCost D.width D.share := by
+  have hf := J.nonneg
+  have hy : (1.414213562373095 * √J.cost) ^ 2 ≤ 2 * J.cost := by
     rw [mul_pow, Real.sq_sqrt hf]
     linarith only [hf]
   dsimp only
@@ -139,7 +136,7 @@ theorem Tuned.relax {D : StripDesign} (E : Tuned D) :
 
 namespace Tuned
 
-variable {D : StripDesign} (E : Tuned D)
+variable {D : StripDesign} {J : D.Allowance} (E : Tuned D J)
 
 /-- Joint admission floor obtained before rounding the weight ratio. -/
 def fraction : ℝ := (5 / 10 ^ 9) * D.share * E.T / 0.0681

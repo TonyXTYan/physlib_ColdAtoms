@@ -27,7 +27,7 @@ a common reference point.
 
 ## Hypotheses
 
-The two inequalities hold for all nonnegative p and q. Their use as trial
+The supporting inequalities hold for nonnegative p and q. Their use as trial
 bounds requires the corresponding scan and second moment estimates.
 -/
 
@@ -74,7 +74,7 @@ theorem tangent_sq {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
     sq_nonneg (q ^ 2 - q₀ ^ 2), mul_nonneg hp (sq_nonneg (q - q₀)),
     sq_nonneg ((p - p₀) - (q - q₀)), sq_nonneg (p - p₀), sq_nonneg (q - q₀), hp, hq]
 
-variable {D : StripDesign} (E : Tuned D)
+variable {D : StripDesign} {J : D.Allowance} (E : Tuned D J)
 
 private lemma scaled (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
     0.02674164742763972 * E.v ≤ D.share * E.T * E.z ^ 2 := by
@@ -85,7 +85,7 @@ private lemma scaled (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
 private lemma margin_lower (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
     0.07 < E.z := by
   have hr : √E.T ≤ 1.383 := by
-    linarith only [E.relax.1, Real.sqrt_nonneg (flightCost D.width D.share)]
+    linarith only [E.relax.1, Real.sqrt_nonneg (J.cost)]
   have hw := pow_le_pow_left₀ (Real.sqrt_nonneg E.T) hr 2
   rw [Real.sq_sqrt E.T_pos.le] at hw
   by_contra! hz
@@ -101,11 +101,16 @@ lemma scan_le :
   rw [Real.sq_sqrt E.defect, Real.sq_sqrt E.single]
   linarith only [E.relax.2.2.2]
 
-/-- At the proposed count, the required square root of the joint weight
-must lie above the affine target. The first step selects the active
-second moment bound by ruling out a large mismatch. -/
-theorem weight_target (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
-    target (√E.δ) (√E.ρ) ≤ √D.share * √E.T := by
+/-- Compare a proposed count with any squared affine bound of the same
+form. The scale k is a lower bound on the required squared score per
+unit of second moment. -/
+theorem weight_target_of_sq {k : ℝ} {P : ℝ → ℝ → ℝ}
+    (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2)
+    (hk : 0 ≤ k) (h : k * E.v ≤ D.share * E.T * E.z ^ 2)
+    (hP : ∀ {p q : ℝ}, 0 ≤ p → 0 ≤ q → 0 ≤ room p q →
+      (room p q * P p q) ^ 2 ≤
+        k * (((0.379 + 4.25 * p ^ 2) * (1 + q ^ 2) - room p q / 8) * (1 + q ^ 2))) :
+    P (√E.δ) (√E.ρ) ≤ √D.share * √E.T := by
   let p := √E.δ
   let q := √E.ρ
   have hp : 0 ≤ p := Real.sqrt_nonneg _
@@ -122,24 +127,32 @@ theorem weight_target (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) 
   have hr : 0 < room p q := lt_of_lt_of_le (by positivity) hs
   have hv : (0.379 + 4.25 * p ^ 2) * (1 + q ^ 2) - room p q / 8 ≤ E.v * (1 + q ^ 2) := by
     linarith only [mul_le_mul_of_nonneg_right hd hu, hs]
-  have ht : 0 ≤ target p q := by unfold target; positivity
   have hw := D.share_pos
   have ht' := E.T_pos
   apply le_of_mul_le_mul_left _ hr
   apply le_of_sq_le_sq _ (by positivity)
-  refine (pow_le_pow_left₀ (mul_nonneg hr.le ht) (room_target hp hq) 2).trans
-    ((tangent_sq hp hq).trans ?_)
+  refine (hP hp hq hr.le).trans ?_
   calc
-    _ ≤ 0.02674164742763972 * (E.v * (1 + q ^ 2) * (1 + q ^ 2)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hv hu) (by norm_num)
-    _ = 0.02674164742763972 * E.v * (1 + q ^ 2) ^ 2 := by ring
+    _ ≤ k * (E.v * (1 + q ^ 2) * (1 + q ^ 2)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hv hu) hk
+    _ = k * E.v * (1 + q ^ 2) ^ 2 := by ring
     _ ≤ D.share * E.T * E.z ^ 2 * (1 + q ^ 2) ^ 2 :=
-      mul_le_mul_of_nonneg_right (E.scaled hn) (sq_nonneg _)
+      mul_le_mul_of_nonneg_right h (sq_nonneg _)
     _ = (D.share * E.T) * (E.z * (1 + q ^ 2)) ^ 2 := by ring
     _ ≤ (D.share * E.T) * room p q ^ 2 :=
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hs 2) (by positivity)
     _ = (room p q * (√D.share * √E.T)) ^ 2 := by
       rw [mul_pow (room p q), mul_pow, Real.sq_sqrt hw.le, Real.sq_sqrt ht'.le, mul_comm]
+
+/-- At the proposed count, the required square root of the joint weight
+must lie above the affine target. The first step selects the active
+second moment bound by ruling out a large mismatch. -/
+theorem weight_target (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
+    target (√E.δ) (√E.ρ) ≤ √D.share * √E.T := by
+  refine E.weight_target_of_sq hn (by norm_num) (E.scaled hn) ?_
+  intro p q hp hq hr
+  have ht : 0 ≤ target p q := by unfold target; positivity
+  exact (pow_le_pow_left₀ (mul_nonneg hr ht) (room_target hp hq) 2).trans (tangent_sq hp hq)
 
 /-- Affine target for the second objective, the CHSH excess
 on all pairs. -/
@@ -167,6 +180,31 @@ private lemma cap_le (p q : ℝ) :
     sq_nonneg (q - q₁), sq_nonneg (p - p₁ - 0.000000001),
     sq_nonneg (q - q₁ - 0.000000001)]
 
+/-- A lower bound on the excess forces a lower bound on the joint
+amplitude from any matching squared affine estimate. -/
+theorem excess_target_of_sq {k : ℝ} {P : ℝ → ℝ → ℝ}
+    (hk : 0 < k) (hl : k ≤ D.share * E.T * E.z)
+    (hP : ∀ {p q : ℝ}, 0 ≤ p → 0 ≤ q → room p q * P p q ^ 2 ≤ k * (1 + q ^ 2)) :
+    P (√E.δ) (√E.ρ) ≤ √D.share * √E.T := by
+  let p := √E.δ
+  let q := √E.ρ
+  have hp : 0 ≤ p := Real.sqrt_nonneg _
+  have hq : 0 ≤ q := Real.sqrt_nonneg _
+  have hu := D.share_pos
+  have ht := E.T_pos
+  have hz : 0 < E.z := by
+    by_contra! h
+    linarith only [hk, hl, mul_nonpos_of_nonneg_of_nonpos (mul_pos hu ht).le h]
+  have hr : 0 < room p q := lt_of_lt_of_le
+    (show 0 < E.z * (1 + q ^ 2) by positivity) E.scan_le
+  apply le_of_sq_le_sq _ (by positivity)
+  apply le_of_mul_le_mul_left _ hr
+  rw [mul_pow, Real.sq_sqrt hu.le, Real.sq_sqrt ht.le]
+  refine (hP hp hq).trans ?_
+  have hs : E.z * (1 + q ^ 2) ≤ room p q := E.scan_le
+  linarith only [mul_le_mul_of_nonneg_left hs (mul_pos hu ht).le,
+    mul_le_mul_of_nonneg_right hl (show 0 ≤ 1 + q ^ 2 by positivity)]
+
 /-- A proposed all-pair excess at the stated level would also require
 the joint weight to reach a particular affine target. -/
 theorem excess_target (hx : 0.00000001009237742746 ≤ E.fraction * E.z) :
@@ -174,26 +212,11 @@ theorem excess_target (hx : 0.00000001009237742746 ≤ E.fraction * E.z) :
   unfold fraction at hx
   ring_nf at hx
   have hl : 0.1374581805620052 ≤ D.share * E.T * E.z := by linarith only [hx]
-  let p := √E.δ
-  let q := √E.ρ
-  have hp : 0 ≤ p := Real.sqrt_nonneg _
-  have hq : 0 ≤ q := Real.sqrt_nonneg _
-  have hu := D.share_pos
-  have ht := E.T_pos
+  refine E.excess_target_of_sq (by norm_num) hl ?_
+  intro p q hp hq
   have hm : 0 ≤ excessTarget p q := by unfold excessTarget; positivity
-  have hz : 0 < E.z := by
-    by_contra! h
-    linarith only [hl, mul_nonpos_of_nonneg_of_nonpos (mul_pos hu ht).le h]
-  have hr : 0 < room p q := lt_of_lt_of_le
-    (show 0 < E.z * (1 + q ^ 2) by positivity) E.scan_le
-  apply le_of_sq_le_sq _ (by positivity)
-  apply le_of_mul_le_mul_left _ hr
-  rw [mul_pow, Real.sq_sqrt hu.le, Real.sq_sqrt ht.le, sq (excessTarget _ _), ← mul_assoc]
-  refine (mul_le_mul_of_nonneg_right (room_excess hp hq) hm).trans
-    ((cap_le p q).trans ?_)
-  have hs : E.z * (1 + q ^ 2) ≤ room p q := E.scan_le
-  linarith only [mul_le_mul_of_nonneg_left hs (mul_pos hu ht).le,
-    mul_le_mul_of_nonneg_right hl (show 0 ≤ 1 + q ^ 2 by positivity)]
+  rw [sq (excessTarget _ _), ← mul_assoc]
+  exact (mul_le_mul_of_nonneg_right (room_excess hp hq) hm).trans (cap_le p q)
 
 end
 

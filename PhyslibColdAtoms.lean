@@ -93,6 +93,7 @@ import PhyslibColdAtoms.Scattering.BallSymmetry
 import PhyslibColdAtoms.Scattering.BallWeight
 import PhyslibColdAtoms.Scattering.BeamFlight
 import PhyslibColdAtoms.Scattering.BeamMotion
+import PhyslibColdAtoms.Scattering.BellMixture
 import PhyslibColdAtoms.Scattering.BellProduct
 import PhyslibColdAtoms.Scattering.BellRecord
 import PhyslibColdAtoms.Scattering.BellWinRate
@@ -112,6 +113,7 @@ import PhyslibColdAtoms.Scattering.CollidingPacket
 import PhyslibColdAtoms.Scattering.CollisionBell
 import PhyslibColdAtoms.Scattering.CollisionClock
 import PhyslibColdAtoms.Scattering.CollisionParity
+import PhyslibColdAtoms.Scattering.ContourShift
 import PhyslibColdAtoms.Scattering.CountAtAllTimes
 import PhyslibColdAtoms.Scattering.Coupling
 import PhyslibColdAtoms.Scattering.CrossedCollision
@@ -220,6 +222,7 @@ import PhyslibColdAtoms.Scattering.LowEnergy
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.MeanFlight
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
+import PhyslibColdAtoms.Scattering.MeasuredTime
 import PhyslibColdAtoms.Scattering.MissedApart
 import PhyslibColdAtoms.Scattering.MissedCollision
 import PhyslibColdAtoms.Scattering.MixedBell
@@ -293,6 +296,14 @@ import PhyslibColdAtoms.Scattering.RadialSettling
 import PhyslibColdAtoms.Scattering.RadialSwitch
 import PhyslibColdAtoms.Scattering.RadialUnique
 import PhyslibColdAtoms.Scattering.RadialWave
+import PhyslibColdAtoms.Scattering.RapidAllowance
+import PhyslibColdAtoms.Scattering.RapidDistance
+import PhyslibColdAtoms.Scattering.RapidOptimum
+import PhyslibColdAtoms.Scattering.RapidPenalty
+import PhyslibColdAtoms.Scattering.RapidPlanes
+import PhyslibColdAtoms.Scattering.RapidRun
+import PhyslibColdAtoms.Scattering.RapidSettling
+import PhyslibColdAtoms.Scattering.RapidWindow
 import PhyslibColdAtoms.Scattering.ReducedMass
 import PhyslibColdAtoms.Scattering.RegularSolution
 import PhyslibColdAtoms.Scattering.RegularWave
@@ -318,6 +329,7 @@ import PhyslibColdAtoms.Scattering.SharpPenalty
 import PhyslibColdAtoms.Scattering.ShellCurvature
 import PhyslibColdAtoms.Scattering.ShellLocalisation
 import PhyslibColdAtoms.Scattering.ShellMass
+import PhyslibColdAtoms.Scattering.ShellRays
 import PhyslibColdAtoms.Scattering.ShortBell
 import PhyslibColdAtoms.Scattering.ShortBudget
 import PhyslibColdAtoms.Scattering.ShortOptimum
@@ -356,6 +368,7 @@ import PhyslibColdAtoms.Scattering.SweptLasers
 import PhyslibColdAtoms.Scattering.TailAllWaves
 import PhyslibColdAtoms.Scattering.TailKernel
 import PhyslibColdAtoms.Scattering.TailWaves
+import PhyslibColdAtoms.Scattering.TimeVariation
 import PhyslibColdAtoms.Scattering.TotalMoments
 import PhyslibColdAtoms.Scattering.TranslatedShell
 import PhyslibColdAtoms.Scattering.TranslatedWeight
@@ -386,6 +399,8 @@ import PhyslibColdAtoms.Scattering.WholeLightExist
 import PhyslibColdAtoms.Scattering.WholePair
 import PhyslibColdAtoms.Scattering.WholePairTable
 import PhyslibColdAtoms.Scattering.WholeWave
+import PhyslibColdAtoms.Scattering.WidthTolerance
+import PhyslibColdAtoms.Scattering.WindowBounds
 import PhyslibColdAtoms.Scattering.WindowMismatch
 import PhyslibColdAtoms.Scattering.YoungBounds
 import PhyslibColdAtoms.Simulation.JumpStep

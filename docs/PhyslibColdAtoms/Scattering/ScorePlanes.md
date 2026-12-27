@@ -22,7 +22,7 @@ a common reference point.
 
 ## Hypotheses
 
-The two inequalities hold for all nonnegative p and q. Their use as trial
+The supporting inequalities hold for nonnegative p and q. Their use as trial
 bounds requires the corresponding scan and second moment estimates.
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.room`
@@ -114,9 +114,40 @@ comparison parameter.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.scan_le {D : PhyslibColdAtoms.Scattering.StripDesign}
-  (E : D.Tuned) :
+  {J : D.Allowance} (E : D.Tuned J) :
   E.z * (1 + √E.ρ ^ 2) ≤ PhyslibColdAtoms.Scattering.StripDesign.Tuned.room √E.δ √E.ρ
 ```
+
+### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.weight_target_of_sq`
+
+Compare a proposed count with any squared affine bound of the same
+form. The scale k is a lower bound on the required squared score per
+unit of second moment.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.weight_target_of_sq
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J) {k : ℝ}
+  {P : ℝ → ℝ → ℝ} (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) (hk : 0 ≤ k)
+  (h : k * E.v ≤ D.share * E.T * E.z ^ 2)
+  (hP :
+    ∀ {p q : ℝ},
+      0 ≤ p →
+        0 ≤ q →
+          0 ≤ PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q →
+            (PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q * P p q) ^ 2 ≤
+              k *
+                (((0.379 + 4.25 * p ^ 2) * (1 + q ^ 2) -
+                    PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q / 8) *
+                  (1 + q ^ 2))) :
+  P √E.δ √E.ρ ≤ √D.share * √E.T
+```
+
+Hypotheses:
+
+- `hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2`
+- `hk : 0 ≤ k`
+- `h : k * E.v ≤ D.share * E.T * E.z ^ 2`
+- `hP : ∀ {p q : ℝ}, 0 ≤ p → 0 ≤ q → 0 ≤ PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q → (PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q * P p q) ^ 2 ≤ k * (((0.379 + 4.25 * p ^ 2) * (1 + q ^ 2) - PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q / 8) * (1 + q ^ 2))`
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.weight_target`
 
@@ -126,7 +157,7 @@ second moment bound by ruling out a large mismatch.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.weight_target
-  {D : PhyslibColdAtoms.Scattering.StripDesign} (E : D.Tuned)
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J)
   (hn : 1536 * E.v ≤ 782312311035 * E.fraction * E.z ^ 2) :
   PhyslibColdAtoms.Scattering.StripDesign.Tuned.target √E.δ √E.ρ ≤ √D.share * √E.T
 ```
@@ -151,6 +182,29 @@ def excessTarget (p q : ℝ) : ℝ :=
   1.12740022799298 + 1.76662600029831 * p + 2.80490437060684 * q
 ```
 
+### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.excess_target_of_sq`
+
+A lower bound on the excess forces a lower bound on the joint
+amplitude from any matching squared affine estimate.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.excess_target_of_sq
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J) {k : ℝ}
+  {P : ℝ → ℝ → ℝ} (hk : 0 < k) (hl : k ≤ D.share * E.T * E.z)
+  (hP :
+    ∀ {p q : ℝ},
+      0 ≤ p →
+        0 ≤ q →
+          PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q * P p q ^ 2 ≤ k * (1 + q ^ 2)) :
+  P √E.δ √E.ρ ≤ √D.share * √E.T
+```
+
+Hypotheses:
+
+- `hk : 0 < k`
+- `hl : k ≤ D.share * E.T * E.z`
+- `hP : ∀ {p q : ℝ}, 0 ≤ p → 0 ≤ q → PhyslibColdAtoms.Scattering.StripDesign.Tuned.room p q * P p q ^ 2 ≤ k * (1 + q ^ 2)`
+
 ### `PhyslibColdAtoms.Scattering.StripDesign.Tuned.excess_target`
 
 A proposed all-pair excess at the stated level would also require
@@ -158,7 +212,7 @@ the joint weight to reach a particular affine target.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.StripDesign.Tuned.excess_target
-  {D : PhyslibColdAtoms.Scattering.StripDesign} (E : D.Tuned)
+  {D : PhyslibColdAtoms.Scattering.StripDesign} {J : D.Allowance} (E : D.Tuned J)
   (hx : 1009237742746e-20 ≤ E.fraction * E.z) :
   PhyslibColdAtoms.Scattering.StripDesign.Tuned.excessTarget √E.δ √E.ρ ≤ √D.share * √E.T
 ```

@@ -49,17 +49,17 @@ variable {D : StripDesign} (E : Tuned D)
 local notation "s₀" => (1.382839831650796 : ℝ)
 local notation "s₂" => (1.414213562373095 : ℝ)
 
--- A missing fraction of the available volume costs at least 0.32
--- times that fraction after squaring the joint amplitude.
-private lemma required {A B C a b : ℝ} (hA : 0.8 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
+/-- A missing fraction of the available volume costs at least 0.32
+times that fraction after squaring the joint amplitude. -/
+theorem required {J : D.Allowance} (E : Tuned D J) {A B C a b : ℝ} (hA : 0.8 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
     (hd : (a * D.width + b) ^ 2 ≤ D.width ^ 2 / 3 + 0.0001 * D.width + 0.0001 ^ 2)
     (ht : A + B * √E.δ + C * √E.ρ ≤ √D.share * √E.T) :
-    let y := √(flightCost D.width D.share)
+    let y := √J.cost
     y ≤ 1 ∧
       B * a * D.width + (2 * s₀ - A + s₂ * (B + C)) * y - y ^ 2 + 0.32 * (1 - D.share) ≤
         s₀ ^ 2 - A * s₀ - B * b - C * 0.109544511501033 := by
   let w := √E.T
-  let y := √(flightCost D.width D.share)
+  let y := √J.cost
   have hw : 0 ≤ w := Real.sqrt_nonneg _
   have hx : w + y ≤ s₀ := E.relax.1
   have hu : √D.share ≤ 1 := Real.sqrt_le_one.mpr D.share_le
@@ -91,6 +91,7 @@ private lemma impossible :
   have ht := E.weight_target h
   unfold target at ht
   obtain ⟨hy, hc⟩ := E.required (by norm_num) (by norm_num) (by norm_num) hd ht
+  simp only [cubic] at hc
   linarith only [hc, D.sharp_penalty hy, D.share_le, D.positive,
     Real.sqrt_nonneg (flightCost D.width D.share)]
 
@@ -119,18 +120,22 @@ theorem excess_bound : E.fraction * E.z < 0.00000001009237742746 := by
   have ht := E.excess_target h
   unfold excessTarget at ht
   obtain ⟨hy, hc⟩ := E.required (by norm_num) (by norm_num) (by norm_num) hd ht
+  simp only [cubic] at hc
   linarith only [hc, D.excess_penalty hy, D.share_le, D.positive,
     Real.sqrt_nonneg (flightCost D.width D.share)]
+
+section
+variable {J : D.Allowance} (E : Tuned D J)
 
 -- One-sided events cannot be omitted from this particular estimate.
 private lemma rough_limits : E.T ≤ 1.913 ∧ E.z ≤ 0.075 := by
   have hw : √E.T ≤ 1.38284 := by
-    linarith only [E.relax.1, Real.sqrt_nonneg (flightCost D.width D.share)]
+    linarith only [E.relax.1, Real.sqrt_nonneg (J.cost)]
   have h := pow_le_pow_left₀ (Real.sqrt_nonneg E.T) hw 2
   rw [Real.sq_sqrt E.T_pos.le] at h
   have ht : E.T ≤ 1.913 := h.trans (by norm_num)
   have hs : 0.10954 ≤ √E.ρ * √E.T := by
-    linarith only [E.relax.2.2.1, Real.sqrt_nonneg (flightCost D.width D.share)]
+    linarith only [E.relax.2.2.1, Real.sqrt_nonneg (J.cost)]
   have hr := pow_le_pow_left₀ (by norm_num) hs 2
   rw [mul_pow, Real.sq_sqrt E.single, Real.sq_sqrt E.T_pos.le] at hr
   have hρ : 0.00626 ≤ E.ρ := by
@@ -161,6 +166,8 @@ theorem multi_count (hr : D.radius ≠ 0) {n : ℕ}
   have h' := hn.trans (mul_le_mul (mul_le_mul hn' hf hp (by norm_num))
     (pow_le_pow_left₀ E.margin hz 2) (sq_nonneg _) (by norm_num))
   linarith only [hv.trans E.moment, hz, h']
+
+end
 
 end Tuned
 
