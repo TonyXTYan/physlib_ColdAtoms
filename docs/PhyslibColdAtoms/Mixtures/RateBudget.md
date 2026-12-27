@@ -114,6 +114,43 @@ def timeError (μ g t : ℝ) : ℝ :=
   12 * (density μ 1 1 * g ^ 2) / ℏ * √(2 * ℏ / t)
 ```
 
+### `PhyslibColdAtoms.Mixtures.Contact.leadingRate_error_le`
+
+**Leading coefficient against the golden rule.** At positive time the
+error of the finite sum is bounded by the transfer cut-off, lattice and
+continuum time errors, with no perturbation term.
+
+```lean
+theorem PhyslibColdAtoms.Mixtures.Contact.leadingRate_error_le {m₁ m₂ L t Q R : ℝ} {S : Finset (Fin 3 → ℤ)}
+  (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (a : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ)
+  (hQ : 2 * (2 * Real.pi / L) ≤ Q)
+  (hKQ : 4 * ‖PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i‖ ≤ Q)
+  (hS : PhyslibColdAtoms.BoxSum.Covers (2 * Real.pi / L) Q S) (hR : 2 * (2 * Real.pi / L) ≤ R)
+  (hKR : 4 * ‖PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i‖ ≤ R - 2 * Real.pi / L) :
+  have μ := PhyslibColdAtoms.Scattering.reducedMass m₁ m₂;
+  have K := PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i;
+  have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
+  |L ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S -
+        4 * Real.pi * a ^ 2 *
+          ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ L p -
+              PhyslibColdAtoms.Mixtures.Contact.velocity m₂ L i‖| ≤
+    PhyslibColdAtoms.Scattering.RelativeStates.cutoffError μ g t Q +
+        PhyslibColdAtoms.Scattering.RelativeStates.latticeError μ K g t (2 * Real.pi / L) R +
+      PhyslibColdAtoms.Mixtures.Contact.timeError μ g t
+```
+
+Hypotheses:
+
+- `h₁ : 0 < m₁`
+- `h₂ : 0 < m₂`
+- `hL : 0 < L`
+- `ht : 0 < t`
+- `hQ : 2 * (2 * Real.pi / L) ≤ Q`
+- `hKQ : 4 * ‖PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i‖ ≤ Q`
+- `hS : PhyslibColdAtoms.BoxSum.Covers (2 * Real.pi / L) Q S`
+- `hR : 2 * (2 * Real.pi / L) ≤ R`
+- `hKR : 4 * ‖PhyslibColdAtoms.Mixtures.Contact.relativeVector m₁ m₂ L p i‖ ≤ R - 2 * Real.pi / L`
+
 ### `PhyslibColdAtoms.Mixtures.Contact.totalRate_error_le`
 
 **Four-term bound against the golden rule.** For nonzero ε and coupling

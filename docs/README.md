@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5217 theorems and 1266 definitions (with structures and instances) in
-338 files.
+5247 theorems and 1270 definitions (with structures and instances) in
+344 files.
 
 **How to find something**
 
@@ -137,13 +137,18 @@ they are out of date.
 - [One-body motion and two-body collisions in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Collisions.md): `PhyslibColdAtoms.Mixtures.Collisions`, 8 theorems, 6 definitions
 - [Contact scattering between a boson and a fermion in a periodic box](PhyslibColdAtoms/Mixtures/Contact.md): `PhyslibColdAtoms.Mixtures.Contact`, 10 theorems, 2 definitions
 - [Exact momentum conservation for contact scattering](PhyslibColdAtoms/Mixtures/ContactMomentum.md): `PhyslibColdAtoms.Mixtures.ContactMomentum`, 2 theorems, 1 definition
+- [Norm of the contact interaction for a distinguishable pair](PhyslibColdAtoms/Mixtures/ContactNorm.md): `PhyslibColdAtoms.Mixtures.ContactNorm`, 4 theorems, 1 definition
 - [From the periodic contact Hamiltonian to the collision rate](PhyslibColdAtoms/Mixtures/ContactRate.md): `PhyslibColdAtoms.Mixtures.ContactRate`, 4 theorems, 3 definitions
 - [Finite-time scattering in a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/ContactTransition.md): `PhyslibColdAtoms.Mixtures.ContactTransition`, 6 theorems, 4 definitions
+- [Growth of the interaction norm and the perturbation bound](PhyslibColdAtoms/Mixtures/CubeRemainder.md): `PhyslibColdAtoms.Mixtures.CubeRemainder`, 6 theorems, 1 definition
 - [The rate coefficient from finite contact Hamiltonians](PhyslibColdAtoms/Mixtures/FiniteRates.md): `PhyslibColdAtoms.Mixtures.FiniteRates`, 11 theorems, 4 definitions
 - [Unitary evolution of a mixture at fixed particle numbers](PhyslibColdAtoms/Mixtures/FixedPopulations.md): `PhyslibColdAtoms.Mixtures.FixedPopulations`, 13 theorems, 4 definitions
+- [Collision rates along a sequence of growing periodic boxes](PhyslibColdAtoms/Mixtures/GrowingBoxes.md): `PhyslibColdAtoms.Mixtures.GrowingBoxes`, 9 theorems, 1 definition
+- [A joint limit for the collision coefficient](PhyslibColdAtoms/Mixtures/JointLimit.md): `PhyslibColdAtoms.Mixtures.JointLimit`, 3 theorems, 0 definitions
 - [Occupation sectors of a Bose–Fermi mixture](PhyslibColdAtoms/Mixtures/Occupations.md): `PhyslibColdAtoms.Mixtures.Occupations`, 8 theorems, 7 definitions
-- [Four sources of error in the collision coefficient](PhyslibColdAtoms/Mixtures/RateBudget.md): `PhyslibColdAtoms.Mixtures.RateBudget`, 5 theorems, 1 definition
+- [Four sources of error in the collision coefficient](PhyslibColdAtoms/Mixtures/RateBudget.md): `PhyslibColdAtoms.Mixtures.RateBudget`, 6 theorems, 1 definition
 - [Error in the collision rate at finite coupling and time](PhyslibColdAtoms/Mixtures/RateError.md): `PhyslibColdAtoms.Mixtures.RateError`, 9 theorems, 2 definitions
+- [Controlling the weak-coupling error as the system grows](PhyslibColdAtoms/Mixtures/ScaledRemainder.md): `PhyslibColdAtoms.Mixtures.ScaledRemainder`, 3 theorems, 1 definition
 - [The collision coefficient from exact finite evolutions](PhyslibColdAtoms/Mixtures/WeakContact.md): `PhyslibColdAtoms.Mixtures.WeakContact`, 6 theorems, 2 definitions
 
 `Scattering/`
@@ -344,6 +349,7 @@ they are out of date.
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions
 - [How far the total momentum of two Gaussian atoms spreads](PhyslibColdAtoms/Scattering/TotalMoments.md): `PhyslibColdAtoms.Scattering.TotalMoments`, 10 theorems, 1 definition
 - [Approximating momentum transfers by cubic cells](PhyslibColdAtoms/Scattering/TransferCells.md): `PhyslibColdAtoms.Scattering.TransferCells`, 4 theorems, 2 definitions
+- [Counting momentum transfers in a cube](PhyslibColdAtoms/Scattering/TransferCount.md): `PhyslibColdAtoms.Scattering.TransferCount`, 4 theorems, 0 definitions
 - [Errors from a finite set of momentum transfers and a finite box](PhyslibColdAtoms/Scattering/TransferError.md): `PhyslibColdAtoms.Scattering.TransferError`, 3 theorems, 2 definitions
 - [Variation of the collision probability with wave vector transfer](PhyslibColdAtoms/Scattering/TransferKernel.md): `PhyslibColdAtoms.Scattering.TransferKernel`, 4 theorems, 1 definition
 - [Sums over nonzero momentum transfers](PhyslibColdAtoms/Scattering/TransferSum.md): `PhyslibColdAtoms.Scattering.TransferSum`, 2 theorems, 2 definitions

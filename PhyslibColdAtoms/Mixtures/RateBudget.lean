@@ -95,6 +95,27 @@ It is uniform in the incident wave number, including at zero. -/
 def timeError (μ g t : ℝ) : ℝ :=
   12 * (density μ 1 1 * g ^ 2) / ℏ * √(2 * ℏ / t)
 
+/-- **Leading coefficient against the golden rule.** At positive time the
+error of the finite sum is bounded by the transfer cut-off, lattice and
+continuum time errors, with no perturbation term. -/
+theorem leadingRate_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (a : ℝ)
+    (ht : 0 < t) (p i : Fin 3 → ℤ) (hQ : 2 * (2 * π / L) ≤ Q)
+    (hKQ : 4 * ‖relativeVector m₁ m₂ L p i‖ ≤ Q) (hS : Covers (2 * π / L) Q S)
+    (hR : 2 * (2 * π / L) ≤ R) (hKR : 4 * ‖relativeVector m₁ m₂ L p i‖ ≤ R - 2 * π / L) :
+    let μ := reducedMass m₁ m₂
+    let K := relativeVector m₁ m₂ L p i
+    let g := speciesCoupling m₁ m₂ a
+    |L ^ 3 * finiteRate m₁ m₂ L g t p i S - 4 * π * a ^ 2 *
+      ‖velocity m₁ L p - velocity m₂ L i‖| ≤
+      cutoffError μ g t Q + latticeError μ K g t (2 * π / L) R + timeError μ g t := by
+  intro μ K g
+  refine (abs_sub_le _ (pairRate m₁ m₂ a 1 ‖K‖ t) _).trans (add_le_add ?_ ?_)
+  · rw [pairRate, div_one]
+    exact finiteRate_spatial_le h₁ h₂ hL g ht p i hQ hKQ hS hR hKR
+  · rw [← speed_relative h₁ h₂, ← norm_relativeVector h₁ h₂]
+    simpa only [div_one, timeError, μ, g, K] using
+      pairRate_error_le h₁ h₂ a zero_lt_one (norm_nonneg K) ht
+
 /-- **Four-term bound against the golden rule.** For nonzero ε and coupling
 εg the scaled exact coefficient differs from 4πa² times the relative speed
 by at most the sum of the perturbation, cut-off, lattice and time errors.
@@ -112,14 +133,8 @@ theorem totalRate_error_le (h₁ : 0 < m₁) (h₂ : 0 < m₂) (hL : 0 < L) (a :
       4 * π * a ^ 2 * ‖velocity m₁ L p - velocity m₂ L i‖| ≤
       L ^ 3 * scaledRateError ε t F (pairRemainder L g t p i S) +
         (cutoffError μ g t Q + latticeError μ K g t (2 * π / L) R + timeError μ g t) := by
-  intro μ K g F
-  refine (goldenRule_error_le h₁ h₂ hL a hε ht p i S).trans (add_le_add le_rfl ?_)
-  refine (abs_sub_le _ (pairRate m₁ m₂ a 1 ‖K‖ t) _).trans (add_le_add ?_ ?_)
-  · rw [pairRate, div_one]
-    exact finiteRate_spatial_le h₁ h₂ hL g ht p i hQ hKQ hS hR hKR
-  · rw [← speed_relative h₁ h₂, ← norm_relativeVector h₁ h₂]
-    simpa only [div_one, timeError, μ, g, K] using
-      pairRate_error_le h₁ h₂ a zero_lt_one (norm_nonneg K) ht
+  exact (goldenRule_error_le h₁ h₂ hL a hε ht p i S).trans
+    (add_le_add le_rfl (leadingRate_error_le h₁ h₂ hL a ht p i hQ hKQ hS hR hKR))
 
 /-- **A family of finite boxes with a certified spatial error.** Fix a pair of
 incoming modes. Scale both labels and the side length by n⁵ so that the
