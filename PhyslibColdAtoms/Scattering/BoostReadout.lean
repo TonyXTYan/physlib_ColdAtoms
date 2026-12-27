@@ -164,9 +164,13 @@ def blockScore : ℝ :=
   clickProduct (S.block s W a₀ b₀ x) + clickProduct (S.block s W a₀ b₁ x) +
   clickProduct (S.block s W a₁ b₀ x) - clickProduct (S.block s W a₁ b₁ x)
 
-/-- Different local frequencies are allowed in the two splitter estimates. -/
-theorem block_lower :
-    2.0698 * pairedWeight W x - 2.555 * (∫ k in W, kickDefect x k) ≤
+/-- Any affine bound in the input weight and squared mismatch passes
+from individual ladders to the integrated detector table. -/
+theorem block_lower_of_pointwise {C F : ℝ}
+    (h : ∀ k, C * kickInput x k - F * kickDefect x k ≤
+      S.productAt s a₀ b₀ x k + S.productAt s a₀ b₁ x k +
+      S.productAt s a₁ b₀ x k - S.productAt s a₁ b₁ x k) :
+    C * pairedWeight W x - F * (∫ k in W, kickDefect x k) ≤
       S.blockScore s W x a₀ a₁ b₀ b₁ := by
   have hac := S.integrable_productAt s W a₀ b₀ x
   have had := S.integrable_productAt s W a₀ b₁ x
@@ -182,8 +186,14 @@ theorem block_lower :
   rw [← integral_sub (hi.const_mul _) (hj.const_mul _),
     ← integral_add hac had, ← integral_add h₂ hbc,
     ← integral_sub h₃ hbd]
-  refine integral_mono ((hi.const_mul 2.0698).sub (hj.const_mul 2.555))
-    (h₃.sub hbd) (fun k => ?_)
+  exact integral_mono ((hi.const_mul C).sub (hj.const_mul F)) (h₃.sub hbd) h
+
+/-- Different local frequencies are allowed in the two splitter estimates. -/
+theorem block_lower :
+    2.0698 * pairedWeight W x - 2.555 * (∫ k in W, kickDefect x k) ≤
+      S.blockScore s W x a₀ a₁ b₀ b₁ := by
+  apply block_lower_of_pointwise
+  intro k
   simp only [productAt, kickInput, kickDefect, clickProduct_kickClicks]
   exact ladderScore_lower _ _ _ _ _ _
 

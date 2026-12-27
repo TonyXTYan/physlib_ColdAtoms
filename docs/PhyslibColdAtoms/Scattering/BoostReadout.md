@@ -255,6 +255,36 @@ def blockScore : ℝ :=
   clickProduct (S.block s W a₁ b₀ x) - clickProduct (S.block s W a₁ b₁ x)
 ```
 
+### `PhyslibColdAtoms.Scattering.KickSelection.block_lower_of_pointwise`
+
+Any affine bound in the input weight and squared mismatch passes
+from individual ladders to the integrated detector table.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.KickSelection.block_lower_of_pointwise
+  (S : PhyslibColdAtoms.Scattering.KickSelection) (s : PhyslibColdAtoms.Scattering.Space3)
+  (W : Set PhyslibColdAtoms.Scattering.Space3) (x : PhyslibColdAtoms.Scattering.SquareIntegrable)
+  (a₀ : PhyslibColdAtoms.Scattering.KickSetting 0)
+  (a₁ : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
+  (b₀ : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
+  (b₁ : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {C F : ℝ}
+  (h :
+    ∀ (k : PhyslibColdAtoms.Scattering.Space3),
+      C * PhyslibColdAtoms.Scattering.kickInput x k -
+          F * PhyslibColdAtoms.Scattering.kickDefect x k ≤
+        S.productAt s a₀ b₀ x k + S.productAt s a₀ b₁ x k + S.productAt s a₁ b₀ x k -
+          S.productAt s a₁ b₁ x k) :
+  C * PhyslibColdAtoms.Scattering.pairedWeight W x -
+      F *
+        ∫ (k : PhyslibColdAtoms.Scattering.Space3) in W,
+          PhyslibColdAtoms.Scattering.kickDefect x k ≤
+    S.blockScore s W x a₀ a₁ b₀ b₁
+```
+
+Hypotheses:
+
+- `h : ∀ (k : PhyslibColdAtoms.Scattering.Space3), C * PhyslibColdAtoms.Scattering.kickInput x k - F * PhyslibColdAtoms.Scattering.kickDefect x k ≤ S.productAt s a₀ b₀ x k + S.productAt s a₀ b₁ x k + S.productAt s a₁ b₀ x k - S.productAt s a₁ b₁ x k`
+
 ### `PhyslibColdAtoms.Scattering.KickSelection.block_lower`
 
 Different local frequencies are allowed in the two splitter estimates.

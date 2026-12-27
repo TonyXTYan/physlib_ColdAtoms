@@ -34,6 +34,31 @@ coherent filters, calibrated pulses and detector assumptions as the
 mixed expectation theorem. Choose one test and count before sampling.
 Each error is at most 5% separately. The counts give no experimental rate.
 
+### `PhyslibColdAtoms.Scattering.BellLaw.product_errors_of_fourth`
+
+At the fourth setting pair, a disagreement bound r f / 2 and
+a CHSH excess z f bound the second moment by (r / 4 − z / 8) f.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.BellLaw.product_errors_of_fourth
+  (Q L : PhyslibColdAtoms.Scattering.BellLaw) (hl : L.IsLocal) {n : ℕ} {b f z r : ℝ} (hb : 0 < b)
+  (hu : b < 1) (hf : 0 ≤ f) (hs : 2 + z * f ≤ Q.chsh)
+  (hc : 1 - r * f ≤ PhyslibColdAtoms.Scattering.clickProduct (Q.cell true true))
+  (hm : 16 * b * (r / 4 - z / 8) ≤ z) (hn : 6 ≤ ↑n * b ^ 2 * ((r / 4 - z / 8) * f)) :
+  L.ControlsErrors Q (PhyslibColdAtoms.Scattering.BellLaw.productReject b n)
+```
+
+Hypotheses:
+
+- `hl : L.IsLocal`
+- `hb : 0 < b`
+- `hu : b < 1`
+- `hf : 0 ≤ f`
+- `hs : 2 + z * f ≤ Q.chsh`
+- `hc : 1 - r * f ≤ PhyslibColdAtoms.Scattering.clickProduct (Q.cell true true)`
+- `hm : 16 * b * (r / 4 - z / 8) ≤ z`
+- `hn : 6 ≤ ↑n * b ^ 2 * ((r / 4 - z / 8) * f)`
+
 ### `PhyslibColdAtoms.Scattering.BellLaw.product_errors_of_correlation`
 
 The fourth correlation and a guaranteed excess z f imply a second

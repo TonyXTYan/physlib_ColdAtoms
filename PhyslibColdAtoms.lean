@@ -122,6 +122,7 @@ import PhyslibColdAtoms.Scattering.CutPacket
 import PhyslibColdAtoms.Scattering.DerivedBell
 import PhyslibColdAtoms.Scattering.DerivedCounts
 import PhyslibColdAtoms.Scattering.DerivedTrials
+import PhyslibColdAtoms.Scattering.DetectorFringe
 import PhyslibColdAtoms.Scattering.DipoleAtom
 import PhyslibColdAtoms.Scattering.Directions
 import PhyslibColdAtoms.Scattering.DirectionsComplete
@@ -189,6 +190,7 @@ import PhyslibColdAtoms.Scattering.LadderBeam
 import PhyslibColdAtoms.Scattering.LadderBell
 import PhyslibColdAtoms.Scattering.LadderCounts
 import PhyslibColdAtoms.Scattering.LadderFlight
+import PhyslibColdAtoms.Scattering.LadderFringe
 import PhyslibColdAtoms.Scattering.LadderMotion
 import PhyslibColdAtoms.Scattering.LadderPair
 import PhyslibColdAtoms.Scattering.LadderPairBell
@@ -225,6 +227,7 @@ import PhyslibColdAtoms.Scattering.NearlyIsotropic
 import PhyslibColdAtoms.Scattering.NoBoundState
 import PhyslibColdAtoms.Scattering.NoFlow
 import PhyslibColdAtoms.Scattering.NodeCount
+import PhyslibColdAtoms.Scattering.ObservedFringe
 import PhyslibColdAtoms.Scattering.OneAtomFlow
 import PhyslibColdAtoms.Scattering.OneMotion
 import PhyslibColdAtoms.Scattering.OnlyFlight
@@ -286,11 +289,17 @@ import PhyslibColdAtoms.Scattering.RadialWave
 import PhyslibColdAtoms.Scattering.ReducedMass
 import PhyslibColdAtoms.Scattering.RegularSolution
 import PhyslibColdAtoms.Scattering.RegularWave
+import PhyslibColdAtoms.Scattering.ScanBell
+import PhyslibColdAtoms.Scattering.ScanContrast
+import PhyslibColdAtoms.Scattering.ScanDisagreement
+import PhyslibColdAtoms.Scattering.ScanEvidence
 import PhyslibColdAtoms.Scattering.ScatteredRate
 import PhyslibColdAtoms.Scattering.ScatteredWave
 import PhyslibColdAtoms.Scattering.ScatteringLength
+import PhyslibColdAtoms.Scattering.SectorFringe
 import PhyslibColdAtoms.Scattering.SelectedTrial
 import PhyslibColdAtoms.Scattering.SelectionEdge
+import PhyslibColdAtoms.Scattering.SeparateCalibration
 import PhyslibColdAtoms.Scattering.SeriesInSpace
 import PhyslibColdAtoms.Scattering.SettledBell
 import PhyslibColdAtoms.Scattering.SettlingRate

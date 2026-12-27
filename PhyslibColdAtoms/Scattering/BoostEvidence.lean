@@ -46,6 +46,20 @@ namespace PhyslibColdAtoms.Scattering
 open MeasureTheory PhyslibQuantumMechanics.Bell
 noncomputable section
 
+/-- At the fourth setting pair, a disagreement bound r f / 2 and
+a CHSH excess z f bound the second moment by (r / 4 − z / 8) f. -/
+theorem BellLaw.product_errors_of_fourth (Q L : BellLaw) (hl : L.IsLocal)
+    {n : ℕ} {b f z r : ℝ} (hb : 0 < b) (hu : b < 1) (hf : 0 ≤ f)
+    (hs : 2 + z * f ≤ Q.chsh) (hc : 1 - r * f ≤ clickProduct (Q.cell true true))
+    (hm : 16 * b * (r / 4 - z / 8) ≤ z)
+    (hn : 6 ≤ (n : ℝ) * b^2 * ((r / 4 - z / 8) * f)) :
+    L.ControlsErrors Q (BellLaw.productReject b n) := by
+  refine ⟨L.product_false_alarm hb hu hl n, Q.product_power hb hu ?_ ?_ hn⟩
+  · linarith only [hs, mul_le_mul_of_nonneg_right hm hf]
+  · have h := Q.change_moments
+    rw [BellLaw.change_mean] at h
+    linarith only [h, hc, hs]
+
 /-- The fourth correlation and a guaranteed excess z f imply a second
 moment bound (0.425 − z / 8) f. This also allows one-sided detections. -/
 theorem BellLaw.product_errors_of_correlation (Q L : BellLaw) (hl : L.IsLocal)
@@ -54,11 +68,8 @@ theorem BellLaw.product_errors_of_correlation (Q L : BellLaw) (hl : L.IsLocal)
     (hm : 16 * b * (0.425 - z / 8) ≤ z)
     (hn : 6 ≤ (n : ℝ) * b^2 * ((0.425 - z / 8) * f)) :
     L.ControlsErrors Q (BellLaw.productReject b n) := by
-  refine ⟨L.product_false_alarm hb hu hl n, Q.product_power hb hu ?_ ?_ hn⟩
-  · linarith only [hs, mul_le_mul_of_nonneg_right hm hf]
-  · have h := Q.change_moments
-    rw [BellLaw.change_mean] at h
-    linarith only [h, hc, hs]
+  have h : (1.7 : ℝ) / 4 = 0.425 := by norm_num
+  exact Q.product_errors_of_fourth L hl hb hu hf hs hc (by rwa [h]) (by rwa [h])
 
 namespace KickSelection
 
