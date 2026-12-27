@@ -5,14 +5,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import PhyslibColdAtoms.ClassicalField.IdealModes
 
 /-!
-# Pairs of modes in an ideal classical field
+# Pairs and triples of modes in an ideal classical field
 
 ## Overview
 
-A pair amplitude is a sum of products of two modes, with no complex conjugation.
-We integrate against the product density `∏ᵢ (exp(-|zᵢ|²)/π)` from the ideal gas.
-Integration by parts gives the two possible pairings with a conjugate amplitude.
-When the coefficients are symmetric the two contributions are equal.
+Write the modes of an ideal classical field as `sᵢ zᵢ`, where the `zᵢ` are independent
+circular complex Gaussians of unit mean square. We integrate against the product density
+`∏ᵢ (exp(-|zᵢ|²)/π)`. The mean square of the scaled mode is `|sᵢ|²`.
+
+Pair and triple amplitudes sum over ordered indices, with no complex conjugation.
+Integration by parts gives two ways to match a pair to a conjugate pair and six ways
+to match a triple. Repeated indices keep their multiplicities. For symmetric coefficients
+these contributions are equal, giving factors of two and six in the variances.
 
 ## Key results
 
@@ -20,6 +24,10 @@ When the coefficients are symmetric the two contributions are equal.
   including repeated indices.
 * `average_pair`, `pair_variance` give the mean and variance of a pair amplitude.
 * `pair_variance_le` bounds the variance when each mode has its own scale.
+* `average_six_scaled` matches three amplitudes to three conjugates at arbitrary mode scales.
+* `average_triple_mul_conj_scaled` gives the interference of two cubic amplitudes.
+* `triple_variance_scaled` gives the variance for symmetric coefficients.
+* `two_mode_interference` shows how the relative phase changes the mean intensity.
 -/
 
 namespace PhyslibColdAtoms.ClassicalField.GaussianPairs
@@ -197,6 +205,8 @@ theorem average_four (i j k l : ι) :
       ((temperate_coord j).fun_mul (tempConj k))),
     avg_mul, avg_mul, average_mul_conj, average_mul_conj]
 
+section Pairs
+
 omit [DecidableEq ι]
 
 /-- The pair amplitude with coefficient matrix `A`. -/
@@ -294,5 +304,228 @@ theorem pair_variance_le (A : ι → ι → ℂ) (hs : ∀ i j, A i j = A j i) (
     mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)) (by norm_num)
   rw [sq n]
   exact mul_le_mul (hn i) (hn j) (sq_nonneg _) ((sq_nonneg _).trans (hn i))
+
+end Pairs
+
+section Triples
+
+/-- Count all bijections from the three positions on the left to those on the right
+that match equal mode indices. Equal indices still occupy distinct positions. -/
+def sixPairings (i j k l m n : ι) : ℂ :=
+  (if i = l ∧ j = m ∧ k = n then 1 else 0) + (if i = l ∧ j = n ∧ k = m then 1 else 0) +
+  ((if i = m ∧ j = l ∧ k = n then 1 else 0) + (if i = m ∧ j = n ∧ k = l then 1 else 0)) +
+  ((if i = n ∧ j = l ∧ k = m then 1 else 0) + (if i = n ∧ j = m ∧ k = l then 1 else 0))
+
+/-- The sixth moment of three amplitudes and three conjugates. Pair the first amplitude
+with each conjugate in turn, leaving the two pairings of a fourth moment. -/
+theorem average_six (i j k l m n : ι) :
+    average (fun z => z i * (z j * z k) * conj (z l * (z m * z n))) =
+      sixPairings i j k l m n := by
+  have t (a b : ι) := (temperate_coord j).fun_mul ((temperate_coord k).fun_mul
+    ((tempConj a).fun_mul (tempConj b)))
+  have tc (c : ℂ) (a b : ι) := (Function.HasTemperateGrowth.const c).fun_mul (t a b)
+  have h (z : ι → ℂ) :
+      dBar i (fun z => z j * (z k * (conj (z l) * (conj (z m) * conj (z n))))) z =
+        (if i = l then 1 else 0) * (z j * (z k * (conj (z m) * conj (z n)))) +
+        (if i = m then 1 else 0) * (z j * (z k * (conj (z l) * conj (z n)))) +
+        (if i = n then 1 else 0) * (z j * (z k * (conj (z l) * conj (z m)))) := by
+    have u := (tempConj m).fun_mul (tempConj n)
+    have v := (tempConj l).fun_mul u
+    rw [dBar_mul i (temperate_coord j) ((temperate_coord k).fun_mul v),
+      dBar_mul i (temperate_coord k) v, dBar_mul i (tempConj l) u,
+      dBar_mul i (tempConj m) (tempConj n), dBar_coord, dBar_coord,
+      dBar_conj, dBar_conj, dBar_conj]
+    ring
+  simp only [map_mul, mul_assoc]
+  rw [avg_dBar i ((temperate_coord j).fun_mul ((temperate_coord k).fun_mul
+      ((tempConj l).fun_mul ((tempConj m).fun_mul (tempConj n))))),
+    funext h, avg_add ((tc _ m n).fun_add (tc _ l n)) (tc _ l m),
+    avg_add (tc _ m n) (tc _ l n), avg_mul, avg_mul, avg_mul,
+    average_four, average_four, average_four]
+  simp only [sixPairings, mul_add, ite_mul, one_mul, zero_mul, ← ite_and]
+
+/-- For three amplitudes and three conjugates each matching contributes the product
+of three mean squares. The complex scales may be zero. -/
+theorem average_six_scaled (s : ι → ℂ) (i j k l m n : ι) :
+    average (fun z => s i * z i * (s j * z j * (s k * z k)) *
+      conj (s l * z l * (s m * z m * (s n * z n)))) =
+      ((‖s i‖ ^ 2 * (‖s j‖ ^ 2 * ‖s k‖ ^ 2) : ℝ) : ℂ) * sixPairings i j k l m n := by
+  have h (z : ι → ℂ) :
+      s i * z i * (s j * z j * (s k * z k)) * conj (s l * z l * (s m * z m * (s n * z n))) =
+      (s i * (s j * s k) * conj (s l * (s m * s n))) *
+        (z i * (z j * z k) * conj (z l * (z m * z n))) := by
+    simp only [map_mul]
+    ring
+  simp only [h]
+  rw [avg_mul, average_six, ← mul_pow, ← mul_pow, ← norm_mul, ← norm_mul,
+    Complex.ofReal_pow, ← Complex.mul_conj']
+  simp only [sixPairings, mul_add]
+  repeat' apply congrArg₂ (· + ·)
+  all_goals
+    split
+    · rename_i hs
+      obtain ⟨rfl, rfl, rfl⟩ := hs
+      ac_rfl
+    · simp
+
+/-- A cubic monomial with one conjugate also reduces to the sixth moment.
+The two conjugated slots change sides in the list of matchings. -/
+theorem average_mixed_mul_conj_scaled (s : ι → ℂ) (i j k l m n : ι) :
+    average (fun z => (s i * z i * (s j * z j) * conj (s k * z k)) *
+      conj (s l * z l * (s m * z m) * conj (s n * z n))) =
+      ((‖s i‖ ^ 2 * (‖s j‖ ^ 2 * ‖s n‖ ^ 2) : ℝ) : ℂ) * sixPairings i j n l m k := by
+  rw [← average_six_scaled]
+  apply congrArg average
+  funext z
+  simp only [map_mul, starRingEnd_self_apply]
+  ring
+
+omit [DecidableEq ι] in
+/-- The sixth absolute moment of a single mode is six times the cube of its mean square. -/
+theorem mean_sixth_power (i : ι) (a : ℂ) :
+    (∫ z : ι → ℂ, gaussian 0 1 z * ‖a * z i‖ ^ 6) = 6 * ‖a‖ ^ 6 := by
+  classical
+  have h (w : ℂ) : ((‖w‖ ^ 6 : ℝ) : ℂ) = w * (w * w) * conj (w * (w * w)) := by
+    rw [Complex.mul_conj', Complex.ofReal_pow, norm_mul, norm_mul]
+    push_cast
+    ring
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal]
+  conv_lhs => simp only [Complex.ofReal_mul, h]
+  rw [← average, average_six_scaled (fun _ => a)]
+  norm_num [sixPairings]
+  ring
+
+/-- The sum of the six entries with permuted indices, without a factor of one sixth. -/
+def permutationSum (B : ι → ι → ι → ℂ) (i j k : ι) : ℂ :=
+  B i j k + B i k j + (B j i k + B k i j) + (B j k i + B k j i)
+
+private theorem contract (B : ι → ι → ι → ℂ) (i j k : ι) :
+    (∑ l, ∑ m, ∑ n, B l m n * sixPairings i j k l m n) = permutationSum B i j k := by
+  simp [sixPairings, permutationSum, mul_add, sum_add_distrib, mul_ite, ite_and, sum_ite_irrel]
+
+omit [DecidableEq ι]
+
+/-- The cubic amplitude with coefficients on ordered triples of modes. -/
+noncomputable def triple (A : ι → ι → ι → ℂ) (z : ι → ℂ) : ℂ :=
+  ∑ i, ∑ j, ∑ k, A i j k * (z i * (z j * z k))
+
+private theorem tempProduct (s : ι → ℂ) (i j k : ι) :
+    (fun z : ι → ℂ => s i * z i * (s j * z j * (s k * z k))).HasTemperateGrowth := by
+  have t (a : ι) := (Function.HasTemperateGrowth.const (s a)).fun_mul (temperate_coord a)
+  exact (t i).fun_mul ((t j).fun_mul (t k))
+
+private theorem tempConjugate (hf : f.HasTemperateGrowth) :
+    (fun z => conj (f z)).HasTemperateGrowth :=
+  Complex.conjCLE.toContinuousLinearMap.hasTemperateGrowth.comp hf
+
+private theorem avg_sum_three {F : ι → ι → ι → (ι → ℂ) → ℂ}
+    (h : ∀ i j k, (F i j k).HasTemperateGrowth) :
+    average (fun z => ∑ i, ∑ j, ∑ k, F i j k z) = ∑ i, ∑ j, ∑ k, average (F i j k) := by
+  rw [avg_sum (fun i => .sum fun j _ => .sum fun k _ => h i j k)]
+  refine sum_congr rfl fun i _ => ?_
+  rw [avg_sum (fun j => .sum fun k _ => h i j k)]
+  exact sum_congr rfl fun j _ => avg_sum (h i j)
+
+/-- The cubic amplitude has zero mean at any mode scales. -/
+theorem average_triple_scaled (A : ι → ι → ι → ℂ) (s : ι → ℂ) :
+    average (fun z => triple A (fun i => s i * z i)) = 0 := by
+  classical
+  have h (i j k : ι) : average (fun z => z i * (z j * z k)) = 0 := by
+    have d (z : ι → ℂ) : dBar i (fun z => z j * z k) z = 0 := by
+      rw [dBar_mul i (temperate_coord j) (temperate_coord k), dBar_coord, dBar_coord]
+      simp
+    rw [avg_dBar i ((temperate_coord j).fun_mul (temperate_coord k)), funext d, avg_const]
+  have e (i j k : ι) (z : ι → ℂ) : s i * z i * (s j * z j * (s k * z k)) =
+      s i * (s j * s k) * (z i * (z j * z k)) := by ring
+  unfold triple
+  rw [avg_sum_three (fun i j k => (Function.HasTemperateGrowth.const (A i j k)).fun_mul
+    (tempProduct s i j k))]
+  simp only [e, avg_mul, h, mul_zero, sum_const_zero]
+
+private theorem triple_contraction (B : ι → ι → ι → ℂ) (s : ι → ℂ) (i j k : ι) :
+    average (fun z => s i * z i * (s j * z j * (s k * z k)) *
+      conj (triple B (fun a => s a * z a))) =
+      ((‖s i‖ ^ 2 * (‖s j‖ ^ 2 * ‖s k‖ ^ 2) : ℝ) : ℂ) * conj (permutationSum B i j k) := by
+  classical
+  have h (z : ι → ℂ) :
+      s i * z i * (s j * z j * (s k * z k)) * conj (triple B (fun a => s a * z a)) =
+      ∑ l, ∑ m, ∑ n, conj (B l m n) * (s i * z i * (s j * z j * (s k * z k)) *
+        conj (s l * z l * (s m * z m * (s n * z n)))) := by
+    simp only [triple, map_sum, map_mul, mul_sum, mul_left_comm (conj (B _ _ _))]
+  have ht (l m n : ι) := (Function.HasTemperateGrowth.const (conj (B l m n))).fun_mul
+    ((tempProduct s i j k).fun_mul (tempConjugate (tempProduct s l m n)))
+  simp only [h]
+  rw [avg_sum_three ht]
+  simp only [avg_mul, average_six_scaled]
+  simp only [mul_left_comm (conj (B _ _ _)), ← mul_sum]
+  rw [contract]
+  simp only [permutationSum, map_add]
+
+/-- Interference of two cubic amplitudes with arbitrary complex coefficients.
+Each ordered triple is weighted by the product of its three mean squares. -/
+theorem average_triple_mul_conj_scaled (A B : ι → ι → ι → ℂ) (s : ι → ℂ) :
+    average (fun z => triple A (fun i => s i * z i) * conj (triple B (fun i => s i * z i))) =
+      ∑ i, ∑ j, ∑ k, A i j k * (((‖s i‖ ^ 2 * (‖s j‖ ^ 2 * ‖s k‖ ^ 2) : ℝ) : ℂ) *
+        conj (permutationSum B i j k)) := by
+  have t : (fun z : ι → ℂ => triple B (fun i => s i * z i)).HasTemperateGrowth :=
+    .sum fun i _ => .sum fun j _ => .sum fun k _ =>
+      (Function.HasTemperateGrowth.const (B i j k)).fun_mul (tempProduct s i j k)
+  have ht (i j k : ι) := (Function.HasTemperateGrowth.const (A i j k)).fun_mul
+    ((tempProduct s i j k).fun_mul (tempConjugate t))
+  have h (z : ι → ℂ) :
+      triple A (fun i => s i * z i) * conj (triple B (fun i => s i * z i)) =
+      ∑ i, ∑ j, ∑ k, A i j k * (s i * z i * (s j * z j * (s k * z k)) *
+        conj (triple B (fun a => s a * z a))) := by
+    simp only [triple, sum_mul, mul_assoc]
+  simp only [h]
+  rw [avg_sum_three ht]
+  simp only [avg_mul, triple_contraction]
+
+/-- For symmetric coefficients, all six permutations contribute equally to the variance.
+The two adjacent swaps generate all permutations of three indices. -/
+theorem triple_variance_scaled (A : ι → ι → ι → ℂ)
+    (h₁₂ : ∀ i j k, A i j k = A j i k) (h₂₃ : ∀ i j k, A i j k = A i k j) (s : ι → ℂ) :
+    (∫ z, gaussian 0 1 z * ‖triple A (fun i => s i * z i)‖ ^ 2) =
+      6 * ∑ i, ∑ j, ∑ k, ‖A i j k‖ ^ 2 * (‖s i‖ ^ 2 * (‖s j‖ ^ 2 * ‖s k‖ ^ 2)) := by
+  have hp (i j k : ι) : permutationSum A i j k = 6 * A i j k := by
+    rw [permutationSum, ← h₁₂ j k i, ← h₂₃ j i k, ← h₁₂ i k j, ← h₁₂ i j k, ← h₂₃ i j k]
+    ring
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal]
+  simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_sum, mul_sum,
+    Complex.ofReal_pow, ← Complex.mul_conj']
+  rw [← average, average_triple_mul_conj_scaled]
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
+  rw [hp, map_mul, map_ofNat]
+  simp only [Complex.ofReal_mul, Complex.ofReal_pow, ← Complex.mul_conj']
+  ring
+
+/-- Two cubic amplitudes share the term `x²y` but have different pure cubes.
+Only their common term interferes. Equal unit coefficients give 20 and opposite ones give 12. -/
+theorem two_mode_interference (a b : ℂ) :
+    (∫ z : Bool → ℂ, gaussian 0 1 z *
+      ‖a * (z false ^ 3 + z false ^ 2 * z true) +
+        b * (z true ^ 3 + z true * z false ^ 2)‖ ^ 2) =
+      6 * (‖a‖ ^ 2 + ‖b‖ ^ 2) + 2 * ‖a + b‖ ^ 2 := by
+  let A : Bool → Bool → Bool → ℂ :=
+    fun i j k => if i then (if j = k then b else 0) else (if j then 0 else a)
+  have h (z : Bool → ℂ) :
+      a * (z false ^ 3 + z false ^ 2 * z true) + b * (z true ^ 3 + z true * z false ^ 2) =
+        triple A z := by
+    simp [triple, A]
+    ring
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal]
+  simp only [h, Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_pow, ← Complex.mul_conj']
+  rw [← average]
+  have e := average_triple_mul_conj_scaled A A (fun _ => 1)
+  simp [A, permutationSum] at e
+  rw [e]
+  push_cast
+  rw [map_add]
+  ring
+
+end Triples
 
 end PhyslibColdAtoms.ClassicalField.GaussianPairs
