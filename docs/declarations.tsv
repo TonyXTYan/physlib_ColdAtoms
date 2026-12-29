@@ -2207,6 +2207,27 @@ PhyslibColdAtoms.CondensateBell.score_le	theorem	docs/PhyslibColdAtoms/Measureme
 PhyslibColdAtoms.CondensateBell.equatorial_max	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
 PhyslibColdAtoms.CondensateBell.tuned_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
 PhyslibColdAtoms.CondensateBell.all_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	For each choice of two local settings there is a local model precisely up to the critical contrast.
+PhyslibColdAtoms.CondensateBell.draw	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Binomial draw restricted to a given parity.
+PhyslibColdAtoms.CondensateBell.draw_nonneg	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.draw_total	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.recover_counts	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Local draws recover the full count law, including zero-probability cells.
+PhyslibColdAtoms.CondensateBell.channel	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Compose a local count response with the binomial draw.
+PhyslibColdAtoms.CondensateBell.binned	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	General stochastic binary readout of the two counts.
+PhyslibColdAtoms.CondensateBell.binned_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.binned_left	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.binned_right	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.binned_valid	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.binned_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.mean	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Expected output sign at fixed input parity.
+PhyslibColdAtoms.CondensateBell.offset	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Half the sum of the two conditional means.
+PhyslibColdAtoms.CondensateBell.gain	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Half the difference, measuring sensitivity to parity.
+PhyslibColdAtoms.CondensateBell.binned_corr	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.bin	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	A fixed rule for turning the local setting and count into a bit.
+PhyslibColdAtoms.CondensateBell.constantBin	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Assign +1 to every local result, including the empty port.
+PhyslibColdAtoms.CondensateBell.parityBin	def	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	Assign the product of all single-atom signs.
+PhyslibColdAtoms.CondensateBell.binned_parity	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.constant_score	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
+PhyslibColdAtoms.CondensateBell.parity_score	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBinning.md	PhyslibColdAtoms/Measurement/CondensateBinning.lean	
 PhyslibColdAtoms.CondensateBell.cat	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	The sign bit selects the plus or minus superposition.
 PhyslibColdAtoms.CondensateBell.cat_normalised	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	A nonempty first site suffices for the two branches to be orthogonal.
 PhyslibColdAtoms.CondensateBell.cat_symmetric	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Equal local populations of down spins give equal amplitudes.
@@ -2234,6 +2255,10 @@ PhyslibColdAtoms.CondensateBell.sum_weight_pow	theorem	docs/PhyslibColdAtoms/Mea
 PhyslibColdAtoms.CondensateBell.sum_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
 PhyslibColdAtoms.CondensateBell.sum_sign_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
 PhyslibColdAtoms.CondensateBell.sum_parity_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	Half the weight is in each parity class even for odd total population.
+PhyslibColdAtoms.CondensateBell.offset_gain_le	theorem	docs/PhyslibColdAtoms/Measurement/CondensateOptimum.md	PhyslibColdAtoms/Measurement/CondensateOptimum.lean	The offset and gain share a unit bound even for a biased channel.
+PhyslibColdAtoms.CondensateBell.binned_score_le	theorem	docs/PhyslibColdAtoms/Measurement/CondensateOptimum.md	PhyslibColdAtoms/Measurement/CondensateOptimum.lean	
+PhyslibColdAtoms.CondensateBell.binned_max	theorem	docs/PhyslibColdAtoms/Measurement/CondensateOptimum.md	PhyslibColdAtoms/Measurement/CondensateOptimum.lean	The sharper of two attainable scores.
+PhyslibColdAtoms.CondensateBell.all_binnings_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/CondensateOptimum.md	PhyslibColdAtoms/Measurement/CondensateOptimum.lean	Each pair of settings and each local binary response admits a local model up to the same threshold as the parity experiment.
 PhyslibColdAtoms.CondensateBell.phaseTable	def	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Parity probabilities in terms of the accumulated phases.
 PhyslibColdAtoms.CondensateBell.phaseTable_marginals	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
 PhyslibColdAtoms.CondensateBell.phaseTable_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	

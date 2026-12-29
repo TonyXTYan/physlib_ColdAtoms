@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6842 theorems and 1827 definitions (with structures and instances) in
-580 files.
+6858 theorems and 1836 definitions (with structures and instances) in
+582 files.
 
 **How to find something**
 
@@ -147,8 +147,10 @@ they are out of date.
 
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
 - [CHSH with collective rotations and count parity](PhyslibColdAtoms/Measurement/CondensateBell.md): `PhyslibColdAtoms.Measurement.CondensateBell`, 12 theorems, 1 definition
+- [Binary measurements from full spin counts](PhyslibColdAtoms/Measurement/CondensateBinning.md): `PhyslibColdAtoms.Measurement.CondensateBinning`, 12 theorems, 9 definitions
 - [Count probabilities for two spatially separated spinor condensates](PhyslibColdAtoms/Measurement/CondensateBorn.md): `PhyslibColdAtoms.Measurement.CondensateBorn`, 12 theorems, 5 definitions
 - [Counting the two spin ports of a condensate](PhyslibColdAtoms/Measurement/CondensateCounts.md): `PhyslibColdAtoms.Measurement.CondensateCounts`, 8 theorems, 2 definitions
+- [Optimal CHSH score over all binary count binnings](PhyslibColdAtoms/Measurement/CondensateOptimum.md): `PhyslibColdAtoms.Measurement.CondensateOptimum`, 4 theorems, 0 definitions
 - [The two-site parity fringe](PhyslibColdAtoms/Measurement/CondensatePhase.md): `PhyslibColdAtoms.Measurement.CondensatePhase`, 8 theorems, 3 definitions
 - [Collective equatorial rotations in a two-component condensate](PhyslibColdAtoms/Measurement/CondensatePulse.md): `PhyslibColdAtoms.Measurement.CondensatePulse`, 3 theorems, 3 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition

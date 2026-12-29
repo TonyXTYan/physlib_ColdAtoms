@@ -99,6 +99,8 @@ import PhyslibColdAtoms.Measurement.CondensatePulse
 import PhyslibColdAtoms.Measurement.CondensateBorn
 import PhyslibColdAtoms.Measurement.CondensatePhase
 import PhyslibColdAtoms.Measurement.CondensateBell
+import PhyslibColdAtoms.Measurement.CondensateBinning
+import PhyslibColdAtoms.Measurement.CondensateOptimum
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Measurement.PopulationLaw
