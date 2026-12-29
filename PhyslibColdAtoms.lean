@@ -312,6 +312,8 @@ import PhyslibColdAtoms.Scattering.MissedCollision
 import PhyslibColdAtoms.Scattering.MixedBell
 import PhyslibColdAtoms.Scattering.MomentaSlopes
 import PhyslibColdAtoms.Scattering.MomentumSource
+import PhyslibColdAtoms.Scattering.MonitoredBell
+import PhyslibColdAtoms.Scattering.MonitoredBragg
 import PhyslibColdAtoms.Scattering.MotionBell
 import PhyslibColdAtoms.Scattering.NearCore
 import PhyslibColdAtoms.Scattering.NearFlightBell

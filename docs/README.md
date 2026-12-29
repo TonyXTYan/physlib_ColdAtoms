@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6704 theorems and 1762 definitions (with structures and instances) in
-564 files.
+6714 theorems and 1769 definitions (with structures and instances) in
+566 files.
 
 **How to find something**
 
@@ -370,6 +370,8 @@ they are out of date.
 - [Bell violation with a distribution of total momenta](PhyslibColdAtoms/Scattering/MixedBell.md): `PhyslibColdAtoms.Scattering.MixedBell`, 7 theorems, 1 definition
 - [The final momenta of a smooth beam are smooth](PhyslibColdAtoms/Scattering/MomentaSlopes.md): `PhyslibColdAtoms.Scattering.MomentaSlopes`, 11 theorems, 2 definitions
 - [An explicit three-dimensional source for the Bragg test](PhyslibColdAtoms/Scattering/MomentumSource.md): `PhyslibColdAtoms.Scattering.MomentumSource`, 12 theorems, 6 definitions
+- [Inspect the Bragg evidence after every incident pair](PhyslibColdAtoms/Scattering/MonitoredBell.md): `PhyslibColdAtoms.Scattering.MonitoredBell`, 6 theorems, 5 definitions
+- [Repeated inspections at the single-strip Bragg design](PhyslibColdAtoms/Scattering/MonitoredBragg.md): `PhyslibColdAtoms.Scattering.MonitoredBragg`, 4 theorems, 2 definitions
 - [`S > 2√2 - δ` from the equation of motion in the laser beams](PhyslibColdAtoms/Scattering/MotionBell.md): `PhyslibColdAtoms.Scattering.MotionBell`, 7 theorems, 0 definitions
 - [A partial wave is small near the core if the slopes are](PhyslibColdAtoms/Scattering/NearCore.md): `PhyslibColdAtoms.Scattering.NearCore`, 3 theorems, 0 definitions
 - [The flight time for lasers that are near ideal, up to `S`](PhyslibColdAtoms/Scattering/NearFlightBell.md): `PhyslibColdAtoms.Scattering.NearFlightBell`, 7 theorems, 2 definitions
