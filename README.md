@@ -2,6 +2,26 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## CHSH hardware and calibration drift
+
+[Download the pinned Lean project](scattering/chsh-hardware/physlib-chsh-hardware.zip)
+· [128 theorem links](scattering/chsh-hardware/declarations.tsv)
+· [Exact replay](scattering/chsh-hardware/replay.py)
+· [Checksums](scattering/chsh-hardware/SHA256SUMS)
+
+[Batch 2](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares active time and frequency bins, trapped ions, Rydberg atoms and
+superconducting qubits. The replay checks the ideal cells, the local
+simulation of the Franson peaks and the effect of selecting surviving
+atoms. It also checks the change of measurement plane for relaxing
+qubits and the total variation allowance on the complete record law.
+
+Run `python3 -B verify.py --exact-only` inside the extracted
+`physlib-chsh-hardware` directory for offline arithmetic. For the Lean
+audit run `lake exe cache get` followed by `python3 -B verify.py`.
+The examples use model inputs. The two trial budgets apply separately
+to one prespecified monitor under the assumptions in the guide.
+
 ## Physical CHSH implementations
 
 [Download the Lean project and offline checks](scattering/chsh-platforms/physlib-chsh-platforms.zip)
