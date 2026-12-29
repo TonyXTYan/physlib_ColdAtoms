@@ -2,6 +2,26 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Physical CHSH implementations
+
+[Download the Lean project and offline checks](scattering/chsh-platforms/physlib-chsh-platforms.zip)
+· [278 theorem links](scattering/chsh-platforms/declarations.tsv)
+· [Exact replay](scattering/chsh-platforms/replay.py)
+· [Checksums](scattering/chsh-platforms/SHA256SUMS)
+
+The [platform roadmap](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares polarisation, path, spin, internal states, momentum and circuit
+qubits. The replay checks all sixteen ideal probabilities after the
+specified angle and label changes. It also checks a circuit example
+where changing Bob's settings restores a violation, and four trial
+counts for prespecified monitors. All examples use model parameters.
+
+Extract the ZIP and run `python3 -B verify.py --exact-only` in
+`physlib-chsh-platforms` for offline verification. To check the Lean
+proofs, run `lake exe cache get` followed by `python3 -B verify.py`.
+See the enclosed guide for the calibration, heralding and locality
+assumptions needed to interpret the bounds.
+
 ## Event-ready Bell tests
 
 [Download the Lean review and exact replay](scattering/event-ready-bell/physlib-event-ready-bell.zip)
