@@ -2,6 +2,25 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Continuous-variable CHSH tests
+
+[Download the pinned Lean project](scattering/chsh-continuous/physlib-chsh-continuous.zip)
+· [153 theorem links](scattering/chsh-continuous/declarations.tsv)
+· [Exact replay](scattering/chsh-continuous/replay.py)
+· [Checksums](scattering/chsh-continuous/SHA256SUMS)
+
+[Batch 4](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares homodyne binning and displaced parity on the same squeezed
+source. The replay checks the sign-bin ranks, the parity cells, phase
+rotations, missing records and the sharp supremum. The guide gives
+the readout conventions and the conditional calibration allowance
+for a 6,939-live-trial test.
+
+Run `python3 -B verify.py --exact-only` inside the extracted
+`physlib-chsh-continuous` directory for the offline arithmetic.
+For the Lean audits run `lake exe cache get` followed by
+`python3 -B verify.py`. The examples use model inputs.
+
 ## Hybrid CHSH tests and waiting time
 
 [Download the pinned Lean project](scattering/chsh-hybrid/physlib-chsh-hybrid.zip)
