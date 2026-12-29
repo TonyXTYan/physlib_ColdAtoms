@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6672 theorems and 1743 definitions (with structures and instances) in
-559 files.
+6704 theorems and 1762 definitions (with structures and instances) in
+564 files.
 
 **How to find something**
 
@@ -602,11 +602,13 @@ they are out of date.
 `Trap/`
 
 - [The product waves are all the levels of the trap](PhyslibColdAtoms/Trap/AllLevels.md): `PhyslibColdAtoms.Trap.AllLevels`, 41 theorems, 8 definitions
+- [Angular discretisation of a recoil record](PhyslibColdAtoms/Trap/AngularRecoil.md): `PhyslibColdAtoms.Trap.AngularRecoil`, 6 theorems, 3 definitions
 - [A count law with a different rate after each kick](PhyslibColdAtoms/Trap/ClockProfile.md): `PhyslibColdAtoms.Trap.ClockProfile`, 10 theorems, 2 definitions
 - [Products of oscillator levels are complete in `d` dimensions](PhyslibColdAtoms/Trap/Completeness.md): `PhyslibColdAtoms.Trap.Completeness`, 4 theorems, 0 definitions
 - [How well does the rate at rest predict a run of cooling cycles?](PhyslibColdAtoms/Trap/CoolingRun.md): `PhyslibColdAtoms.Trap.CoolingRun`, 5 theorems, 2 definitions
 - [Fourth-order errors in the fastest six-beam setting](PhyslibColdAtoms/Trap/CoolingWindow.md): `PhyslibColdAtoms.Trap.CoolingWindow`, 4 theorems, 0 definitions
 - [Counting points under a sloping plane](PhyslibColdAtoms/Trap/Counting.md): `PhyslibColdAtoms.Trap.Counting`, 15 theorems, 2 definitions
+- [Axial recoil for polarised emission](PhyslibColdAtoms/Trap/DipoleRecoil.md): `PhyslibColdAtoms.Trap.DipoleRecoil`, 7 theorems, 6 definitions
 - [Radiation pressure, friction and the spring in six beams](PhyslibColdAtoms/Trap/Doppler.md): `PhyslibColdAtoms.Trap.Doppler`, 20 theorems, 13 definitions
 - [From the radiative jump to pressure and recoil](PhyslibColdAtoms/Trap/DopplerAtom.md): `PhyslibColdAtoms.Trap.DopplerAtom`, 10 theorems, 2 definitions
 - [Fastest linear cooling for a temperature budget](PhyslibColdAtoms/Trap/DopplerDesign.md): `PhyslibColdAtoms.Trap.DopplerDesign`, 12 theorems, 2 definitions
@@ -618,6 +620,9 @@ they are out of date.
 - [Leaving a Doppler interval during an observation](PhyslibColdAtoms/Trap/MovingRecoil.md): `PhyslibColdAtoms.Trap.MovingRecoil`, 11 theorems, 2 definitions
 - [Recoil when the number of scattered photons fluctuates](PhyslibColdAtoms/Trap/RecoilCounts.md): `PhyslibColdAtoms.Trap.RecoilCounts`, 7 theorems, 3 definitions
 - [A photon count bound for a moving atom](PhyslibColdAtoms/Trap/RecoilFlux.md): `PhyslibColdAtoms.Trap.RecoilFlux`, 11 theorems, 2 definitions
+- [Dark survival under momentum changes](PhyslibColdAtoms/Trap/ShelvingRecoil.md): `PhyslibColdAtoms.Trap.ShelvingRecoil`, 9 theorems, 2 definitions
+- [Recoil transport with a dark level](PhyslibColdAtoms/Trap/ShelvingTransport.md): `PhyslibColdAtoms.Trap.ShelvingTransport`, 4 theorems, 5 definitions
+- [A two-gate record with shelving and momentum transfer](PhyslibColdAtoms/Trap/ShelvingWindows.md): `PhyslibColdAtoms.Trap.ShelvingWindows`, 6 theorems, 3 definitions
 - [Mean squared photon count before a stopping level](PhyslibColdAtoms/Trap/StoppedMoment.md): `PhyslibColdAtoms.Trap.StoppedMoment`, 2 theorems, 0 definitions
 - [A moving atom between two beams on distinct transitions](PhyslibColdAtoms/Trap/VAtom.md): `PhyslibColdAtoms.Trap.VAtom`, 7 theorems, 9 definitions
 - [Two independent emissions in a V atom](PhyslibColdAtoms/Trap/VChannel.md): `PhyslibColdAtoms.Trap.VChannel`, 5 theorems, 1 definition

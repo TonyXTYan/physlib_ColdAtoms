@@ -522,11 +522,13 @@ import PhyslibColdAtoms.Simulation.VortexGrid
 import PhyslibColdAtoms.Simulation.VortexPaths
 import PhyslibColdAtoms.Simulation.VortexSampling
 import PhyslibColdAtoms.Trap.AllLevels
+import PhyslibColdAtoms.Trap.AngularRecoil
 import PhyslibColdAtoms.Trap.ClockProfile
 import PhyslibColdAtoms.Trap.Completeness
 import PhyslibColdAtoms.Trap.CoolingRun
 import PhyslibColdAtoms.Trap.CoolingWindow
 import PhyslibColdAtoms.Trap.Counting
+import PhyslibColdAtoms.Trap.DipoleRecoil
 import PhyslibColdAtoms.Trap.Doppler
 import PhyslibColdAtoms.Trap.DopplerAtom
 import PhyslibColdAtoms.Trap.DopplerDesign
@@ -538,6 +540,9 @@ import PhyslibColdAtoms.Trap.MovingRates
 import PhyslibColdAtoms.Trap.MovingRecoil
 import PhyslibColdAtoms.Trap.RecoilCounts
 import PhyslibColdAtoms.Trap.RecoilFlux
+import PhyslibColdAtoms.Trap.ShelvingRecoil
+import PhyslibColdAtoms.Trap.ShelvingTransport
+import PhyslibColdAtoms.Trap.ShelvingWindows
 import PhyslibColdAtoms.Trap.StoppedMoment
 import PhyslibColdAtoms.Trap.VAtom
 import PhyslibColdAtoms.Trap.VChannel
