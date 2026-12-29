@@ -186,10 +186,10 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.ClassicalField.det_near_one.{u_1} {E : Type u_1} [NormedAddCommGroup E]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E] (C : ℝ) {ε : ℝ} (hε : 0 < ε) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ (h : ℝ),
       0 ≤ h →
-        h ≤ δ →
+        h ≤ «δ» →
           ∀ (A : E →L[ℝ] E), ‖A‖ ≤ C → (LinearMap.trace ℝ E) ↑A = 0 → |(1 + h • A).det - 1| ≤ ε * h
 ```
 
@@ -247,10 +247,10 @@ theorem PhyslibColdAtoms.ClassicalField.IsFlow.short_step.{u_1} {E : Type u_1} [
   (hΦ : PhyslibColdAtoms.ClassicalField.IsFlow X Φ) (hX : ContDiff ℝ 1 X) (hK : LipschitzWith K X)
   (hdiv : ∀ (x : E), PhyslibColdAtoms.ClassicalField.divergence X x = 0) {R : ℝ}
   (hsupp : tsupport X ⊆ Metric.closedBall 0 R) (Λ m : ℝ) {ε : ℝ} (hε : 0 < ε) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ (h : ℝ),
       0 ≤ h →
-        h ≤ δ →
+        h ≤ «δ» →
           ∀ (g : E → ℝ),
             (∀ (x y : E), |g x - g y| ≤ Λ * ‖x - y‖) →
               (∀ (x : E), |g x| ≤ m) →

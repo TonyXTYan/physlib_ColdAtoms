@@ -159,13 +159,13 @@ How far two amplitudes that are close give different cross-sections.
 ```lean
 theorem PhyslibColdAtoms.Scattering.abs_integral_normSq_sub_le
   {f g : ↑PhyslibColdAtoms.Scattering.Direction → ℂ} (cf : Continuous f) (cg : Continuous g)
-  {M δ : ℝ} (hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M)
-  (hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ δ) :
+  {M «δ» : ℝ} (hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M)
+  (hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ «δ») :
   |∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
           ‖f n‖ ^ 2 ∂PhyslibColdAtoms.Scattering.solidAngle -
         ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
           ‖g n‖ ^ 2 ∂PhyslibColdAtoms.Scattering.solidAngle| ≤
-    4 * Real.pi * (δ * (2 * M + δ))
+    4 * Real.pi * («δ» * (2 * M + «δ»))
 ```
 
 Hypotheses:
@@ -173,7 +173,7 @@ Hypotheses:
 - `cf : Continuous f`
 - `cg : Continuous g`
 - `hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M`
-- `hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ δ`
+- `hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ «δ»`
 
 ### `PhyslibColdAtoms.Scattering.crossSection_fermions_le_of_close`
 

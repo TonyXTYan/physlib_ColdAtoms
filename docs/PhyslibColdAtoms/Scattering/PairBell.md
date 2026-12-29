@@ -274,7 +274,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.pair_chsh_small.{u_1}
     0 <
       PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
         L.outMomenta (φ P) (k • ↑n'))
-  {δ : ℝ} (hδ : 0 < δ) :
+  {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       ∃ α,
@@ -282,7 +282,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.pair_chsh_small.{u_1}
           (2 * √2 *
                 PhyslibColdAtoms.Scattering.visibility ρ (fun P => L.outMomenta (φ P) (k • ↑n))
                   fun P => L.outMomenta (φ P) (k • ↑n')) -
-              δ <
+              «δ» <
             PhyslibColdAtoms.Scattering.pairCHSH ρ c t
               (fun P =>
                 ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD hc t)
@@ -300,7 +300,7 @@ Hypotheses:
 - `hc : 0 < c`
 - `hk : 0 < k`
 - `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P => L.outMomenta (φ P) (k • ↑n')`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ## C. Slow pairs
 
@@ -312,11 +312,11 @@ the square of any factor `ω P` that depends on the total momentum.
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow_pair {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ k₀ ε,
     0 ≤ ε ∧
       ε < 1 ∧
-        2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 < 2 * √2 * (1 - 2 * ε ^ 2 / (1 - ε) ^ 2) ∧
+        2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» / 2 < 2 * √2 * (1 - 2 * ε ^ 2 / (1 - ε) ^ 2) ∧
           ((1 + ε) / (1 - ε)) ^ 2 ≤ 22 / 21 * ((1 + β) / (1 - β)) ^ 2 ∧
             0 < k₀ ∧
               ∀ {Λ : Type} [inst : TopologicalSpace Λ] [FirstCountableTopology Λ]
@@ -411,7 +411,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.pair_chsh_near_max`
 
@@ -424,7 +424,7 @@ atoms in the two directions matter: if their number is at most `β²` times the 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.pair_chsh_near_max {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ {Λ : Type} [inst : TopologicalSpace Λ] [FirstCountableTopology Λ] [LocallyCompactSpace Λ]
       [inst_3 : MeasurableSpace Λ] [OpensMeasurableSpace Λ] {ρ : MeasureTheory.Measure Λ}
@@ -459,7 +459,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.pair_chsh_near_max {L : PhyslibColdA
                     ∀ η ∈ Set.Ioo 0 η₀,
                       ∃ α,
                         ∀ᶠ (t : ℝ) in Filter.atTop,
-                          2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+                          2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» <
                             PhyslibColdAtoms.Scattering.pairCHSH ρ c t
                               (fun P =>
                                 ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
@@ -475,4 +475,4 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

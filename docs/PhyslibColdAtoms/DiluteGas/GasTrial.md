@@ -356,11 +356,11 @@ The gradient of `χ v g`, with the two terms of the product rule parted at the p
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.gradSq_mul_le {u v : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
   {x : PhyslibColdAtoms.ManyAtoms.Pos 3} (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x)
-  (hu2 : u x ^ 2 ≤ 1) (hv2 : v x ^ 2 ≤ 1) (g : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+  (hu2 : u x ^ 2 ≤ 1) (hv2 : v x ^ 2 ≤ 1) (g : ℝ) {«δ» : ℝ} (hδ : 0 < «δ») :
   PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(u y * v y * g)) x ≤
     g ^ 2 *
-      ((1 + δ⁻¹) * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(u y)) x +
-        (1 + δ) * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(v y)) x)
+      ((1 + «δ»⁻¹) * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(u y)) x +
+        (1 + «δ») * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(v y)) x)
 ```
 
 Hypotheses:
@@ -369,7 +369,7 @@ Hypotheses:
 - `hv : DifferentiableAt ℝ v x`
 - `hu2 : u x ^ 2 ≤ 1`
 - `hv2 : v x ^ 2 ≤ 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ## D. The energy of the whole gas
 
@@ -453,12 +453,12 @@ theorem PhyslibColdAtoms.DiluteGas.atomDensity_gasWave_le.{u_1} {ι : Type u_1} 
   (S : PhyslibColdAtoms.Scattering.ShortRange) {η : ℝ} {χ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
   [Fintype ι] (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (hη : 0 < η) (hη4 : 4 * η < 1)
   (hχ : ContDiff ℝ 1 χ) (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x)
-  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {δ : ℝ} (hδ : 0 < δ) (i : ι)
+  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {«δ» : ℝ} (hδ : 0 < «δ») (i : ι)
   (X : ι → PhyslibColdAtoms.ManyAtoms.Pos 3) :
   PhyslibColdAtoms.DiluteGas.atomDensity S (PhyslibColdAtoms.DiluteGas.gasWave S η χ) i X ≤
     PhyslibColdAtoms.DiluteGas.groupWave S η χ (Finset.univ.erase i) X ^ 2 *
-      ((1 + δ⁻¹) * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(χ y)) (X i) +
-        (1 + δ) *
+      ((1 + «δ»⁻¹) * PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(χ y)) (X i) +
+        (1 + «δ») *
           (∑ j ∈ Finset.univ.erase i,
               PhyslibColdAtoms.DiluteGas.pairDensity S η
                 (PhyslibColdAtoms.DiluteGas.eucl (X i - X j)) +
@@ -478,7 +478,7 @@ Hypotheses:
 - `hχ : ContDiff ℝ 1 χ`
 - `h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x`
 - `h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.DiluteGas.gasPrice`
 
@@ -486,7 +486,8 @@ The energy per atom of the gas wave in units of `ħ²/2m`, for `N` atoms with th
 term is the price `D` of the walls, the second the pairs, the third three atoms close together.
 
 ```lean
-def PhyslibColdAtoms.DiluteGas.gasPrice (S : PhyslibColdAtoms.Scattering.ShortRange) (η δ D J N : ℝ) : ℝ
+def PhyslibColdAtoms.DiluteGas.gasPrice (S : PhyslibColdAtoms.Scattering.ShortRange) (η «δ» D J N : ℝ) :
+  ℝ
 ```
 
 Definition:
@@ -506,7 +507,7 @@ theorem PhyslibColdAtoms.DiluteGas.lintegral_atomDensity_le.{u_1} {ι : Type u_1
   (S : PhyslibColdAtoms.Scattering.ShortRange) {η : ℝ} {χ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
   [Fintype ι] (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (hη : 0 < η) (hη4 : 4 * η < 1)
   (hχ : ContDiff ℝ 1 χ) (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x)
-  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ δ J : ℝ} (hδ : 0 < δ) (hJ : 0 < J)
+  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ «δ» J : ℝ} (hδ : 0 < «δ») (hJ : 0 < J)
   (hJN :
     J ≤
       (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) -
@@ -517,7 +518,7 @@ theorem PhyslibColdAtoms.DiluteGas.lintegral_atomDensity_le.{u_1} {ι : Type u_1
         (PhyslibColdAtoms.DiluteGas.atomDensity S (PhyslibColdAtoms.DiluteGas.gasWave S η χ) i
           X) ∂PhyslibColdAtoms.DiluteGas.boxVolume ι ℓ ≤
     ENNReal.ofReal
-        (PhyslibColdAtoms.DiluteGas.gasPrice S η δ
+        (PhyslibColdAtoms.DiluteGas.gasPrice S η «δ»
           (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ,
             PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(χ y)) x)
           J ↑(Fintype.card ι)) *
@@ -535,7 +536,7 @@ Hypotheses:
 - `hχ : ContDiff ℝ 1 χ`
 - `h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x`
 - `h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hJ : 0 < J`
 - `hJN : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) - ↑(Fintype.card ι) * PhyslibColdAtoms.DiluteGas.pairVolume S η`
 
@@ -581,8 +582,8 @@ theorem PhyslibColdAtoms.DiluteGas.gasWave_energy_le.{u_1} {ι : Type u_1} [Deci
   (S : PhyslibColdAtoms.Scattering.ShortRange) {η : ℝ} {χ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
   [Fintype ι] (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) (hη : 0 < η) (hη4 : 4 * η < 1)
   (hχ : ContDiff ℝ 1 χ) (h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x)
-  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ m δ J : ℝ} (hm : 0 < m) (hδ : 0 < δ)
-  (hJ : 0 < J)
+  (h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1) {ℓ m «δ» J : ℝ} (hm : 0 < m)
+  (hδ : 0 < «δ») (hJ : 0 < J)
   (hJN :
     J ≤
       (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) -
@@ -590,7 +591,7 @@ theorem PhyslibColdAtoms.DiluteGas.gasWave_energy_le.{u_1} {ι : Type u_1} [Deci
   PhyslibColdAtoms.DiluteGas.boxEnergy m S ℓ (PhyslibColdAtoms.DiluteGas.gasWave S η χ) ≤
     ↑Constants.ℏ ^ 2 / (2 * m) *
         (↑(Fintype.card ι) *
-          PhyslibColdAtoms.DiluteGas.gasPrice S η δ
+          PhyslibColdAtoms.DiluteGas.gasPrice S η «δ»
             (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ,
               PhyslibColdAtoms.ManyAtoms.gradSq (fun y => ↑(χ y)) x)
             J ↑(Fintype.card ι)) *
@@ -607,6 +608,6 @@ Hypotheses:
 - `h0 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), 0 ≤ χ x`
 - `h1 : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), χ x ≤ 1`
 - `hm : 0 < m`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hJ : 0 < J`
 - `hJN : J ≤ (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3) in PhyslibColdAtoms.DiluteGas.cube ℓ, χ x ^ 2) - ↑(Fintype.card ι) * PhyslibColdAtoms.DiluteGas.pairVolume S η`

@@ -308,7 +308,7 @@ Hypotheses:
 theorem PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_cheap
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ ε₀ > 0,
     ∃ k₀ > 0,
       ∀ k ∈ Set.Ioo 0 k₀,
@@ -383,7 +383,7 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_near_max`
 
@@ -397,7 +397,7 @@ assumed.
 theorem PhyslibColdAtoms.Scattering.SixTail.motion_two_gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
@@ -461,4 +461,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

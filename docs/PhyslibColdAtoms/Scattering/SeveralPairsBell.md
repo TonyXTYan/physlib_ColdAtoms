@@ -121,17 +121,17 @@ Hypotheses:
 The numbers of `eventually_trial`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LongTail.few_pairs {S s δ r : ℝ} (hs : s < S) (hs4 : s ≤ 4) (hδ : 0 < δ)
-  (hr0 : 0 ≤ r) (hr : r ≤ δ / 8) : s - δ < (S - 4 * r) / (1 + r)
+theorem PhyslibColdAtoms.Scattering.LongTail.few_pairs {S s «δ» r : ℝ} (hs : s < S) (hs4 : s ≤ 4)
+  (hδ : 0 < «δ») (hr0 : 0 ≤ r) (hr : r ≤ «δ» / 8) : s - «δ» < (S - 4 * r) / (1 + r)
 ```
 
 Hypotheses:
 
 - `hs : s < S`
 - `hs4 : s ≤ 4`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hr0 : 0 ≤ r`
-- `hr : r ≤ δ / 8`
+- `hr : r ≤ «δ» / 8`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.eventually_trial`
 
@@ -151,7 +151,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_trial {L : PhyslibColdAt
       ∫ (P : PhyslibColdAtoms.Scattering.Space3) in Metric.ball P₀ w,
         PhyslibColdAtoms.Scattering.selWeight p p' (Metric.ball 0 η)
           ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P)))
-  {δ : ℝ} (hδ : 0 < δ) :
+  {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ g₀ > 0,
     ∀ᶠ (t : ℝ) in Filter.atTop,
       ∀ (Φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ),
@@ -177,7 +177,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.eventually_trial {L : PhyslibColdAt
                                         ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
                                               (F P)))
                                       p p' (Metric.ball 0 η) a₀ a₁ b₀ b₁ →
-                                  s - δ <
+                                  s - «δ» <
                                     PhyslibColdAtoms.Scattering.trialCHSH M B ρ e₁ e₂ P₀ w η t T₁ T₂
                                       Φ p p' a₀ a₁ b₀ b₁
 ```
@@ -191,7 +191,7 @@ Hypotheses:
 - `hq₁ : 2 * (M.μ₁ * w + η) ≤ ‖p' - p‖`
 - `hq₂ : 2 * (M.μ₂ * w + η) ≤ ‖p' - p‖`
 - `held : 0 < ∫ (P : PhyslibColdAtoms.Scattering.Space3) in Metric.ball P₀ w, PhyslibColdAtoms.Scattering.selWeight p p' (Metric.ball 0 η) ↑↑((PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) (F P))`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.trial_two_gaussian_near_max`
 
@@ -208,7 +208,7 @@ nearly equal splitting pulses (`PulseErrors.small`). Four Gaussian beams that ar
 theorem PhyslibColdAtoms.Scattering.SixTail.trial_two_gaussian_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
@@ -269,4 +269,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

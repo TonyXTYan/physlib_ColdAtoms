@@ -948,7 +948,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
                         (PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n) + x)‖ ^
                     2 ≤
               Z + ζ)
-  {δ : ℝ} (hδ : 0 < δ) :
+  {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       0 <
@@ -989,7 +989,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.window_pair_chsh {L : PhyslibColdAt
                               (MeasureTheory.volume.restrict W)
                               (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
                               L.outMomenta (φ P) (k • ↑n')) -
-                      δ <
+                      «δ» <
                     PhyslibColdAtoms.Scattering.windowCHSH M B W P₀ t T₁ T₂
                       (fun P =>
                         ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
@@ -1017,4 +1017,4 @@ Hypotheses:
 - `hr : 0 < r`
 - `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight (MeasureTheory.volume.restrict W) (fun P => L.outMomenta (φ P) (k • ↑n)) fun P => L.outMomenta (φ P) (k • ↑n')`
 - `hZ : ∀ ζ > 0, ∃ r > 0, ∀ (x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → ∫ (P : PhyslibColdAtoms.Scattering.Space3) in W, ‖L.outMomenta (φ (P - (k • ↑n' - k • ↑n))) (PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n) (k • ↑n') + x)‖ ^ 2 + ‖L.outMomenta (φ (P + (k • ↑n' - k • ↑n))) (PhyslibColdAtoms.Scattering.crossPoint M (k • ↑n') (k • ↑n) + x)‖ ^ 2 ≤ Z + ζ`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
