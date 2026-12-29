@@ -546,13 +546,17 @@ every row of the last table holds for two different atoms with `m` read as `2m_r
 ### Measurement
 
 Following a fluctuating quantity, such as the amplitude of a density wave, through noisy pictures, and
-feedback that uses what the pictures show (`Measurement/`).
+feedback that uses what the pictures show. This section also covers CHSH measurements on
+Rydberg atom pairs with incomplete blockade and atom loss (`Measurement/`).
 
 <details>
 <summary><b>Show the results</b></summary>
 
 | Result | Lean | Status |
 |---|---|---|
+| **Rydberg blockade.** A π/2 pulse on Alice and a π pulse on Bob give conditional double-excitation probability ℓ. The coherent pair has optimal score 2√(2 − ℓ) over projective spin axes | `leak_eq`, `double_excitation`, `prepared_cells`, `maximum` (`RydbergPulse`) | square pulses, only the doubly excited level shifted, known phase compensated, coherent transfer to stable levels |
+| **Restricted analysers.** The best equatorial score is 2√2 √(1 − ℓ). At a shift of 3/4 of the Rabi angular frequency Ω the pure state violates with free axes and no equatorial phases suffice | `equatorial_max`, `gap`, `restricted`, `ideal_eq` (`RydbergBell`) | ideal equatorial rotations. A shared fair bit reverses both logical ports independently of the state and settings |
+| **Survival and selection.** With absolute shift at least 10Ω and survival at least 98% per atom, the win rate is at least 81%. At a shift of √3 Ω and 80% survival the complete binary table is local while surviving pairs give the ideal circuit law | `all_trials`, `threshold`, `selection_control`, `strong_win`, `demo_win` (`RydbergLoss`) | uniform settings, independent port-independent loss, perfect discrimination of survivors. Every loss gives true after the shared reversal |
 | **Kalman filter**: for `xₘ₊₁ = aₘxₘ + ξₘ` seen as `yₘ = xₘ + wₘ`, the filter's estimate is the best of all linear combinations of the pictures so far; any other one has a mean square error larger by exactly its mean square distance from the estimate | `Record.estimate_optimal`, `Record.estimate_le` (`KalmanFilter`) | proved for any noise that is uncorrelated with the quantity and with the earlier pictures; that nothing nonlinear does better, true for Gaussian noise, is not proved |
 | The filter's own numbers are the true mean square errors, before and after each picture | `Record.norm_sub_prediction`, `Record.norm_sub_estimate` (same file) | proved; hypothesis: the coefficients and noise variances are known |
 | With constant coefficients, `\|a\| < 1` and `Q > 0`, the error settles to the positive root of `M² + ((1 - a²)R - Q)M - QR = 0`, at least as fast as `a²ᵐ` from any start | `settled_iff`, `Record.abs_errorBefore_sub_settled` (same file) | proved |

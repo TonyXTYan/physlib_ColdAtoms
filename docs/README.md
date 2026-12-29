@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6714 theorems and 1769 definitions (with structures and instances) in
-566 files.
+6751 theorems and 1788 definitions (with structures and instances) in
+569 files.
 
 **How to find something**
 
@@ -148,6 +148,9 @@ they are out of date.
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
+- [Equatorial analysis of a Rydberg pair](PhyslibColdAtoms/Measurement/RydbergBell.md): `PhyslibColdAtoms.Measurement.RydbergBell`, 11 theorems, 6 definitions
+- [Bell records for Rydberg pairs with loss](PhyslibColdAtoms/Measurement/RydbergLoss.md): `PhyslibColdAtoms.Measurement.RydbergLoss`, 13 theorems, 7 definitions
+- [Entangling two neutral atoms by sequential Rydberg excitation](PhyslibColdAtoms/Measurement/RydbergPulse.md): `PhyslibColdAtoms.Measurement.RydbergPulse`, 13 theorems, 6 definitions
 
 `Mixtures/`
 

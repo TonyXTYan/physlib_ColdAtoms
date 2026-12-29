@@ -2230,6 +2230,62 @@ PhyslibColdAtoms.Measurement.settled_iff	theorem	docs/PhyslibColdAtoms/Measureme
 PhyslibColdAtoms.Measurement.settled_pos	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	
 PhyslibColdAtoms.Measurement.abs_nextError_sub_le	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	Two filters that start with different errors agree better by at least the factor `ρ` per picture.
 PhyslibColdAtoms.Measurement.Record.abs_errorBefore_sub_settled	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	**The error settles** at least as fast as `a²ᵐ`, whatever was known at the start.
+PhyslibColdAtoms.Rydberg.raw	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Direct Born rule on the prepared atom pair.
+PhyslibColdAtoms.Rydberg.raw_total	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.raw_corr	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	The 10 amplitude affects the normalisation.
+PhyslibColdAtoms.Rydberg.prob	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Both ports are reversed with probability one half.
+PhyslibColdAtoms.Rydberg.prob_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.fringe	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Equatorial product expectation of the logical outputs.
+PhyslibColdAtoms.Rydberg.fringe_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.equatorial_max	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	The phase settings 0, π/2 and 3π/4, 5π/4 attain the optimum within this measurement family.
+PhyslibColdAtoms.Rydberg.gap	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	The unrestricted and phase-only maxima differ in square by four times the conditional excitation error.
+PhyslibColdAtoms.Rydberg.target	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Positive CHSH orientation, using the same phases as the momentum pair.
+PhyslibColdAtoms.Rydberg.target_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.ports	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Output law before detector loss, for arbitrary interaction B.
+PhyslibColdAtoms.Rydberg.ports_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.phase_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	On the recorded phases, with no detector loss, the complete table admits a local model exactly when the conditional error reaches a half.
+PhyslibColdAtoms.Rydberg.restricted	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	At B = 3/4 a phase scan cannot violate CHSH, even without loss.
+PhyslibColdAtoms.Rydberg.ideal	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Exact revival of the shifted arm with no detector loss.
+PhyslibColdAtoms.Rydberg.ideal_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
+PhyslibColdAtoms.Rydberg.receiver	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	A bright decision requires a surviving atom in port zero.
+PhyslibColdAtoms.Rydberg.bit	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Any negative decision, including loss, returns true.
+PhyslibColdAtoms.Rydberg.clicks	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Joint probabilities including the loss symbol on each arm.
+PhyslibColdAtoms.Rydberg.table	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	The two binary records at every setting.
+PhyslibColdAtoms.Rydberg.all_trials	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Marginalising the physical outcomes with the local bit rule gives the recorded table without conditioning on joint survival.
+PhyslibColdAtoms.Rydberg.valid	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.corr	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	The double miss contributes to every correlation, even when the survivor marginals are fair.
+PhyslibColdAtoms.Rydberg.score	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.local_iff	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Sharp locality criterion for the whole table with possibly different survival probabilities at the two stations.
+PhyslibColdAtoms.Rydberg.threshold	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	The symmetric critical survival, including equality and zero survival on the local side of the boundary.
+PhyslibColdAtoms.Rydberg.selected	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Restrict to trials with two surviving atoms and renormalise at each setting.
+PhyslibColdAtoms.Rydberg.survival_mass	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.selected_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	The survival cut cancels independent loss from every probability.
+PhyslibColdAtoms.Rydberg.selection_control	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	At 80% survival per atom the all-trial table is local, although the retained 64% of trials reproduce the ideal quantum table.
+PhyslibColdAtoms.Rydberg.strong_win	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Either sign of the interaction is allowed.
+PhyslibColdAtoms.Rydberg.efficiency	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	Both atoms survive with probability 98% independently.
+PhyslibColdAtoms.Rydberg.demo	def	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	A finite interaction, nonzero double excitation and imperfect survival.
+PhyslibColdAtoms.Rydberg.demo_valid	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.demo_win	theorem	docs/PhyslibColdAtoms/Measurement/RydbergLoss.md	PhyslibColdAtoms/Measurement/RydbergLoss.lean	
+PhyslibColdAtoms.Rydberg.blocked	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Bob's conditional π pulse.
+PhyslibColdAtoms.Rydberg.leak	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Excitation probability given that Alice is already excited.
+PhyslibColdAtoms.Rydberg.visibility	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Magnitude of the amplitude left in Bob's ground state.
+PhyslibColdAtoms.Rydberg.leak_eq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	
+PhyslibColdAtoms.Rydberg.leak_le	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	
+PhyslibColdAtoms.Rydberg.visibility_sq	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	
+PhyslibColdAtoms.Rydberg.visibility_mem	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	
+PhyslibColdAtoms.Rydberg.visibility_bound	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	The contrast stays high for either sign of the interaction, without assuming a favourable value of the detuned pulse area.
+PhyslibColdAtoms.Rydberg.revival	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	A full detuned cycle on the shifted branch gives exact blockade at the end of the pulse, even at finite B.
+PhyslibColdAtoms.Rydberg.unshifted	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	On resonance both arms of Bob's conditional pulse are identical.
+PhyslibColdAtoms.Rydberg.leak_example	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	An odd number of half cycles maximises the excitation error at its particular detuning.
+PhyslibColdAtoms.Rydberg.sequence	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Pair amplitudes just after the two drives, before changing labels.
+PhyslibColdAtoms.Rydberg.double_excitation	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	The doubly excited branch counts half of the conditional error.
+PhyslibColdAtoms.Rydberg.prepared	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Rotate Alice's excited component by the negative phase of the surviving amplitude, exchange Bob's levels and remove a common −i.
+PhyslibColdAtoms.Rydberg.prepared_cells	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	The logical state has support on 00, 10 and 11.
+PhyslibColdAtoms.Rydberg.normalised	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	
+PhyslibColdAtoms.Rydberg.pair	def	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	The coherent preparation as a normalised pure two-qubit state.
+PhyslibColdAtoms.Rydberg.tangle	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Squared concurrence equals the conditional probability of avoiding double excitation.
+PhyslibColdAtoms.Rydberg.maximum	theorem	docs/PhyslibColdAtoms/Measurement/RydbergPulse.md	PhyslibColdAtoms/Measurement/RydbergPulse.lean	Best score over all unit Bloch axes on the coherent state.
 PhyslibColdAtoms.Mixtures.Contact.adaptiveCutoff	def	docs/PhyslibColdAtoms/Mixtures/AdaptiveCutoff.md	PhyslibColdAtoms/Mixtures/AdaptiveCutoff.lean	A cut-off determined by the observation time and coupling scale.
 PhyslibColdAtoms.Mixtures.Contact.adaptiveCutoff_scales	theorem	docs/PhyslibColdAtoms/Mixtures/AdaptiveCutoff.md	PhyslibColdAtoms/Mixtures/AdaptiveCutoff.lean	**Constructing a diverging cut-off.** The bound on small transfers controls both contributions since Q ≤ log t.
 PhyslibColdAtoms.Mixtures.Contact.exists_coherent_scales_iff	theorem	docs/PhyslibColdAtoms/Mixtures/AdaptiveCutoff.md	PhyslibColdAtoms/Mixtures/AdaptiveCutoff.lean	The existence of a cut-off satisfying both sufficient conditions is equivalent to the single scalar condition ε²t(log t)² → 0.

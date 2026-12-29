@@ -28,6 +28,7 @@ Index of active memory files. One line per file.
 - [29 Dec 2026 · Photon records from moving atoms](../sessions/2026-12-29-photon-records/handoff.md) covers Zeeman branching, polarised recoil, detector memory, the 59-pair test and review order.
 - [29 Dec 2026 · Bell tests in Lean](../sessions/2026-12-29-bell-tests/handoff.md) links the review order, event-ready certificates, statistical assumptions and reproduction checks.
 - [29 Dec 2026 · CHSH across platforms](../sessions/2026-12-29-chsh-platforms/handoff.md) links the first four tracks, integration and merge order for the physical implementations.
+- [29 Dec 2026 · CHSH hardware](../sessions/2026-12-29-chsh-hardware/handoff.md) covers the five designs, selection controls, calibration drift and batch 2 review order.
 
 ## Session notes
 

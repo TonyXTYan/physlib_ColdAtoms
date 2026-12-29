@@ -274,3 +274,68 @@ layout do not set the physical gate lengths.
 at the photon and fluorescence **floor probabilities**. The two circuit
 minima use their particular calibrated laws. Searching across several
 monitors after looking at the data needs a separate error allocation.
+
+## Additional hardware and calibration drift
+
+[Hardware](PhyslibBellTests/Hardware.lean) links batch 2 of the
+[roadmap](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51).
+In `ideal_laws`, every input and output pair has the same probability
+as in the ideal circuit. Use the bit conventions below before comparing
+tables. The real instruments can have different marginal probabilities.
+
+| Implementation | Preparation and analysis | Calibration used in `Hardware.Model` |
+| --- | --- | --- |
+| [Active time bins](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/27) | A coherent early–early and late–late pair. Delay the early arm by one bin and recombine both modes. | Use the path calibration above, including 20 and 30 mrad phase errors. Count a designated port click as true even on a double click. Every other outcome gives false. |
+| [Frequency bins](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/27) | Opposite frequencies. Reverse Bob's conversion phase and its error to recover the same law. | Same errors and bit rule as active time bins. Both bin analysers assume lossless two-mode transformations before the specified noise. |
+| [Trapped ions](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/56) | A blue sideband on Alice and a red sideband on Bob. Start in the motional ground state, isolate the resonant doublets and neglect heating. Use the same equatorial carrier rotation in both motional sectors. | Half-areas within 0.05 and 0.10 radians of π/4 and π/2. Survival 99% on each arm. Given survival, bright and dark trigger probabilities 98% and 1%. A trigger gives false, all else including loss gives true. |
+| [Rydberg atoms](../../PhyslibColdAtoms/Measurement/RydbergLoss.lean) | Sequential π/2 and π square pulses, compensated phase, coherent transfer and equatorial analysis. A shared independent fair bit reverses both ports before the local loss rule. | Absolute interaction shift at least ten times the Rabi angular frequency. Independent port-independent survival at least 98% per arm. Only survival in logical port zero gives false. |
+| [Superconducting qubits](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/55) | Prepare Φ⁺, wait, then measure along the original circuit axes. Independent two-level idles with zero-temperature relaxation and exponential dephasing. | Each wait is at most 2% of both T₁ and T₂, with T₂ ≤ 2T₁. Computational zero gives false before symmetric confusion of at most 1% per wire. Include every assignment. |
+
+For the Rydberg preparation, the dimensionless shift B is measured
+in units of the Rabi angular frequency. The ideal example uses a
+coherent revival at B = √3. The noisy example uses B = √120, with
+conditional double-excitation probability 1/121. In the coherent state
+at B = 3/4, free projective axes permit a violation while every equatorial
+phase scan falls short. See [RydbergBell](../../PhyslibColdAtoms/Measurement/RydbergBell.lean).
+A similar choice matters for transmons. With T₂ = 2T₁ and perfect readout
+at 72% excited-state survival, switching from the standard settings to
+the equator gives 1.44√2 instead of a local table.
+
+### Why keep all heralds
+
+`Hardware.selection` compares two joint filters. With passive matched
+Franson delays, the central half of the data gives 2√2 while all port
+pairs give √2. Two local stations sharing three fair bits can reproduce
+the entire three-peak histogram including both outputs. This concerns
+relative delays only. With Rydberg survival 80% on each arm at B = √3,
+the retained 64% of pairs also give the ideal table. The local model in
+this case covers the complete **binary** record after assigning loss.
+It makes no assertion about all nine loss-resolved outcome pairs.
+
+### One monitor chosen in advance
+
+[HardwareDrift](PhyslibBellTests/HardwareDrift.lean) compares the
+conditional distribution of the sixteen joint setting and output records
+at each live trial, given the past, with a calibrated model sampled
+using uniform setting pairs. The reference can change with history.
+The comparison must hold before seeing the current settings and outcomes.
+
+| Additional total variation allowed | Conditional win floor | Stake | Live trials for at most 5% misses |
+| --- | ---: | ---: | ---: |
+| 0 | 81% | 1/6 | 1,137 |
+| 7/200 | 77.5% | 17/250 | 6,939 |
+
+Total variation is half the sum of absolute differences over all sixteen
+joint probabilities. The second row allows changes to the setting law
+as well as detector errors **under the alternative**. The
+[sharp bound](PhyslibBellTests/RecordVariation.lean) uses only the 81%
+floor. An individual design can have more margin. Each row assumes
+enough heralds almost surely and uses threshold 20. These counts are
+minimal for the fixed-stake reciprocal bound at the listed floors.
+
+For either prespecified row, `PlatformTest.false_alarm` bounds the
+probability of ever crossing 20 by 5% under its separate causal local
+null with conditionally uniform settings. The two rows share no automatic
+multiple-testing guarantee. Actual calibration, herald integrity,
+unbiased settings under the null and causal separation need supporting
+evidence. A shared bus or a common processor cannot establish separation.
