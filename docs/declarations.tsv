@@ -2194,6 +2194,63 @@ PhyslibColdAtoms.ColdDamping.variance_eq	theorem	docs/PhyslibColdAtoms/Measureme
 PhyslibColdAtoms.ColdDamping.two_mul_sqrt_le_energy	theorem	docs/PhyslibColdAtoms/Measurement/ColdDamping.md	PhyslibColdAtoms/Measurement/ColdDamping.lean	**No gain beats `ω₀√(Sζ SF)`.**
 PhyslibColdAtoms.ColdDamping.ground_state_le	theorem	docs/PhyslibColdAtoms/Measurement/ColdDamping.md	PhyslibColdAtoms/Measurement/ColdDamping.lean	**The loop cannot cool below the ground state**: with `Sζ SF ≥ ħ²/4`, the least product that quantum mechanics allows a detector and its back-action, `M ω₀²⟨x²⟩ ≥ ħω₀/2`.
 PhyslibColdAtoms.ColdDamping.energy_at_best_gain	theorem	docs/PhyslibColdAtoms/Measurement/ColdDamping.md	PhyslibColdAtoms/Measurement/ColdDamping.lean	The bound is reached at the damping rate `Γ = √(SF/Sζ)/(2Mω₀)`.
+PhyslibColdAtoms.CondensateBell.table	def	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	Send each count pair to exactly one output pair.
+PhyslibColdAtoms.CondensateBell.all_counts	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	No trial is excluded by taking parity.
+PhyslibColdAtoms.CondensateBell.table_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	Pairing counts of the same parity preserves the entire interference term.
+PhyslibColdAtoms.CondensateBell.valid	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.corr	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.incoherent_table	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	Without coherence, the outputs are independent fair bits at every angle.
+PhyslibColdAtoms.CondensateBell.tuned	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	Scale each azimuth inversely with its local population.
+PhyslibColdAtoms.CondensateBell.ideal	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.score_le	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.equatorial_max	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.tuned_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	
+PhyslibColdAtoms.CondensateBell.all_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBell.md	PhyslibColdAtoms/Measurement/CondensateBell.lean	For each choice of two local settings there is a local model precisely up to the critical contrast.
+PhyslibColdAtoms.CondensateBell.cat	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	The sign bit selects the plus or minus superposition.
+PhyslibColdAtoms.CondensateBell.cat_normalised	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	A nonempty first site suffices for the two branches to be orthogonal.
+PhyslibColdAtoms.CondensateBell.cat_symmetric	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Equal local populations of down spins give equal amplitudes.
+PhyslibColdAtoms.CondensateBell.amplitude	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Two local collective rotations acting on the supplied state.
+PhyslibColdAtoms.CondensateBell.amplitude_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	The output is again symmetric at each site.
+PhyslibColdAtoms.CondensateBell.born_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Born probability of a single output spin string at each site.
+PhyslibColdAtoms.CondensateBell.prob	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	A mixture of two opposite cat phases with signed contrast V.
+PhyslibColdAtoms.CondensateBell.prob_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	
+PhyslibColdAtoms.CondensateBell.counts	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Joint count law.
+PhyslibColdAtoms.CondensateBell.counts_nonneg	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	
+PhyslibColdAtoms.CondensateBell.counts_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	
+PhyslibColdAtoms.CondensateBell.counts_left	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Alice's count marginal is independent of both rotations and the source phase.
+PhyslibColdAtoms.CondensateBell.counts_right	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Bob's marginal is likewise binomial for every nonempty first site.
+PhyslibColdAtoms.CondensateBell.counts_total	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	
+PhyslibColdAtoms.CondensateBell.pole	def	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	Count law for just one polarised input.
+PhyslibColdAtoms.CondensateBell.pole_eq	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	
+PhyslibColdAtoms.CondensateBell.incoherent	theorem	docs/PhyslibColdAtoms/Measurement/CondensateBorn.md	PhyslibColdAtoms/Measurement/CondensateBorn.lean	An incoherent classical choice between the two product inputs gives the zero-contrast count law for any mixing probability p.
+PhyslibColdAtoms.CondensateBell.parity	def	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	Even counts give false (+1) and odd counts give true (−1).
+PhyslibColdAtoms.CondensateBell.parity_even	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
+PhyslibColdAtoms.CondensateBell.parity_odd	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
+PhyslibColdAtoms.CondensateBell.sign_parity	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	The product of the N single-atom signs is fixed by the count.
+PhyslibColdAtoms.CondensateBell.weight	def	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	Binomial weight of a count at a balanced splitter.
+PhyslibColdAtoms.CondensateBell.weight_nonneg	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
+PhyslibColdAtoms.CondensateBell.sum_weight_pow	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	Weight every negative-port atom by s and every positive-port atom by t.
+PhyslibColdAtoms.CondensateBell.sum_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
+PhyslibColdAtoms.CondensateBell.sum_sign_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	
+PhyslibColdAtoms.CondensateBell.sum_parity_weight	theorem	docs/PhyslibColdAtoms/Measurement/CondensateCounts.md	PhyslibColdAtoms/Measurement/CondensateCounts.lean	Half the weight is in each parity class even for odd total population.
+PhyslibColdAtoms.CondensateBell.phaseTable	def	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Parity probabilities in terms of the accumulated phases.
+PhyslibColdAtoms.CondensateBell.phaseTable_marginals	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.phaseTable_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.phaseTable_valid	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.phaseTable_corr	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.phaseTable_score_le	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Each choice of the negative term and either overall sign.
+PhyslibColdAtoms.CondensateBell.phaseTable_tuned	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Reversing Bob's angle converts the cosine of the sum to a cosine of the difference.
+PhyslibColdAtoms.CondensateBell.alice	def	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Single-atom equatorial azimuth at Alice's site.
+PhyslibColdAtoms.CondensateBell.bob	def	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	Bob compensates the source phase before dividing by his population.
+PhyslibColdAtoms.CondensateBell.alice_phase	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.bob_phase	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePhase.md	PhyslibColdAtoms/Measurement/CondensatePhase.lean	
+PhyslibColdAtoms.CondensateBell.StringAt	abbrev	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	Spin strings with a fixed total number of atoms.
+PhyslibColdAtoms.CondensateBell.bits	def	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	View a subset as a binary string.
+PhyslibColdAtoms.CondensateBell.pulse	def	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	Tensor power of the single-spin basis change.
+PhyslibColdAtoms.CondensateBell.pulse_unitary	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	
+PhyslibColdAtoms.CondensateBell.pulse_up	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	
+PhyslibColdAtoms.CondensateBell.pulse_down	theorem	docs/PhyslibColdAtoms/Measurement/CondensatePulse.md	PhyslibColdAtoms/Measurement/CondensatePulse.lean	Each negative port contributes one minus sign on the down branch.
 PhyslibColdAtoms.DelayedDamping.IsRate	def	docs/PhyslibColdAtoms/Measurement/DelayedDamping.md	PhyslibColdAtoms/Measurement/DelayedDamping.lean	The equation for the rates of a damping `Γ` that acts after the delay `τ`.
 PhyslibColdAtoms.DelayedDamping.isMode_iff	theorem	docs/PhyslibColdAtoms/Measurement/DelayedDamping.md	PhyslibColdAtoms/Measurement/DelayedDamping.lean	**The exponentials that solve `a'(t) = -Γ a(t - τ)`.**
 PhyslibColdAtoms.DelayedDamping.isRate_iff	theorem	docs/PhyslibColdAtoms/Measurement/DelayedDamping.md	PhyslibColdAtoms/Measurement/DelayedDamping.lean	Real and imaginary part.

@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6751 theorems and 1788 definitions (with structures and instances) in
-569 files.
+6794 theorems and 1802 definitions (with structures and instances) in
+574 files.
 
 **How to find something**
 
@@ -146,6 +146,11 @@ they are out of date.
 `Measurement/`
 
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
+- [CHSH with collective rotations and count parity](PhyslibColdAtoms/Measurement/CondensateBell.md): `PhyslibColdAtoms.Measurement.CondensateBell`, 12 theorems, 1 definition
+- [Count probabilities for two spatially separated spinor condensates](PhyslibColdAtoms/Measurement/CondensateBorn.md): `PhyslibColdAtoms.Measurement.CondensateBorn`, 12 theorems, 5 definitions
+- [Counting the two spin ports of a condensate](PhyslibColdAtoms/Measurement/CondensateCounts.md): `PhyslibColdAtoms.Measurement.CondensateCounts`, 8 theorems, 2 definitions
+- [The two-site parity fringe](PhyslibColdAtoms/Measurement/CondensatePhase.md): `PhyslibColdAtoms.Measurement.CondensatePhase`, 8 theorems, 3 definitions
+- [Collective equatorial rotations in a two-component condensate](PhyslibColdAtoms/Measurement/CondensatePulse.md): `PhyslibColdAtoms.Measurement.CondensatePulse`, 3 theorems, 3 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
 - [Equatorial analysis of a Rydberg pair](PhyslibColdAtoms/Measurement/RydbergBell.md): `PhyslibColdAtoms.Measurement.RydbergBell`, 11 theorems, 6 definitions
