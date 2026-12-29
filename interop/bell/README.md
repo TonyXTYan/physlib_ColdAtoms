@@ -142,3 +142,50 @@ rate or conversion of Bragg flight time into laboratory clock units follows.
   optical crossing is at 314 slots. A prefix with 314 consecutive
   (true, true) settings has probability (1/4)³¹⁴ and puts both products
   above 20. Both individual false-alarm probabilities lie in (0,5%].
+
+## Power when the source changes
+
+The alternative can also be specified one step at a time. Write M for
+the next multiplier and N for the live count so far. Suppose that at each
+herald the conditional mean of 1/M given the full history is at most r.
+The stakes on live trials must stay below a common cap strictly less than
+one. [`Herald.uniform_power`](PhyslibBellTests/HeraldPower.lean) applies
+Ville's inequality to the reciprocal evidence divided by rᴺ. The chance
+of the evidence ever falling to ε/rᴺ or below is at most ε.
+
+For the two monitors at threshold 20, the following sufficient conditions
+give **the same 5% miss bounds and live counts** as in the table.
+
+| Monitor | Condition at every live trial given the past | Upper bound r |
+| --- | --- | --- |
+| [Optical](PhyslibBellTests/OpticalDrift.lean) | Win probability at least 2,445,551,059 / 3,200,000,000 | 151,458,262,319 / 151,500,000,000 |
+| [Bragg](PhyslibBellTests/BraggDrift.lean) | Mean reciprocal multiplier at most that of an admissible single-strip law at time 1137.88 | 1 − 6 / 724,811,744,430 |
+
+For optics, the reciprocal is affine in the binary win. For Bragg, the
+comparison law may change with the history. `BraggDrift.one_step`
+uses the two moments supplied by the same strip calibration. Its allowed
+momentum distribution, incoming state and two pulse settings can vary
+within those bounds. An observed average over the run alone establishes
+neither conditional hypothesis.
+
+Each module proves three consequences.
+
+* `stopped` gives the miss bound by the target count, assuming enough
+  heralds eventually arrive with probability one.
+* `calendar` bounds the miss probability by any fixed slot deadline by
+  adding the probability of too few heralds at that deadline.
+* `lower_tail` bounds the probability of ever being at or below 20 once
+  the target count has been reached. It includes paths that crossed
+  earlier and then fell back. This event needs no arrival assumption.
+
+`OpticalDrift.independent_floor` and `BraggDrift.independent_example`
+check the two independent baseline laws. The conditional power hypotheses
+concern the alternatives alone. They play no role in the 5% false-alarm
+bound under the causal null.
+
+In [`Dependent`](PhyslibBellTests/Dependent.lean), the first two
+registered records are provably dependent. Both stations relabel their
+bits using Alice's previous setting. This preserves the win indicator on
+every path and the optical power guarantee still holds. The example uses
+synthetic time tags for the new labels. Relabelling a miss makes no
+assertion about the original detector firing.

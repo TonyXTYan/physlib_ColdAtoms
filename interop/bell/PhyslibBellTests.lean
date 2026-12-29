@@ -4,14 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhyslibBellTests.Active
 import PhyslibBellTests.Applications
+import PhyslibBellTests.BraggDrift
 import PhyslibBellTests.Calibration
 import PhyslibBellTests.Causality
 import PhyslibBellTests.Count
 import PhyslibBellTests.Crossing
 import PhyslibBellTests.Delay
+import PhyslibBellTests.Dependent
 import PhyslibBellTests.Example
 import PhyslibBellTests.Herald
+import PhyslibBellTests.HeraldPower
 import PhyslibBellTests.Layout
+import PhyslibBellTests.OpticalDrift
 import PhyslibBellTests.Trial
 
 /-! # Event-ready Bell tests on separated stations -/
