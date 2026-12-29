@@ -2,6 +2,26 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Event-ready Bell tests
+
+[Download the Lean review and exact replay](scattering/event-ready-bell/physlib-event-ready-bell.zip)
+· [64 Lean declarations](scattering/event-ready-bell/declarations.tsv)
+· [Setting tables](scattering/event-ready-bell/data/settings.csv)
+· [Time tags](scattering/event-ready-bell/data/slots.csv)
+· [Checksums](scattering/event-ready-bell/SHA256SUMS)
+
+The [Bell-test roadmap](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/43)
+connects spacelike timing, detector gates, conditional setting probabilities
+and monitoring with memory. The archive pins the four libraries and includes
+the heralded optical and Bragg tests. All supplied CSV examples are synthetic.
+
+Extract the ZIP and run `python3 -B verify.py --exact-only` inside
+`physlib-event-ready-bell` for the offline checks. For the Lean audit run
+`lake exe cache get` and `python3 -B verify.py`. The two prespecified rules
+use threshold 20 individually. To allow either crossing at 5% overall
+under the conditional local null, use `--strategy both` with threshold 40
+for each. The README lists the power and timing assumptions.
+
 ## Ordered photon records, polarised recoil and detector dead time
 
 [Download the Lean project and replay](laser-cooling/photon-records/physlib-photon-records.zip) · [Moving shelving atom](laser-cooling/photon-records/data/polarised.csv) · [Example calibration](laser-cooling/photon-records/data/recovery.csv) · [Checksums](laser-cooling/photon-records/SHA256SUMS)
