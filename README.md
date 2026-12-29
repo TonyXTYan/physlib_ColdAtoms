@@ -2,6 +2,24 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Many-body Bell tests
+
+[Download the pinned Lean project](scattering/chsh-many-body/physlib-chsh-many-body.zip)
+· [226 theorem links](scattering/chsh-many-body/declarations.tsv)
+· [Exact replay](scattering/chsh-many-body/replay.py)
+· [Checksums](scattering/chsh-many-body/SHA256SUMS)
+
+[Batch 6](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares a collective witness on ten spins with CHSH between two
+separated condensates. The replay checks all 90 ordered pair states,
+independent erasures, the effects of fluctuating atom counts and
+resolved detector gates, and both sequential evidence budgets.
+
+Run `python3 -B verify.py --exact-only` inside the extracted
+`physlib-chsh-many-body` folder for the offline examples. To build
+the proofs, run `lake exe cache get` followed by `python3 -B verify.py`.
+The examples use model inputs.
+
 ## Identical-particle CHSH tests
 
 [Download the pinned Lean project](scattering/chsh-identical/physlib-chsh-identical.zip)
