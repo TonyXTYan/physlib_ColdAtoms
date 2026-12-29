@@ -16,7 +16,7 @@ open Lean Elab Command
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let roots : List Name := [`PhyslibQuantumMechanics, `PhyslibQuantumOptics,
-    `PhysLibRelativity, `PhyslibBellTests]
+    `PhysLibRelativity, `PhyslibColdAtoms, `PhyslibBellTests]
   for root in roots do
     let mut total : Nat := 0
     let mut extra : Nat := 0

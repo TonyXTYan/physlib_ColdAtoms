@@ -77,3 +77,68 @@ site and timing budgets, complete tag capture, the herald protocol and the
 setting generator. Spacelike separation alone cannot establish the
 potential-response or conditional setting assumptions. The numerical
 schedule is a consistency example in common units.
+
+## Two complete tests
+
+[`Applications.lean`](PhyslibBellTests/Applications.lean) puts the false-alarm
+and miss statements side by side. For either **prespecified** monitor the
+chance of ever reaching 20 under the conditional local null is at most
+5%. Under its own calibrated alternative, the chance of no crossing by
+the live count in the table is at most 5%.
+
+| Alternative | Score and stake | Live trials | Calendar slots in the paired example |
+| --- | --- | ---: | ---: |
+| Optical | Win minus 3/4, stake 1/26 | 21,745 | 43,490 |
+| Bragg | Change from constant answers, stake 0.0126302284150598 | 724,811,744,430 | 1,449,623,488,860 |
+
+* `optical_certificate` uses one pair per herald, amplitude ratio 1/3,
+  detection efficiencies 95% and 90% and independent background
+  probabilities 1/10,000 and 1/5,000. The count is minimal for the
+  [given reciprocal-moment criterion](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/25)
+  with a constant stake in [0,1), this score, source and threshold.
+  It gives a sufficient count for the actual test.
+* `bragg_certificate` uses [the single-strip product](../../PhyslibColdAtoms/Scattering/MonitoredBragg.lean)
+  at flight time 1137.88 with one distinguishable pair per live trial,
+  a uniform momentum box, the shell input, nominal pulses, full pulse
+  ladders and independent 85% detection. Only the negative port scores
+  true. Positive ports, misses and filter rejections still contribute
+  to the record. [`BellLaw.monitored_eq`](../../PhyslibColdAtoms/Scattering/MonitoredBell.lean)
+  identifies each prefix with the fixed-run product exactly. The
+  333,885,285,084-pair sign test uses a different fixed-run decision rule.
+  Repeated inspection of that sign test has no guarantee here.
+
+The two alternatives use different sources and scores. Their counts
+are not a comparison of statistical efficiency on the same data.
+Reporting **either** crossing on one data stream changes the test.
+`both_monitors` gives a 5% overall false-alarm bound with threshold 40
+for each. The power figures in the table use threshold 20 only.
+
+### Calendar time and herald order
+
+[`Experiment.Repeats`](PhyslibBellTests/Active.lean) specifies independent
+repetitions of the given source law on live trials and eventual arrival
+of enough heralds. It permits delays dependent on the stream.
+[`Herald.evidence_count`](PhyslibBellTests/Count.lean) equates every
+prefix product to its value in live-trial order. `Experiment.miss_eq`
+then transports the exact miss probability.
+
+In [`Delay`](PhyslibBellTests/Delay.lean), a fresh fair coin announces
+which slot of each pair is live. Exactly K records arrive in the first
+2K slots on every path. `optical_example` and `bragg_example` instantiate
+both laws on a nominal layout with this random delay under the alternative.
+The slot counts above use that particular schedule. No physical repetition
+rate or conversion of Bragg flight time into laboratory clock units follows.
+
+### Timing and statistical checks
+
+* [`Calibration.safe_iff`](PhyslibBellTests/Calibration.lean) allows a
+  choice offset of up to five units, switching durations in [15,20],
+  readout durations in [35,40] and an additional timestamp error of up to
+  two. A stamp is safe for every such calibration exactly in [277,293]
+  relative to its herald. Every physical tag in [279,291] is accepted.
+  `extremes_null` supplies an example with opposite extreme delays.
+* [`Crossing`](PhyslibBellTests/Crossing.lean) supplies a second local
+  model where the products can increase or decrease. The earliest possible
+  optical crossing is at 314 slots. A prefix with 314 consecutive
+  (true, true) settings has probability (1/4)³¹⁴ and puts both products
+  above 20. Both individual false-alarm probabilities lie in (0,5%].
