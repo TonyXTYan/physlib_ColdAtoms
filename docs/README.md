@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6794 theorems and 1802 definitions (with structures and instances) in
-574 files.
+6842 theorems and 1827 definitions (with structures and instances) in
+580 files.
 
 **How to find something**
 
@@ -153,6 +153,12 @@ they are out of date.
 - [Collective equatorial rotations in a two-component condensate](PhyslibColdAtoms/Measurement/CondensatePulse.md): `PhyslibColdAtoms.Measurement.CondensatePulse`, 3 theorems, 3 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
+- [Which populations may control the analyser axes?](PhyslibColdAtoms/Measurement/PopulationAxes.md): `PhyslibColdAtoms.Measurement.PopulationAxes`, 5 theorems, 6 definitions
+- [Population-dependent rotations with all trials retained](PhyslibColdAtoms/Measurement/PopulationCloud.md): `PhyslibColdAtoms.Measurement.PopulationCloud`, 14 theorems, 6 definitions
+- [A spurious violation from selecting local atom counts](PhyslibColdAtoms/Measurement/PopulationControl.md): `PhyslibColdAtoms.Measurement.PopulationControl`, 4 theorems, 5 definitions
+- [Two populations with incompatible optimal angles](PhyslibColdAtoms/Measurement/PopulationFringe.md): `PhyslibColdAtoms.Measurement.PopulationFringe`, 5 theorems, 2 definitions
+- [Bell statistics with fluctuating atom numbers](PhyslibColdAtoms/Measurement/PopulationLaw.md): `PhyslibColdAtoms.Measurement.PopulationLaw`, 13 theorems, 4 definitions
+- [Parity records when a region is empty](PhyslibColdAtoms/Measurement/PopulationVacuum.md): `PhyslibColdAtoms.Measurement.PopulationVacuum`, 7 theorems, 2 definitions
 - [Equatorial analysis of a Rydberg pair](PhyslibColdAtoms/Measurement/RydbergBell.md): `PhyslibColdAtoms.Measurement.RydbergBell`, 11 theorems, 6 definitions
 - [Bell records for Rydberg pairs with loss](PhyslibColdAtoms/Measurement/RydbergLoss.md): `PhyslibColdAtoms.Measurement.RydbergLoss`, 13 theorems, 7 definitions
 - [Entangling two neutral atoms by sequential Rydberg excitation](PhyslibColdAtoms/Measurement/RydbergPulse.md): `PhyslibColdAtoms.Measurement.RydbergPulse`, 13 theorems, 6 definitions

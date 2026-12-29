@@ -101,6 +101,12 @@ import PhyslibColdAtoms.Measurement.CondensatePhase
 import PhyslibColdAtoms.Measurement.CondensateBell
 import PhyslibColdAtoms.Measurement.DelayedDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
+import PhyslibColdAtoms.Measurement.PopulationLaw
+import PhyslibColdAtoms.Measurement.PopulationAxes
+import PhyslibColdAtoms.Measurement.PopulationControl
+import PhyslibColdAtoms.Measurement.PopulationVacuum
+import PhyslibColdAtoms.Measurement.PopulationCloud
+import PhyslibColdAtoms.Measurement.PopulationFringe
 import PhyslibColdAtoms.Measurement.RydbergPulse
 import PhyslibColdAtoms.Measurement.RydbergBell
 import PhyslibColdAtoms.Measurement.RydbergLoss

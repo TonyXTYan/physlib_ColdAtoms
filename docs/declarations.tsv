@@ -2287,6 +2287,79 @@ PhyslibColdAtoms.Measurement.settled_iff	theorem	docs/PhyslibColdAtoms/Measureme
 PhyslibColdAtoms.Measurement.settled_pos	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	
 PhyslibColdAtoms.Measurement.abs_nextError_sub_le	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	Two filters that start with different errors agree better by at least the factor `ρ` per picture.
 PhyslibColdAtoms.Measurement.Record.abs_errorBefore_sub_settled	theorem	docs/PhyslibColdAtoms/Measurement/KalmanFilter.md	PhyslibColdAtoms/Measurement/KalmanFilter.lean	**The error settles** at least as fast as `a²ᵐ`, whatever was known at the start.
+PhyslibColdAtoms.PopulationBell.Source.blind	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Both programmes are fixed without knowing either population.
+PhyslibColdAtoms.PopulationBell.Source.adapted	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Each programme uses just the atom count on its own side.
+PhyslibColdAtoms.PopulationBell.Source.announced	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Both counts are public before either setting is chosen.
+PhyslibColdAtoms.PopulationBell.Source.blindScores	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Magnitudes attained without using the counts.
+PhyslibColdAtoms.PopulationBell.Source.adaptedScores	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Magnitudes attained using just the local count at each station.
+PhyslibColdAtoms.PopulationBell.Source.announcedScores	def	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Magnitudes attained with the two counts announced.
+PhyslibColdAtoms.PopulationBell.Source.blind_subset_adapted	theorem	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	
+PhyslibColdAtoms.PopulationBell.Source.adapted_subset_announced	theorem	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	
+PhyslibColdAtoms.PopulationBell.Source.announced_le	theorem	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	The same upper bound works if optimising the axes separately at each announced pair of counts.
+PhyslibColdAtoms.PopulationBell.Source.adapted_max	theorem	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	A local count programme that attains each positive signed maximum also maximises the absolute score, even among publicly informed choices.
+PhyslibColdAtoms.PopulationBell.Source.adapted_max_iff	theorem	docs/PhyslibColdAtoms/Measurement/PopulationAxes.md	PhyslibColdAtoms/Measurement/PopulationAxes.lean	Local attainability is equivalent to simultaneous sector optima of one sign with compatible axes.
+PhyslibColdAtoms.PopulationBell.cloud	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Parity law in a given sector.
+PhyslibColdAtoms.PopulationBell.cloud_counts	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	The count formula with zero contrast in empty sectors reduces to the independent binomial weights of the polarised preparation.
+PhyslibColdAtoms.PopulationBell.cloud_valid	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.cloud_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.contribution	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Signed contribution of a sector under the local tuning.
+PhyslibColdAtoms.PopulationBell.cloud_score_le	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.cloud_tuned_score	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.Source.clouds	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	All sectors with a common source phase and label-dependent contrast.
+PhyslibColdAtoms.PopulationBell.Source.tuned	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Compensate the common offset at Bob and scale by the two local sizes.
+PhyslibColdAtoms.PopulationBell.Source.vacuum	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Total weight of the double vacuum.
+PhyslibColdAtoms.PopulationBell.Source.contrast	def	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	The unnormalised contrast carried by trials with both sites occupied.
+PhyslibColdAtoms.PopulationBell.Source.vacuum_mem	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.Source.sum_contribution	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.Source.tuned_valid	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.Source.tuned_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	
+PhyslibColdAtoms.PopulationBell.Source.tuned_score	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Every signed facet includes the double vacuum.
+PhyslibColdAtoms.PopulationBell.Source.tuned_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	Exact locality criterion for the calibrated settings, allowing signed contrast and arbitrary proportions of empty trials.
+PhyslibColdAtoms.PopulationBell.Source.maximum	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	With nonnegative contrast the same local programmes maximise the score on every occupied sector.
+PhyslibColdAtoms.PopulationBell.Source.all_local_iff	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	The exact threshold for locality for every two-setting choice even with both counts available.
+PhyslibColdAtoms.PopulationBell.Source.tuned_ideal	theorem	docs/PhyslibColdAtoms/Measurement/PopulationCloud.md	PhyslibColdAtoms/Measurement/PopulationCloud.lean	If both sites are always occupied at unit contrast, scaling the angles by the local populations recovers every ideal circuit cell.
+PhyslibColdAtoms.PopulationBell.Selection.source	def	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	The first bit determines Alice's count.
+PhyslibColdAtoms.PopulationBell.Selection.plan	def	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	Bob's second answer can depend on a shared source bit.
+PhyslibColdAtoms.PopulationBell.Selection.keep	def	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	A local population filter at Alice.
+PhyslibColdAtoms.PopulationBell.Selection.retention	theorem	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	
+PhyslibColdAtoms.PopulationBell.Selection.before	def	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	Apply the same filter at all four setting pairs.
+PhyslibColdAtoms.PopulationBell.Selection.before_local	theorem	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	
+PhyslibColdAtoms.PopulationBell.Selection.after	def	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	Postselection replaces the filter when Alice changes setting.
+PhyslibColdAtoms.PopulationBell.Selection.after_eq	theorem	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	
+PhyslibColdAtoms.PopulationBell.Selection.failure	theorem	docs/PhyslibColdAtoms/Measurement/PopulationControl.md	PhyslibColdAtoms/Measurement/PopulationControl.lean	
+PhyslibColdAtoms.PopulationBell.pair	def	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	Equal mixture of the two population pairs (n,n) and (5n,5n).
+PhyslibColdAtoms.PopulationBell.fixed	def	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	A common choice of two angles on each side, irrespective of the count.
+PhyslibColdAtoms.PopulationBell.cancellation	theorem	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	A fourfold increase in accumulated phase adds an odd multiple of π at these nominal settings.
+PhyslibColdAtoms.PopulationBell.fixed_lt	theorem	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	The two sectors cannot both maximise the same signed expression.
+PhyslibColdAtoms.PopulationBell.adapted_ideal	theorem	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	No heralding or rejection is required to recover the ideal table.
+PhyslibColdAtoms.PopulationBell.comparison	theorem	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	
+PhyslibColdAtoms.PopulationBell.two_and_ten	theorem	docs/PhyslibColdAtoms/Measurement/PopulationFringe.md	PhyslibColdAtoms/Measurement/PopulationFringe.lean	
+PhyslibColdAtoms.PopulationBell.Source	structure	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Classical source labels and the local populations recorded before the settings.
+PhyslibColdAtoms.PopulationBell.Source.mix	def	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Forget the label after assigning two outputs on every trial.
+PhyslibColdAtoms.PopulationBell.Source.mix_apply	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.corr_mix	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.score_mix	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.mix_eq	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.mix_isotropic	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Arbitrary signed contrasts combine linearly in the isotropic family.
+PhyslibColdAtoms.PopulationBell.Source.valid	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.score_le	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	An upper bound may vary from sector to sector.
+PhyslibColdAtoms.PopulationBell.Source.score_le_const	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.score_eq_iff	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Saturating the average of absolute bounds requires one common sign on the support.
+PhyslibColdAtoms.PopulationBell.Source.local_of_local	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Mixing over populations cannot turn local sectors into a violation.
+PhyslibColdAtoms.PopulationBell.Source.mass	def	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Probability that the two counts pass a specified test.
+PhyslibColdAtoms.PopulationBell.Source.herald	def	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	A joint count announcement before the settings may define a trial.
+PhyslibColdAtoms.PopulationBell.Source.herald_mix	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	
+PhyslibColdAtoms.PopulationBell.Source.herald_local	theorem	docs/PhyslibColdAtoms/Measurement/PopulationLaw.md	PhyslibColdAtoms/Measurement/PopulationLaw.lean	Every setting-independent count filter preserves locality for a local source, even if passing depends on both populations.
+PhyslibColdAtoms.PopulationBell.single	def	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	Parity probabilities for one fully polarised cloud.
+PhyslibColdAtoms.PopulationBell.single_count	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
+PhyslibColdAtoms.PopulationBell.vacant	def	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	Two independent polarised inputs, used whenever a site is empty.
+PhyslibColdAtoms.PopulationBell.vacant_counts	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	The underlying joint counts are independent binomial variables.
+PhyslibColdAtoms.PopulationBell.vacant_valid	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
+PhyslibColdAtoms.PopulationBell.vacant_noSignalling	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
+PhyslibColdAtoms.PopulationBell.vacant_corr	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
+PhyslibColdAtoms.PopulationBell.vacant_score	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
+PhyslibColdAtoms.PopulationBell.vacant_local	theorem	docs/PhyslibColdAtoms/Measurement/PopulationVacuum.md	PhyslibColdAtoms/Measurement/PopulationVacuum.lean	
 PhyslibColdAtoms.Rydberg.raw	def	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	Direct Born rule on the prepared atom pair.
 PhyslibColdAtoms.Rydberg.raw_total	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	
 PhyslibColdAtoms.Rydberg.raw_corr	theorem	docs/PhyslibColdAtoms/Measurement/RydbergBell.md	PhyslibColdAtoms/Measurement/RydbergBell.lean	The 10 amplitude affects the normalisation.
