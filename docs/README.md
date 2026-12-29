@@ -13,6 +13,8 @@ Start here to look up what this library proves without running Lean or opening a
 319 files.
 5110 theorems and 1230 definitions (with structures and instances) in
 321 files.
+5096 theorems and 1216 definitions (with structures and instances) in
+319 files.
 
 **How to find something**
 
@@ -65,6 +67,7 @@ they are out of date.
 - [Noise, damping and the thermal state](PhyslibColdAtoms/ClassicalField/FokkerPlanck.md): `PhyslibColdAtoms.ClassicalField.FokkerPlanck`, 17 theorems, 7 definitions
 - [The free energy never rises](PhyslibColdAtoms/ClassicalField/FreeEnergy.md): `PhyslibColdAtoms.ClassicalField.FreeEnergy`, 24 theorems, 4 definitions
 - [The thermal state is reached exponentially fast](PhyslibColdAtoms/ClassicalField/Gap.md): `PhyslibColdAtoms.ClassicalField.Gap`, 15 theorems, 3 definitions
+- [Pairs and triples of modes in an ideal classical field](PhyslibColdAtoms/ClassicalField/GaussianPairs.md): `PhyslibColdAtoms.ClassicalField.GaussianPairs`, 18 theorems, 5 definitions
 - [The classical field without interactions, solved](PhyslibColdAtoms/ClassicalField/IdealModes.md): `PhyslibColdAtoms.ClassicalField.IdealModes`, 22 theorems, 5 definitions
 - [Hamilton's equations for the amplitudes of finitely many modes](PhyslibColdAtoms/ClassicalField/ModeSpace.md): `PhyslibColdAtoms.ClassicalField.ModeSpace`, 30 theorems, 8 definitions
 - [Integration by parts against a Gibbs weight](PhyslibColdAtoms/ClassicalField/PhaseSpace.md): `PhyslibColdAtoms.ClassicalField.PhaseSpace`, 43 theorems, 5 definitions
