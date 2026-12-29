@@ -63,7 +63,7 @@ theorem integral_sineDensity (hH : 0 < H) :
     (∫ z in (0 : ℝ)..H, sineDensity H z) = 1 := by
   unfold sineDensity
   rw [intervalIntegral.integral_const_mul, sin_rescale hH 2, integral_sin_sq, sin_zero,
-    sin_pi, zero_mul, zero_mul, sub_zero, zero_add, sub_zero]
+    sin_pi, zero_mul, zero_mul, sub_zero, sub_zero, zero_add]
   have hp := pi_pos
   field_simp
 
@@ -73,12 +73,14 @@ theorem coupling_sine (hH : 0 < H) (g : ℝ) :
     coupling H g (sineDensity H) = 3 * g / (2 * H) := by
   have h4 : (∫ z in (0 : ℝ)..π, sin z ^ 4) = 3 * π / 8 := by
     rw [show (4 : ℕ) = 2 + 2 by rfl, integral_sin_pow 2, integral_sin_sq]
-    norm_num [sin_pi] <;> ring
+    norm_num [sin_pi]
+    ring
   unfold coupling sineDensity
   simp only [mul_pow, ← pow_mul, Nat.reduceMul]
   rw [intervalIntegral.integral_const_mul, sin_rescale hH 4, h4]
   have hp := pi_pos
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- At fixed areal density `n`, scaling `H` and `g` together keeps the projected
 interaction energy, the sound speed and the excitation energy at every wave number. -/

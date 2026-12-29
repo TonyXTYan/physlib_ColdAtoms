@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -112,6 +112,7 @@ theorem energy_factor (hω : 0 < ω) (hγ : 0 < γ) (hB : 0 < B) (hS : 0 < S)
     ((m.vv + ω ^ 2 * m.xx) / 2) / (ω ^ 2 * m.xx) = 1 + γ * B / (2 * ω ^ 2) := by
   rw [(stationary_iff hω hγ hB).mp s]
   dsimp [steady]
-  field_simp <;> ring
+  field_simp
+  ring
 
 end PhyslibColdAtoms.FilteredDamping
