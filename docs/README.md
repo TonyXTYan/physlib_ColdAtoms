@@ -11,6 +11,8 @@ Start here to look up what this library proves without running Lean or opening a
 343 files.
 5081 theorems and 1213 definitions (with structures and instances) in
 319 files.
+5110 theorems and 1230 definitions (with structures and instances) in
+321 files.
 
 **How to find something**
 
@@ -110,8 +112,11 @@ they are out of date.
 
 `Correlations/`
 
+- [Hanbury Brown and Twiss correlations with finite detector bins](PhyslibColdAtoms/Correlations/DetectorBins.md): `PhyslibColdAtoms.Correlations.DetectorBins`, 11 theorems, 9 definitions
+- [Gaussian position resolution in a Hanbury Brown and Twiss measurement](PhyslibColdAtoms/Correlations/GaussianResolution.md): `PhyslibColdAtoms.Correlations.GaussianResolution`, 8 theorems, 1 definition
+- [Counting pairs with finite position resolution](PhyslibColdAtoms/Correlations/HBTResolution.md): `PhyslibColdAtoms.Correlations.HBTResolution`, 12 theorems, 9 definitions
 - [The back-to-back and collinear peaks of a collision halo](PhyslibColdAtoms/Correlations/HaloPeaks.md): `PhyslibColdAtoms.Correlations.HaloPeaks`, 35 theorems, 11 definitions
-- [Hanbury Brown and Twiss correlations of a gas released from a trap](PhyslibColdAtoms/Correlations/TrappedGas.md): `PhyslibColdAtoms.Correlations.TrappedGas`, 34 theorems, 10 definitions
+- [Hanbury Brown and Twiss correlations of a gas released from a trap](PhyslibColdAtoms/Correlations/TrappedGas.md): `PhyslibColdAtoms.Correlations.TrappedGas`, 35 theorems, 10 definitions
 
 `DiluteGas/`
 

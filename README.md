@@ -61,7 +61,8 @@ plain text.
 - **[Time of flight](#time-of-flight).** Free expansion, the far field, the expansion of a condensate and
   the inversion of its aspect ratio.
 - **[Correlations](#correlations).** Hanbury Brown and Twiss: `g⁽²⁾ = 1 ± |g⁽¹⁾|²` of a gas released from a
-  trap, exact at any temperature and time; the back-to-back and collinear peaks of a collision halo at any gain.
+  trap, the effects of finite detector bins and position resolution, and the back-to-back and collinear
+  peaks of a collision halo at any gain.
 - **[Simulation methods](#simulation-methods).** What the standard numerical methods keep exactly, and how
   large their errors are.
 - **[Atoms exchanged with a classical field](#atoms-exchanged-with-a-classical-field)** and
@@ -107,7 +108,8 @@ and are **not** proved here:
   the correlations are conditional on the selection. Multiplying every outcome count at a setting
   by one positive factor cancels in the ratio. Outcome-dependent acceptance can change it.
 - **Correlations.** No interactions once the atoms are released, equilibrium with no condensate for the
-  trapped gas, a Gaussian pair wave function for the halo, and a detector with perfect resolution.
+  trapped gas, and a Gaussian pair wave function for the halo. Detectors resolve points except in the
+  results on finite bins and independent Gaussian position errors.
 - **The classical field.** That it describes a Bose gas is a hypothesis, and the finite-temperature section
   starts from the Fokker-Planck equation, not from the noisy equation.
 - **Numerical methods.** They are mathematical objects with exact arithmetic. Nothing here says that a given
@@ -587,6 +589,9 @@ How the counts of two atoms are correlated (`Correlations/`). Wick's theorem and
 |---|---|---|
 | **Hanbury Brown and Twiss for a released gas**: at time `t` after a harmonic trap in `d` dimensions is switched off, `g⁽²⁾(x, y) = 1 + \|g⁽¹⁾\|²` for bosons and `1 - \|g⁽¹⁾\|²` for fermions, with `\|g⁽¹⁾\|²` that of the trapped gas at the places stretched to `x` and `y`; the sum over all levels is a sum of Gaussians, one for each number of atoms that swap places | `tendsto_g2_released_bose`, `tendsto_g2_released_fermi`, `norm_sq_g1_released`, `hasSum_occ_wave`, `conj_released_mul`, `coherence_self` (`TrappedGas`) | proved at any temperature, fugacity `0 < z < 1` and time; no interactions, both atoms at the same time; all levels as a limit |
 | **The correlation length**: for a dilute gas, and for Boltzmann weights exactly, `\|g⁽¹⁾\|² = exp(-∑ (xᵢ-yᵢ)²/Lᵢ²)` with `L² = (1 + ω²t²)(ħ/mω) sinh(ħω/k_BT) = (ħt/ms)²(1 + 1/ω²t²)cosh²(ħω/2k_BT)` and `s` the size of the cloud in the trap, so `L ≥ ħt/ms` always | `tendsto_released_coherence`, `norm_sq_g1_classical`, `sourceDensity`, `hbtLength_sq`, `le_hbtLength` (`TrappedGas`) | proved |
+| **Finite detector bins**. For bosons and fermions the ratio of summed coincidences to the product of summed singles tends to the average of `1 ± \|g⁽¹⁾\|²`, weighted by density and detector response in each bin. Constant efficiencies cancel, and the bins may overlap | `measured_eq_average`, `measured_scale`, `point_response`, `tendsto_bins_bose`, `tendsto_bins_fermi` (`DetectorBins`) | proved for the released ideal gas above. Each bin samples a fixed finite set of positions with nonnegative responses, at least one positive. The two responses multiply |
+| **Gaussian position errors**. On a line at constant density, a peak or dip `1 ± exp(−r²/L²)` broadens to width `D = √(L² + 4σ²)` and contrast `L/D`, preserving the signed area above one. With different resolutions the squared width is `L² + 2σ² + 2τ²` | `variance_gaussianResponse`, `gaussian_hbt_two` (`GaussianResolution`), `measured_flat`, `measured_flat_area`, `tendsto_measured_flat` (`HBTResolution`) | proved for the stated ideal line shape, independent Gaussian errors of positive rms width and positive count scales. The ideal result is recovered as `σ → 0⁺` |
+| **A Gaussian cloud** of rms size `s` at detection. For equal resolutions, put `q = s²/(s² + σ²)`. The measured correlation is `1 ± (L/D) exp(−q²r²/D²)` with `D² = L² + 4qσ²`. For an expanding harmonic trap both `s` and `L` follow from the level sums | `integral_cloudWeight`, `measured_cloud`, `measured_released` (`HBTResolution`), `hasSum_density_classical` (`TrappedGas`) | proved in one dimension with the same detector model. The trap application takes Boltzmann occupations at positive temperature and the exchange law `1 ± \|g⁽¹⁾\|²` |
 | **The two peaks of a collision halo at any gain**: pairs with a Gaussian wave function `ψ(q, q')`, whose Schmidt modes are Hermite functions, are in a paired state with infinitely many modes; between the sides `g⁽²⁾ = 1 + M²/(ρρ')` (back to back), on one side `g⁽²⁾ = 1 + \|g⁽¹⁾\|²` (collinear), `2` at one point | `pairWave_eq`, `hasSum_schmidt`, `exists_halo`, `tendsto_g2_backToBack`, `tendsto_g2_collinear`, `collinear_self` (`HaloPeaks`) | proved for a gain `0 < g < 1`; condensates not used up, no collisions afterwards |
 | **Widths in the weak-source limit**: the back-to-back numerator `M²/g² → ψ² ∝ exp(-(q+q')²/2σ_b² - (q-q')²/2σ_r²)`, collinear `\|g⁽¹⁾\|² = exp(-(q-q')²/2w²)` with `w² = 2σ_b²(1 + σ_b²/σ_r²)/(1 - σ_b²/σ_r²)²`: `w ≥ √2 σ_b` and `w/σ_b → √2` as `σ_b/σ_r → 0` | `tendsto_backToBack_weak`, `tendsto_collinear_weak`, `two_mul_sq_le_collinearWidth_sq`, `tendsto_collinearWidth_sq` (`HaloPeaks`) | proved for the numerator at fixed `q-q'`. The width of normalised back-to-back `g⁽²⁾` also depends on the two marginal densities |
 | **The halo breaks the bound for classical intensities**: `⟨I_AI_B⟩² ≤ ⟨I_A²⟩⟨I_B²⟩` for all random intensities, but at the partner's place `q' = -q` the halo has `G_AB² > G_AA G_BB` at every gain | `classical_bound`, `dens_mul_dens_lt_partner`, `halo_breaks_classical_bound` (`HaloPeaks`) | proved |

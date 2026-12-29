@@ -56,6 +56,9 @@ import PhyslibColdAtoms.Condensate.ZeroInterval
 import PhyslibColdAtoms.Condensate.ZeroMotion
 import PhyslibColdAtoms.Condensate.ZeroObservation
 import PhyslibColdAtoms.Condensate.ZeroOrientation
+import PhyslibColdAtoms.Correlations.DetectorBins
+import PhyslibColdAtoms.Correlations.GaussianResolution
+import PhyslibColdAtoms.Correlations.HBTResolution
 import PhyslibColdAtoms.Correlations.HaloPeaks
 import PhyslibColdAtoms.Correlations.TrappedGas
 import PhyslibColdAtoms.DiluteGas.BoxEnergy
