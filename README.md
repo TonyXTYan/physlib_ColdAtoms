@@ -2,6 +2,24 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Identical-particle CHSH tests
+
+[Download the pinned Lean project](scattering/chsh-identical/physlib-chsh-identical.zip)
+· [185 theorem links](scattering/chsh-identical/declarations.tsv)
+· [Exact replay](scattering/chsh-identical/replay.py)
+· [Checksums](scattering/chsh-identical/SHA256SUMS)
+
+[Batch 5](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares a single particle without a reference, two coherent copies
+and a shared bosonic phase reference. The replay checks number-sector
+weights, phase slips, assigned failures and the fixed-stake bound for
+6,939 live trials. The guide gives the assumptions for all five designs.
+
+Run `python3 -B verify.py --exact-only` inside the extracted
+`physlib-chsh-identical` directory for the offline arithmetic.
+For the Lean audits run `lake exe cache get` followed by
+`python3 -B verify.py`. The examples use model inputs.
+
 ## Continuous-variable CHSH tests
 
 [Download the pinned Lean project](scattering/chsh-continuous/physlib-chsh-continuous.zip)
