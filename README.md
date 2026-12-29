@@ -2,6 +2,14 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Ordered photon records, polarised recoil and detector dead time
+
+[Download the Lean project and replay](laser-cooling/photon-records/physlib-photon-records.zip) · [Moving shelving atom](laser-cooling/photon-records/data/polarised.csv) · [Example calibration](laser-cooling/photon-records/data/recovery.csv) · [Checksums](laser-cooling/photon-records/SHA256SUMS)
+
+Keep the 59 independent count pairs in acquisition order. When the two-empty probabilities are at most 0.0134 for two levels and at least 0.1026 for shelving, a prespecified rule keeps both errors below 4.95%. No deterministic decision on 58 complete pairs can guarantee both 5% caps with those bounds alone. A score using the whole count table reaches both caps at 22 pairs for the example stationary calibration.
+
+Extract the ZIP, enter `physlib-photon-records` and run `python3 verify.py --exact-only`. Use `python3 records.py pairs.csv` for the ordered test. The README explains the timing and angular assumptions, full Lean checks and optional numerical replay. The earlier 60-pair benchmark remains available below.
+
 ## Identifying shelving from two empty photon gates
 
 Two stationary emitters average exactly 2.7 registered counts per gate. One can stay dark throughout both gates. In the [combined Lean project and replay](laser-cooling/quiet-windows/physlib-quiet-windows.zip), the decision rule flags shelving when at least three of 60 independently prepared pairs have no counts in either gate. Each error is below 4.683% under the stated models. The two-level bound covers missed recoils and an unbounded momentum grid.
