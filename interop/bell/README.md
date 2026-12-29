@@ -502,8 +502,9 @@ the two routes to the same recorded trial.
   zero to N at Alice and zero to M at Bob. Average the product references
   over a common phase. The total state respects global number conservation.
   Both singleton boundaries of the local measurement use the probabilities
-  of the corresponding input column. Here w = 1. After a fixed phase
-  adjustment the contrast v is N/(N+1) times M/(M+1) times the magnitude
+  of the corresponding input column. Here w = 1. Allow any finite
+  relative-phase distribution. After a fixed phase
+  contrast v is N/(N+1) times M/(M+1) times the magnitude
   of the mean relative phasor. A nonzero v is necessary and sufficient
   for some allowed binary measurement to violate. A hidden fair sign or
   independent uniform phase averages give local controls. A known phase

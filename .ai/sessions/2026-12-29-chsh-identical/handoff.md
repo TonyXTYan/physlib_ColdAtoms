@@ -30,8 +30,8 @@ if its branch changes.
    follows #136. Check all five readout examples and the two distinct
    statistical hypotheses in the nested Bell project.
 
-Both consumers pin QuantumMechanics `15a04f5d`. The Bell project pins
-QuantumOptics `d24f8b9d`. Preserve those commits or refresh the parent
+Both consumers pin QuantumMechanics `d0f19bc9`. The Bell project pins
+QuantumOptics `120add1e`. Preserve those commits or refresh the parent
 and nested pins and manifests together. Repeat the parent build, axiom
 audit and documentation checks and the separate Bell build and audit
 after any base or pin changes.
