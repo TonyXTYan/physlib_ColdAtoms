@@ -27,3 +27,4 @@ Index of active memory files. One line per file.
 ## Session notes
 
 - [Tracking zeros from noisy field readings](../sessions/2026-12-26-tracking-budget/notes.md) covers #101, the strict sampling tests, reference regeneration and the QMKit check (26 Dec 2026).
+- [Dissipation on a lattice](project_dissipative-step.md) covers the discrete gradient, feedback and the scope of the error bounds (27 Dec 2026, awaiting review).

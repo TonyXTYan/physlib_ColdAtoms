@@ -501,6 +501,7 @@ import PhyslibColdAtoms.Scattering.WindowBounds
 import PhyslibColdAtoms.Scattering.WindowMismatch
 import PhyslibColdAtoms.Scattering.YoungBounds
 import PhyslibColdAtoms.Simulation.FieldSampling
+import PhyslibColdAtoms.Simulation.DissipativeStep
 import PhyslibColdAtoms.Simulation.JumpStep
 import PhyslibColdAtoms.Simulation.LinearDamping
 import PhyslibColdAtoms.Simulation.MovingFrame

@@ -14,6 +14,7 @@ Start here to look up what this library proves without running Lean or opening a
 5110 theorems and 1230 definitions (with structures and instances) in
 321 files.
 5096 theorems and 1216 definitions (with structures and instances) in
+5097 theorems and 1226 definitions (with structures and instances) in
 319 files.
 
 **How to find something**
@@ -575,6 +576,7 @@ they are out of date.
 `Simulation/`
 
 - [Interpolating two measured field components](PhyslibColdAtoms/Simulation/FieldSampling.md): `PhyslibColdAtoms.Simulation.FieldSampling`, 6 theorems, 15 definitions
+- [A step that loses energy while keeping the atoms](PhyslibColdAtoms/Simulation/DissipativeStep.md): `PhyslibColdAtoms.Simulation.DissipativeStep`, 19 theorems, 15 definitions
 - [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
 - [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
 - [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions
