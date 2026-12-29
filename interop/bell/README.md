@@ -566,3 +566,134 @@ Only a missing pre-choice herald skips a slot. Physical isolation,
 setting independence, reference preparation, timing and calibration
 still require experimental evidence. The five designs share one test
 rule. The guarantee does not cover choosing the best of five runs.
+
+## Many-body tests
+
+The two experiments ask different questions. The first asks whether
+one hidden assignment explains all ten spins at once. The second asks
+whether two separated clouds admit a local model for their two binary
+readouts. Both use a fresh, uniform pair of setting bits in the
+reference experiment. Prespecify one test and its stopping rule.
+
+### Collective spin
+
+[The collective inequality](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/62)
+uses a single distribution of particle counts and two answers per
+particle, independent of the settings. A particle can use its own
+setting. The sums include **ordered distinct pairs**. The particle count
+can fluctuate across preparations in the hidden model, with mean N.
+
+    W = −2 S₀ + S₀₀/2 − S₀₁ + S₁₁/2 + 2 N ≥ 0.
+
+The null is stronger than locality between laboratories. If two spins
+in one laboratory can use each other's settings, a three-spin model
+can score −2 with no communication between laboratories.
+
+For common axes cX ± sZ, write X and Z for the means of the Pauli sums
+and ZZ for the second moment of the Z sum, including self terms. At
+Z = 0 and 0 ≤ X ≤ N some unit axis pair in this family violates the
+bound exactly when ZZ < (N − √(N² − X²))/2.
+
+[The ten-spin preparation](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/63)
+has amplitude 1, 3 or 1 divided by √2688 on each string with 4, 5 or 6
+down spins respectively, and zero elsewhere. All 90 ordered reduced
+states agree. The Pauli moments are X = 45/8, Z = 0 and ZZ = 5/8.
+Mixing with white noise leaves signal fraction v. Each pair admits a
+CHSH-local table for any two projective spin settings per side.
+The collective minimum in the common-axis family is 20 − 327v/16,
+attained at c = 3/10 and s = √91/10. It detects v > 320/327.
+
+| Signal fraction | W at the calibrated axes | Interpretation |
+| ---: | ---: | --- |
+| 1 | −7/16 | No common particle-local assignment |
+| 99/100 | −373/1600 | Still detected |
+| 97/100 | 281/1600 | Inconclusive for particle locality |
+
+[SpinReadout](PhyslibBellTests/SpinReadout.lean) assigns +1 at each
+missing or ambiguous readout. For independent retention p at either
+spin, independent of the settings and ideal outcomes, the score becomes
+p(20 − v(54 + 273p)/16). At v = 99/100, retention 9999/10000 still
+gives W ≤ −1/5. At 9/10 the witness no longer detects a violation.
+Discarding blanks would change the question.
+
+[CollectiveEvidence](PhyslibBellTests/CollectiveEvidence.lean) considers
+one uniformly sampled ordered pair per ten-spin preparation. The two
+recorded bits contribute the one-body and pair terms with factors 10
+and 90. Counting 90 trials from one preparation would invalidate this
+budget. The experiment must justify the sampling and the conditional
+record law at every history. The null requires one particle-local model
+for those scaled moments and mean count ten at each history. The mean
+payoff is −W/420. With stake 1/4200 the probability under that null of
+ever reaching 20 is at most 5%. If each conditional W is at most −1/5,
+158,760,000 trials suffice for a miss probability of at most 5%. This
+conservative budget also applies to independent noisy preparations.
+
+### Two separated spinor condensates
+
+The [cat state](../../PhyslibColdAtoms/Measurement/CondensateBorn.lean)
+superposes all spins up at both stations and all spins down, with
+relative amplitude ±exp(−iφ). The signs have weights (1 ± V)/2. For
+positive local populations N, M and uniform equatorial pulses α, β,
+the Born probability of counts k, l in the designated ports is
+
+    choose(N,k) choose(M,l) 2^(−N−M)
+      × (1 + (−1)^(k+l) V cos(Nα + Mβ + φ)).
+
+Here the stations can control whole clouds. Each makes one local
+choice and returns one bit. With a known common phase, Alice divides
+her target angle by N and Bob compensates the phase and divides by M.
+The ideal parity score has maximum magnitude 2√2 |V|. Conditional on
+the two parities, each remaining count can be drawn locally without
+the settings. Even [arbitrary binary count rules](../../PhyslibColdAtoms/Measurement/CondensateOptimum.lean)
+depending on the local setting can only raise the maximum to
+max(2, 2√2 |V|). A constant output attains 2.
+
+Use a finite distribution of populations independent of the settings.
+[Two and ten atoms per station](../../PhyslibColdAtoms/Measurement/PopulationFringe.lean)
+with equal weights illustrate the cost of ignoring fluctuations. At
+unit visibility and zero phase, the two-atom angles give independent
+fair bits on average. No fixed angles attain 2√2. Local pre-choice
+counts restore every ideal cell if obtaining them leaves the state
+intact. A [setting-dependent count filter](../../PhyslibColdAtoms/Measurement/PopulationControl.lean)
+can fake CHSH 4 at half retention for every setting pair. A genuine
+herald must be fixed before the choices.
+
+[CloudReadout](PhyslibBellTests/CloudReadout.lean) uses one independent
+[gate per atom](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/37).
+A missing or ambiguous bit is assigned no click. With effective
+background probability d and efficiency η, dark and bright gates click
+with probabilities d and d + (1−d)η. Each station reports click parity.
+An empty station has no gates and gives +1. A lone occupied cloud is
+polarised. Set g = (1−d)η and b = 1−2d−g separately at each station.
+The two local means are bA^N and bB^M. The correlation is their product
+plus gA^N gB^M V cos(Nα + Mβ + φ), omitting the latter term when either
+cloud is empty.
+
+[CloudThreshold](PhyslibBellTests/CloudThreshold.lean) proves the sharp
+score for this readout with nonnegative biases and visibilities. Average
+2 bA^N bB^M + 2√2 gA^N gB^M V over all trials, setting V to zero in
+empty sectors. Sharing both counts before the choices cannot improve
+on local calibration. The locality criterion applies to the binary
+table **after averaging**. Individual count sectors may still violate.
+
+[CloudDesign](PhyslibBellTests/CloudDesign.lean) uses weights 1/10,
+9/20 and 9/20 for zero, two and ten atoms per station, V = 99/100
+in both occupied sectors, equal efficiencies and zero background.
+
+| Efficiency | Tuned CHSH | Uniform win probability | All trials |
+| ---: | ---: | ---: | --- |
+| 199/200 | 2.574919 | 0.821865 | Violation |
+| 9/10 | 1.180013 | 0.647502 | Local for every choice of parity angles |
+
+[CloudEvidence](PhyslibBellTests/CloudEvidence.lean) allows conditional
+total variation 23/500 on the whole setting and outcome record around
+the higher-efficiency design. This keeps the win probability at least
+31/40. With stake 17/250 and threshold 20, 6,939 live trials suffice
+for at most 5% miss probability if they arrive almost surely. Under
+the separate null of fresh uniform choices and a conditional local
+table, the probability of ever crossing is at most 5%.
+
+Both guarantees are for their specified models. The preparation,
+availability of local counts, independence of the gates, isolation
+during the choice and readout windows and conditional calibration all
+need experimental support. Neither budget is a minimum sample size.

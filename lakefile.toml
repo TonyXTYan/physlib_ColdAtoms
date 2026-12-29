@@ -12,7 +12,7 @@ rev = "9e41c325e7102c87ca15c8f293f622672c34a3e3"
 [[require]]
 name = "PhyslibQuantumMechanics"
 git = "https://github.com/TonyXTYan/physlib_QuantumMechanics"
-rev = "d0f19bc96d2a22c38f172d9a39cc4f8dc9a8003d"
+rev = "acdcdc2557e18f21c6ef26d226c7d6edf252f4e1"
 
 # Used for the largest entropy and the canonical ensemble; pinned, and on the same Physlib commit.
 [[require]]

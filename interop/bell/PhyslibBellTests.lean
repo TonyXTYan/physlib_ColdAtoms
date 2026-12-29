@@ -8,6 +8,11 @@ import PhyslibBellTests.BraggDrift
 import PhyslibBellTests.Calibration
 import PhyslibBellTests.Causality
 import PhyslibBellTests.CircuitAxes
+import PhyslibBellTests.CloudDesign
+import PhyslibBellTests.CloudEvidence
+import PhyslibBellTests.CloudReadout
+import PhyslibBellTests.CloudThreshold
+import PhyslibBellTests.CollectiveEvidence
 import PhyslibBellTests.ContinuousVariables
 import PhyslibBellTests.Count
 import PhyslibBellTests.Crossing
@@ -38,6 +43,7 @@ import PhyslibBellTests.QuadratureEvidence
 import PhyslibBellTests.RecordVariation
 import PhyslibBellTests.RepeaterWait
 import PhyslibBellTests.ScoreBudget
+import PhyslibBellTests.SpinReadout
 import PhyslibBellTests.Trial
 
 /-! # Event-ready Bell tests on separated stations -/
