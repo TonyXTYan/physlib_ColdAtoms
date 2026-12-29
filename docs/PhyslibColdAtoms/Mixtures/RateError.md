@@ -128,16 +128,17 @@ error using a single state estimate, without a channel-count factor.
 
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_error_of_state {t : ℝ} (m₁ m₂ L g : ℝ) (ht : 0 < t)
-  (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
-  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ δ) :
+  (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) {«δ» : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ «δ») :
   have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
-  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤
+    «δ» * (2 * √(t * F) + «δ») / t
 ```
 
 Hypotheses:
 
 - `ht : 0 < t`
-- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ δ`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L g t p i S ≤ «δ»`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.pairStateError_le_incoming`
 
@@ -165,9 +166,10 @@ projection controls the sum over all outgoing channels at once.
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_incoming_error_le {L t : ℝ} (m₁ m₂ : ℝ) (hL : 0 < L)
   (g : ℝ) (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
-  have δ := PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S;
+  have «δ» := PhyslibColdAtoms.Mixtures.Contact.incomingRemainder L g t p i S;
   have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
-  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤
+    «δ» * (2 * √(t * F) + «δ») / t
 ```
 
 Hypotheses:
@@ -184,9 +186,10 @@ factor counting final modes. The operator norm can depend on the cut-off.
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.exactRate_error_le {L t : ℝ} (m₁ m₂ : ℝ) (hL : 0 < L) (g : ℝ)
   (ht : 0 < t) (p i : Fin 3 → ℤ) (S : Finset (Fin 3 → ℤ)) :
-  have δ := PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p i S;
+  have «δ» := PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p i S;
   have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
-  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤ δ * (2 * √(t * F) + δ) / t
+  |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L g t p i S - F| ≤
+    «δ» * (2 * √(t * F) + «δ») / t
 ```
 
 Hypotheses:
@@ -237,7 +240,7 @@ Bound on the error in the rate divided by ε² for the interaction εg.
 Here F and δ are computed at the reference coupling g.
 
 ```lean
-def PhyslibColdAtoms.Mixtures.Contact.scaledRateError (ε t F δ : ℝ) : ℝ
+def PhyslibColdAtoms.Mixtures.Contact.scaledRateError (ε t F «δ» : ℝ) : ℝ
 ```
 
 Definition:
@@ -255,11 +258,11 @@ a bound on the scaled rate at any nonzero ε.
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_error_of_state {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
   (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ) {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ)
-  (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
-  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ) :
+  (S : Finset (Fin 3 → ℤ)) {«δ» : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ») :
   have F := PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
   |PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2 - F| ≤
-    PhyslibColdAtoms.Mixtures.Contact.scaledRateError ε t F δ
+    PhyslibColdAtoms.Mixtures.Contact.scaledRateError ε t F «δ»
 ```
 
 Hypotheses:
@@ -269,7 +272,7 @@ Hypotheses:
 - `hL : 0 < L`
 - `hε : ε ≠ 0`
 - `ht : 0 < t`
-- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ»`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.scaled_exactRate_incoming_error_le`
 
@@ -425,8 +428,8 @@ The leading rate here is the finite-time exchange rate.
 theorem PhyslibColdAtoms.Mixtures.Contact.exchange_error_interval {L t m : ℝ} (hm : 0 < m) (hL : 0 < L)
   {g : ℝ} (hg : g ≠ 0) (ht : 0 < t) {p : Fin 3 → ℤ} (hp : p ≠ 0) :
   have F := (g / L ^ 3) ^ 2 * t / ↑Constants.ℏ ^ 2;
-  have δ := PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p 0 {-p};
-  have radius := √(t * F) / (100 * (1 + δ));
+  have «δ» := PhyslibColdAtoms.Mixtures.Contact.pairRemainder L g t p 0 {-p};
+  have radius := √(t * F) / (100 * (1 + «δ»));
   0 < radius ∧
     ∀ (ε : ℝ),
       ε ≠ 0 →

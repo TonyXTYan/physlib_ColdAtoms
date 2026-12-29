@@ -225,9 +225,9 @@ theorem PhyslibColdAtoms.ZeroMotion.local_remainder
   {f : PhyslibColdAtoms.ZeroMotion.Plane → PhyslibColdAtoms.ZeroMotion.Plane}
   {x : PhyslibColdAtoms.ZeroMotion.Plane} (h0 : f x = 0) (hd : HasFDerivAt f J x)
   (hJ : PhyslibColdAtoms.ZeroMotion.jacobian J ≠ 0) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ (y : PhyslibColdAtoms.ZeroMotion.Plane),
-      dist y x < δ → y ≠ x → PhyslibColdAtoms.ZeroMotion.SmallRemainder f J x y
+      dist y x < «δ» → y ≠ x → PhyslibColdAtoms.ZeroMotion.SmallRemainder f J x y
 ```
 
 Hypotheses:
@@ -247,7 +247,7 @@ theorem PhyslibColdAtoms.ZeroMotion.isolated
   {f : PhyslibColdAtoms.ZeroMotion.Plane → PhyslibColdAtoms.ZeroMotion.Plane}
   {x : PhyslibColdAtoms.ZeroMotion.Plane} (h0 : f x = 0) (hd : HasFDerivAt f J x)
   (hJ : PhyslibColdAtoms.ZeroMotion.jacobian J ≠ 0) :
-  ∃ δ > 0, ∀ (y : PhyslibColdAtoms.ZeroMotion.Plane), dist y x < δ → (f y = 0 ↔ y = x)
+  ∃ «δ» > 0, ∀ (y : PhyslibColdAtoms.ZeroMotion.Plane), dist y x < «δ» → (f y = 0 ↔ y = x)
 ```
 
 Hypotheses:
@@ -317,10 +317,10 @@ theorem PhyslibColdAtoms.ZeroMotion.local_orientation
   {f : PhyslibColdAtoms.ZeroMotion.Plane → PhyslibColdAtoms.ZeroMotion.Plane}
   {x : PhyslibColdAtoms.ZeroMotion.Plane} (h0 : f x = 0) (hd : HasFDerivAt f J x)
   (hJ : PhyslibColdAtoms.ZeroMotion.jacobian J ≠ 0) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ {ψ : Fin 4 → ℝ → ℂ} {h : Fin 4 → ℝ},
       PhyslibColdAtoms.ZeroMotion.HasTurns ψ h 1 →
-        (∀ (i : Fin 4), ∀ u ∈ Set.Icc 0 (h i), ‖ψ i u‖ < δ) →
+        (∀ (i : Fin 4), ∀ u ∈ Set.Icc 0 (h i), ‖ψ i u‖ < «δ») →
           (∀ (i : Fin 4),
               ContinuousOn (PhyslibColdAtoms.ZeroMotion.boundaryField f x ψ i) (Set.Icc 0 (h i))) →
             PhyslibColdAtoms.ZeroMotion.HasTurns (PhyslibColdAtoms.ZeroMotion.boundaryField f x ψ) h
@@ -344,10 +344,10 @@ theorem PhyslibColdAtoms.ZeroMotion.small_circles
   {f : PhyslibColdAtoms.ZeroMotion.Plane → PhyslibColdAtoms.ZeroMotion.Plane}
   {x : PhyslibColdAtoms.ZeroMotion.Plane} (hc : ContDiffAt ℝ 1 f x) (h0 : f x = 0)
   (hd : HasFDerivAt f J x) (hJ : PhyslibColdAtoms.ZeroMotion.jacobian J ≠ 0) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ (r : ℝ),
       0 < r →
-        r < δ →
+        r < «δ» →
           PhyslibColdAtoms.ZeroMotion.HasTurns
             (PhyslibColdAtoms.ZeroMotion.boundaryField f x fun i u =>
               ↑r * PhyslibColdAtoms.ZeroMotion.unitLoop i u)
@@ -408,10 +408,10 @@ theorem PhyslibColdAtoms.ZeroMotion.sampled_orientation
   {f : PhyslibColdAtoms.ZeroMotion.Plane → PhyslibColdAtoms.ZeroMotion.Plane}
   {x : PhyslibColdAtoms.ZeroMotion.Plane} (h0 : f x = 0) (hd : HasFDerivAt f J x)
   (hJ : PhyslibColdAtoms.ZeroMotion.jacobian J ≠ 0) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∀ {ψ : Fin 4 → ℝ → ℂ} {h p q : Fin 4 → ℝ} {φ ω : Fin 4 → ℝ → ℝ} {R : Fin 4 → ℝ} {ε : ℝ},
       PhyslibColdAtoms.ZeroMotion.HasTurns ψ h 1 →
-        (∀ (i : Fin 4), ∀ u ∈ Set.Icc 0 (h i), ‖ψ i u‖ < δ) →
+        (∀ (i : Fin 4), ∀ u ∈ Set.Icc 0 (h i), ‖ψ i u‖ < «δ») →
           PhyslibColdAtoms.Simulation.VortexSampling.LiftedFace
               (PhyslibColdAtoms.ZeroMotion.boundaryField f x ψ) p h φ →
             (∀ (i : Fin 4),

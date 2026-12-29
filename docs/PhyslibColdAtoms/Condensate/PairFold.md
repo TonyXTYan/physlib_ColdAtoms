@@ -227,7 +227,7 @@ At observation times `-1` and `1` the zeros of this field are at
 `x = ±1`. This level keeps the pair separate by at least `2√δ`.
 
 ```lean
-def PhyslibColdAtoms.PairFold.missLevel (δ t : ℝ) : ℝ
+def PhyslibColdAtoms.PairFold.missLevel («δ» t : ℝ) : ℝ
 ```
 
 Definition:
@@ -256,17 +256,18 @@ The closest approach of this pair occurs at time zero. The two
 orientations remain distinct however small the positive parameter.
 
 ```lean
-theorem PhyslibColdAtoms.PairFold.close_miss {δ : ℝ} (hδ : 0 < δ) (h1 : δ < 1) :
+theorem PhyslibColdAtoms.PairFold.close_miss {«δ» : ℝ} (hδ : 0 < «δ») (h1 : «δ» < 1) :
   (∀ (t : ℝ),
-      δ ≤ PhyslibColdAtoms.PairFold.missLevel δ t ∧
-        (PhyslibColdAtoms.PairFold.zeros (PhyslibColdAtoms.PairFold.missLevel δ) t).ncard = 2) ∧
-    PhyslibColdAtoms.PairFold.zeros (PhyslibColdAtoms.PairFold.missLevel δ) 0 = {(√δ, 0), (-√δ, 0)}
+      «δ» ≤ PhyslibColdAtoms.PairFold.missLevel «δ» t ∧
+        (PhyslibColdAtoms.PairFold.zeros (PhyslibColdAtoms.PairFold.missLevel «δ») t).ncard = 2) ∧
+    PhyslibColdAtoms.PairFold.zeros (PhyslibColdAtoms.PairFold.missLevel «δ») 0 =
+      {(√«δ», 0), (-√«δ», 0)}
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
-- `h1 : δ < 1`
+- `hδ : 0 < «δ»`
+- `h1 : «δ» < 1`
 
 ### `PhyslibColdAtoms.PairFold.hidden_contacts`
 
@@ -275,13 +276,13 @@ apart for `0 < δ < 1` by `close_miss`. The other meets twice in the gap
 and is absent in the middle.
 
 ```lean
-theorem PhyslibColdAtoms.PairFold.hidden_contacts (δ : ℝ) :
+theorem PhyslibColdAtoms.PairFold.hidden_contacts («δ» : ℝ) :
   (∀ (p : PhyslibColdAtoms.ZeroMotion.Plane),
       PhyslibColdAtoms.PairFold.field PhyslibColdAtoms.PairFold.hiddenLevel (-1, p) =
-        PhyslibColdAtoms.PairFold.field (PhyslibColdAtoms.PairFold.missLevel δ) (-1, p)) ∧
+        PhyslibColdAtoms.PairFold.field (PhyslibColdAtoms.PairFold.missLevel «δ») (-1, p)) ∧
     (∀ (p : PhyslibColdAtoms.ZeroMotion.Plane),
         PhyslibColdAtoms.PairFold.field PhyslibColdAtoms.PairFold.hiddenLevel (1, p) =
-          PhyslibColdAtoms.PairFold.field (PhyslibColdAtoms.PairFold.missLevel δ) (1, p)) ∧
+          PhyslibColdAtoms.PairFold.field (PhyslibColdAtoms.PairFold.missLevel «δ») (1, p)) ∧
       PhyslibColdAtoms.PairFold.zeros PhyslibColdAtoms.PairFold.hiddenLevel 0 = ∅ ∧
         ∃ u,
           0 < u ∧

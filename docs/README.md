@@ -1,21 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5831 theorems and 1459 definitions (with structures and instances) in
-448 files.
-5409 theorems and 1285 definitions (with structures and instances) in
-379 files.
-5235 theorems and 1269 definitions (with structures and instances) in
-337 files.
-5359 theorems and 1322 definitions (with structures and instances) in
-343 files.
-5081 theorems and 1213 definitions (with structures and instances) in
-319 files.
-5110 theorems and 1230 definitions (with structures and instances) in
-321 files.
-5096 theorems and 1216 definitions (with structures and instances) in
-5097 theorems and 1226 definitions (with structures and instances) in
-319 files.
+6672 theorems and 1743 definitions (with structures and instances) in
+559 files.
 
 **How to find something**
 
@@ -255,18 +242,18 @@ they are out of date.
 - [Joint and one-sided probabilities for moving pairs](PhyslibColdAtoms/Scattering/BoostWeight.md): `PhyslibColdAtoms.Scattering.BoostWeight`, 5 theorems, 2 definitions
 - [Local momentum filters at nonzero total momentum](PhyslibColdAtoms/Scattering/BoostedWindows.md): `PhyslibColdAtoms.Scattering.BoostedWindows`, 9 theorems, 6 definitions
 - [Bounds for many quantum fields at once](PhyslibColdAtoms/Scattering/BoundedField.md): `PhyslibColdAtoms.Scattering.BoundedField`, 6 theorems, 1 definition
-- [Sufficient incident-pair counts for two Bragg Bell tests](PhyslibColdAtoms/Scattering/BraggEvidence.md): `PhyslibColdAtoms.Scattering.BraggEvidence`, 5 theorems, 2 definitions
-- [How often do two recorded Bragg scores disagree?](PhyslibColdAtoms/Scattering/BraggTrials.md): `PhyslibColdAtoms.Scattering.BraggTrials`, 6 theorems, 1 definition
 - [The leading collision rate in a finite periodic cube](PhyslibColdAtoms/Scattering/BoxError.md): `PhyslibColdAtoms.Scattering.BoxError`, 3 theorems, 2 definitions
 - [Taking the large-box limit of the leading collision rate](PhyslibColdAtoms/Scattering/BoxRate.md): `PhyslibColdAtoms.Scattering.BoxRate`, 8 theorems, 2 definitions
+- [Sufficient incident-pair counts for two Bragg Bell tests](PhyslibColdAtoms/Scattering/BraggEvidence.md): `PhyslibColdAtoms.Scattering.BraggEvidence`, 5 theorems, 2 definitions
+- [How often do two recorded Bragg scores disagree?](PhyslibColdAtoms/Scattering/BraggTrials.md): `PhyslibColdAtoms.Scattering.BraggTrials`, 6 theorems, 1 definition
 - [Bell tests with waves that settle](PhyslibColdAtoms/Scattering/BranchLimits.md): `PhyslibColdAtoms.Scattering.BranchLimits`, 11 theorems, 0 definitions
 - [How much `S` changes with the amplitudes of a pair](PhyslibColdAtoms/Scattering/CloseStates.md): `PhyslibColdAtoms.Scattering.CloseStates`, 10 theorems, 2 definitions
 - [The collision of a wave packet](PhyslibColdAtoms/Scattering/CollidingPacket.md): `PhyslibColdAtoms.Scattering.CollidingPacket`, 6 theorems, 0 definitions
 - [A Bell test on the atoms of a colliding wave packet](PhyslibColdAtoms/Scattering/CollisionBell.md): `PhyslibColdAtoms.Scattering.CollisionBell`, 16 theorems, 5 definitions
 - [A Bell measurement during the settling of a collision](PhyslibColdAtoms/Scattering/CollisionClock.md): `PhyslibColdAtoms.Scattering.CollisionClock`, 4 theorems, 1 definition
 - [Opposite momenta throughout a collision](PhyslibColdAtoms/Scattering/CollisionParity.md): `PhyslibColdAtoms.Scattering.CollisionParity`, 9 theorems, 0 definitions
-- [Shifting a finite band into the lower half-plane](PhyslibColdAtoms/Scattering/ContourShift.md): `PhyslibColdAtoms.Scattering.ContourShift`, 1 theorem, 0 definitions
 - [The collision rate of two distinguishable atoms](PhyslibColdAtoms/Scattering/CollisionRate.md): `PhyslibColdAtoms.Scattering.CollisionRate`, 16 theorems, 5 definitions
+- [Shifting a finite band into the lower half-plane](PhyslibColdAtoms/Scattering/ContourShift.md): `PhyslibColdAtoms.Scattering.ContourShift`, 1 theorem, 0 definitions
 - [The number of atoms is the same at every time of a collision](PhyslibColdAtoms/Scattering/CountAtAllTimes.md): `PhyslibColdAtoms.Scattering.CountAtAllTimes`, 17 theorems, 2 definitions
 - [The coupling `g = 4πħ²a/m` from two atoms](PhyslibColdAtoms/Scattering/Coupling.md): `PhyslibColdAtoms.Scattering.Coupling`, 10 theorems, 1 definition
 - [The Bell test on a collision with every pair that the detectors see](PhyslibColdAtoms/Scattering/CrossedCollision.md): `PhyslibColdAtoms.Scattering.CrossedCollision`, 25 theorems, 11 definitions
@@ -274,7 +261,6 @@ they are out of date.
 - [Pairs in all four combinations of the selected momenta](PhyslibColdAtoms/Scattering/CrossedPairs.md): `PhyslibColdAtoms.Scattering.CrossedPairs`, 8 theorems, 2 definitions
 - [How many crossed pairs two Gaussian atoms make](PhyslibColdAtoms/Scattering/CrossedShare.md): `PhyslibColdAtoms.Scattering.CrossedShare`, 11 theorems, 0 definitions
 - [A free packet that is set to zero near the core](PhyslibColdAtoms/Scattering/CutPacket.md): `PhyslibColdAtoms.Scattering.CutPacket`, 14 theorems, 5 definitions
-- [A free packet that is set to zero near the core](PhyslibColdAtoms/Scattering/CutPacket.md): `PhyslibColdAtoms.Scattering.CutPacket`, 10 theorems, 2 definitions
 - [Density of relative states in three dimensions](PhyslibColdAtoms/Scattering/DensityOfStates.md): `PhyslibColdAtoms.Scattering.DensityOfStates`, 12 theorems, 2 definitions
 - [`S` from the counts of the equation of motion](PhyslibColdAtoms/Scattering/DerivedBell.md): `PhyslibColdAtoms.Scattering.DerivedBell`, 23 theorems, 5 definitions
 - [The wave of a colliding pair before its pulses](PhyslibColdAtoms/Scattering/DerivedCounts.md): `PhyslibColdAtoms.Scattering.DerivedCounts`, 20 theorems, 5 definitions
@@ -530,11 +516,6 @@ they are out of date.
 - [The partial waves of a potential with a long tail](PhyslibColdAtoms/Scattering/TailWaves.md): `PhyslibColdAtoms.Scattering.TailWaves`, 16 theorems, 9 definitions
 - [A fixed test for a random flight time](PhyslibColdAtoms/Scattering/TimeVariation.md): `PhyslibColdAtoms.Scattering.TimeVariation`, 6 theorems, 5 definitions
 - [How far the total momentum of two Gaussian atoms spreads](PhyslibColdAtoms/Scattering/TotalMoments.md): `PhyslibColdAtoms.Scattering.TotalMoments`, 10 theorems, 1 definition
-- [Comparing the two branches joined by one fixed Bragg kick](PhyslibColdAtoms/Scattering/TranslatedShell.md): `PhyslibColdAtoms.Scattering.TranslatedShell`, 7 theorems, 1 definition
-- [Momentum weight of a pair of translated windows](PhyslibColdAtoms/Scattering/TranslatedWeight.md): `PhyslibColdAtoms.Scattering.TranslatedWeight`, 15 theorems, 6 definitions
-- [A sufficient time to measure two transverse regions](PhyslibColdAtoms/Scattering/TransverseClock.md): `PhyslibColdAtoms.Scattering.TransverseClock`, 3 theorems, 0 definitions
-- [A transverse momentum selection for the shell beam](PhyslibColdAtoms/Scattering/TransverseRegion.md): `PhyslibColdAtoms.Scattering.TransverseRegion`, 6 theorems, 1 definition
-- [A finite-time Bell margin for a pair of transverse balls](PhyslibColdAtoms/Scattering/TransverseSettling.md): `PhyslibColdAtoms.Scattering.TransverseSettling`, 3 theorems, 0 definitions
 - [Approximating momentum transfers by cubic cells](PhyslibColdAtoms/Scattering/TransferCells.md): `PhyslibColdAtoms.Scattering.TransferCells`, 4 theorems, 2 definitions
 - [Counting momentum transfers in a cube](PhyslibColdAtoms/Scattering/TransferCount.md): `PhyslibColdAtoms.Scattering.TransferCount`, 4 theorems, 0 definitions
 - [Errors from a finite set of momentum transfers and a finite box](PhyslibColdAtoms/Scattering/TransferError.md): `PhyslibColdAtoms.Scattering.TransferError`, 3 theorems, 2 definitions
@@ -543,6 +524,11 @@ they are out of date.
 - [Inverse-square sums over momentum transfers](PhyslibColdAtoms/Scattering/TransferShells.md): `PhyslibColdAtoms.Scattering.TransferShells`, 8 theorems, 1 definition
 - [Sums over nonzero momentum transfers](PhyslibColdAtoms/Scattering/TransferSum.md): `PhyslibColdAtoms.Scattering.TransferSum`, 2 theorems, 2 definitions
 - [Large momentum transfers in a contact collision](PhyslibColdAtoms/Scattering/TransferTail.md): `PhyslibColdAtoms.Scattering.TransferTail`, 6 theorems, 1 definition
+- [Comparing the two branches joined by one fixed Bragg kick](PhyslibColdAtoms/Scattering/TranslatedShell.md): `PhyslibColdAtoms.Scattering.TranslatedShell`, 7 theorems, 1 definition
+- [Momentum weight of a pair of translated windows](PhyslibColdAtoms/Scattering/TranslatedWeight.md): `PhyslibColdAtoms.Scattering.TranslatedWeight`, 15 theorems, 6 definitions
+- [A sufficient time to measure two transverse regions](PhyslibColdAtoms/Scattering/TransverseClock.md): `PhyslibColdAtoms.Scattering.TransverseClock`, 3 theorems, 0 definitions
+- [A transverse momentum selection for the shell beam](PhyslibColdAtoms/Scattering/TransverseRegion.md): `PhyslibColdAtoms.Scattering.TransverseRegion`, 6 theorems, 1 definition
+- [A finite-time Bell margin for a pair of transverse balls](PhyslibColdAtoms/Scattering/TransverseSettling.md): `PhyslibColdAtoms.Scattering.TransverseSettling`, 3 theorems, 0 definitions
 - [`S` from whole trials, with several pairs and detectors that miss atoms](PhyslibColdAtoms/Scattering/TrialBell.md): `PhyslibColdAtoms.Scattering.TrialBell`, 13 theorems, 5 definitions
 - [Whole trials with pairs that obey the equation of motion](PhyslibColdAtoms/Scattering/TrialLaw.md): `PhyslibColdAtoms.Scattering.TrialLaw`, 8 theorems, 4 definitions
 - [`S` of whole trials from the counts of one pair](PhyslibColdAtoms/Scattering/TrialMeans.md): `PhyslibColdAtoms.Scattering.TrialMeans`, 2 theorems, 1 definition
@@ -575,8 +561,8 @@ they are out of date.
 
 `Simulation/`
 
-- [Interpolating two measured field components](PhyslibColdAtoms/Simulation/FieldSampling.md): `PhyslibColdAtoms.Simulation.FieldSampling`, 6 theorems, 15 definitions
 - [A step that loses energy while keeping the atoms](PhyslibColdAtoms/Simulation/DissipativeStep.md): `PhyslibColdAtoms.Simulation.DissipativeStep`, 19 theorems, 15 definitions
+- [Interpolating two measured field components](PhyslibColdAtoms/Simulation/FieldSampling.md): `PhyslibColdAtoms.Simulation.FieldSampling`, 6 theorems, 15 definitions
 - [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
 - [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
 - [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions

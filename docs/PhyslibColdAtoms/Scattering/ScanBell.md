@@ -39,10 +39,11 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.mixed_scan_margin
   (S : PhyslibColdAtoms.Scattering.KickSelection) (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable)
   (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
-  [MeasureTheory.IsProbabilityMeasure ν] {f δ ρ z τ : ℝ}
+  [MeasureTheory.IsProbabilityMeasure ν] {f «δ» ρ z τ : ℝ}
   (ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s)
-  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ) (hτ : 0 < τ) (hz : 0 ≤ z)
-  (hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ) :
+  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ) (hτ : 0 < τ)
+  (hz : 0 ≤ z)
+  (hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ») :
   f ≤ S.fraction x ν ∧
     2 + z * S.fraction x ν ≤
       S.mixedCHSH x ν (p.scan 0) (p.scan (Real.pi / 2)) (q.scan (3 * Real.pi / 4))
@@ -53,10 +54,10 @@ Hypotheses:
 
 - `[MeasureTheory.IsProbabilityMeasure ν]`
 - `ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s`
-- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ`
+- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ`
 - `hτ : 0 < τ`
 - `hz : 0 ≤ z`
-- `hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ`
+- `hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.singleWeight_zero`
 
@@ -86,9 +87,9 @@ available bound on the joint region was uniform across the whole box.
 ```lean
 theorem PhyslibColdAtoms.Scattering.KickSelection.rest_scan_margin
   (S : PhyslibColdAtoms.Scattering.KickSelection) (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f δ ρ z τ : ℝ} (ho : S.Overlap 0)
-  (H : S.Budget 0 x f δ ρ) (hτ : 0 < τ) (hz : 0 ≤ z)
-  (hm : z ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ) :
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f «δ» ρ z τ : ℝ} (ho : S.Overlap 0)
+  (H : S.Budget 0 x f «δ» ρ) (hτ : 0 < τ) (hz : 0 ≤ z)
+  (hm : z ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ») :
   f ≤ PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2 ∧
     2 + z * (PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2) ≤
       S.chsh (p.scan 0) (p.scan (Real.pi / 2)) (q.scan (3 * Real.pi / 4)) (q.scan (5 * Real.pi / 4))
@@ -98,10 +99,10 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.rest_scan_margin
 Hypotheses:
 
 - `ho : S.Overlap 0`
-- `H : S.Budget 0 x f δ ρ`
+- `H : S.Budget 0 x f «δ» ρ`
 - `hτ : 0 < τ`
 - `hz : 0 ≤ z`
-- `hm : z ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ`
+- `hm : z ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.central_scan_excess`
 

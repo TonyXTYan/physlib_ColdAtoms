@@ -86,19 +86,19 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.chsh_margin
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
   (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4))
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) {δ : ℝ}
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (hx : 0 < ‖x‖ ^ 2) {«δ» : ℝ}
   (hd :
     ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels,
         PhyslibColdAtoms.Scattering.kickDefect x k ≤
-      δ * PhyslibColdAtoms.Scattering.pairedWeight S.labels x) :
-  2 + (698e-4 - 2.555 * δ) * (PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2) ≤
+      «δ» * PhyslibColdAtoms.Scattering.pairedWeight S.labels x) :
+  2 + (698e-4 - 2.555 * «δ») * (PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2) ≤
     S.chsh a b c d x
 ```
 
 Hypotheses:
 
 - `hx : 0 < ‖x‖ ^ 2`
-- `hd : ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels, PhyslibColdAtoms.Scattering.kickDefect x k ≤ δ * PhyslibColdAtoms.Scattering.pairedWeight S.labels x`
+- `hd : ∫ (k : PhyslibColdAtoms.Scattering.Space3) in S.labels, PhyslibColdAtoms.Scattering.kickDefect x k ≤ «δ» * PhyslibColdAtoms.Scattering.pairedWeight S.labels x`
 
 ### `PhyslibColdAtoms.Scattering.braggCHSH`
 

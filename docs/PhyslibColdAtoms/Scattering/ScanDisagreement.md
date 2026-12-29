@@ -47,7 +47,7 @@ the entire union of the filters.
 theorem PhyslibColdAtoms.Scattering.KickSelection.boost_fourth
   (S : PhyslibColdAtoms.Scattering.KickSelection) (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {s : PhyslibColdAtoms.Scattering.Space3}
-  {f δ ρ r : ℝ} (ho : S.Overlap s) (H : S.Budget s x f δ ρ) (hr : 1.516 + 17 * δ ≤ r)
+  {f «δ» ρ r : ℝ} (ho : S.Overlap s) (H : S.Budget s x f «δ» ρ) (hr : 1.516 + 17 * «δ» ≤ r)
   (hu : 0.867 ≤ r) :
   1 - r * (S.seen s x / ‖x‖ ^ 2) ≤
     PhyslibColdAtoms.Scattering.clickProduct
@@ -57,8 +57,8 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.boost_fourth
 Hypotheses:
 
 - `ho : S.Overlap s`
-- `H : S.Budget s x f δ ρ`
-- `hr : 1.516 + 17 * δ ≤ r`
+- `H : S.Budget s x f «δ» ρ`
+- `hr : 1.516 + 17 * «δ» ≤ r`
 - `hu : 0.867 ≤ r`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.rest_fourth`
@@ -68,8 +68,8 @@ At rest the fourth correlation uses the stationary detector law.
 ```lean
 theorem PhyslibColdAtoms.Scattering.KickSelection.rest_fourth
   (S : PhyslibColdAtoms.Scattering.KickSelection) (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f δ ρ r : ℝ} (ho : S.Overlap 0)
-  (H : S.Budget 0 x f δ ρ) (hr : 1.516 + 17 * δ ≤ r) (hu : 0.867 ≤ r) :
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f «δ» ρ r : ℝ} (ho : S.Overlap 0)
+  (H : S.Budget 0 x f «δ» ρ) (hr : 1.516 + 17 * «δ» ≤ r) (hu : 0.867 ≤ r) :
   1 - r * (PhyslibColdAtoms.Scattering.pairedWeight S.labels x / ‖x‖ ^ 2) ≤
     PhyslibColdAtoms.Scattering.clickProduct
       (S.table (p.scan (Real.pi / 2)) (q.scan (5 * Real.pi / 4)) x)
@@ -78,8 +78,8 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.rest_fourth
 Hypotheses:
 
 - `ho : S.Overlap 0`
-- `H : S.Budget 0 x f δ ρ`
-- `hr : 1.516 + 17 * δ ≤ r`
+- `H : S.Budget 0 x f «δ» ρ`
+- `hr : 1.516 + 17 * «δ» ≤ r`
 - `hu : 0.867 ≤ r`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.mixed_fourth`
@@ -91,12 +91,12 @@ at either station, including the random choice of total momentum.
 ```lean
 theorem PhyslibColdAtoms.Scattering.KickSelection.mixed_fourth
   (S : PhyslibColdAtoms.Scattering.KickSelection) (p q : PhyslibColdAtoms.Scattering.KickSetting 0)
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f δ ρ r : ℝ}
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {f «δ» ρ r : ℝ}
   (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
   [MeasureTheory.IsProbabilityMeasure ν]
   (ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s)
-  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ) (hr : 1.516 + 17 * δ ≤ r)
-  (hu : 0.867 ≤ r) :
+  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ)
+  (hr : 1.516 + 17 * «δ» ≤ r) (hu : 0.867 ≤ r) :
   1 - r * S.fraction x ν ≤
     PhyslibColdAtoms.Scattering.clickProduct
       (S.mixedTable x (p.scan (Real.pi / 2)) (q.scan (5 * Real.pi / 4)) ν)
@@ -106,6 +106,6 @@ Hypotheses:
 
 - `[MeasureTheory.IsProbabilityMeasure ν]`
 - `ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s`
-- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ`
-- `hr : 1.516 + 17 * δ ≤ r`
+- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ`
+- `hr : 1.516 + 17 * «δ» ≤ r`
 - `hu : 0.867 ≤ r`

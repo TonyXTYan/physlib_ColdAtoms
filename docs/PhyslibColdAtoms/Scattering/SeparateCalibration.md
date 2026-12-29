@@ -38,10 +38,10 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.mixed_calibrated_margin
   [MeasureTheory.IsProbabilityMeasure ν] (a : PhyslibColdAtoms.Scattering.KickSetting 0)
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
-  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {f δ ρ z : ℝ}
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {f «δ» ρ z : ℝ}
   (ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s)
-  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ) (hz : 0 ≤ z)
-  (hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * δ) :
+  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ) (hz : 0 ≤ z)
+  (hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * «δ») :
   f ≤ S.fraction x ν ∧ 2 + z * S.fraction x ν ≤ S.mixedCHSH x ν a b c d
 ```
 
@@ -49,9 +49,9 @@ Hypotheses:
 
 - `[MeasureTheory.IsProbabilityMeasure ν]`
 - `ho : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Overlap s`
-- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f δ ρ`
+- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, S.Budget s x f «δ» ρ`
 - `hz : 0 ≤ z`
-- `hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * δ`
+- `hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.central_calibrated_test`
 

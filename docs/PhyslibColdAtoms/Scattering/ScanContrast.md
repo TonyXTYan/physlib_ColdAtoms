@@ -82,17 +82,17 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.boost_calibrated_margin
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (a : PhyslibColdAtoms.Scattering.KickSetting 0)
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
-  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {f δ ρ z : ℝ} (ho : S.Overlap s)
-  (H : S.Budget s x f δ ρ) (hz : 0 ≤ z) (hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * δ) :
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {f «δ» ρ z : ℝ} (ho : S.Overlap s)
+  (H : S.Budget s x f «δ» ρ) (hz : 0 ≤ z) (hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * «δ») :
   2 + z * (S.seen s x / ‖x‖ ^ 2) ≤ S.boostCHSH s x a b c d
 ```
 
 Hypotheses:
 
 - `ho : S.Overlap s`
-- `H : S.Budget s x f δ ρ`
+- `H : S.Budget s x f «δ» ρ`
 - `hz : 0 ≤ z`
-- `hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * δ`
+- `hm : z + (1.734 + z) * ρ ≤ 698e-4 - 2.555 * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.boost_scan_margin`
 
@@ -103,9 +103,9 @@ at least one side. Only the joint term needs shared calibration.
 theorem PhyslibColdAtoms.Scattering.KickSelection.boost_scan_margin
   (S : PhyslibColdAtoms.Scattering.KickSelection) (s : PhyslibColdAtoms.Scattering.Space3)
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable)
-  (p q : PhyslibColdAtoms.Scattering.KickSetting 0) {f δ ρ z : ℝ} (ho : S.Overlap s)
-  (H : S.Budget s x f δ ρ) {τ : ℝ} (hτ : 0 < τ) (hz : 0 ≤ z)
-  (hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ) :
+  (p q : PhyslibColdAtoms.Scattering.KickSetting 0) {f «δ» ρ z : ℝ} (ho : S.Overlap s)
+  (H : S.Budget s x f «δ» ρ) {τ : ℝ} (hτ : 0 < τ) (hz : 0 ≤ z)
+  (hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ») :
   2 + z * (S.seen s x / ‖x‖ ^ 2) ≤
     S.boostCHSH s x (p.scan 0) (p.scan (Real.pi / 2)) (q.scan (3 * Real.pi / 4))
       (q.scan (5 * Real.pi / 4))
@@ -114,7 +114,7 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.boost_scan_margin
 Hypotheses:
 
 - `ho : S.Overlap s`
-- `H : S.Budget s x f δ ρ`
+- `H : S.Budget s x f «δ» ρ`
 - `hτ : 0 < τ`
 - `hz : 0 ≤ z`
-- `hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * δ`
+- `hm : z + (1.734 + z) * ρ ≤ 8632e-5 - 9195e-5 * τ - (2.04355 + 9195e-5 / (2 * τ)) * «δ»`

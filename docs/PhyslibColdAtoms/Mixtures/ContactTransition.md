@@ -201,10 +201,10 @@ theorem PhyslibColdAtoms.Mixtures.Contact.transition_bound.{u_1, u_2, u_3} {B : 
   have Δ := εB q + εF l - (εB p + εF k);
   have w := if P q + K l = P p + K k then (g / Ω) ^ 2 * ↑(i.2 p) * (1 + ↑(i.2 q)) else 0;
   have P₁ := PhyslibQuantumMechanics.Dynamics.Transitions.firstProbability ħ t Δ w;
-  have δ := (t * ‖V‖ / ħ) ^ 2 / 2;
+  have «δ» := (t * ‖V‖ / ħ) ^ 2 / 2;
   ‖PhyslibQuantumMechanics.Dynamics.Transitions.firstAmplitude ħ H₀ V x y t‖ ^ 2 = P₁ ∧
     |‖inner ℂ y ((PhyslibQuantumMechanics.Dynamics.evol ħ (H₀ + V) t) x)‖ ^ 2 - P₁| ≤
-      δ * (2 * √P₁ + δ)
+      «δ» * (2 * √P₁ + «δ»)
 ```
 
 Hypotheses:

@@ -123,7 +123,7 @@ and a bound ρ on one-sided weight relative to joint weight.
 ```lean
 structure PhyslibColdAtoms.Scattering.KickSelection.Budget (S : PhyslibColdAtoms.Scattering.KickSelection)
   (s : PhyslibColdAtoms.Scattering.Space3) (x : PhyslibColdAtoms.Scattering.SquareIntegrable)
-  (p δ ρ : ℝ) : Prop
+  (p «δ» ρ : ℝ) : Prop
 ```
 
 Definition:

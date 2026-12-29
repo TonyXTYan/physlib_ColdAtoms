@@ -49,13 +49,13 @@ theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_finiteRate_uniform {m₁ m₂ 
   {S : ℕ → Finset (Fin 3 → ℤ)}
   (hS : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.BoxSum.Covers (2 * Real.pi / L n) (Q n) (S n))
   (hr : Filter.Tendsto r Filter.atTop Filter.atTop) (hrt : ∀ᶠ (n : ℕ) in Filter.atTop, r n ≤ t n)
-  {δ : ℝ} (hδ : 0 < δ) :
+  {«δ» : ℝ} (hδ : 0 < «δ») :
   have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
   ∀ᶠ (n : ℕ) in Filter.atTop,
     ∀ s ∈ Set.Icc (r n) (t n),
       |L n ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ (L n) g s (p n) (i n) (S n) -
             4 * Real.pi * a ^ 2 * v| <
-        δ
+        «δ»
 ```
 
 Hypotheses:
@@ -69,7 +69,7 @@ Hypotheses:
 - `hS : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.BoxSum.Covers (2 * Real.pi / L n) (Q n) (S n)`
 - `hr : Filter.Tendsto r Filter.atTop Filter.atTop`
 - `hrt : ∀ᶠ (n : ℕ) in Filter.atTop, r n ≤ t n`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.eventually_finiteRate_le`
 

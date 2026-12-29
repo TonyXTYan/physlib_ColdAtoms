@@ -113,13 +113,13 @@ fraction of a nonzero incident weight.
 ```lean
 theorem PhyslibColdAtoms.Scattering.KickSelection.joint_positive
   (S : PhyslibColdAtoms.Scattering.KickSelection) (s : PhyslibColdAtoms.Scattering.Space3)
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {p δ ρ : ℝ} (H : S.Budget s x p δ ρ)
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {p «δ» ρ : ℝ} (H : S.Budget s x p «δ» ρ)
   (hp : 0 < p) : 0 < PhyslibColdAtoms.Scattering.pairedWeight (S.joint s) x
 ```
 
 Hypotheses:
 
-- `H : S.Budget s x p δ ρ`
+- `H : S.Budget s x p «δ» ρ`
 - `hp : 0 < p`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.joint_margin`
@@ -133,13 +133,13 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.joint_margin
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (a : PhyslibColdAtoms.Scattering.KickSetting 0)
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
-  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {p δ ρ : ℝ}
-  (H : S.Budget s x p δ ρ) (hp : 0 < p) : 2 + (698e-4 - 2.555 * δ) ≤ S.jointScore s x a b c d
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {p «δ» ρ : ℝ}
+  (H : S.Budget s x p «δ» ρ) (hp : 0 < p) : 2 + (698e-4 - 2.555 * «δ») ≤ S.jointScore s x a b c d
 ```
 
 Hypotheses:
 
-- `H : S.Budget s x p δ ρ`
+- `H : S.Budget s x p «δ» ρ`
 - `hp : 0 < p`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.joint_advantage`
@@ -154,8 +154,8 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.joint_advantage
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (a : PhyslibColdAtoms.Scattering.KickSetting 0)
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
-  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {p δ ρ : ℝ}
-  (H : S.Budget s x p δ ρ) (hp : 0 < p) (hm : 3.4 * ρ < 698e-4 - 2.555 * δ) :
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) {p «δ» ρ : ℝ}
+  (H : S.Budget s x p «δ» ρ) (hp : 0 < p) (hm : 3.4 * ρ < 698e-4 - 2.555 * «δ») :
   3.4 * (S.singleWeight s x / ‖x‖ ^ 2) <
     PhyslibColdAtoms.Scattering.pairedWeight (S.joint s) x / ‖x‖ ^ 2 *
       (S.jointScore s x a b c d - 2)
@@ -163,9 +163,9 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.joint_advantage
 
 Hypotheses:
 
-- `H : S.Budget s x p δ ρ`
+- `H : S.Budget s x p «δ» ρ`
 - `hp : 0 < p`
-- `hm : 3.4 * ρ < 698e-4 - 2.555 * δ`
+- `hm : 3.4 * ρ < 698e-4 - 2.555 * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.boost_lower`
 
@@ -204,17 +204,17 @@ theorem PhyslibColdAtoms.Scattering.KickSelection.boost_margin
   (x : PhyslibColdAtoms.Scattering.SquareIntegrable) (a : PhyslibColdAtoms.Scattering.KickSetting 0)
   (b : PhyslibColdAtoms.Scattering.KickSetting (Real.pi / 2))
   (c : PhyslibColdAtoms.Scattering.KickSetting (3 * Real.pi / 4))
-  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) (h : S.Overlap s) {p δ ρ z : ℝ}
-  (H : S.Budget s x p δ ρ) (hz : 0 ≤ z) (hm : z + (3.4 + z) * ρ ≤ 698e-4 - 2.555 * δ) :
+  (d : PhyslibColdAtoms.Scattering.KickSetting (5 * Real.pi / 4)) (h : S.Overlap s) {p «δ» ρ z : ℝ}
+  (H : S.Budget s x p «δ» ρ) (hz : 0 ≤ z) (hm : z + (3.4 + z) * ρ ≤ 698e-4 - 2.555 * «δ») :
   2 + z * (S.seen s x / ‖x‖ ^ 2) ≤ S.boostCHSH s x a b c d
 ```
 
 Hypotheses:
 
 - `h : S.Overlap s`
-- `H : S.Budget s x p δ ρ`
+- `H : S.Budget s x p «δ» ρ`
 - `hz : 0 ≤ z`
-- `hm : z + (3.4 + z) * ρ ≤ 698e-4 - 2.555 * δ`
+- `hm : z + (3.4 + z) * ρ ≤ 698e-4 - 2.555 * «δ»`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.seen_fraction`
 
@@ -224,13 +224,13 @@ can differ. It is at least the joint fraction.
 ```lean
 theorem PhyslibColdAtoms.Scattering.KickSelection.seen_fraction
   (S : PhyslibColdAtoms.Scattering.KickSelection) (s : PhyslibColdAtoms.Scattering.Space3)
-  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {p δ ρ : ℝ} (H : S.Budget s x p δ ρ) :
+  (x : PhyslibColdAtoms.Scattering.SquareIntegrable) {p «δ» ρ : ℝ} (H : S.Budget s x p «δ» ρ) :
   p ≤ S.seen s x / ‖x‖ ^ 2
 ```
 
 Hypotheses:
 
-- `H : S.Budget s x p δ ρ`
+- `H : S.Budget s x p «δ» ρ`
 
 ### `PhyslibColdAtoms.Scattering.KickSelection.central_excess`
 

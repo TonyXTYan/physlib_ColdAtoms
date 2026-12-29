@@ -45,7 +45,7 @@ Reject when the empirical win rate is at least halfway from the local
 ceiling to the guaranteed alternative win probability.
 
 ```lean
-def PhyslibColdAtoms.Scattering.BellLaw.rateReject (δ : ℝ) (n : ℕ) :
+def PhyslibColdAtoms.Scattering.BellLaw.rateReject («δ» : ℝ) (n : ℕ) :
   Set (Fin n → PhyslibColdAtoms.Scattering.BellLaw.Shot)
 ```
 
@@ -63,15 +63,15 @@ of rejection at the stated fixed threshold.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BellLaw.rate_false_alarm (Q : PhyslibColdAtoms.Scattering.BellLaw)
-  {n : ℕ} {δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (h : Q.IsLocal) :
-  (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject δ n) ≤
-    Real.exp (-↑n * δ ^ 2 / 128)
+  {n : ℕ} {«δ» : ℝ} (hn : 0 < n) (hδ : 0 < «δ») (h : Q.IsLocal) :
+  (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject «δ» n) ≤
+    Real.exp (-↑n * «δ» ^ 2 / 128)
 ```
 
 Hypotheses:
 
 - `hn : 0 < n`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `h : Q.IsLocal`
 
 ### `PhyslibColdAtoms.Scattering.BellLaw.rate_miss`
@@ -81,16 +81,16 @@ falls below the threshold is at most exp(−n δ² / 128).
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BellLaw.rate_miss (Q : PhyslibColdAtoms.Scattering.BellLaw) {n : ℕ}
-  {δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (hs : 2 + δ ≤ Q.chsh) :
-  (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject δ n)ᶜ ≤
-    Real.exp (-↑n * δ ^ 2 / 128)
+  {«δ» : ℝ} (hn : 0 < n) (hδ : 0 < «δ») (hs : 2 + «δ» ≤ Q.chsh) :
+  (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject «δ» n)ᶜ ≤
+    Real.exp (-↑n * «δ» ^ 2 / 128)
 ```
 
 Hypotheses:
 
 - `hn : 0 < n`
-- `hδ : 0 < δ`
-- `hs : 2 + δ ≤ Q.chsh`
+- `hδ : 0 < «δ»`
+- `hs : 2 + «δ» ≤ Q.chsh`
 
 ### `PhyslibColdAtoms.Scattering.BellLaw.exp_neg_three`
 
@@ -107,16 +107,16 @@ The first probability is under a local law and the second is under the alternati
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.BellLaw.rate_errors_le_twentieth
-  (Q : PhyslibColdAtoms.Scattering.BellLaw) {n : ℕ} {δ : ℝ}
-  (L : PhyslibColdAtoms.Scattering.BellLaw) (hl : L.IsLocal) (hδ : 0 < δ) (hs : 2 + δ ≤ Q.chsh)
-  (hn : 384 ≤ ↑n * δ ^ 2) :
-  (L.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject δ n) ≤ 1 / 20 ∧
-    (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject δ n)ᶜ ≤ 1 / 20
+  (Q : PhyslibColdAtoms.Scattering.BellLaw) {n : ℕ} {«δ» : ℝ}
+  (L : PhyslibColdAtoms.Scattering.BellLaw) (hl : L.IsLocal) (hδ : 0 < «δ») (hs : 2 + «δ» ≤ Q.chsh)
+  (hn : 384 ≤ ↑n * «δ» ^ 2) :
+  (L.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject «δ» n) ≤ 1 / 20 ∧
+    (Q.trials n).real (PhyslibColdAtoms.Scattering.BellLaw.rateReject «δ» n)ᶜ ≤ 1 / 20
 ```
 
 Hypotheses:
 
 - `hl : L.IsLocal`
-- `hδ : 0 < δ`
-- `hs : 2 + δ ≤ Q.chsh`
-- `hn : 384 ≤ ↑n * δ ^ 2`
+- `hδ : 0 < «δ»`
+- `hs : 2 + «δ» ≤ Q.chsh`
+- `hn : 384 ≤ ↑n * «δ» ^ 2`

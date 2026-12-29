@@ -35,14 +35,14 @@ same index works for all times in the stated interval, all allowed
 labels and transfer sets and both signs of the coupling.
 
 ```lean
-theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_spectral_uniform {m₁ m₂ V δ : ℝ}
+theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_spectral_uniform {m₁ m₂ V «δ» : ℝ}
   {L t Q r ε : ℕ → ℝ} (h₁ : 0 < m₁) (h₂ : 0 < m₂) (a : ℝ) (hV : 0 ≤ V) (D : ℝ)
   (hL : Filter.Tendsto L Filter.atTop Filter.atTop)
   (hQ : Filter.Tendsto Q Filter.atTop Filter.atTop)
   (hr : Filter.Tendsto r Filter.atTop Filter.atTop) (hrt : ∀ᶠ (n : ℕ) in Filter.atTop, r n ≤ t n)
   (hmesh : Filter.Tendsto (fun n => t n ^ 2 / L n) Filter.atTop (nhds 0))
   (hweak : Filter.Tendsto (fun n => ε n * (Q n + Real.log (t n))) Filter.atTop (nhds 0))
-  (hδ : 0 < δ) :
+  (hδ : 0 < «δ») :
   have g := PhyslibColdAtoms.Scattering.speciesCoupling m₁ m₂ a;
   ∀ᶠ (n : ℕ) in Filter.atTop,
     ∀ s ∈ Set.Icc (r n) (t n),
@@ -60,7 +60,7 @@ theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_spectral_uniform {m�
                         4 * Real.pi * a ^ 2 *
                           ‖PhyslibColdAtoms.Mixtures.Contact.velocity m₁ (L n) p -
                               PhyslibColdAtoms.Mixtures.Contact.velocity m₂ (L n) i‖| <
-                    δ
+                    «δ»
 ```
 
 Hypotheses:
@@ -74,4 +74,4 @@ Hypotheses:
 - `hrt : ∀ᶠ (n : ℕ) in Filter.atTop, r n ≤ t n`
 - `hmesh : Filter.Tendsto (fun n => t n ^ 2 / L n) Filter.atTop (nhds 0)`
 - `hweak : Filter.Tendsto (fun n => ε n * (Q n + Real.log (t n))) Filter.atTop (nhds 0)`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

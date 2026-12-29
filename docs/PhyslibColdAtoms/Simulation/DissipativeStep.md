@@ -361,22 +361,22 @@ components of each defect, a single sum over sites converts it to an energy tole
 theorem PhyslibColdAtoms.Simulation.DissipativeStep.energy_error.{u_1} {ι : Type u_1} [Fintype ι]
   {H : ι → ι → ℝ} {K : (ι → ℝ) → ι → ℝ} {g h : ℝ}
   {x y : PhyslibColdAtoms.Simulation.DissipativeStep.SiteField ι}
-  (symm : ∀ (i j : ι), H i j = H j i) {δ : ℝ}
-  (hu : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).u i| ≤ δ)
-  (hv : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).v i| ≤ δ) :
+  (symm : ∀ (i j : ι), H i j = H j i) {«δ» : ℝ}
+  (hu : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).u i| ≤ «δ»)
+  (hv : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).v i| ≤ «δ») :
   |PhyslibColdAtoms.Simulation.DissipativeStep.energy H g y -
           PhyslibColdAtoms.Simulation.DissipativeStep.energy H g x +
         h *
           PhyslibColdAtoms.Simulation.DissipativeStep.work K
             (PhyslibColdAtoms.Simulation.DissipativeStep.rate H x y)| ≤
-    δ * PhyslibColdAtoms.Simulation.DissipativeStep.sensitivity H g x y
+    «δ» * PhyslibColdAtoms.Simulation.DissipativeStep.sensitivity H g x y
 ```
 
 Hypotheses:
 
 - `symm : ∀ (i j : ι), H i j = H j i`
-- `hu : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).u i| ≤ δ`
-- `hv : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).v i| ≤ δ`
+- `hu : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).u i| ≤ «δ»`
+- `hv : ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g h x y).v i| ≤ «δ»`
 
 ### `PhyslibColdAtoms.Simulation.DissipativeStep.energy_change`
 
@@ -457,17 +457,17 @@ This bounds the error in the balance, not the distance from an exact trajectory.
 ```lean
 theorem PhyslibColdAtoms.Simulation.DissipativeStep.energy_account_error.{u_1} {ι : Type u_1} [Fintype ι]
   {H : ι → ι → ℝ} {K : (ι → ℝ) → ι → ℝ} {g : ℝ} (symm : ∀ (i j : ι), H i j = H j i)
-  (a : ℕ → PhyslibColdAtoms.Simulation.DissipativeStep.SiteField ι) (dt δ : ℕ → ℝ) (N : ℕ)
+  (a : ℕ → PhyslibColdAtoms.Simulation.DissipativeStep.SiteField ι) (dt «δ» : ℕ → ℝ) (N : ℕ)
   (hu :
     ∀ j < N,
       ∀ (i : ι),
         |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).u i| ≤
-          δ j)
+          «δ» j)
   (hv :
     ∀ j < N,
       ∀ (i : ι),
         |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).v i| ≤
-          δ j) :
+          «δ» j) :
   |PhyslibColdAtoms.Simulation.DissipativeStep.energy H g (a N) -
           PhyslibColdAtoms.Simulation.DissipativeStep.energy H g (a 0) +
         ∑ j ∈ Finset.range N,
@@ -475,14 +475,14 @@ theorem PhyslibColdAtoms.Simulation.DissipativeStep.energy_account_error.{u_1} {
             PhyslibColdAtoms.Simulation.DissipativeStep.work K
               (PhyslibColdAtoms.Simulation.DissipativeStep.rate H (a j) (a (j + 1)))| ≤
     ∑ j ∈ Finset.range N,
-      δ j * PhyslibColdAtoms.Simulation.DissipativeStep.sensitivity H g (a j) (a (j + 1))
+      «δ» j * PhyslibColdAtoms.Simulation.DissipativeStep.sensitivity H g (a j) (a (j + 1))
 ```
 
 Hypotheses:
 
 - `symm : ∀ (i j : ι), H i j = H j i`
-- `hu : ∀ j < N, ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).u i| ≤ δ j`
-- `hv : ∀ j < N, ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).v i| ≤ δ j`
+- `hu : ∀ j < N, ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).u i| ≤ «δ» j`
+- `hv : ∀ j < N, ∀ (i : ι), |(PhyslibColdAtoms.Simulation.DissipativeStep.defect H K g (dt j) (a j) (a (j + 1))).v i| ≤ «δ» j`
 
 ### `PhyslibColdAtoms.Simulation.DissipativeStep.local_work`
 

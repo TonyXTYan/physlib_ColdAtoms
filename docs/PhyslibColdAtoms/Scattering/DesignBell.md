@@ -58,8 +58,8 @@ theorem PhyslibColdAtoms.Scattering.StripDesign.joint_of_budget
   (D : PhyslibColdAtoms.Scattering.StripDesign)
   (ν : MeasureTheory.Measure PhyslibColdAtoms.Scattering.Space3)
   [MeasureTheory.IsProbabilityMeasure ν] {x : PhyslibColdAtoms.Scattering.SquareIntegrable}
-  {f δ ρ : ℝ} (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
-  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.selection.Budget s x f δ ρ) :
+  {f «δ» ρ : ℝ} (hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s)
+  (H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.selection.Budget s x f «δ» ρ) :
   f ≤ D.jointFraction ν x
 ```
 
@@ -67,7 +67,7 @@ Hypotheses:
 
 - `[MeasureTheory.IsProbabilityMeasure ν]`
 - `hs : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.Allowed s`
-- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.selection.Budget s x f δ ρ`
+- `H : ∀ᵐ (s : PhyslibColdAtoms.Scattering.Space3) ∂ν, D.selection.Budget s x f «δ» ρ`
 
 ### `PhyslibColdAtoms.Scattering.StripDesign.joint_admission`
 

@@ -43,7 +43,7 @@ A state error bounded by ε²δ contributes at most this amount through
 its squared norm after scaling the rate by L³/ε².
 
 ```lean
-def PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L t ε δ : ℝ) : ℝ
+def PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L t ε «δ» : ℝ) : ℝ
 ```
 
 Definition:
@@ -80,10 +80,10 @@ coefficient F and the cost B of the squared remainder.
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.coefficient_error_of_state {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
   (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ) {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ)
-  (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
-  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ) :
+  (S : Finset (Fin 3 → ℤ)) {«δ» : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ») :
   have F := L ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S;
-  have B := PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε δ;
+  have B := PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε «δ»;
   |L ^ 3 * (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - F| ≤
     2 * √(F * B) + B
 ```
@@ -95,7 +95,7 @@ Hypotheses:
 - `hL : 0 < L`
 - `hε : ε ≠ 0`
 - `ht : 0 < t`
-- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ»`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.coefficient_incoming_error_le`
 
@@ -157,11 +157,11 @@ target A and the cost of the squared remainder.
 ```lean
 theorem PhyslibColdAtoms.Mixtures.Contact.coefficient_target_of_state {m₁ m₂ L t : ℝ} (h₁ : 0 < m₁)
   (h₂ : 0 < m₂) (hL : 0 < L) (g : ℝ) {ε : ℝ} (hε : ε ≠ 0) (ht : 0 < t) (p i : Fin 3 → ℤ)
-  (S : Finset (Fin 3 → ℤ)) {δ : ℝ}
-  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ)
+  (S : Finset (Fin 3 → ℤ)) {«δ» : ℝ}
+  (hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ»)
   {A E B : ℝ}
   (hf : |L ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S - A| ≤ E)
-  (hb : PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε δ ≤ B) :
+  (hb : PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε «δ» ≤ B) :
   |L ^ 3 * (PhyslibColdAtoms.Mixtures.Contact.exactRate m₁ m₂ L (ε * g) t p i S / ε ^ 2) - A| ≤
     2 * √((A + E) * B) + B + E
 ```
@@ -173,9 +173,9 @@ Hypotheses:
 - `hL : 0 < L`
 - `hε : ε ≠ 0`
 - `ht : 0 < t`
-- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * δ`
+- `hδ : PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ L (ε * g) t p i S ≤ ε ^ 2 * «δ»`
 - `hf : |L ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ L g t p i S - A| ≤ E`
-- `hb : PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε δ ≤ B`
+- `hb : PhyslibColdAtoms.Mixtures.Contact.perturbationCost L t ε «δ» ≤ B`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.coefficient_incoming_target_le`
 
@@ -250,15 +250,15 @@ theorem PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_of_state {m₁ m₂ 
         L n ^ 3 *
           PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ (L n) g (t n) (p n) (i n) (S n))
       Filter.atTop (nhds A))
-  {δ : ℕ → ℝ}
+  {«δ» : ℕ → ℝ}
   (hδ :
     ∀ᶠ (n : ℕ) in Filter.atTop,
       PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ (L n) (ε n * g) (t n) (p n) (i n)
           (S n) ≤
-        ε n ^ 2 * δ n)
+        ε n ^ 2 * «δ» n)
   (hb :
     Filter.Tendsto
-      (fun n => PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L n) (t n) (ε n) (δ n))
+      (fun n => PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L n) (t n) (ε n) («δ» n))
       Filter.atTop (nhds 0)) :
   Filter.Tendsto
     (fun n =>
@@ -274,8 +274,8 @@ Hypotheses:
 - `h₂ : 0 < m₂`
 - `he : ∀ᶠ (n : ℕ) in Filter.atTop, 0 < L n ∧ 0 < t n ∧ ε n ≠ 0`
 - `hf : Filter.Tendsto (fun n => L n ^ 3 * PhyslibColdAtoms.Mixtures.Contact.finiteRate m₁ m₂ (L n) g (t n) (p n) (i n) (S n)) Filter.atTop (nhds A)`
-- `hδ : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ (L n) (ε n * g) (t n) (p n) (i n) (S n) ≤ ε n ^ 2 * δ n`
-- `hb : Filter.Tendsto (fun n => PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L n) (t n) (ε n) (δ n)) Filter.atTop (nhds 0)`
+- `hδ : ∀ᶠ (n : ℕ) in Filter.atTop, PhyslibColdAtoms.Mixtures.Contact.pairStateError m₁ m₂ (L n) (ε n * g) (t n) (p n) (i n) (S n) ≤ ε n ^ 2 * «δ» n`
+- `hb : Filter.Tendsto (fun n => PhyslibColdAtoms.Mixtures.Contact.perturbationCost (L n) (t n) (ε n) («δ» n)) Filter.atTop (nhds 0)`
 
 ### `PhyslibColdAtoms.Mixtures.Contact.tendsto_exactRate_of_incomingCost`
 
