@@ -11,3 +11,14 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+
+## Session handoffs
+
+- [27 Dec 2026 · All-pair Bragg test](../sessions/2026-12-27-bragg-pairs/handoff.md) covers PR #96 and the 901-strip extension in #100.
+- [27 Dec 2026 · Bell evidence from independent pairs](../sessions/2026-12-27-bell-evidence/handoff.md) covers the two fixed-count tests for #103.
+- [27 Dec 2026 · Moving pairs in the Bragg test](../sessions/2026-12-27-momentum-spread/handoff.md) covers the sheared momentum box, one-sided events and finite evidence for #102.
+- [27 Dec 2026 · Observed Bragg fringe and fixed-count tests](../sessions/2026-12-27-observed-fringe/handoff.md) integrates the quantum mechanics scan with the moving source and records the four related reviews.
+- [27 Dec 2026 · Long-flight Bragg strip optimisation](../sessions/2026-12-27-strip-optimisation/handoff.md) compares the 99- and 101-strip choices and locates both continuous optima from time 10⁸.
+- [27 Dec 2026 · Single-strip Bragg optimum](../sessions/2026-12-27-short-flight/handoff.md) covers the all-time comparison, retuned count, timing interval and reproducible checks.
+- [27 Dec 2026 · Earlier Bragg flights](../sessions/2026-12-27-fast-settling/handoff.md) One strip at 1137.88 attains 724,811,744,430 pairs under four rules. Random flight times and a 4% width tolerance.
+- [27 Dec 2026 · Sharper sign evidence](../sessions/2026-12-27-sharp-evidence/handoff.md) One strip at 1137.88 meets both 5% caps with 333,885,285,084 incident pairs. Includes the 36-cell decision, uncertainty budgets and a lower comparison for count tests.

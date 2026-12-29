@@ -12,18 +12,22 @@ import PhyslibColdAtoms.Scattering.TotalMoments
 
 ## Overview
 
-The value of `S` after a flight of the time `t` differs from the one of the model by an error that falls like `1/t`, if two bounds on the wave fall like `1/t`: `lam ≤ Lam/t` for how much it changes over a momentum `1/t` (`Steady`), and
-`e ≤ E/t` for the pairs that close to the edge of the selection (`Edge`), with fixed `Lam` and `E`. So a flight that is long enough for a given loss `ε` has an explicit length, `flightCost/(P ε)`, with the number `P` of selected pairs per
-trial. What the wave lacks of its final momenta when the pulses begin comes on top of `ε`. `flightCost` is a formula in the strengths and durations of the pulses, the widths of the beams, the kick of the lasers, the velocities of the atoms, and the size of the place in which the
-pairs start.
+Let `P > 0` be the selected weight, `t` the flight time and `d` the error of the amplitudes at the
+start of the mirror pulses. For `0 < s ≤ t`, assume the wave bounds `lam ≤ Lam/s` and `e ≤ E/s`
+with fixed `Lam` and `E`. These bound changes under momentum shifts and crossings of the selection
+boundary. Under the pulse and wave hypotheses below, `s ≥ flightCost/(P ε)` gives an error in `S`
+of at most `ε + 256 N d/P`. Thus choosing `s = t` gives a flight contribution of order `1/t`.
+The separate starting error remains.
 
-A wave that is cut off at the edge of a selection is steady only up to `√e` (`Steady.cut`). If `e` falls like `1/t`, the errors fall like `1/√t`, and the same formula holds with `√t` in place of `t`. That `e` falls like this is a hypothesis on the
-edge. It isn't true of every measurable selection. `SelectionEdge` proves it for edges of finite area, and `SmoothPairs` derives both bounds after a collision from the beam.
+A sharp cut adds `√e` to the wave bound (`Steady.cut`). If the original wave and boundary
+terms are both `O(1/t)`, one can then use `s = √t` for long flights. Measurability alone gives no
+such rate. `SelectionEdge` treats edges of finite area, and `SmoothPairs` derives both bounds
+after a collision from the beam.
 
 ## Key results
 
 * `abs_countCHSH_sub_le_of_counts` : `S` from counts that are off by at most `x` is off by at most `32 x/P`.
-* `flight_time_chsh` : **the flight time that keeps `S` within `ε` of the model.**
+* `flight_time_chsh` : **the flight contribution to the error in `S`, with a separate starting error.**
 * `steady_of_place` : a wave that starts within the distance `X` from the origin has `lam = X/T`.
 * `Steady.cut` : the same for a wave that is cut off at the edge of the selection.
 * `waveSum_gaussian`, `waveSum_gaussian_profile` : **a Gaussian beam is a sum of plane waves**, with `m = 1 + √6/β` and `n = 6/β²` for the width `β`.
@@ -31,7 +35,8 @@ edge. It isn't true of every measurable selection. `SelectionEdge` proves it for
 
 ## Hypotheses
 
-Those of `FlightTime` and `MotionBell`, with one pair per trial and two momentum states for each atom. The distance `g` of the wave of the collision from its final momenta at the time `t` stays in the result. It tends to zero
+Those of `FlightTime` and `MotionBell`, with one pair per trial and two momentum states for each atom.
+The result requires `F.Wave`, a flight at least as long as `F.τ`, `pathCost Lam ≤ N s` and `3d ≤ N`. The distance `g` of the wave of the collision from its final momenta at the time `t` stays in the result. It tends to zero
 (`LongTail.tendsto_waveGap`), and `SettledBell` shows how fast. The numbers are far from the best: they are products of worst cases.
 -/
 
@@ -148,9 +153,10 @@ theorem abs_flight_chsh_sub_le {t lam e d : ℝ} (ht : 0 < t) (hτ : F.τ ≤ t)
   abs_countCHSH_sub_le_of_counts (fun φ₁ φ₂ i j => (h φ₁ φ₂).abs_count_sub_le b₁ b₂ o ht hτ mD hf (start φ₁ φ₂) i j 0) (fun _ _ _ _ => integral_nonneg fun _ => sq_nonneg _) hP
     (fun φ₁ φ₂ => sum_modelCount A₁ A₂ φ₁ φ₂ D f) a₀ a₁ b₀ b₁'
 
-/-- **The flight time that keeps `S`.** Any flight of at least `flightCost/(P ε)`, with `P` selected pairs per trial, has an `S` within `ε` of the one of the model, up to the part `d` by which the
-collision hasn't settled yet when the mirror pulses begin. The bounds `lam ≤ Lam/s` and `e ≤ E/s` are hypotheses. `s` is the flight time `t` for a wave that satisfies them with `t`, and `√t` for
-one that is cut off at an edge near which there are at most `O(1/t)` of the pairs. -/
+/-- **Flight and starting errors in `S`.** Given `F.Wave`, positive selected weight `P`, fixed
+bounds `lam ≤ Lam/s`, `e ≤ E/s` and `0 < s ≤ t`, take `t ≥ F.τ`, `pathCost Lam ≤ N s`, `3d ≤ N`
+and `s ≥ flightCost/(P ε)`. Then the error is at most `ε + 256 N d/P`. Use `s = t` or `s = √t`
+only when the corresponding wave and boundary rates hold. -/
 theorem flight_time_chsh {t s lam e d Lam E ε : ℝ} (hs : 0 < s) (hst : s ≤ t) (hτ : F.τ ≤ t) {D : Set (Both Space3 Space3)} (mD : MeasurableSet D)
     {f : Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (hf : F.Wave A₁ A₂ D t lam e f) (hl : lam ≤ Lam / s) (he : e ≤ E / s) (hP : 0 < pairsIn D f) (hε : 0 < ε) (hd : 3 * d ≤ F.N)
     (long : F.pathCost Lam ≤ F.N * s) (time : F.flightCost Lam E / (pairsIn D f * ε) ≤ s) {y z : ℝ → ℝ → ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)}

@@ -11,7 +11,11 @@ import PhyslibColdAtoms.Scattering.OneAtomFlow
 ## Overview
 
 The two atoms of a pair fly through a mirror pulse and a splitting pulse each. Their motion is that of the first atom followed by that of the second one, so what is read off from the first atom at the end is the same as
-something read off from the pair at its start, whatever the lasers of the second atom do. This is what makes a pair of atoms local in the sense of Bell.
+something read off from the pair at its start, whatever the lasers of the second atom do. The operations on the two atoms commute. The local
+observable pulled back to the start is independent of the remote laser setting. This holds even for
+an entangled pair and is compatible with a CHSH violation. Bell local causality would also require
+the joint probabilities to factor given a shared variable whose distribution is independent of the
+settings. The operator identities supply no such model.
 
 ## Key results
 

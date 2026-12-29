@@ -12,6 +12,10 @@ wave from its final momenta (`SourcedMotion`).
 ## Key results
 
 * `LongTail.cutWave` : the free packet, set to zero near the core.
+* `LongTail.norm_settled_sub_le` gives the coefficient `LongTail.settlingRate` explicitly in terms
+  of the weighted cutoff derivatives, the potential bounds, the wave number interval and the free dispersion.
+  The cutoff and both derivative bounds are explicit functions of the radii.
+* `LongTail.norm_settled_sub_le_add` allows the final momenta to differ from this packet.
 * `LongTail.exists_settling_rate` : **the momenta settle at least as fast as `1/t`**.
 * `LongTail.exists_settling_rate_add` : the same for final momenta that come close to such a packet.
 
@@ -151,6 +155,63 @@ Hypotheses:
 
 ## B. The rate
 
+### `PhyslibColdAtoms.Scattering.LongTail.flightBound`
+
+The source estimate integrated over the rest of the flight uses the norm of `farOut`
+outside the core. The error from cutting off the free packet uses its norm in all of space.
+The cut runs from one unit to two units beyond the core.
+
+```lean
+def PhyslibColdAtoms.Scattering.LongTail.flightBound (L : PhyslibColdAtoms.Scattering.LongTail)
+  (R D c k₁ k₂ : ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def flightBound (L : LongTail) (R D c k₁ k₂ : ℝ) : ℝ :=
+  let B := L.sourceBound R D c k₁ k₂ (a := L.core + 1) (b := L.core + 2)
+    (by linarith [L.core_nonneg]) (by linarith)
+  let mr : MemLp farOut 2 (beyondCore L.core) := memLp_farOut.mono_measure Measure.restrict_le_self
+  |c| * B * ‖mr.toLp farOut‖ + B * ‖memLp_farOut.toLp farOut‖
+```
+
+### `PhyslibColdAtoms.Scattering.LongTail.flightBound_nonneg`
+
+The spatial comparison coefficient is nonnegative.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.flightBound_nonneg (L : PhyslibColdAtoms.Scattering.LongTail)
+  (R D c k₁ k₂ : ℝ) : 0 ≤ L.flightBound R D c k₁ k₂
+```
+
+### `PhyslibColdAtoms.Scattering.LongTail.settlingRate`
+
+The coefficient of `M/t` for the distance to the final momenta. For `t ≥ 1` both
+terms of the flight bound fall at least as fast as `1/t`. The volume term also covers
+`0 < t < 1`. The only cutoff data needed are the explicit bounds in `coreCutBound`.
+
+```lean
+def PhyslibColdAtoms.Scattering.LongTail.settlingRate (L : PhyslibColdAtoms.Scattering.LongTail)
+  (R D c k₁ k₂ : ℝ) : ℝ
+```
+
+Definition:
+
+```lean
+noncomputable def settlingRate (L : LongTail) (R D c k₁ k₂ : ℝ) : ℝ :=
+  2 * L.flightBound R D c k₁ k₂ / waveNorm + 2 * √(volume.real (shell k₁ k₂))
+```
+
+### `PhyslibColdAtoms.Scattering.LongTail.settlingRate_nonneg`
+
+The momentum comparison coefficient is nonnegative.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.settlingRate_nonneg (L : PhyslibColdAtoms.Scattering.LongTail)
+  (R D c k₁ k₂ : ℝ) : 0 ≤ L.settlingRate R D c k₁ k₂
+```
+
 ### `PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_packet`
 
 The distance of the momenta from their final values is the one of the wave from the free packet with these.
@@ -173,6 +234,36 @@ Hypotheses:
 - `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
 - `hc : 0 < c`
 - `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ θ`
+
+### `PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_le`
+
+The distance to the final momenta at every positive time, with the coefficient
+given by `settlingRate` for the specified potential bounds and wave number interval.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_le {L : PhyslibColdAtoms.Scattering.LongTail}
+  {c D R k₁ k₂ : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (hc : 0 < c)
+  {θ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {M t : ℝ}
+  {f : PhyslibColdAtoms.Scattering.SquareIntegrable}
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ θ)
+  (hθ : PhyslibColdAtoms.Scattering.RayBounds M θ) (ht : 0 < t)
+  (hf :
+    (PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) f =
+      MeasureTheory.MemLp.toLp θ ⋯) :
+  ‖PhyslibColdAtoms.Scattering.LongTail.settled hR hD hc t f -
+        (PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) f‖ ≤
+    L.settlingRate R D c k₁ k₂ * M / t
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hc : 0 < c`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ θ`
+- `hθ : PhyslibColdAtoms.Scattering.RayBounds M θ`
+- `ht : 0 < t`
+- `hf : (PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) f = MeasureTheory.MemLp.toLp θ ⋯`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate`
 
@@ -202,6 +293,35 @@ Hypotheses:
 - `hR : L.core < R`
 - `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
 - `hc : 0 < c`
+
+### `PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_le_add`
+
+For an approximate final packet, the error of approximation enters twice.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.LongTail.norm_settled_sub_le_add
+  {L : PhyslibColdAtoms.Scattering.LongTail} {c D R k₁ k₂ : ℝ} (hR : L.core < R)
+  (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (hc : 0 < c)
+  {θ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {M t : ℝ}
+  (f : PhyslibColdAtoms.Scattering.SquareIntegrable)
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ θ)
+  (hθ : PhyslibColdAtoms.Scattering.RayBounds M θ) (ht : 0 < t) :
+  ‖PhyslibColdAtoms.Scattering.LongTail.settled hR hD hc t f -
+        (PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) f‖ ≤
+    L.settlingRate R D c k₁ k₂ * M / t +
+      2 *
+        ‖(PhyslibColdAtoms.Scattering.LongTail.scatteringOperator hR hD) f -
+            MeasureTheory.MemLp.toLp θ ⋯‖
+```
+
+Hypotheses:
+
+- `hR : L.core < R`
+- `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
+- `hc : 0 < c`
+- `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ θ`
+- `hθ : PhyslibColdAtoms.Scattering.RayBounds M θ`
+- `ht : 0 < t`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.exists_settling_rate_add`
 
