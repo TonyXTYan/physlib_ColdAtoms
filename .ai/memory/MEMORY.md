@@ -31,6 +31,7 @@ Index of active memory files. One line per file.
 - [29 Dec 2026 · CHSH hardware](../sessions/2026-12-29-chsh-hardware/handoff.md) covers the five designs, selection controls, calibration drift and batch 2 review order.
 - [29 Dec 2026 · Hybrid CHSH](../sessions/2026-12-29-chsh-hybrid/handoff.md) covers the batch 3 heralding assumptions, repeaters and merge order.
 - [29 Dec 2026 · Continuous-variable CHSH](../sessions/2026-12-29-chsh-continuous/handoff.md) covers the batch 4 detection rules, parity limit, calibration and review order.
+- [29 Dec 2026 · Identical-particle CHSH](../sessions/2026-12-29-chsh-identical/handoff.md) covers the batch 5 number restriction, phase references, all-trial controls and merge order.
 
 ## Session notes
 

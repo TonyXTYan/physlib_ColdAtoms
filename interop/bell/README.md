@@ -472,3 +472,96 @@ are separate.
 A herald must precede the settings. A failed measurement on a live
 slot cannot cancel it. These are model guarantees. An experiment must
 still justify calibration, herald timing and causal separation.
+
+## Identical particles
+
+Each station controls its own modes. Its two binary measurements must
+commute with the **total number at that station**, including any local
+reference. The tensor factors label stations, not individual particles.
+The score uses the same minus sign at setting pair 11 as the other tests.
+
+### What makes the entanglement accessible
+
+[IdenticalParticles](PhyslibBellTests/IdenticalParticles.lean) connects
+the two routes to the same recorded trial.
+
+* **One mode per side.** With no reference, the single delocalised
+  particle and its incoherent mixture give the same probabilities.
+  Every allowed table is local. In the general finite pure-state
+  criterion the input is a Schmidt expansion in local number bases.
+  A violation is possible exactly when two nonzero coefficients have
+  the same pair of local numbers.
+* **Two copies.** Supply two orthogonal pairs of modes, each carrying
+  one excitation with probability r of being at Alice. At each station
+  rotate the two one-particle states, correcting the fermionic exchange
+  sign at Bob if needed. The sector with one excitation on each side
+  has weight w = 2r(1 − r). Both outer sectors report (+1,+1).
+  With equal phases and balanced splitting the full score is 1 + √2.
+  The conditional one-per-side score alone would be 2√2.
+* **One boson and local references.** Use a flat superposition from
+  zero to N at Alice and zero to M at Bob. Average the product references
+  over a common phase. The total state respects global number conservation.
+  Both singleton boundaries of the local measurement use the probabilities
+  of the corresponding input column. Here w = 1. After a fixed phase
+  adjustment the contrast v is N/(N+1) times M/(M+1) times the magnitude
+  of the mean relative phasor. A nonzero v is necessary and sufficient
+  for some allowed binary measurement to violate. A hidden fair sign or
+  independent uniform phase averages give local controls. A known phase
+  error can be corrected.
+
+The quantitative optima assume the indicated within-sector controls.
+For the reference example, the superpositions of adjacent occupations
+are bosonic. There is no assumption of a fermion parity reference.
+
+### Counting every record
+
+[ModeCopies](PhyslibBellTests/ModeCopies.lean) and
+[IdenticalParticles](PhyslibBellTests/IdenticalParticles.lean) give the
+five designs below. A π slip occurs before analysis, independently at
+each copy or reference. Its probability ε multiplies the contrast for
+the pair by (1 − 2ε)². No analyser sees the hidden error bits.
+
+| Preparation | Split or cut-offs | ε | w | v |
+| --- | --- | --- | --- | --- |
+| Two copies | r = 1/2 | 0 | 1/2 | 1 |
+| Two copies | r = 1/4 | 0 | 3/8 | 1 |
+| Two copies | r = 1/2 | 1% | 1/2 | 2401/2500 |
+| Shared reference | N = M = 9 | 0 | 1 | 81/100 |
+| Shared reference | N = M = 9 | 1% | 1 | (81/100)(2401/2500) |
+
+Alice measures Z and X. Bob uses angles ±arctan v from Z in the
+same logical plane. Before readout loss S = 2(1 − w) + 2w√(1 + v²).
+The retained bits have signs +1 for false and −1 for true. A missing
+or ambiguous local report gives +1. In the calibration model these
+failures are independent between stations and independent of settings
+and ideal outcomes. They concern whole records after analysis.
+
+[ModeReadout](PhyslibBellTests/ModeReadout.lean) sums all four patterns
+of available bits. With retention probabilities p and q the tuned score
+is 2 + 2w((1 + √(1 + v²))pq − p − q). A strict violation needs w > 0
+and a positive bracket. Below or at the threshold, all permitted angles
+in this family give a local table. At p = q = 1/2 every design above
+looks violating on double successes alone, while every assigned law is
+local. A live slot always contributes its two assigned bits.
+
+### Sequential evidence
+
+[ModeEvidence](PhyslibBellTests/ModeEvidence.lean) uses the single
+prespecified stake 17/250 and threshold 20. Each design has S ≥ 2.3
+before record failures. At p ≥ 99% and q ≥ 99.5%, the assigned table
+wins at least 78.1% with uniform settings. The reference law may change
+with the observed past.
+
+* For power, allow conditional total variation of at most 3/500 on the
+  **whole** setting and outcome record. The win floor remains 31/40.
+  If 6,939 live trials arrive almost surely, the chance of missing the
+  threshold through that count is at most 5%.
+* Under the separate conditional null of uniform settings and a local
+  table, the chance of ever crossing is at most 5%. The existing causal
+  null gives the same guarantee. Independent streams realise both the
+  calibrated example and local control laws.
+
+Only a missing pre-choice herald skips a slot. Physical isolation,
+setting independence, reference preparation, timing and calibration
+still require experimental evidence. The five designs share one test
+rule. The guarantee does not cover choosing the best of five runs.

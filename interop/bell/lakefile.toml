@@ -10,7 +10,7 @@ path = "../.."
 [[require]]
 name = "PhyslibQuantumOptics"
 git = "https://github.com/TonyXTYan/physlib_QuantumOptics"
-rev = "e0df09afcbfa1cd46b6b942508e519da8f0fe65a"
+rev = "d24f8b9de81ac7d086432a95b87600ab4a3e6bb9"
 
 [[require]]
 name = "PhysLib_Relativity"

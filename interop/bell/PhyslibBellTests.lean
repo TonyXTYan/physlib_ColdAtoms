@@ -24,7 +24,11 @@ import PhyslibBellTests.HeraldPower
 import PhyslibBellTests.HeraldRate
 import PhyslibBellTests.Hybrid
 import PhyslibBellTests.HybridCalendar
+import PhyslibBellTests.IdenticalParticles
 import PhyslibBellTests.Layout
+import PhyslibBellTests.ModeCopies
+import PhyslibBellTests.ModeEvidence
+import PhyslibBellTests.ModeReadout
 import PhyslibBellTests.OpticalDrift
 import PhyslibBellTests.PhotonMinimum
 import PhyslibBellTests.PlatformExamples
