@@ -37,6 +37,7 @@ import PhyslibColdAtoms.Condensate.MovingWave
 import PhyslibColdAtoms.Condensate.PairHamiltonian
 import PhyslibColdAtoms.Condensate.PairedState
 import PhyslibColdAtoms.Condensate.PositiveType
+import PhyslibColdAtoms.Condensate.SlabSound
 import PhyslibColdAtoms.Condensate.SmoothedProfile
 import PhyslibColdAtoms.Condensate.ThomasFermi
 import PhyslibColdAtoms.Condensate.ThomasFermiError
@@ -78,6 +79,7 @@ import PhyslibColdAtoms.DiluteGas.TrapUpper
 import PhyslibColdAtoms.DiluteGas.TrapWave
 import PhyslibColdAtoms.Measurement.ColdDamping
 import PhyslibColdAtoms.Measurement.DelayedDamping
+import PhyslibColdAtoms.Measurement.FilteredDamping
 import PhyslibColdAtoms.Measurement.KalmanFilter
 import PhyslibColdAtoms.Scattering.AllPackets
 import PhyslibColdAtoms.Scattering.AloneCount
