@@ -11,6 +11,7 @@ Index of active memory files. One line per file.
 ## Waiting for a decision
 
 - [Topic pages](project_topic-pages.md): readable pages by topic, generated from `docs/` and the README, with optional companions (26 Dec 2026, trial).
+- [Dissipation on a lattice](project_dissipative-step.md) covers the discrete gradient, feedback and the scope of the error bounds (27 Dec 2026, awaiting review).
 
 ## Session handoffs
 
@@ -24,7 +25,9 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Sharper sign evidence](../sessions/2026-12-27-sharp-evidence/handoff.md) One strip at 1137.88 meets both 5% caps with 333,885,285,084 incident pairs. Includes the 36-cell decision, uncertainty budgets and a lower comparison for count tests.
 - [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.
 - [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.
+
 ## Session notes
 
 - [Tracking zeros from noisy field readings](../sessions/2026-12-26-tracking-budget/notes.md) covers #101, the strict sampling tests, reference regeneration and the QMKit check (26 Dec 2026).
-- [Dissipation on a lattice](project_dissipative-step.md) covers the discrete gradient, feedback and the scope of the error bounds (27 Dec 2026, awaiting review).
+- [Gaussian pair and triple fluctuations](../sessions/2026-12-27-gaussian-pairs/notes.md) covers #120 and the finite-mode checks.
+- [Dissipative lattice step](../sessions/2026-12-27-dissipative-step/HANDOFF.md) covers #123 and the checks on the mass and energy balances.
