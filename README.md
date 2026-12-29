@@ -2,6 +2,26 @@
 
 `assets-only` stores figures, data and downloadable files for [physlib_ColdAtoms](https://github.com/TonyXTYan/physlib_ColdAtoms). It has its own root commit and no build workflows. Keep its history separate from the library. Add new commits, never merge or rewrite this branch, and link to a specific commit so that earlier results remain reproducible.
 
+## Hybrid CHSH tests and waiting time
+
+[Download the pinned Lean project](scattering/chsh-hybrid/physlib-chsh-hybrid.zip)
+· [158 theorem links](scattering/chsh-hybrid/declarations.tsv)
+· [Exact replay](scattering/chsh-hybrid/replay.py)
+· [Checksums](scattering/chsh-hybrid/SHA256SUMS)
+
+[Batch 3](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+compares an atom and a photon, remotely heralded atoms and quantum
+repeaters. The examples check the full recorded laws, Bell fidelity,
+unequal readouts and source dependence. The repeater calculation
+compares simultaneous links with four ticks of perfect storage.
+The guide distinguishes the three-party network from the corrected
+two-party tests and states the assumptions for the waiting budgets.
+
+Run `python3 -B verify.py --exact-only` inside the extracted
+`physlib-chsh-hybrid` directory for offline arithmetic. For the Lean
+audit run `lake exe cache get` followed by `python3 -B verify.py`.
+The detector and source inputs are model parameters.
+
 ## CHSH hardware and calibration drift
 
 [Download the pinned Lean project](scattering/chsh-hardware/physlib-chsh-hardware.zip)
