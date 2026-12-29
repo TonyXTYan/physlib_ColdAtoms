@@ -7,15 +7,23 @@ import PhyslibBellTests.Applications
 import PhyslibBellTests.BraggDrift
 import PhyslibBellTests.Calibration
 import PhyslibBellTests.Causality
+import PhyslibBellTests.CircuitAxes
 import PhyslibBellTests.Count
 import PhyslibBellTests.Crossing
 import PhyslibBellTests.Delay
 import PhyslibBellTests.Dependent
 import PhyslibBellTests.Example
+import PhyslibBellTests.FluorescenceBell
+import PhyslibBellTests.FluorescenceGates
 import PhyslibBellTests.Herald
 import PhyslibBellTests.HeraldPower
 import PhyslibBellTests.Layout
 import PhyslibBellTests.OpticalDrift
+import PhyslibBellTests.PhotonMinimum
+import PhyslibBellTests.PlatformExamples
+import PhyslibBellTests.PlatformTest
+import PhyslibBellTests.Platforms
+import PhyslibBellTests.ScoreBudget
 import PhyslibBellTests.Trial
 
 /-! # Event-ready Bell tests on separated stations -/

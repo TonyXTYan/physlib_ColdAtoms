@@ -189,3 +189,88 @@ bits using Alice's previous setting. This preserves the win indicator on
 every path and the optical power guarantee still holds. The example uses
 synthetic time tags for the new labels. Relabelling a miss makes no
 assertion about the original detector firing.
+
+## Comparing physical implementations
+
+[Roadmap #51](https://github.com/TonyXTYan/physlib_QuantumMechanics/issues/51)
+uses this project to compare implementations on the same sixteen
+conditional probabilities. In [Platforms](PhyslibBellTests/Platforms.lean),
+`same_law` recovers the ideal circuit table from photon path and
+polarisation, spin, internal-state Ramsey and Bragg momentum measurements.
+A linear polariser angle corresponds to twice that angle on the spin
+sphere. For singlets we exchange Bob's labels to use the positive score.
+The path interferometer reverses Bob's phase convention. The Ramsey
+and Bragg choices include the initial relative phase. Each comparison
+holds for every output and every setting pair.
+
+These equalities concern the specified ideal states and measurements.
+The same readout errors can have different effects on different platforms.
+`visibility` checks one exact noisy equivalence between white replacement
+in the path experiment and a Werner mixture on the spin side.
+
+### When to change the settings
+
+[CircuitAxes](PhyslibBellTests/CircuitAxes.lean) gives an example where
+testing only the textbook settings misses a violation. Suppose each
+qubit has an independent phase flip of probability p and no other error.
+Write v = (1 − 2p)². For the original angles the full table admits a
+local model iff v ≤ √2 − 1. Keeping Alice's Z and X settings and using
+Bob's angles ±arctan v attains the unrestricted optimum 2√(1 + v²).
+At p = 1/4 the original table is local and the retuned one violates.
+A circuit executed on one processor supplies no spacelike separation
+argument. Choose the settings before using the data for the test.
+
+### Recorded trials
+
+[PlatformTest](PhyslibBellTests/PlatformTest.lean) and
+[PlatformExamples](PhyslibBellTests/PlatformExamples.lean) apply one
+statistical argument to four designs. Prespecify one row. With the same
+conditional uniform local null and herald rules as above, the probability
+of ever reaching 20 is at most 5%. Under the corresponding alternative,
+if enough heralds arrive almost surely, the probability of no crossing
+by the given live count is at most 5%.
+
+| Design | Win floor given a live trial and the full past | Stake | Live count |
+| --- | ---: | ---: | ---: |
+| Ideal, all equivalent tables | cos²(π/8) | 3/10 | 349 |
+| Noisy circuit example | 0.810214 | 1/6 | 1,129 |
+| Φ⁺ photon path or polarisation | 0.81 | 1/6 | 1,137 |
+| Ramsey fluorescence at score ≥ 2.2 | 31/40 | 17/250 | 6,939 |
+
+Each floor follows from a model of the full table with uniform setting
+pairs. The conditional theorem also permits changes with history if the
+floor holds at every live step. An observed average by itself is
+insufficient. For a calendar deadline add the chance of receiving too
+few heralds. These counts concern the reciprocal-moment bound with one
+fixed stake. They are not minimum experimental sample sizes.
+
+* The [circuit calibration](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/54)
+  uses 1.99% decay, 1% Z flips, 1% depolarisation and readout errors
+  of 1% or 2% according to the true bit, independently on each wire.
+* The [photon calibration](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/26)
+  uses one pair, visibility 98%, routing errors 0.5% and 0.8%,
+  efficiencies 97% and 95% and background probabilities 0.01% and
+  0.02%. The two phase budgets are 20 and 30 milliradians for paths,
+  or 10 and 15 milliradians for linear analyser angles. The source
+  and detectors differ from the 21,745-pair Eberhard example above.
+* [FluorescenceGates](PhyslibBellTests/FluorescenceGates.lean) and
+  [FluorescenceBell](PhyslibBellTests/FluorescenceBell.lean) derive a
+  binary readout from photon counts. One click in either of two
+  20-lifetime gates separated by 10 suffices. The efficiency is 1/2,
+  the background and shelf return rates are 1/2000 per lifetime, survival
+  is 99% and transfer fails for 1% or 2% of surviving atoms. A failure
+  leaves background alone. Assume state-selective transfer to the
+  specified cycling or shelved input and independent local readouts
+  given the ports. The bound allows a finite recoil model, cycling
+  detuning within 1/30 of −1/2 and total phase error up to 0.2 radians.
+
+The statistical bridge uses the registered bits. Gate calibration and
+the mapping of physical events to complete, causally separated records
+remain experimental assumptions. The example time units in the nominal
+layout do not set the physical gate lengths.
+
+[PhotonMinimum](PhyslibBellTests/PhotonMinimum.lean) and
+[ScoreBudget](PhyslibBellTests/ScoreBudget.lean) check the minimum counts
+at the photon and fluorescence **floor probabilities**. The two circuit
+minima use their particular calibrated laws. Searching across several
+monitors after looking at the data needs a separate error allocation.

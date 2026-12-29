@@ -27,6 +27,7 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.
 - [29 Dec 2026 · Photon records from moving atoms](../sessions/2026-12-29-photon-records/handoff.md) covers Zeeman branching, polarised recoil, detector memory, the 59-pair test and review order.
 - [29 Dec 2026 · Bell tests in Lean](../sessions/2026-12-29-bell-tests/handoff.md) links the review order, event-ready certificates, statistical assumptions and reproduction checks.
+- [29 Dec 2026 · CHSH across platforms](../sessions/2026-12-29-chsh-platforms/handoff.md) links the first four tracks, integration and merge order for the physical implementations.
 
 ## Session notes
 
