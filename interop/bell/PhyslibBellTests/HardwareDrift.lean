@@ -37,7 +37,8 @@ def conditional (ν : Measure Ω) (H : MeasurableSpace Ω) (X : Ω → Record)
     (ω : Ω) (z : Record) : ℝ :=
   ν[fun u => if X u = z then (1:ℝ) else 0 | H] ω
 
-private theorem expand [IsProbabilityMeasure μ] {X : Ω → Record}
+/-- Integrate any function on the finite record using its conditional masses. -/
+theorem expand [IsProbabilityMeasure μ] {X : Ω → Record}
     (hx : Measurable[m] X) (H : MeasurableSpace Ω) (f : Record → ℝ) :
     ∀ᵐ ω ∂μ, μ[f ∘ X | H] ω = mean (conditional (m := m) μ H X ω) f := by
   let D (z : Record) (u : Ω) := if X u = z then (1:ℝ) else 0
@@ -57,7 +58,8 @@ private theorem expand [IsProbabilityMeasure μ] {X : Ω → Record}
   rw [hsum, Finset.sum_apply, mean]
   exact Finset.sum_congr rfl fun z _ => (hω z).trans (mul_comm _ _)
 
-private theorem total [IsProbabilityMeasure μ] {X : Ω → Record}
+/-- The conditional masses sum to one almost surely. -/
+theorem total [IsProbabilityMeasure μ] {X : Ω → Record}
     (hx : Measurable[m] X) {H : MeasurableSpace Ω} (h : H ≤ m) :
     ∀ᵐ ω ∂μ, ∑ z, conditional (m := m) μ H X ω z = 1 := by
   filter_upwards [expand (m := m) (μ := μ) hx H (fun _ => 1)] with ω hω
@@ -70,6 +72,23 @@ def Near (μ : Measure Ω) (r : ℝ) : Prop :=
     ∃ P, Model P ∧ tv (law P) (conditional (ProbabilityTheory.cond μ (E.live i))
       (F i) (E.capture.run.read i) ω) ≤ r
 
+/-- A stream of fresh uniform-setting records has its specified
+conditional law at each time, including both output bits. -/
+theorem fresh_law {P : Fine.Table} (hv : Fine.Valid P) (i : ℕ) :
+    ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℕ => hv.records)),
+      conditional (Measure.infinitePi (fun _ : ℕ => hv.records)) (past Record i)
+        (fun u => u i) ω = law P := by
+  let ν := hv.records
+  let D (z t : Record) := if t = z then (1:ℝ) else 0
+  suffices hf : ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℕ => ν)), ∀ z : Record,
+      conditional (Measure.infinitePi (fun _ : ℕ => ν)) (past Record i)
+        (fun u => u i) ω z = law P z from hf.mono fun _ h => funext h
+  apply ae_all_iff.mpr
+  rintro ⟨⟨x,y⟩,a,b⟩
+  filter_upwards [fresh_mean ν i (measurable_of_finite (D ((x,y),a,b)))] with ω hω
+  refine hω.trans ?_
+  simp [integral_fintype Integrable.of_finite, D, ν, hv.records_atom, law]
+
 /-- Independent uniform repetition of any design realises radius zero.
 The always-live, encoded example uses the model bits as its records. -/
 theorem independent {P : Fine.Table} (h : Model P) {r : ℝ} (hr : 0 ≤ r) :
@@ -77,20 +96,10 @@ theorem independent {P : Fine.Table} (h : Model P) {r : ℝ} (hr : 0 ≤ r) :
       (Measure.infinitePi (fun _ : ℕ => (fits h).1.records)) r := by
   intro i _
   simp only [Experiment.every, run_encode, ProbabilityTheory.cond_univ]
-  let ν := (fits h).1.records
-  let D (z t : Record) := if t = z then (1:ℝ) else 0
-  have hf : ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℕ => ν)), ∀ z : Record,
-      conditional (Measure.infinitePi (fun _ : ℕ => ν)) (past Record i)
-        (fun u => u i) ω z = law P z := by
-    apply ae_all_iff.mpr
-    rintro ⟨⟨x,y⟩,a,b⟩
-    filter_upwards [fresh_mean ν i (measurable_of_finite (D ((x,y),a,b)))] with ω hω
-    refine hω.trans ?_
-    simp [integral_fintype Integrable.of_finite, D, ν, (fits h).1.records_atom, law]
-  filter_upwards [hf] with ω hω
+  filter_upwards [fresh_law (fits h).1 i] with ω hω
   refine ⟨P,h,?_⟩
   change tv (law P) (conditional _ _ (fun u => u i) ω) ≤ r
-  rw [funext hω]
+  rw [hω]
   simpa [tv] using hr
 
 variable [IsProbabilityMeasure μ]

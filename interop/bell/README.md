@@ -405,3 +405,70 @@ probability 7/25 attains that cost. In a separate experiment two
 independent Werner links of visibility 4/5 give a **local** corrected
 endpoint table at that same visibility product. The tests have
 different outputs, causal assumptions and locality criteria.
+
+## Continuous variables
+
+[The comparison](PhyslibBellTests/ContinuousVariables.lean) uses the same
+two-mode squeezed vacuum for both measurements. There is one pair of
+modes, a phase-zero pump and vacuum variance 1/2 in oscillator units.
+[The position wavefunction](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/30)
+is the Hermite sum of the number-state solution. Use uniform, independent
+setting bits and report a decision at each station on every live trial.
+Equal bits win except at settings (1,1).
+
+| Measurement | Exact result | Example |
+| --- | --- | --- |
+| [Homodyne binning](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/32) | All measurable local binary kernels, including stochastic decisions, are local when the analogue laws have the calculated Weyl characteristic functions. Constant answers attain the maximum 2. | At squeeze log(1+√2)/2, phases 0 and π/2 versus −π/4 and π/4 give sign correlations 1/3, 1/3, 1/3 and −1/3. The score is 4/3 and the win probability is 2/3. |
+| [Displaced parity](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/31) | Every nonzero squeeze admits a violation for ideal readout. The vacuum is local. The sharp supremum over finite squeezes and all centres is (8/3)·3^(−1/8), strictly between 2.32449 and 2.32450. | At r = log 2 let h = √(log(32/31)/2). Alice uses centres −h and 3h, Bob uses h and −3h. The ideal score is (31/32)⁴ + 2(31/32)⁵ − (31/32)³⁶, approximately 2.26829. |
+
+The [real-centre construction](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/33)
+approaches the supremum as squeezing grows. No finite experiment in
+this family attains it, even allowing [position and momentum shifts](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/34).
+The bound applies to this state and measurement family. It imposes no
+restriction on other non-Gaussian measurements.
+
+### Registering the two bits
+
+Use false for +1 and true for −1. The optical models supply the two
+**assigned** bits to the register. A local encoder sends a designated
+tag precisely for a true bit. These tags carry the decision after
+analysis. Raw photon counts are not tags in this encoding.
+
+* The sign bin includes a zero reading in +1. In a separate control
+  Alice always measures position and Bob momentum. With independent
+  90% and 80% readout efficiencies and misses assigned −1, the score
+  is 1/25. A missing reading therefore needs an explicit local −1
+  decision if using the gate encoder.
+* In the parity example even, including zero photons, gives +1.
+  Odd gives −1. Independent loss of an entire parity record **after**
+  analysis also gives +1. This assumption does not model absorption
+  of individual photons before analysis. At two thirds retention on
+  both arms, the assigned table is local. Selecting only double
+  successes recovers the violating ideal table and changes the test.
+
+### Evidence under drift
+
+The finite parity example wins at least 78.1% of uniform games when
+the two retention rates are at least 99% and 99.5% respectively. Its
+joint distribution of settings and outcomes is at least 31/1000 in
+total variation from every local table with uniform choices, including
+any calibrated homodyne binning.
+
+[QuadratureEvidence](PhyslibBellTests/QuadratureEvidence.lean) uses
+one prespecified stake of 17/250 and threshold 20. The two hypotheses
+are separate.
+
+* **False alarm.** For conditionally uniform homodyne records, the
+  chance of ever reaching 20 is at most 5%, even with history-dependent
+  squeeze, phases and binning. The same guarantee holds under the
+  causal local null of the registered experiment.
+* **Power.** Compare the conditional law on each live trial, given
+  the past, to a parity reference with the stated retention rates.
+  A distance of at most 3/500 in total variation on the sixteen records
+  leaves a win floor of 31/40. If enough heralds arrive almost surely,
+  the chance of missing 20 through 6,939 live trials is at most 5%.
+  The reference may change with the past.
+
+A herald must precede the settings. A failed measurement on a live
+slot cannot cancel it. These are model guarantees. An experiment must
+still justify calibration, herald timing and causal separation.

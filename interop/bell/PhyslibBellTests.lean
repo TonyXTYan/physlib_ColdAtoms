@@ -8,6 +8,7 @@ import PhyslibBellTests.BraggDrift
 import PhyslibBellTests.Calibration
 import PhyslibBellTests.Causality
 import PhyslibBellTests.CircuitAxes
+import PhyslibBellTests.ContinuousVariables
 import PhyslibBellTests.Count
 import PhyslibBellTests.Crossing
 import PhyslibBellTests.Delay
@@ -29,6 +30,7 @@ import PhyslibBellTests.PhotonMinimum
 import PhyslibBellTests.PlatformExamples
 import PhyslibBellTests.PlatformTest
 import PhyslibBellTests.Platforms
+import PhyslibBellTests.QuadratureEvidence
 import PhyslibBellTests.RecordVariation
 import PhyslibBellTests.RepeaterWait
 import PhyslibBellTests.ScoreBudget
