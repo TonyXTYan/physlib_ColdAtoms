@@ -25,6 +25,7 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Sharper sign evidence](../sessions/2026-12-27-sharp-evidence/handoff.md) One strip at 1137.88 meets both 5% caps with 333,885,285,084 incident pairs. Includes the 36-cell decision, uncertainty budgets and a lower comparison for count tests.
 - [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.
 - [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.
+- [29 Dec 2026 · Photon records from moving atoms](../sessions/2026-12-29-photon-records/handoff.md) covers Zeeman branching, polarised recoil, detector memory, the 59-pair test and review order.
 
 ## Session notes
 
