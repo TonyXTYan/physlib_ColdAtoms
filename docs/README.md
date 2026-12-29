@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5078 theorems and 1211 definitions (with structures and instances) in
-318 files.
+5087 theorems and 1216 definitions (with structures and instances) in
+320 files.
 
 **How to find something**
 
@@ -80,6 +80,7 @@ they are out of date.
 - [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
+- [Sound in a flat condensate](PhyslibColdAtoms/Condensate/SlabSound.md): `PhyslibColdAtoms.Condensate.SlabSound`, 5 theorems, 2 definitions
 - [A smooth stand-in for the square root at its edge](PhyslibColdAtoms/Condensate/SmoothedProfile.md): `PhyslibColdAtoms.Condensate.SmoothedProfile`, 8 theorems, 2 definitions
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
@@ -130,6 +131,7 @@ they are out of date.
 
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
+- [The energy of a mode under feedback with finite bandwidth](PhyslibColdAtoms/Measurement/FilteredDamping.md): `PhyslibColdAtoms.Measurement.FilteredDamping`, 4 theorems, 3 definitions
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
 
 `Scattering/`
