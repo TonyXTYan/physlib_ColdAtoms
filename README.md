@@ -1,6 +1,6 @@
 # physlib_ColdAtoms
 
-Machine-checked proofs of textbook cold atom physics, in Lean 4: harmonic traps, the ideal Bose gas and
+Machine-checked proofs of textbook cold atom physics, in Lean 4: harmonic traps, laser cooling, the ideal Bose gas and
 its condensation, interacting condensates, collisions of two atoms of the same or of different species,
 time of flight, the correlations of released gases and collision halos, and the methods by which such gases
 are simulated.
@@ -21,6 +21,9 @@ plain text.
 
 - **[Trap levels](#trap-levels).** All levels of an anisotropic harmonic trap in any dimension, and
   how many lie below an energy.
+- **[Laser cooling](#laser-cooling).** Friction, recoil and the Doppler temperature in six beams.
+  For two beams driving distinct excited states, the stationary density matrix and a sharp bound on
+  the force error from using a rate model.
 - **[Ideal Bose gas](#ideal-bose-gas).** The Bose occupation from the states of identical bosons and the
   largest entropy; the condensed fraction `1 - (T/T_c)³` as the limit of a sum over levels, not of an
   integral; the shift of `T_c` for a finite number of atoms.
@@ -70,6 +73,9 @@ plain text.
 Lean checks that the conclusions follow. These steps go into the statements as hypotheses or as the model,
 and are **not** proved here:
 
+- **Laser cooling.** The six-beam model assumes a rule for sharing saturation between beams.
+  The temperature uses linear friction and recoil diffusion at rest. The comparison to a stationary
+  three-level atom covers a separate two-beam geometry.
 - **From two atoms to a gas.** For a repulsive potential, the lowest energy of a dilute gas is proved to be
   that of the coupling `4πħ²a/m`, for a uniform gas and in every smooth trap that grows at infinity.
   For waves that vanish at the walls of the box, first fix a small density and then take large `N`.
@@ -163,6 +169,39 @@ Files in `Trap/`.
 | **These are all the levels**: any square-integrable solution of `Hψ = Eψ`, even in the weak sense, is a finite sum of product waves with energy `E`; the product waves are complete in `d` dimensions; the solutions with energy `E` form a space whose dimension is the number of `n` with that energy, so the count below includes every level with its multiplicity | `ae_zero_of_orthogonal_prod` (`Trap/Completeness`), `weak_solution_eq`, `exists_energy_eq`, `finrank_stationary`, `numLevels_eq_sum_finrank` (`Trap/AllLevels`) | proved; no condition on the slope of `ψ`, only that it is square integrable |
 | **Number of levels below `E`**: `(E - E₀)³ ≤ 6ħ³ω₁ω₂ω₃ · N(E) ≤ (E + E₀)³` with `E₀` the lowest energy, so `N(E)/E³ → 1/(6ħ³ω₁ω₂ω₃)`; the same in any dimension | `numLevels_three_bounds`, `tendsto_numLevels_three`, `numLevels_ge`, `numLevels_le`, `tendsto_numLevels` (`Trap/Levels`) | proved |
 | Round trap: `(N+1)(N+2)/2` levels with `N` quanta (from physlib_QuantumMechanics), `(N+1)(N+2)(N+3)/6` with at most `N` | `ncard_shell_three`, `six_mul_numLevels_round` (`Trap/Levels`) | proved |
+
+</details>
+
+### Laser cooling
+
+Files in `Trap/`. Use angular frequencies and decay rate `Γ > 0`. Let `Δ` be the laser frequency minus
+the atomic frequency, `s` the saturation of **each** beam, `d = Δ/Γ` and `u = kv/Γ`. The last four rows
+consider two beams, each coupling the same ground state to a different excited state.
+
+[Download the combined Lean project](https://github.com/TonyXTYan/physlib_ColdAtoms/raw/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/physlib-driven-atom.zip) for the photon-count law, the temperature-cap calculator and the independent numerical replay.
+See the [cooling optimum](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/cooling-frontier.png), [two-beam comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/two-beam-bias.png) and [photon-count distributions](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/16dd5c7c7d15b5631c672c3b2d9b8d0d7e21a092/laser-cooling/driven-atom/data/photon-statistics.png).
+
+The [two-gate shelving test](https://github.com/TonyXTYan/physlib_ColdAtoms/raw/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/physlib-quiet-windows.zip) combines moving recoil with photon counting and finite detector efficiency. Flag shelving if at least three of 60 independent pairs are empty in both gates. For the specified two-level and shelving sources, false alarms and misses are each below 4.683%. See the [count comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/data/quiet-windows.png), [motion comparison](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/data/moving-recoil.png) and [checksums](https://github.com/TonyXTYan/physlib_ColdAtoms/blob/f8ae72456877a1961d3285aa75f9e70e2b20df25/laser-cooling/quiet-windows/SHA256SUMS).
+
+<details>
+<summary><b>Show the results</b></summary>
+
+| Result | Lean | Status |
+|---|---|---|
+| One beam with `s = 2(Ω/Γ)²` scatters at `ΓΩ²/(Γ² + 2Ω² + 4Δ²)` and pushes with less than `ħkΓ/2`. An atom at rest in six equal beams sees total saturation `6s`. At the centre red light slows every nonzero axial velocity. The linear force is `−αv − κz` with `α = −8ħk²sd/(1+6s+4d²)²` and `κ = αμb/(ħk)` | `rate_rabi`, `pressure_bounds`, `six_rates`, `axialRate_rabi`, `axial_eq`, `force_cools`, `axial_deriv` (`Trap/Doppler`) | proved for the stationary line shape and six-beam rate model with shared saturation and linear magnetic shift, positive intensity and axial motion |
+| **From jumps to pressure.** The plane-wave pressure is ħk times the stationary radiative jump rate. During switch-on the net impulse also contains the change of excitation. Two shifted jump rates give the shared-saturation force. At rest the effective drive `Γ√(3s)` gives the total six-beam rate and hence the recoil heating. | `pressure_jump`, `driveForce_limit`, `transient_bound`, `impulse_eq`, `axial_jump`, `rest_jump`, `diffusion_jump`, `temperature_jump` (`Trap/DopplerAtom`) | proved for the two-level Markovian channel, positive linewidth and zero mean emission recoil. The six-beam identification uses the assumed sharing rule. Energy balance assumes red detuning and positive intensity. |
+| In six beams, the friction approximation misses at most one per cent of the nonlinear force at the centre when `3000u² ≤ 1 + 6s + 4d²` | `saturation_loss`, `linear_error`, `one_percent` (`Trap/DopplerRange`) | proved within the rate model, including zero velocity |
+| The axial component of emission recoil contributes `(ħk)²/3` on average to squared momentum. For six beams with `Δ < 0` and `s > 0`, linear friction and recoil give exponential relaxation of `⟨p²⟩/m` to `k_B T = ħΓ(1 + 6s + 4d²)/(−8d)`. Its minimum `ħΓ√(1 + 6s)/2` occurs only at `Δ = −Γ√(1 + 6s)/2` and tends to `ħΓ/2` as `s` tends to zero | `moment_change`, `diffusion_eq`, `balance_iff`, `relaxation_eq`, `relaxation_tendsto`, `energy_gap`, `optimal_iff`, `faint_light` (`Trap/DopplerLimit`) | proved for independent kicks, isotropic emission and the linear second-moment equation at positive mass, with photon rates frozen at rest for the diffusion |
+| **Fluctuating photon counts.** With zero mean axial kick the diffusion depends on the mean count alone. A travelling wave adds the count variance times `(ħk)²` to the emission variance. | `Recoil.conditional_second`, `Recoil.sum_second`, `Recoil.balanced_second`, `Recoil.one_beam_variance` (`Trap/RecoilCounts`) | proved for completed cycles with fixed conditional kick moments, zero covariance between distinct kicks and isotropic emission. Finite mean count in the balanced case, finite second moment in the directed case. |
+| **Temperature and speed together.** Among red detunings and positive intensities the greatest friction is `ħk²/12`, attained only at `Δ = −Γ/2`, `s = 1/3`. For a ceiling `T > 1/2` on `k_B T_eq/(ħΓ)`, the fastest allowed relaxation has the same detuning and `s = (2 min(T,1) − 1)/3` | `tradeoff`, `damping_max_iff`, `fastest_relaxation`, `cap_optimum`, `cap_unique` (`Trap/DopplerDesign`) | proved for the six-beam linear model with fixed positive mass, linewidth and wave number, with no power or capture constraint |
+| **Moving recoil.** At any axial speed the total scattering rate and the instantaneous recoil heating differ from their values at rest by at most `68u²/[3(1+6s+4d²)]` times their respective moving values. At `d = −1/2`, `s = 1/3`, within 1/30 of a linewidth the rate error is at most `1/1350` and the heating error at most `1/900` of their rest values. The linear force error is at most `1/540` of the nonlinear force magnitude | `moving_moment`, `rate_freeze`, `diffusion_freeze` (`Trap/MovingRates`), `rate_correction`, `heating_correction`, `friction_correction`, `cooling_window` (`Trap/CoolingWindow`) | proved in the stationary six-beam model with shared saturation, zero field, nonnegative intensity and isotropic emission. The sharper estimates use units `ħ = k = Γ = 1` |
+| **How often does an atom leave the slow region?** A rate cap bounds every count tail by the Poisson tail at the cap. Starting at rest with steps of at most `2/4500` in `u`, an excursion beyond `1/30` takes at least 76 cycles. A cap of one cycle per lifetime on the intensity gives an exit probability below `0.000372` in 50 lifetimes. This also bounds the extra probability any record can acquire from those paths | `Recoil.BoundedFlux.le_poisson`, `Recoil.benchmark_range` (`Trap/RecoilFlux`), `Recoil.flux_of_intensity`, `Recoil.benchmark_exit`, `Recoil.benchmark_record_sharp` (`Trap/MovingRecoil`) | proved assuming continuous count tails from zero, the differential bound on flux across each count level, and no changes of speed between completed cycles. The count includes undetected emissions. No independence of kicks or waiting times is required |
+| **Updating the rate at each kick.** With the same initial state, steps and duration, at `d = −1/2`, `s = 1/3` the chance of exceeding `1/30` is below `10⁻³³`. The expected count differs from the estimate at rest of 12.5 by less than `0.0001` | `Recoil.JumpLaw.before`, `Recoil.JumpLaw.mean_envelope` (`Trap/JumpClock`), `Recoil.JumpLaw.stopped_second` (`Trap/StoppedMoment`), `Recoil.CoolingRun.count_bound`, `Recoil.CoolingRun.exit`, `Recoil.CoolingRun.mean_sharp` (`Trap/CoolingRun`) | proved assuming nondecreasing counts obeying the forward equation with the instantaneous stationary six-beam rate at the current axial speed, shared saturation and zero field. A time-dependent internal state can require a different rate cap |
+| **When the exit bound is sharp.** Every bounded nonnegative sequence of rates indexed by the completed count gives a law with the required count marginals. At constant unit rate with aligned maximal kicks, the exit probability equals the Poisson tail and lies between `0.0003719` and `0.000372` | `Recoil.profile_law`, `Recoil.cooling_profile`, `Recoil.aligned_exit`, `Recoil.unit_rate_witness` (`Trap/ClockProfile`), `Recoil.benchmark_range` (`Trap/RecoilFlux`) | proved by coupling all counts to one uniform variable. This verifies the forward equation for deterministic rates per count and leaves the conditional law of successive waiting times unspecified |
+| **Two beams and three levels.** The stationary density matrix exists, is positive semidefinite and is unique. The force in units of `ħkΓ` is the difference of the excited populations, with a closed formula at any velocity | `steady_solves`, `populations`, `imbalance` (`Trap/VAtom`), `steady_generator`, `steady_pos`, `stationary_unique` (`Trap/VState`) | proved for equal positive drives, independent spontaneous decay, prescribed velocity, rotating-wave dynamics and zero mean emission recoil |
+| The three-level generator is a two-jump Lindblad generator. The stationary matrix is fixed at every time. At zero speed the total excitation agrees with that of the bright two-level transition at drive `2√2 g` in linewidth units. | `VAtom.generator_eq`, `VAtom.fixed`, `VAtom.unique_stationary`, `VAtom.bright_population` (`Trap/VChannel`) | proved for equal positive couplings `g`, two independent radiative channels and a prescribed velocity. Uniqueness is among Hermitian trace-one stationary states. |
+| The two-beam interpolation agrees at rest but multiplies the exact friction by `1 + r(r−2)/(1+4r+4d²)`, where `r = s/2`. It underestimates its magnitude exactly when `0 < s < 4` at nonzero detuning | `at_rest`, `slope_bias`, `underestimate_iff` (`Trap/VForce`) | proved by comparing the two specified stationary models |
+| **Uniform force error.** The two-beam interpolation misses by at most `s` times the magnitude of the exact force. No smaller constant multiplying `s` works over all red detunings, positive speeds and positive intensities | `force_error`, `sharp_constant` (`Trap/VForceBound`) | proved at all speeds and detunings for the two-beam comparison, including zeros of the force |
 
 </details>
 

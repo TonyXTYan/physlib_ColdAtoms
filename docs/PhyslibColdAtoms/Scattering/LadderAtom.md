@@ -329,12 +329,12 @@ The columns of a unitary matrix have the length one.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.sum_norm_sq_column.{u_2} {ι : Type u_2} [Fintype ι] [DecidableEq ι]
-  {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) (b : ι) : ∑ a, ‖U a b‖ ^ 2 = 1
+  {U : Matrix ι ι ℂ} (hU : U ∈ 𝐔[ι]) (b : ι) : ∑ a, ‖U a b‖ ^ 2 = 1
 ```
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup ι ℂ`
+- `hU : U ∈ 𝐔[ι]`
 
 ### `PhyslibColdAtoms.Scattering.QuietMatrix`
 

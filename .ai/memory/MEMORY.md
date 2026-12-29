@@ -22,3 +22,5 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Single-strip Bragg optimum](../sessions/2026-12-27-short-flight/handoff.md) covers the all-time comparison, retuned count, timing interval and reproducible checks.
 - [27 Dec 2026 · Earlier Bragg flights](../sessions/2026-12-27-fast-settling/handoff.md) One strip at 1137.88 attains 724,811,744,430 pairs under four rules. Random flight times and a 4% width tolerance.
 - [27 Dec 2026 · Sharper sign evidence](../sessions/2026-12-27-sharp-evidence/handoff.md) One strip at 1137.88 meets both 5% caps with 333,885,285,084 incident pairs. Includes the 36-cell decision, uncertainty budgets and a lower comparison for count tests.
+- [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.
+- [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.
