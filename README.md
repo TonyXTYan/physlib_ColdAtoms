@@ -151,6 +151,11 @@ leanprover-community/physlib, pinned to commit `9e41c32`, on
 [physlib_StatisticalMechanics](https://github.com/TonyXTYan/physlib_StatisticalMechanics), pinned to `d0f7cf2c`.
 Lake fetches all three.
 
+The separate [event-ready Bell test](interop/bell/README.md) connects the
+recorded outcomes to spacelike timing, local gates and a false-alarm bound
+under repeated inspection. Its additional dependencies are confined to
+that Lake project.
+
 ## All results
 
 In the tables, `name` (`Folder/File`) is a declaration in `PhyslibColdAtoms/Folder/File.lean`, written
