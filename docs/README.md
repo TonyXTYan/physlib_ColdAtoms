@@ -7,6 +7,8 @@ Start here to look up what this library proves without running Lean or opening a
 379 files.
 5235 theorems and 1269 definitions (with structures and instances) in
 337 files.
+5359 theorems and 1322 definitions (with structures and instances) in
+343 files.
 
 **How to find something**
 
@@ -81,15 +83,28 @@ they are out of date.
 - [The mean-field limit: no correlated state does better](PhyslibColdAtoms/Condensate/MeanField.md): `PhyslibColdAtoms.Condensate.MeanField`, 53 theorems, 8 definitions
 - [One state does at least as well as a mixture](PhyslibColdAtoms/Condensate/MixedStates.md): `PhyslibColdAtoms.Condensate.MixedStates`, 27 theorems, 4 definitions
 - [Waves of permanent form: the identity of Jones and Roberts](PhyslibColdAtoms/Condensate/MovingWave.md): `PhyslibColdAtoms.Condensate.MovingWave`, 9 theorems, 4 definitions
+- [A pair of zeros at contact](PhyslibColdAtoms/Condensate/PairFold.md): `PhyslibColdAtoms.Condensate.PairFold`, 14 theorems, 5 definitions
 - [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
 - [A smooth stand-in for the square root at its edge](PhyslibColdAtoms/Condensate/SmoothedProfile.md): `PhyslibColdAtoms.Condensate.SmoothedProfile`, 8 theorems, 2 definitions
+- [Static structure factor of a uniform condensate at zero temperature](PhyslibColdAtoms/Condensate/StaticStructureFactor.md): `PhyslibColdAtoms.Condensate.StaticStructureFactor`, 8 theorems, 2 definitions
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
 - [How good the Thomas-Fermi energy is](PhyslibColdAtoms/Condensate/ThomasFermiError.md): `PhyslibColdAtoms.Condensate.ThomasFermiError`, 29 theorems, 8 definitions
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
+- [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
+- [Following a zero through a finite chain of intervals](PhyslibColdAtoms/Condensate/ZeroChain.md): `PhyslibColdAtoms.Condensate.ZeroChain`, 4 theorems, 0 definitions
+- [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions
+- [Counting zeros in a covered region](PhyslibColdAtoms/Condensate/ZeroCoverage.md): `PhyslibColdAtoms.Condensate.ZeroCoverage`, 17 theorems, 1 definition
+- [Density curvature at a moving zero](PhyslibColdAtoms/Condensate/ZeroDensity.md): `PhyslibColdAtoms.Condensate.ZeroDensity`, 15 theorems, 5 definitions
+- [A unique zero inside a prescribed square](PhyslibColdAtoms/Condensate/ZeroEnclosure.md): `PhyslibColdAtoms.Condensate.ZeroEnclosure`, 13 theorems, 2 definitions
+- [Exchanging two simple zeros between identical observations](PhyslibColdAtoms/Condensate/ZeroExchange.md): `PhyslibColdAtoms.Condensate.ZeroExchange`, 12 theorems, 3 definitions
+- [A simple zero throughout a time interval](PhyslibColdAtoms/Condensate/ZeroInterval.md): `PhyslibColdAtoms.Condensate.ZeroInterval`, 9 theorems, 1 definition
+- [Motion of a simple zero in the plane](PhyslibColdAtoms/Condensate/ZeroMotion.md): `PhyslibColdAtoms.Condensate.ZeroMotion`, 11 theorems, 7 definitions
+- [Observing the orientation of a simple zero](PhyslibColdAtoms/Condensate/ZeroObservation.md): `PhyslibColdAtoms.Condensate.ZeroObservation`, 11 theorems, 2 definitions
+- [Winding around a simple zero](PhyslibColdAtoms/Condensate/ZeroOrientation.md): `PhyslibColdAtoms.Condensate.ZeroOrientation`, 18 theorems, 6 definitions
 
 `Correlations/`
 
@@ -548,14 +563,26 @@ they are out of date.
 
 `Simulation/`
 
+- [Interpolating two measured field components](PhyslibColdAtoms/Simulation/FieldSampling.md): `PhyslibColdAtoms.Simulation.FieldSampling`, 6 theorems, 15 definitions
 - [Random collisions one trial at a time](PhyslibColdAtoms/Simulation/JumpStep.md): `PhyslibColdAtoms.Simulation.JumpStep`, 19 theorems, 1 definition
 - [Damping and noise with a finite step](PhyslibColdAtoms/Simulation/LinearDamping.md): `PhyslibColdAtoms.Simulation.LinearDamping`, 11 theorems, 1 definition
+- [Kinetic energy of a cloud in a moving frame](PhyslibColdAtoms/Simulation/MovingFrame.md): `PhyslibColdAtoms.Simulation.MovingFrame`, 14 theorems, 2 definitions
+- [Tracking a zero by corrections to a measured field](PhyslibColdAtoms/Simulation/NoisyTracking.md): `PhyslibColdAtoms.Simulation.NoisyTracking`, 23 theorems, 8 definitions
 - [Pair collisions of numbered atoms that depend on who is already there](PhyslibColdAtoms/Simulation/PairCollisions.md): `PhyslibColdAtoms.Simulation.PairCollisions`, 14 theorems, 6 definitions
 - [Moves of particles that keep the books exactly](PhyslibColdAtoms/Simulation/ParticleMoves.md): `PhyslibColdAtoms.Simulation.ParticleMoves`, 9 theorems, 7 definitions
+- [Changes of a score in two observations of a population](PhyslibColdAtoms/Simulation/PopulationBalance.md): `PhyslibColdAtoms.Simulation.PopulationBalance`, 9 theorems, 5 definitions
+- [Motion and changes of membership with uncertain positions](PhyslibColdAtoms/Simulation/PopulationBounds.md): `PhyslibColdAtoms.Simulation.PopulationBounds`, 18 theorems, 4 definitions
+- [How often to observe moving particles](PhyslibColdAtoms/Simulation/PopulationRecovery.md): `PhyslibColdAtoms.Simulation.PopulationRecovery`, 7 theorems, 6 definitions
+- [When does adding observations preserve a track?](PhyslibColdAtoms/Simulation/PopulationSchedule.md): `PhyslibColdAtoms.Simulation.PopulationSchedule`, 8 theorems, 5 definitions
 - [A classical field on finitely many modes](PhyslibColdAtoms/Simulation/ProjectedField.md): `PhyslibColdAtoms.Simulation.ProjectedField`, 8 theorems, 6 definitions
 - [How many runs a mean needs](PhyslibColdAtoms/Simulation/Sampling.md): `PhyslibColdAtoms.Simulation.Sampling`, 6 theorems, 1 definition
 - [Errors of a split time step](PhyslibColdAtoms/Simulation/SplitStep.md): `PhyslibColdAtoms.Simulation.SplitStep`, 19 theorems, 4 definitions
 - [The symmetric step of a unitary motion: error from the commutators](PhyslibColdAtoms/Simulation/SplitStepUnitary.md): `PhyslibColdAtoms.Simulation.SplitStepUnitary`, 10 theorems, 4 definitions
+- [Choosing the number of observations for a track](PhyslibColdAtoms/Simulation/TrackingBudget.md): `PhyslibColdAtoms.Simulation.TrackingBudget`, 4 theorems, 6 definitions
+- [Vortex winding through a spacetime cell](PhyslibColdAtoms/Simulation/VortexCell.md): `PhyslibColdAtoms.Simulation.VortexCell`, 12 theorems, 5 definitions
+- [Conservation of vortex winding on a spacetime grid](PhyslibColdAtoms/Simulation/VortexGrid.md): `PhyslibColdAtoms.Simulation.VortexGrid`, 12 theorems, 10 definitions
+- [Vortex paths and loops on a finite grid](PhyslibColdAtoms/Simulation/VortexPaths.md): `PhyslibColdAtoms.Simulation.VortexPaths`, 13 theorems, 5 definitions
+- [When vertex samples recover the winding of a field](PhyslibColdAtoms/Simulation/VortexSampling.md): `PhyslibColdAtoms.Simulation.VortexSampling`, 11 theorems, 4 definitions
 
 `TimeOfFlight/`
 
