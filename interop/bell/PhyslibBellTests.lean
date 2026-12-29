@@ -18,7 +18,11 @@ import PhyslibBellTests.FluorescenceGates
 import PhyslibBellTests.Hardware
 import PhyslibBellTests.HardwareDrift
 import PhyslibBellTests.Herald
+import PhyslibBellTests.HeraldBudget
 import PhyslibBellTests.HeraldPower
+import PhyslibBellTests.HeraldRate
+import PhyslibBellTests.Hybrid
+import PhyslibBellTests.HybridCalendar
 import PhyslibBellTests.Layout
 import PhyslibBellTests.OpticalDrift
 import PhyslibBellTests.PhotonMinimum
@@ -26,6 +30,7 @@ import PhyslibBellTests.PlatformExamples
 import PhyslibBellTests.PlatformTest
 import PhyslibBellTests.Platforms
 import PhyslibBellTests.RecordVariation
+import PhyslibBellTests.RepeaterWait
 import PhyslibBellTests.ScoreBudget
 import PhyslibBellTests.Trial
 

@@ -339,3 +339,69 @@ null with conditionally uniform settings. The two rows share no automatic
 multiple-testing guarantee. Actual calibration, herald integrity,
 unbiased settings under the null and causal separation need supporting
 evidence. A shared bus or a common processor cannot establish separation.
+
+## Hybrid systems and waiting time
+
+[Three complete laws](PhyslibBellTests/Hybrid.lean) compare the same
+sixteen conditional cells in local frames where equal output bits win
+except at settings (1,1). The ideal laws equal the circuit law, with
+score 2√2. Choose the experiment and monitor before taking data.
+
+| Preparation and analysers | Worked example and control |
+| --- | --- |
+| [Atom and photon](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/28) with spin and polarisation analysers | A 45:55 branching ratio and 99% overlap amplitude give Bell fidelity above 99% after phase compensation. For coherence c the ideal spin and optical axes attain 2√(1+c²). Orthogonal residual states make all such tables local. The noisy test uses equatorial axes, 99% atom survival and 96% optical efficiency. |
+| [Remote atoms](https://github.com/TonyXTYan/physlib_QuantumOptics/pull/29) with a balanced splitter and equatorial spin analysis | Independent transmissions of 80% and 50%, squared overlap 99%, and a false flag on 1/600 of losses give 100 true flags and one false flag per 1,000 attempts in expectation. False flags contribute maximally mixed atoms. Corrected fidelity is 399/404 and transverse visibility is 99/101. Distinguishable packets give a local equatorial control. |
+| [Corrected repeater](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/58) with Z and X versus their bisectors | Each ideal Bell measurement has four equiprobable results. Correct the announced Pauli frame before choices. Four independent 97% Werner links give visibility v = 0.97⁴ and fidelity (1+3v)/4. With ideal endpoint spin readout the optimum is 2√2 v. Eleven links still violate at this calibration. Twelve give a local table. |
+
+The atom–photon experiment registers every preparation. A fluorescence
+trigger or a click in optical port zero gives +1, including a double
+click at the photon receiver. All other results give −1, including
+silence. The remote atoms use the same fluorescence convention, with
+bright and dark trigger probabilities (0.99, 0.01) and (0.98, 0.01).
+Every remote or repeater flag is announced before settings. Keep every
+such record. The repeater assumes lossless spin readout and that
+successful heralds preserve the specified independent link errors.
+
+### Attempts versus live trials
+
+All three examples win at least 81% of uniform games conditional on a
+live trial. [The monitor](PhyslibBellTests/HeraldRate.lean) stakes 1/6
+on each live trial and leaves its capital unchanged otherwise. With
+independent attempts and herald probability s, the chance of missing
+20 throughout n attempts is at most 20 (1 − 23s/4375)ⁿ.
+
+| Experiment | Herald probability per attempt | Attempts for a 5% bound | Link ticks |
+| --- | ---: | ---: | ---: |
+| Atom and photon | 1 | 1,137 | — |
+| Remote atoms | 101/1000 | 11,281 | — |
+| Repeater, simultaneous | (1/2)⁴ (4/5)³ | 35,613 | 35,613 |
+| Repeater, perfect storage for four ticks | (15/16)⁴ (4/5)³ | 2,879 | 11,516 |
+
+The [waiting model](PhyslibBellTests/RepeaterWait.lean) starts each
+epoch empty. Each elementary link independently succeeds with probability
+1/2 per tick. All three independent swap flags must succeed, each with
+probability 4/5. The tick comparison excludes reset and swap time.
+[Exact budgets](PhyslibBellTests/HeraldBudget.lean) give the first counts
+satisfying this sufficient inequality. The actual crossing may come
+sooner. [HybridCalendar](PhyslibBellTests/HybridCalendar.lean) applies
+the bound and gives the separate anytime false-alarm guarantee under a
+causal local null with conditionally uniform settings. If the source
+drifts, `Hybrid.drift` uses 1,137 live trials, conditional calibration
+and almost sure arrival of enough heralds. It gives no fixed deadline.
+
+### Testing source independence
+
+The [network test](https://github.com/TonyXTYan/physlib_QuantumMechanics/pull/57)
+retains all four middle outcomes at a third station. For the symmetric
+family of visibility v the minimum total variation between a finite
+local source law and the product of its own marginals is max(0, v − 1/2).
+This distance concerns hidden causes. The calibration distance above
+concerns observed records.
+
+In `Hybrid.separation` each network edge retains its bit with probability
+4/5 and otherwise replaces it with a fair coin. Visibility is 16/25,
+so the sources need at least 7/50 dependence. Sharing a mode bit with
+probability 7/25 attains that cost. In a separate experiment two
+independent Werner links of visibility 4/5 give a **local** corrected
+endpoint table at that same visibility product. The tests have
+different outputs, causal assumptions and locality criteria.
