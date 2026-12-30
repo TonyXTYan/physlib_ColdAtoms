@@ -92,7 +92,6 @@ private theorem velocity_double (Γ : ℝ) {u : ℂ} (hu : u ≠ 0) :
   push_cast
   rw [mul_pow, hn]
   field_simp
-  <;> ring
 
 /-- For every initial midpoint c and nonzero offset u, the two rotating points solve
 the equal-circulation equations at every real time. -/
@@ -107,10 +106,9 @@ theorem rotating_pair (Γ : ℝ) (c : ℂ) {u : ℂ} (hu : u ≠ 0) :
     have hw : HasDerivAt (fun s : ℝ => s * w) w t := by
       simpa only [one_mul] using (hasDerivAt_id' t).mul_const w
     have he := (hw.ofReal_comp.mul_const Complex.I).cexp.mul_const u
-    convert he using 1
-    unfold orbit
-    dsimp [w]
-    ring
+    rw [mul_comm (Complex.exp (↑(t * w) * Complex.I)) ((w : ℂ) * Complex.I),
+      mul_assoc ((w : ℂ) * Complex.I)] at he
+    exact he
   constructor
   · intro t
     apply sub_ne_zero.mp
