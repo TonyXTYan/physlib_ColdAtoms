@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-5106 theorems and 1217 definitions (with structures and instances) in
-321 files.
+5111 theorems and 1220 definitions (with structures and instances) in
+322 files.
 
 **How to find something**
 
@@ -87,6 +87,7 @@ they are out of date.
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
+- [Rotation of two vortices of equal circulation](PhyslibColdAtoms/Condensate/VortexRotation.md): `PhyslibColdAtoms.Condensate.VortexRotation`, 5 theorems, 3 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 
 `Correlations/`
