@@ -23,7 +23,8 @@ A topic can have a companion, a folder with the name of the topic (`companions/<
 A topic without a companion gets a complete page. A companion without a topic, a formula that does not
 typeset and a `` {`name`} `` that is no declaration stop the build.
 
-The look is in scripts/topic_pages.css alone. Nothing here is particular to one library.
+The looks, Academic and Modern, are in scripts/topic_pages.css alone, and the menu that chooses is docs_site.js.
+Nothing here is particular to one library.
 """
 
 import argparse
@@ -42,6 +43,7 @@ from urllib.parse import quote, unquote
 from markdown_it import MarkdownIt
 
 HERE = pathlib.Path(__file__).parent
+LOOK = "academic"  # what a visitor sees first, as in docs_site.py
 COMPANIONS = pathlib.Path("companions")
 LONG = 40  # files on one page, above which the script suggests parts
 NAMES = r"`[^`]+`(?:(?:,\s+and\s+|,\s+|\s+and\s+)`[^`]+`)*"  # `foo`, `bar x y`
@@ -450,7 +452,8 @@ class Pages:
     def shell(self, title, body, about, math=False):
         katex = '<link rel="stylesheet" href="katex/katex.min.css">\n' if math else ""
         name = self.repo.rsplit("/", 1)[1]
-        return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>{esc(title)} · {name}</title>\n'
+        return (f'<!DOCTYPE html>\n<html lang="en" data-look="{LOOK}">\n<head>\n<meta charset="utf-8">\n'
+                f'<script src="view.js"></script>\n<title>{esc(title)} · {name}</title>\n'
                 f'<meta name="description" content="{esc(about)}">\n'
                 f'<meta name="viewport" content="width=device-width, initial-scale=1">\n{katex}'
                 f'<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<nav><a href="index.html">Topics</a>'
@@ -524,6 +527,7 @@ class Pages:
         for name, text in pages.items():
             (self.out / f"{name}.html").write_text(text)
         shutil.copy(HERE / "topic_pages.css", self.out / "style.css")
+        shutil.copy(HERE / "docs_site.js", self.out / "view.js")
         for stem, n in self.unresolved:
             print(f"key result that names no declaration of the library: {n} in {stem}")
         lost = sum(n not in f.lines for n, (f, _) in self.home.items())

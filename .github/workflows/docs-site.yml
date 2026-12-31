@@ -11,13 +11,13 @@ on:
       - lakefile.toml
       - lake-manifest.json
       - lean-toolchain
-      - scripts/docs_site.py
+      - scripts/docs_site.*
       - scripts/topic_pages.*
       - companions/**
       - .github/workflows/docs-site.yml
   pull_request:
     paths:
-      - scripts/docs_site.py
+      - scripts/docs_site.*
       - scripts/topic_pages.*
       - .github/workflows/docs-site.yml
   workflow_dispatch:
