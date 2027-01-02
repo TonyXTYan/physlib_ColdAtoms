@@ -253,6 +253,7 @@ import PhyslibColdAtoms.Scattering.FarSlopes
 import PhyslibColdAtoms.Scattering.FieldFlight
 import PhyslibColdAtoms.Scattering.FieldFlightBell
 import PhyslibColdAtoms.Scattering.FieldFlightTime
+import PhyslibColdAtoms.Scattering.FieldShift
 import PhyslibColdAtoms.Scattering.FieldWay
 import PhyslibColdAtoms.Scattering.FlightInterval
 import PhyslibColdAtoms.Scattering.FlightSize
@@ -322,6 +323,7 @@ import PhyslibColdAtoms.Scattering.LightTrials
 import PhyslibColdAtoms.Scattering.LocalAcceptance
 import PhyslibColdAtoms.Scattering.LongTail
 import PhyslibColdAtoms.Scattering.LowEnergy
+import PhyslibColdAtoms.Scattering.LowestState
 import PhyslibColdAtoms.Scattering.MassScaling
 import PhyslibColdAtoms.Scattering.MeanFlight
 import PhyslibColdAtoms.Scattering.MeasuredMomenta
@@ -435,6 +437,10 @@ import PhyslibColdAtoms.Scattering.ShellCurvature
 import PhyslibColdAtoms.Scattering.ShellLocalisation
 import PhyslibColdAtoms.Scattering.ShellMass
 import PhyslibColdAtoms.Scattering.ShellRays
+import PhyslibColdAtoms.Scattering.ShiftCounts
+import PhyslibColdAtoms.Scattering.ShiftFlight
+import PhyslibColdAtoms.Scattering.ShiftFlightTime
+import PhyslibColdAtoms.Scattering.ShiftPulses
 import PhyslibColdAtoms.Scattering.ShortBell
 import PhyslibColdAtoms.Scattering.ShortBudget
 import PhyslibColdAtoms.Scattering.ShortOptimum
