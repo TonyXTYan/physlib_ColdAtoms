@@ -68,7 +68,8 @@ jobs:
           xargs -P 3 -I{} sh -c \
             'lake env "$docgen" single -b build {} api-docs.db "$source/$(echo {} | tr . /).lean"' < build/modules
           python3 scripts/docs_site.py links build
-          xargs lake env "$docgen" fromDb -b build build/api-docs.db < build/modules
+          # Only the root file is named: doc-gen4 follows its imports, and fails if it is given more than 500 names.
+          lake env "$docgen" fromDb -b build build/api-docs.db "$lib"
           python3 scripts/docs_site.py finish build
           # The pages by topic, from docs/, the README and companions/. KaTeX typesets the formulas of companions.
           npm install --silent --no-audit --no-fund --prefix build katex@0.16.11
