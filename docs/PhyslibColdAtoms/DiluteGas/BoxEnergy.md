@@ -236,14 +236,14 @@ Hypotheses:
 For a wave that is nearly the constant `c`: `|z|² ≥ (1-δ)|c|² - |z-c|²/δ`.
 
 ```lean
-theorem PhyslibColdAtoms.DiluteGas.norm_sq_ge (z c : ℂ) {δ : ℝ} (h0 : 0 < δ) (h1 : δ ≤ 1) :
-  (1 - δ) * ‖c‖ ^ 2 - δ⁻¹ * ‖z - c‖ ^ 2 ≤ ‖z‖ ^ 2
+theorem PhyslibColdAtoms.DiluteGas.norm_sq_ge (z c : ℂ) {«δ» : ℝ} (h0 : 0 < «δ») (h1 : «δ» ≤ 1) :
+  (1 - «δ») * ‖c‖ ^ 2 - «δ»⁻¹ * ‖z - c‖ ^ 2 ≤ ‖z‖ ^ 2
 ```
 
 Hypotheses:
 
-- `h0 : 0 < δ`
-- `h1 : δ ≤ 1`
+- `h0 : 0 < «δ»`
+- `h1 : «δ» ≤ 1`
 
 ### `PhyslibColdAtoms.DiluteGas.mean_energy_ge`
 

@@ -252,7 +252,7 @@ Hypotheses:
 
 ```lean
 def PhyslibColdAtoms.ManyAtoms.smoothRoot {d K : ℕ} (f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ)
-  (δ : ℝ) (x : PhyslibColdAtoms.ManyAtoms.Pos d) : ℂ
+  («δ» : ℝ) (x : PhyslibColdAtoms.ManyAtoms.Pos d) : ℂ
 ```
 
 Definition:
@@ -266,9 +266,9 @@ noncomputable def smoothRoot (f : Fin K → Pos d → ℂ) (δ : ℝ) (x : Pos d
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.norm_smoothRoot_sq {d K : ℕ}
-  (f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ) (δ : ℝ)
+  (f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ) («δ» : ℝ)
   (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
-  ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f δ x‖ ^ 2 = (√(∑ k, ‖f k x‖ ^ 2 + δ ^ 2) - δ) ^ 2
+  ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ» x‖ ^ 2 = (√(∑ k, ‖f k x‖ ^ 2 + «δ» ^ 2) - «δ») ^ 2
 ```
 
 ### `PhyslibColdAtoms.ManyAtoms.density_nonneg`
@@ -283,31 +283,33 @@ theorem PhyslibColdAtoms.ManyAtoms.density_nonneg {d K : ℕ}
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.norm_smoothRoot_sq_le {d K : ℕ}
-  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {δ : ℝ} (hδ : 0 < δ)
+  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {«δ» : ℝ} (hδ : 0 < «δ»)
   (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
-  ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f δ x‖ ^ 2 ≤ ∑ k, ‖f k x‖ ^ 2
+  ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ» x‖ ^ 2 ≤ ∑ k, ‖f k x‖ ^ 2
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.ManyAtoms.hasFDerivAt_smoothRoot`
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.hasFDerivAt_smoothRoot {d K : ℕ}
-  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {δ : ℝ}
-  (hf : ∀ (k : Fin K), Differentiable ℝ (f k)) (hδ : 0 < δ) (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
-  HasFDerivAt (PhyslibColdAtoms.ManyAtoms.smoothRoot f δ)
+  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {«δ» : ℝ}
+  (hf : ∀ (k : Fin K), Differentiable ℝ (f k)) (hδ : 0 < «δ»)
+  (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
+  HasFDerivAt (PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ»)
     (Complex.ofRealCLM ∘SL
-      ((1 / (2 * √(∑ k, ‖f k x‖ ^ 2 + δ ^ 2))) • ∑ k, 2 • (innerSL ℝ) (f k x) ∘SL fderiv ℝ (f k) x))
+      ((1 / (2 * √(∑ k, ‖f k x‖ ^ 2 + «δ» ^ 2))) •
+        ∑ k, 2 • (innerSL ℝ) (f k x) ∘SL fderiv ℝ (f k) x))
     x
 ```
 
 Hypotheses:
 
 - `hf : ∀ (k : Fin K), Differentiable ℝ (f k)`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.ManyAtoms.gradSq_smoothRoot_le`
 
@@ -315,16 +317,17 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.gradSq_smoothRoot_le {d K : ℕ}
-  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {δ : ℝ}
-  (hf : ∀ (k : Fin K), Differentiable ℝ (f k)) (hδ : 0 < δ) (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
-  PhyslibColdAtoms.ManyAtoms.gradSq (PhyslibColdAtoms.ManyAtoms.smoothRoot f δ) x ≤
+  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {«δ» : ℝ}
+  (hf : ∀ (k : Fin K), Differentiable ℝ (f k)) (hδ : 0 < «δ»)
+  (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
+  PhyslibColdAtoms.ManyAtoms.gradSq (PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ») x ≤
     ∑ k, PhyslibColdAtoms.ManyAtoms.gradSq (f k) x
 ```
 
 Hypotheses:
 
 - `hf : ∀ (k : Fin K), Differentiable ℝ (f k)`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.ManyAtoms.continuous_density`
 
@@ -343,7 +346,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.continuous_smoothRoot {d K : ℕ}
   {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} (hf : ∀ (k : Fin K), Differentiable ℝ (f k))
-  (δ : ℝ) : Continuous (PhyslibColdAtoms.ManyAtoms.smoothRoot f δ)
+  («δ» : ℝ) : Continuous (PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ»)
 ```
 
 Hypotheses:
@@ -356,16 +359,16 @@ A potential energy density, sampled with the smoothed density.
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.potential_smoothRoot {d K : ℕ}
-  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {δ : ℝ}
-  {V : PhyslibColdAtoms.ManyAtoms.Pos d → ℝ} (hδ : 0 < δ) (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
-  V x * ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f δ x‖ ^ 2 =
+  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {«δ» : ℝ}
+  {V : PhyslibColdAtoms.ManyAtoms.Pos d → ℝ} (hδ : 0 < «δ») (x : PhyslibColdAtoms.ManyAtoms.Pos d) :
+  V x * ‖PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ» x‖ ^ 2 =
     (V x * ∑ k, ‖f k x‖ ^ 2) *
-      (‖PhyslibColdAtoms.ManyAtoms.smoothRoot f δ x‖ ^ 2 / ∑ k, ‖f k x‖ ^ 2)
+      (‖PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ» x‖ ^ 2 / ∑ k, ‖f k x‖ ^ 2)
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.ManyAtoms.integrable_density`
 
@@ -397,16 +400,16 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.ManyAtoms.isWave_smoothRoot {d K : ℕ}
-  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {δ : ℝ}
+  {f : Fin K → PhyslibColdAtoms.ManyAtoms.Pos d → ℂ} {«δ» : ℝ}
   {V : PhyslibColdAtoms.ManyAtoms.Pos d → ℝ}
-  (hf : ∀ (k : Fin K), PhyslibColdAtoms.ManyAtoms.IsWave V (f k)) (hδ : 0 < δ) :
-  PhyslibColdAtoms.ManyAtoms.IsWave V (PhyslibColdAtoms.ManyAtoms.smoothRoot f δ)
+  (hf : ∀ (k : Fin K), PhyslibColdAtoms.ManyAtoms.IsWave V (f k)) (hδ : 0 < «δ») :
+  PhyslibColdAtoms.ManyAtoms.IsWave V (PhyslibColdAtoms.ManyAtoms.smoothRoot f «δ»)
 ```
 
 Hypotheses:
 
 - `hf : ∀ (k : Fin K), PhyslibColdAtoms.ManyAtoms.IsWave V (f k)`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.ManyAtoms.tendsto_smoothRoot`
 

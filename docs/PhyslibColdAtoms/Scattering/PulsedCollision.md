@@ -795,7 +795,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.flight_mirror_mem (S' : PhyslibQuantumMechanics.Bragg.PulseShape)
   (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) :
-  !![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S' Δ χ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  !![d₀, 0; 0, d₁] * PhyslibColdAtoms.Scattering.wholePulse S' Δ χ ∈ 𝐔[Fin 2]
 ```
 
 Hypotheses:
@@ -808,7 +808,7 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.atomPulses_mem (S S' : PhyslibQuantumMechanics.Bragg.PulseShape)
   (χ Δ : ℝ) {d₀ d₁ : ℂ} (h₀ : ‖d₀‖ = 1) (h₁ : ‖d₁‖ = 1) (φ : ℝ) :
-  PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  PhyslibColdAtoms.Scattering.atomPulses S S' χ Δ d₀ d₁ φ ∈ 𝐔[Fin 2]
 ```
 
 Hypotheses:
@@ -837,8 +837,8 @@ Hypotheses:
 theorem PhyslibColdAtoms.Scattering.pulses_mem (M : PhyslibColdAtoms.Scattering.TwoMasses)
   (B : PhyslibColdAtoms.Scattering.BraggLasers) (P₀ p p' : PhyslibColdAtoms.Scattering.Space3)
   (t φ : ℝ) (P x : PhyslibColdAtoms.Scattering.Space3) :
-  PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
-    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  PhyslibColdAtoms.Scattering.pulses₁ M B P₀ p p' t φ P x ∈ 𝐔[Fin 2] ∧
+    PhyslibColdAtoms.Scattering.pulses₂ M B P₀ p p' t φ P x ∈ 𝐔[Fin 2]
 ```
 
 ### `PhyslibColdAtoms.Scattering.continuous_pulses`
@@ -1204,7 +1204,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.pulsed_pair_chsh {L : PhyslibColdAt
     0 <
       PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P =>
         L.outMomenta (φ P) (k • ↑n'))
-  {δ : ℝ} (hδ : 0 < δ) :
+  {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       ∃ α,
@@ -1220,7 +1220,7 @@ theorem PhyslibColdAtoms.Scattering.LongTail.pulsed_pair_chsh {L : PhyslibColdAt
                       (‖L.outMomenta (φ P) (k • ↑n)‖ ^ 2 + ‖L.outMomenta (φ P) (k • ↑n')‖ ^ 2) ∂ρ) /
                   PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n))
                     fun P => L.outMomenta (φ P) (k • ↑n')) -
-              δ <
+              «δ» <
             PhyslibColdAtoms.Scattering.pulsedCHSH M B ρ P₀ t
               (fun P =>
                 ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD ⋯ t)
@@ -1245,4 +1245,4 @@ Hypotheses:
 - `hr : 0 < r`
 - `hq : ∀ (P x : PhyslibColdAtoms.Scattering.Space3), ‖x‖ < r → PhyslibColdAtoms.Scattering.pairPrice M B κ P₀ (k • ↑n' - k • ↑n) P x ≤ q P`
 - `h0 : 0 < PhyslibColdAtoms.Scattering.branchWeight ρ (fun P => L.outMomenta (φ P) (k • ↑n)) fun P => L.outMomenta (φ P) (k • ↑n')`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

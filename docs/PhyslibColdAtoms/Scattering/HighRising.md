@@ -145,20 +145,20 @@ A bound of `u'/u` at the distance `a`, from the size of the equation just below 
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.HighWave.logSlope_le {U : ℝ → ℝ} {l : ℕ} {k c D B₀ σ : ℝ} {u p : ℝ → ℝ}
-  (h : PhyslibColdAtoms.Scattering.HighWave U l k c D B₀ σ u p) {a δ Q : ℝ} (hδ : 0 < δ)
-  (ha : c < a - δ) (ha2 : a ≤ σ ^ 2 / (2 * k)) (hQ0 : 0 ≤ Q)
-  (hQ : ∀ (s : ℝ), a - δ < s → s ≤ a → ↑l * (↑l + 1) / s ^ 2 + (U s - k ^ 2) ≤ Q) :
-  p a / u a ∈ Set.Icc 0 (1 / δ + δ * Q)
+  (h : PhyslibColdAtoms.Scattering.HighWave U l k c D B₀ σ u p) {a «δ» Q : ℝ} (hδ : 0 < «δ»)
+  (ha : c < a - «δ») (ha2 : a ≤ σ ^ 2 / (2 * k)) (hQ0 : 0 ≤ Q)
+  (hQ : ∀ (s : ℝ), a - «δ» < s → s ≤ a → ↑l * (↑l + 1) / s ^ 2 + (U s - k ^ 2) ≤ Q) :
+  p a / u a ∈ Set.Icc 0 (1 / «δ» + «δ» * Q)
 ```
 
 Hypotheses:
 
 - `h : PhyslibColdAtoms.Scattering.HighWave U l k c D B₀ σ u p`
-- `hδ : 0 < δ`
-- `ha : c < a - δ`
+- `hδ : 0 < «δ»`
+- `ha : c < a - «δ»`
 - `ha2 : a ≤ σ ^ 2 / (2 * k)`
 - `hQ0 : 0 ≤ Q`
-- `hQ : ∀ (s : ℝ), a - δ < s → s ≤ a → ↑l * (↑l + 1) / s ^ 2 + (U s - k ^ 2) ≤ Q`
+- `hQ : ∀ (s : ℝ), a - «δ» < s → s ≤ a → ↑l * (↑l + 1) / s ^ 2 + (U s - k ^ 2) ≤ Q`
 
 ## C. The partial waves as a family
 

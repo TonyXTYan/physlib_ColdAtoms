@@ -452,7 +452,7 @@ Hypotheses:
 The bound with `ε = δ = ħ²(ω₁² + ω₂² + ω₃²)/μ²`.
 
 ```lean
-def PhyslibColdAtoms.ThomasFermi.errorFactor (δ : ℝ) : ℝ
+def PhyslibColdAtoms.ThomasFermi.errorFactor («δ» : ℝ) : ℝ
 ```
 
 Definition:

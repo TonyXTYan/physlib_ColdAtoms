@@ -597,9 +597,9 @@ theorem PhyslibColdAtoms.Scattering.AtomLasers.eventually_trials {ρ₁ ρ₂ : 
   (W : PhyslibColdAtoms.Scattering.PairForce (Fin 2 ⊕ ρ₁) (Fin 2 ⊕ ρ₂)) {α₁ α₂ : ℝ} (a0 : 0 < α₁)
   (kin₁ : ∀ (i : Fin 2 ⊕ ρ₁), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₁ (k₁.energy i))
   (kin₂ : ∀ (i : Fin 2 ⊕ ρ₂), PhyslibColdAtoms.Scattering.FlyingAtom.Kinetic₁ α₂ (k₂.energy i))
-  (u₁ : k₁.Uniform c₁) (u₂ : k₂.Uniform c₂) (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') {δ : ℝ} (δ0 : 0 < δ)
-  (δ1 : δ ≤ 1 / 5) {z B : ℝ} (N : k₁.Near k₂ (PhyslibColdAtoms.Scattering.bothIn E) σ ρ₀ ρ' z)
-  (z0 : 0 ≤ z) (I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ') (off : z ^ 2 ≤ δ / 60)
+  (u₁ : k₁.Uniform c₁) (u₂ : k₂.Uniform c₂) (hσ : 0 ≤ σ) (hρ : ρ₀ ≤ ρ') {«δ» : ℝ} (δ0 : 0 < «δ»)
+  (δ1 : «δ» ≤ 1 / 5) {z B : ℝ} (N : k₁.Near k₂ (PhyslibColdAtoms.Scattering.bothIn E) σ ρ₀ ρ' z)
+  (z0 : 0 ≤ z) (I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ') (off : z ^ 2 ≤ «δ» / 60)
   {a₀ a₁ b₀ b₁ : ℝ}
   (one :
     ∀
@@ -620,7 +620,7 @@ theorem PhyslibColdAtoms.Scattering.AtomLasers.eventually_trials {ρ₁ ρ₂ : 
                 (∀ (φ₁ φ₂ : ℝ),
                     PhyslibColdAtoms.Scattering.total (e φ₁ φ₂) ≤
                       PhyslibColdAtoms.Scattering.otherPairs (b φ₁ φ₂ m ρ')) →
-                  2 * √2 - δ <
+                  2 * √2 - «δ» <
                     PhyslibColdAtoms.Scattering.countCHSH
                       (fun φ₁ φ₂ i j =>
                         PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn E)
@@ -652,7 +652,7 @@ theorem PhyslibColdAtoms.Scattering.AtomLasers.eventually_trials {ρ₁ ρ₂ : 
                 e₁ ≠ ⊤ →
                   e₂ ≠ 0 →
                     e₂ ≠ ⊤ →
-                      2 * √2 - δ - ε -
+                      2 * √2 - «δ» - ε -
                           10 * g *
                               PhyslibColdAtoms.Scattering.accidental
                                 (PhyslibColdAtoms.Scattering.extend h) k /
@@ -675,13 +675,13 @@ Hypotheses:
 - `u₂ : k₂.Uniform c₂`
 - `hσ : 0 ≤ σ`
 - `hρ : ρ₀ ≤ ρ'`
-- `δ0 : 0 < δ`
-- `δ1 : δ ≤ 1 / 5`
+- `δ0 : 0 < «δ»`
+- `δ1 : «δ» ≤ 1 / 5`
 - `N : k₁.Near k₂ (PhyslibColdAtoms.Scattering.bothIn E) σ ρ₀ ρ' z`
 - `z0 : 0 ≤ z`
 - `I : PhyslibColdAtoms.Scattering.InTime A₁ A₂ B σ ρ₀ ρ'`
-- `off : z ^ 2 ≤ δ / 60`
-- `one : ∀ {a b : ℝ → ℝ → ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3))}, (∀ (φ₁ φ₂ : ℝ) (m : ℕ), k₁.Flight k₂ c₁ c₂ (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) → (∀ (φ₁ φ₂ : ℝ) (m : ℕ), a φ₁ φ₂ m 0 = PhyslibColdAtoms.Scattering.extend (ψ m)) → ∀ᶠ (m : ℕ) in Filter.atTop, ∀ (e : ℝ → ℝ → Fin 2 → Fin 2 → ℝ), (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2), 0 ≤ e φ₁ φ₂ i j) → (∀ (φ₁ φ₂ : ℝ), PhyslibColdAtoms.Scattering.total (e φ₁ φ₂) ≤ PhyslibColdAtoms.Scattering.otherPairs (b φ₁ φ₂ m ρ')) → 2 * √2 - δ < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn E) (b φ₁ φ₂ m ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))) + e φ₁ φ₂ i j) a₀ a₁ b₀ b₁`
+- `off : z ^ 2 ≤ «δ» / 60`
+- `one : ∀ {a b : ℝ → ℝ → ℕ → ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → ↥(PhyslibColdAtoms.Scattering.Packet (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3))}, (∀ (φ₁ φ₂ : ℝ) (m : ℕ), k₁.Flight k₂ c₁ c₂ (t m) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ m) (b φ₁ φ₂ m)) → (∀ (φ₁ φ₂ : ℝ) (m : ℕ), a φ₁ φ₂ m 0 = PhyslibColdAtoms.Scattering.extend (ψ m)) → ∀ᶠ (m : ℕ) in Filter.atTop, ∀ (e : ℝ → ℝ → Fin 2 → Fin 2 → ℝ), (∀ (φ₁ φ₂ : ℝ) (i j : Fin 2), 0 ≤ e φ₁ φ₂ i j) → (∀ (φ₁ φ₂ : ℝ), PhyslibColdAtoms.Scattering.total (e φ₁ φ₂) ≤ PhyslibColdAtoms.Scattering.otherPairs (b φ₁ φ₂ m ρ')) → 2 * √2 - «δ» < PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => PhyslibColdAtoms.Scattering.countIn (PhyslibColdAtoms.Scattering.bothIn E) (b φ₁ φ₂ m ρ' (PhyslibColdAtoms.Scattering.rung₂ (i, j))) + e φ₁ φ₂ i j) a₀ a₁ b₀ b₁`
 - `forced : ∀ (φ₁ φ₂ : ℝ) (n : ℕ), k₁.ForcedFlight k₂ W c₁ c₂ (t n) σ ρ₀ ρ' φ₁ φ₂ (a φ₁ φ₂ n) (c φ₁ φ₂ n) (b φ₁ φ₂ n)`
 - `begins : ∀ (φ₁ φ₂ : ℝ) (n : ℕ), a φ₁ φ₂ n 0 = PhyslibColdAtoms.Scattering.extend (χ n)`
 - `ε0 : 0 < ε`
