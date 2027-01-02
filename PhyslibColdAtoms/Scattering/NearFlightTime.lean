@@ -385,6 +385,96 @@ theorem near_first_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordered
   refine ⟨slope, ?_, near.trans (le_of_eq (by ring))⟩
   exact (sizeOf₂_after_first mE (W := fun a => pairMirrorTurn A₁ A₂ a K.σ) f (a₂ K.σ) (b₂' K.ρ₀) h.flight).le.trans (first.trans (le_of_eq (by ring)))
 
+omit [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁] [DecidableEq ρ₂] in
+/-- The phase of a part of the pair at the second pulse gives its place there. -/
+lemma split_phase {r t : ℝ} (R : (pairMirror A₁ A₂).Slopes (pairVelocity A₁ A₂) r) (ht : 0 < t) (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) (η κ : Both Space3 Space3) :
+    |t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ) - t * ((pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) + (pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η)) -
+      ⟪η, (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)⟫_ℝ| ≤ r * ‖η‖ ^ 2 / (2 * t) := by
+  have h1 := R.slope c.1 ((2 * t)⁻¹ • η) κ
+  have h2 := R.slope c.2 ((2 * t)⁻¹ • η) κ
+  rw [real_inner_smul_left, norm_smul, Real.norm_of_nonneg (by positivity)] at h1 h2
+  have e : t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ) - t * ((pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) + (pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η)) -
+      ⟪η, (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)⟫_ℝ =
+      t * (((pairMirror A₁ A₂).energy c.1 κ - (pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) - (2 * t)⁻¹ * ⟪η, pairVelocity A₁ A₂ c.1 κ⟫_ℝ) +
+        ((pairMirror A₁ A₂).energy c.2 κ - (pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η) - (2 * t)⁻¹ * ⟪η, pairVelocity A₁ A₂ c.2 κ⟫_ℝ)) := by
+    rw [inner_smul_right, inner_add_right]; field_simp; ring
+  rw [e, abs_mul, abs_of_pos ht]
+  refine (mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (add_le_add h1 h2)) ht.le).trans_eq ?_
+  field_simp; ring
+
+/-- What the splitting pulses need: the lasers with all states and the ideal ones, side by side. -/
+lemma split_lasers (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ()) (φ₁ φ₂ : ℝ) :
+    ∃ (Q X : ℝ) (v : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Both Space3 Space3 → Both Space3 Space3), (0 ≤ Q ∧ (pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Regular Q X ∧ (pairSplit A₁ A₂ φ₁ φ₂).Regular Q X) ∧
+      ((pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Hermitian ∧ (pairSplit A₁ A₂ φ₁ φ₂).Hermitian) ∧
+      ((pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Rated v (K.a + K.a) K.m K.n K.r ∧ (pairSplit A₁ A₂ φ₁ φ₂).Rated (pairVelocity A₁ A₂) (K.a + K.a) K.m K.n K.r) ∧
+      ((∀ j s, ∑ i, ‖(pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).strength i j s‖ ≤ K.a + K.a) ∧ ∀ j s, ∑ i, ‖(pairSplit A₁ A₂ φ₁ φ₂).strength i j s‖ ≤ K.a + K.a) ∧
+      ((∀ i j κ κ', |((pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).energy i κ - (pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).energy j κ) - ((pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).energy i κ' - (pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).energy j κ')| ≤ 2 * (2 * K.r * K.q) * ‖κ - κ'‖) ∧
+        ∀ i j κ κ', |((pairSplit A₁ A₂ φ₁ φ₂).energy i κ - (pairSplit A₁ A₂ φ₁ φ₂).energy j κ) - ((pairSplit A₁ A₂ φ₁ φ₂).energy i κ' - (pairSplit A₁ A₂ φ₁ φ₂).energy j κ')| ≤ 2 * (2 * K.r * K.q) * ‖κ - κ'‖) ∧
+      ∀ {f : Packet (Both Space3 Space3)} {N V : ℝ}, ‖f‖ ≤ N → Spread (pairVelocity A₁ A₂ 0) V f → ∀ j, Spread (v j) (V + 4 * K.r * K.q * N) f := by
+  obtain ⟨a0, m0, n0, r0, σ0, st, sl⟩ := FlightNumbers.Bound.signs b₁ o
+  have q0 : 0 ≤ K.q := (norm_nonneg _).trans b₁.kick_le
+  obtain ⟨v, vM, vS, sp⟩ := h₁.pair h₂ r0 q0 b₁.c_le b₂.c_le
+  obtain ⟨M₁, -, q₁⟩ := k₁.one () φ₁
+  obtain ⟨M₂, -, q₂⟩ := k₂.one () φ₂
+  have S2 := sound_pair q₁ q₂
+  have H2 : (pairSplit A₁ A₂ φ₁ φ₂).Hermitian := pairLasers_hermitian (beam_hermitian _ _ _ _ _) (beam_hermitian _ _ _ _ _)
+  obtain ⟨Q, X, Q0, P2, P2'⟩ := exists_common S2.regular (pairLasers_regular a0 (FlyingAtom.regular b₁ φ₁).2 (FlyingAtom.regular b₂ φ₂).2) S2.nonneg
+  have T2' : (pairSplit A₁ A₂ φ₁ φ₂).Rated (pairVelocity A₁ A₂) _ _ _ _ := pairLasers_rated (FlyingAtom.split_rated b₁ φ₁) (FlyingAtom.split_rated b₂ φ₂)
+  have kS := pair_kick (L₁ := k₁.split () φ₁) (L₂ := k₂.split () φ₂) (w := 2 * K.r * K.q) (by positivity) (by rw [k₁.split_energy]; exact h₁.kick) (by rw [k₂.split_energy]; exact h₂.kick)
+  have kS' := pair_kick (L₁ := A₁.splitLaser φ₁) (L₂ := A₂.splitLaser φ₂) (w := 2 * K.r * K.q) (by positivity) (FlyingAtom.detuning_slope b₁) (FlyingAtom.detuning_slope b₂)
+  have cS : ∀ j s, ∑ i, ‖(pairSplit A₁ A₂ φ₁ φ₂).strength i j s‖ ≤ K.a + K.a := pairLasers_col (beam_col _ _ _ _ _ b₁.split_le) (beam_col _ _ _ _ _ b₂.split_le)
+  exact ⟨Q, X, v, ⟨Q0, P2, P2'⟩, ⟨S2.hermitian, H2⟩, ⟨vS φ₁ φ₂, T2'⟩, ⟨pairLasers_col (h₁.split_col φ₁) (h₂.split_col φ₂), cS⟩, ⟨kS, kS'⟩, sp⟩
+
+/-- What the splitting pulses do to each part of the pair. -/
+lemma split_near (b₁ : K.Bound A₁) (o : K.Ordered) {D₁ D₂ : Set Space3} {w₁ w₂ : ℝ} {η₁ η₂ : ℂ} (e₁ : ‖η₁‖ = 1) {φ₁ φ₂ : ℝ}
+    (s₁ : ∀ c : Fin 2 × Fin 2, NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c) (fun κ => (1 / 2 : ℝ) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁)
+    (s₂ : ∀ c : Fin 2 × Fin 2, NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c) (fun κ => (1 / 2 : ℝ) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂) :
+    ∃ U : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → ℝ → Both Space3 Space3 → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ,
+      (∀ c, (pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Turns (fun κ => (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)) K.ρ₀ K.ρ₁ (U c)) ∧ (∀ c κ, U c K.ρ₀ κ = 1) ∧
+      ∀ c, ∀ κ ∈ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂}, ‖(WithLp.toLp 2 fun j => U c K.ρ₁ κ j (rung₂ c.2) - η₁ * η₂ * liftRung (pairSplitTurn A₁ A₂ φ₁ φ₂ c K.ρ₁ κ) c.2 j : EuclideanSpace ℂ ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)))‖ ≤ w₁ + w₂ := by
+  obtain ⟨M₁, -, q₁⟩ := k₁.one () φ₁
+  obtain ⟨M₂, -, q₂⟩ := k₂.one () φ₂
+  choose U tU U0 cU using fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => (s₁ (c.1.1, c.2.1)).pair (a := c.2) o.ρ_le (s₂ (c.1.2, c.2.2)) q₂.hermitian q₁.diag q₂.diag (A₁.split_turns φ₁ (c.1.1, c.2.1) K.ρ₀ K.ρ₁)
+    (fun κ => beamMatrix_start _ b₁.split_start κ) (beam_hermitian _ _ _ _ _) e₁
+  exact ⟨U, tU, U0, fun c κ hκ => cU c κ hκ.1 hκ.2⟩
+
+/-- **The splitting pulses**, after the second flight, for any parts `g` of the pair. A part has gone through one state for each pulse. -/
+theorem near_split_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ()) {D₁ D₂ : Set Space3} {w₁ w₂ : ℝ} (w0 : 0 ≤ w₁ + w₂) {η₁ η₂ : ℂ} (e₁ : ‖η₁‖ = 1) (e₂ : ‖η₂‖ = 1) {t lam d φ₁ φ₂ : ℝ}
+    (s₁ : ∀ c : Fin 2 × Fin 2, NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c) (fun κ => (1 / 2 : ℝ) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁)
+    (s₂ : ∀ c : Fin 2 × Fin 2, NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c) (fun κ => (1 / 2 : ℝ) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂)
+    (ht : 0 < t) (hτ : K.τ ≤ t) {g : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → Packet (Both Space3 Space3)} (gN : ∀ c, ‖g c‖ ≤ K.N) (gD : ∀ c, ∀ᵐ κ : Both Space3 Space3, ¬(κ.fst ∈ D₁ ∧ κ.snd ∈ D₂) → g c κ = 0) (gS : ∀ c, Steady (2 * t) lam (g c))
+    (gV : ∀ c k, Spread (pairVelocity A₁ A₂ k) K.V (g c)) {b₂' : ℝ → Fin 2 × Fin 2 → Packet (Both Space3 Space3)} (h : (pairSplit A₁ A₂ φ₁ φ₂).Moves (2 * t) K.ρ₀ K.ρ₁ b₂')
+    (start : sizeOf₂ (b₂' K.ρ₀ - branchSum (fun (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)) fun c => Pi.single c.2 (g c)) ≤ d)
+    {b' : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (mb' : (pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Moves (2 * t) K.ρ₀ K.ρ₁ b') (b0' : b' K.ρ₀ = extend (b₂' K.ρ₀)) :
+    0 ≤ K.splitAll ∧
+    sizeOf₂ (b₂' K.ρ₁ - branchSum (fun (c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ)) fun c => turned (pairSplitTurn A₁ A₂ φ₁ φ₂ c K.ρ₁) (Pi.single c.2 (g c))) ≤
+      d + (K.ρ₁ - K.ρ₀) * (64 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.splitAll (2 * t) lam) ∧
+    sizeOf₂ (b' K.ρ₁ - (η₁ * η₂) • extend (b₂' K.ρ₁)) ≤ (w₁ + w₂) * ∑ c, ‖g c‖ + (2 * d + (K.ρ₁ - K.ρ₀) * ((√(Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) + 2) *
+      (32 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.splitAll (2 * t) lam))) := by
+  obtain ⟨a0, m0, n0, r0, σ0, st, sl⟩ := FlightNumbers.Bound.signs b₁ o
+  have q0 : 0 ≤ K.q := (norm_nonneg _).trans b₁.kick_le
+  have N0 : 0 ≤ K.N := (norm_nonneg _).trans (gN 0)
+  have VV : K.V ≤ K.V + 4 * K.r * K.q * K.N := by have : 0 ≤ 4 * K.r * K.q * K.N := by positivity
+                                                  linarith
+  obtain ⟨Q, X, v, ⟨Q0, P2, P2'⟩, ⟨HL, H2⟩, ⟨vS, T2'⟩, ⟨cL, cS⟩, ⟨kS, kS'⟩, sp⟩ := split_lasers b₁ b₂ o h₁ h₂ φ₁ φ₂
+  have s2 : ∀ s ∈ Icc K.ρ₀ K.ρ₁, |s| ≤ K.τ := fun s hs => by rw [abs_of_nonneg (o.ρ₀_nonneg.trans hs.1)]; exact hs.2.trans o.ρ₁_le
+  have R := (show (pairMirror A₁ A₂).Rated (pairVelocity A₁ A₂) _ _ _ _ from pairLasers_rated (FlyingAtom.mirror_rated b₁) (FlyingAtom.mirror_rated b₂)).slopes
+  have mE : ∀ i, Measurable ((pairMirror A₁ A₂).energy i) := fun i => (P2'.energy i).measurable
+  obtain ⟨U, tU, U0, cU⟩ := split_near b₁ o e₁ s₁ s₂
+  have k2 := (pair_pulse_le (β := (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) P2 P2' Q0 HL H2 (a := K.a + K.a) (w := 2 * (2 * K.r * K.q)) (by positivity) m0 (by positivity) vS T2' cL cS kS kS' (T := 2 * t) (by positivity) (hτ.trans (by linarith)) (Θ := fun c κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ))
+    (fun c => ((mE c.1).add (mE c.2)).const_mul _) (u := fun c κ => (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)) (fun c => ((R.meas c.1).add (R.meas c.2)).const_smul (1 / 2 : ℝ)) (fun c κ κ' => (pair_places' b₁.c_le b₂.c_le c κ κ').2) (split_phase R ht) o.ρ_le s2 tU U0 (fun c => pairSplit_turns φ₁ φ₂ c K.ρ₀ K.ρ₁) (pairSplitTurn_start b₁.split_start b₂.split_start)
+    (i := fun c => c.2) (G := g) (D := {κ | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂}) gD w0 (γ := η₁ * η₂) (by rw [norm_mul, e₁, e₂, one_mul])
+    cU gN gS (fun c => sp (gN c) (gV c 0)) (fun c k => (gV c k).mono VV) mb' h b0' (d := d) (by exact start))
+  have eℓ : (K.ρ₁ - K.ρ₀) * ((K.a + K.a) * (K.m * (2 * K.r + K.τ * (2 * (2 * K.r * K.q))))) = K.splitAll := by rw [FlightNumbers.splitAll]; ring
+  rw [eℓ] at k2
+  obtain ⟨slope, first, near⟩ := k2
+  have c2 : ((Fintype.card ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) : ℕ) : ℝ) = 16 := by norm_num
+  rw [c2] at first near
+  beta_reduce at first near
+  refine ⟨(slope 0).nonneg, ?_, ?_⟩
+  · linarith only [first]
+  · linarith only [near]
+
 /-- **The splitting pulses**, after the second flight. -/
 theorem near_second_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ()) {D₁ D₂ : Set Space3} {w₁ w₂ : ℝ} (w0 : 0 ≤ w₁ + w₂) {η₁ η₂ : ℂ} (e₁ : ‖η₁‖ = 1) (e₂ : ‖η₂‖ = 1) {t lam e d φ₁ φ₂ : ℝ}
     (s₁ : ∀ c : Fin 2 × Fin 2, NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c) (fun κ => (1 / 2 : ℝ) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁)
@@ -397,27 +487,9 @@ theorem near_second_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordere
     0 ≤ K.splitAll ∧ sizeOf₂ (b' K.ρ₁ - (η₁ * η₂) • extend (b₂' K.ρ₁)) ≤ 4 * (w₁ + w₂) * sizeOf₂ f + (2 * d + (K.ρ₁ - K.ρ₀) * ((√(Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) + 2) *
       (32 * K.a * placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ K.splitAll (2 * t) (lam + K.mirrorAll * K.N / (2 * t))))) := by
   obtain ⟨a0, m0, n0, r0, σ0, st, sl⟩ := FlightNumbers.Bound.signs b₁ o
-  have q0 : 0 ≤ K.q := (norm_nonneg _).trans b₁.kick_le
   have l0 : 0 ≤ lam := (hf.steady 0).nonneg
   have N0 : 0 ≤ K.N := (norm_nonneg _).trans (hf.size 0)
-  have VV : K.V ≤ K.V + 4 * K.r * K.q * K.N := by have : 0 ≤ 4 * K.r * K.q * K.N := by positivity
-                                                  linarith
-  obtain ⟨v, vM, vS, sp⟩ := h₁.pair h₂ r0 q0 b₁.c_le b₂.c_le
-  have s2 : ∀ s ∈ Icc K.ρ₀ K.ρ₁, |s| ≤ K.τ := fun s hs => by rw [abs_of_nonneg (o.ρ₀_nonneg.trans hs.1)]; exact hs.2.trans o.ρ₁_le
-  obtain ⟨M₁, -, q₁⟩ := k₁.one () φ₁
-  obtain ⟨M₂, -, q₂⟩ := k₂.one () φ₂
-  have S2 := sound_pair q₁ q₂
   have H1 : (pairMirror A₁ A₂).Hermitian := pairLasers_hermitian (beam_hermitian _ _ _ _ _) (beam_hermitian _ _ _ _ _)
-  have H2 : (pairSplit A₁ A₂ φ₁ φ₂).Hermitian := pairLasers_hermitian (beam_hermitian _ _ _ _ _) (beam_hermitian _ _ _ _ _)
-  obtain ⟨Q, X, Q0, P2, P2'⟩ := exists_common S2.regular (pairLasers_regular a0 (FlyingAtom.regular b₁ φ₁).2 (FlyingAtom.regular b₂ φ₂).2) S2.nonneg
-  have R := (show (pairMirror A₁ A₂).Rated (pairVelocity A₁ A₂) _ _ _ _ from pairLasers_rated (FlyingAtom.mirror_rated b₁) (FlyingAtom.mirror_rated b₂)).slopes
-  have T2' : (pairSplit A₁ A₂ φ₁ φ₂).Rated (pairVelocity A₁ A₂) _ _ _ _ := pairLasers_rated (FlyingAtom.split_rated b₁ φ₁) (FlyingAtom.split_rated b₂ φ₂)
-  have kS := pair_kick (L₁ := k₁.split () φ₁) (L₂ := k₂.split () φ₂) (w := 2 * K.r * K.q) (by positivity) (by rw [k₁.split_energy]; exact h₁.kick) (by rw [k₂.split_energy]; exact h₂.kick)
-  have kS' := pair_kick (L₁ := A₁.splitLaser φ₁) (L₂ := A₂.splitLaser φ₂) (w := 2 * K.r * K.q) (by positivity) (FlyingAtom.detuning_slope b₁) (FlyingAtom.detuning_slope b₂)
-  have cS : ∀ j s, ∑ i, ‖(pairSplit A₁ A₂ φ₁ φ₂).strength i j s‖ ≤ K.a + K.a := pairLasers_col (beam_col _ _ _ _ _ b₁.split_le) (beam_col _ _ _ _ _ b₂.split_le)
-  have mE : ∀ i, Measurable ((pairMirror A₁ A₂).energy i) := fun i => (P2'.energy i).measurable
-  choose U tU U0 cU using fun c : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) => (s₁ (c.1.1, c.2.1)).pair (a := c.2) o.ρ_le (s₂ (c.1.2, c.2.2)) q₂.hermitian q₁.diag q₂.diag (A₁.split_turns φ₁ (c.1.1, c.2.1) K.ρ₀ K.ρ₁)
-    (fun κ => beamMatrix_start _ b₁.split_start κ) (beam_hermitian _ _ _ _ _) e₁
   -- the parts between the pulses
   obtain ⟨g, hg⟩ : ∃ g : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → Packet (Both Space3 Space3), g = fun c => mult (fun κ => pairMirrorTurn A₁ A₂ c.1 K.σ κ c.2 c.1) (f c.1) := ⟨_, rfl⟩
   have e1 : K.σ ∈ Icc 0 K.σ := right_mem_Icc.2 σ0
@@ -438,28 +510,9 @@ theorem near_second_le (b₁ : K.Bound A₁) (b₂ : K.Bound A₂) (o : K.Ordere
     rw [hg]
     refine (s0.mult (by positivity) sA (tm c).meas (le1 c) fun κ κ' => (sm c.1).slope _ e1 κ κ' _ _).mono ?_
     have := hf.size c.1; gcongr
-  have k2 := (pair_pulse_le (β := (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) P2 P2' Q0 S2.hermitian H2 (a := K.a + K.a) (w := 2 * (2 * K.r * K.q)) (by positivity) m0 (by positivity) (vS φ₁ φ₂) T2' (pairLasers_col (h₁.split_col φ₁) (h₂.split_col φ₂)) cS kS kS' (T := 2 * t) (by positivity) (hτ.trans (by linarith)) (Θ := fun c κ => t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ))
-    (fun c => ((mE c.1).add (mE c.2)).const_mul _) (u := fun c κ => (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)) (fun c => ((R.meas c.1).add (R.meas c.2)).const_smul (1 / 2 : ℝ)) (fun c κ κ' => (pair_places' b₁.c_le b₂.c_le c κ κ').2) (fun c η κ => by
-      have h1 := R.slope c.1 ((2 * t)⁻¹ • η) κ
-      have h2 := R.slope c.2 ((2 * t)⁻¹ • η) κ
-      rw [real_inner_smul_left, norm_smul, Real.norm_of_nonneg (by positivity)] at h1 h2
-      have e : t * ((pairMirror A₁ A₂).energy c.1 κ + (pairMirror A₁ A₂).energy c.2 κ) - t * ((pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) + (pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η)) -
-          ⟪η, (1 / 2 : ℝ) • (pairVelocity A₁ A₂ c.1 κ + pairVelocity A₁ A₂ c.2 κ)⟫_ℝ =
-          t * (((pairMirror A₁ A₂).energy c.1 κ - (pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) - (2 * t)⁻¹ * ⟪η, pairVelocity A₁ A₂ c.1 κ⟫_ℝ) +
-            ((pairMirror A₁ A₂).energy c.2 κ - (pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η) - (2 * t)⁻¹ * ⟪η, pairVelocity A₁ A₂ c.2 κ⟫_ℝ)) := by
-        rw [inner_smul_right, inner_add_right]; field_simp; ring
-      rw [e, abs_mul, abs_of_pos ht]
-      refine (mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (add_le_add h1 h2)) ht.le).trans_eq ?_
-      field_simp; ring) o.ρ_le s2 tU U0 (fun c => pairSplit_turns φ₁ φ₂ c K.ρ₀ K.ρ₁) (pairSplitTurn_start b₁.split_start b₂.split_start)
-    (i := fun c => c.2) (G := g) gD w0 (γ := η₁ * η₂) (by rw [norm_mul, e₁, e₂, one_mul])
-    (fun c κ hκ => cU c κ hκ.1 hκ.2) gN gS (fun c k => by rw [hg]; exact (sp (hf.size c.1) (hf.spread c.1 0) k).mult (tm c).meas (le1 c)) (fun c k => by rw [hg]; exact ((hf.spread c.1 k).mono VV).mult (tm c).meas (le1 c)) mb' h b0' (d := d) (by rw [hg]; exact start))
-  have eℓ : (K.ρ₁ - K.ρ₀) * ((K.a + K.a) * (K.m * (2 * K.r + K.τ * (2 * (2 * K.r * K.q))))) = K.splitAll := by rw [FlightNumbers.splitAll]; ring
-  rw [eℓ] at k2
-  obtain ⟨slope, -, near⟩ := k2
-  have c2 : ((Fintype.card ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) : ℕ) : ℝ) = 16 := by norm_num
-  rw [c2] at near
+  obtain ⟨s, -, near⟩ := near_split_le b₁ b₂ o h₁ h₂ w0 e₁ e₂ s₁ s₂ ht hτ (g := g) gN gD gS (fun c k => by rw [hg]; exact (hf.spread c.1 k).mult (tm c).meas (le1 c)) h (d := d) (by rw [hg]; exact start) mb' b0'
   have x2 : ∑ c, ‖g c‖ ≤ 4 * sizeOf₂ f := by rw [hg]; exact sum_parts_le H1 σ0 (fun a => pairMirror_turns (A₁ := A₁) (A₂ := A₂) a 0 K.σ) pairMirrorTurn_start f
-  refine ⟨(slope 0).nonneg, ?_⟩
+  refine ⟨s, ?_⟩
   have y5 := mul_le_mul_of_nonneg_left x2 w0
   linarith
 
