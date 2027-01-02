@@ -446,21 +446,25 @@ theorem hasSum_classical (hT : 0 < kT) (z : ℝ) (x y : Fin d → ℝ) :
   rw [conj_released_mul, levelFactor_eq]
   push_cast; ring
 
+/-- The density with Boltzmann weights is the diagonal of the released kernel. -/
+theorem hasSum_density_classical (hT : 0 < kT) (z : ℝ) (x : Fin d → ℝ) :
+    HasSum (fun n => levelFactor T kT z n * ‖released T n x t‖ ^ 2)
+      ((∏ i, growth (T.ω i) t)⁻¹ * (z * mehlerD (trapLength T) (quantumFactor T kT)
+        (shrink T t x) (shrink T t x))) := by
+  have h := hasSum_classical (T := T) t hT z x x
+  rw [show flightPhase T t x x = 1 by simp [flightPhase], one_mul] at h
+  refine Complex.hasSum_ofReal.1 ?_
+  convert h using 1
+  funext k
+  rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, Complex.ofReal_mul]
+
 /-- **Boltzmann weights**: with `z e^{-E/k_BT}` atoms in each level, `|g⁽¹⁾|²` is this Gaussian exactly. -/
 theorem norm_sq_g1_classical (hT : 0 < kT) {z : ℝ} (hz : 0 < z) (x y : Fin d → ℝ) :
     ‖modeG1Inf (levelFactor T kT z) (fun n x => released T n x t) x y‖ ^ 2 =
       Real.exp (-∑ i, (x i - y i) ^ 2 / hbtLength T kT t i ^ 2) := by
   have hq := abs_quantumFactor_lt_one (T := T) hT
   have hp := prod_pos fun i (_ : i ∈ univ) => growth_pos (T.ω i) t
-  have h1 : ∀ x : Fin d → ℝ, HasSum (fun n => levelFactor T kT z n * ‖released T n x t‖ ^ 2)
-      ((∏ i, growth (T.ω i) t)⁻¹ * (z * mehlerD (trapLength T) (quantumFactor T kT) (shrink T t x)
-          (shrink T t x))) := fun x => by
-    have h2 := hasSum_classical (T := T) t hT z x x
-    rw [show flightPhase T t x x = 1 by simp [flightPhase], one_mul] at h2
-    refine Complex.hasSum_ofReal.1 ?_
-    convert h2 using 1
-    funext k
-    rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, Complex.ofReal_mul]
+  have h1 := hasSum_density_classical (T := T) t hT z
   have h3 : ∀ x : Fin d → ℝ, 0 < (∏ i, growth (T.ω i) t)⁻¹ * (z * mehlerD (trapLength T)
       (quantumFactor T kT) (shrink T t x) (shrink T t x)) := fun x =>
     mul_pos (inv_pos.2 hp) (mul_pos hz (mehlerD_pos (trapLength_pos T) hq _ _))

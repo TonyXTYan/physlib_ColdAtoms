@@ -184,17 +184,17 @@ An average of something small is small.
 ```lean
 theorem PhyslibColdAtoms.Scattering.LongTail.norm_integral_test_le
   {L : PhyslibColdAtoms.Scattering.LongTail} {τ : ℝ → ℝ}
-  (hτ : PhyslibColdAtoms.Scattering.IsTest L.core τ) {δ ε : ℝ}
-  (hs : tsupport τ ⊆ Set.Ioo L.core (L.core + δ)) {v : ℝ → ℂ}
-  (hv : ∀ r ∈ Set.Ioo L.core (L.core + δ), ‖v r‖ ≤ ε) :
+  (hτ : PhyslibColdAtoms.Scattering.IsTest L.core τ) {«δ» ε : ℝ}
+  (hs : tsupport τ ⊆ Set.Ioo L.core (L.core + «δ»)) {v : ℝ → ℂ}
+  (hv : ∀ r ∈ Set.Ioo L.core (L.core + «δ»), ‖v r‖ ≤ ε) :
   ‖∫ (r : ℝ), τ r • v r‖ ≤ ε * ∫ (r : ℝ), |τ r|
 ```
 
 Hypotheses:
 
 - `hτ : PhyslibColdAtoms.Scattering.IsTest L.core τ`
-- `hs : tsupport τ ⊆ Set.Ioo L.core (L.core + δ)`
-- `hv : ∀ r ∈ Set.Ioo L.core (L.core + δ), ‖v r‖ ≤ ε`
+- `hs : tsupport τ ⊆ Set.Ioo L.core (L.core + «δ»)`
+- `hv : ∀ r ∈ Set.Ioo L.core (L.core + «δ»), ‖v r‖ ≤ ε`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.smallNearCore_of_vanishes`
 
@@ -216,20 +216,20 @@ Hypotheses:
 A continuous function whose averages are small is small.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.LongTail.abs_le_of_averages {κ δ ε : ℝ} {b : ℝ → ℝ}
+theorem PhyslibColdAtoms.Scattering.LongTail.abs_le_of_averages {κ «δ» ε : ℝ} {b : ℝ → ℝ}
   (hb : ContinuousOn b (Set.Ioi κ))
   (h :
     ∀ (τ : ℝ → ℝ),
       PhyslibColdAtoms.Scattering.IsTest κ τ →
-        tsupport τ ⊆ Set.Ioo κ (κ + δ) → |∫ (r : ℝ), τ r * b r| ≤ ε * ∫ (r : ℝ), |τ r|)
-  {r : ℝ} (hr : r ∈ Set.Ioo κ (κ + δ)) : |b r| ≤ ε
+        tsupport τ ⊆ Set.Ioo κ (κ + «δ») → |∫ (r : ℝ), τ r * b r| ≤ ε * ∫ (r : ℝ), |τ r|)
+  {r : ℝ} (hr : r ∈ Set.Ioo κ (κ + «δ»)) : |b r| ≤ ε
 ```
 
 Hypotheses:
 
 - `hb : ContinuousOn b (Set.Ioi κ)`
-- `h : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest κ τ → tsupport τ ⊆ Set.Ioo κ (κ + δ) → |∫ (r : ℝ), τ r * b r| ≤ ε * ∫ (r : ℝ), |τ r|`
-- `hr : r ∈ Set.Ioo κ (κ + δ)`
+- `h : ∀ (τ : ℝ → ℝ), PhyslibColdAtoms.Scattering.IsTest κ τ → tsupport τ ⊆ Set.Ioo κ (κ + «δ») → |∫ (r : ℝ), τ r * b r| ≤ ε * ∫ (r : ℝ), |τ r|`
+- `hr : r ∈ Set.Ioo κ (κ + «δ»)`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.eq_zero_of_smallNearCore`
 

@@ -382,7 +382,7 @@ the lasers are then the whole electric dipole coupling to the beams and to the m
 theorem PhyslibColdAtoms.Scattering.SixTail.dipole_trials_two_gaussian_chsh_square
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 5) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») (hδ' : «δ» ≤ 1 / 5) :
   ∃ ε₀ > 0,
     ∃ k₀ > 0,
       ∀ k ∈ Set.Ioo 0 k₀,
@@ -430,8 +430,8 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
-- `hδ' : δ ≤ 1 / 5`
+- `hδ : 0 < «δ»`
+- `hδ' : «δ» ≤ 1 / 5`
 
 ## D. Such light exists
 

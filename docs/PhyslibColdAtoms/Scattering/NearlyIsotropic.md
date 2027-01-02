@@ -16,6 +16,12 @@ the p-wave. `HigherWaves` and `TailAllWaves` supply these errors.
 * `tendsto_crossSections_of_close` : `4πa²`, `8πa²` and `24πV²k⁴` for different atoms, identical
   bosons and identical fermions.
 
+## Hypotheses
+
+The finite-energy CHSH bound requires `ε < |f₀|` so the selected amplitudes are nonzero.
+The formula compares any two directions. A Bell test uses two distinct momentum modes, ideal
+local splitters and correlations conditioned on the selected coincidences.
+
 ### `PhyslibColdAtoms.Scattering.abs_inner_direction_le`
 
 ```lean
@@ -153,13 +159,13 @@ How far two amplitudes that are close give different cross-sections.
 ```lean
 theorem PhyslibColdAtoms.Scattering.abs_integral_normSq_sub_le
   {f g : ↑PhyslibColdAtoms.Scattering.Direction → ℂ} (cf : Continuous f) (cg : Continuous g)
-  {M δ : ℝ} (hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M)
-  (hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ δ) :
+  {M «δ» : ℝ} (hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M)
+  (hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ «δ») :
   |∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
           ‖f n‖ ^ 2 ∂PhyslibColdAtoms.Scattering.solidAngle -
         ∫ (n : ↑PhyslibColdAtoms.Scattering.Direction),
           ‖g n‖ ^ 2 ∂PhyslibColdAtoms.Scattering.solidAngle| ≤
-    4 * Real.pi * (δ * (2 * M + δ))
+    4 * Real.pi * («δ» * (2 * M + «δ»))
 ```
 
 Hypotheses:
@@ -167,7 +173,7 @@ Hypotheses:
 - `cf : Continuous f`
 - `cg : Continuous g`
 - `hM : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖g n‖ ≤ M`
-- `hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ δ`
+- `hδ : ∀ (n : ↑PhyslibColdAtoms.Scattering.Direction), ‖f n - g n‖ ≤ «δ»`
 
 ### `PhyslibColdAtoms.Scattering.crossSection_fermions_le_of_close`
 

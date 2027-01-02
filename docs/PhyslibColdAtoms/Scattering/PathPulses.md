@@ -118,13 +118,12 @@ def single (A : Matrix (Fin 2) (Fin 2) ℂ) : Branches := ![A, 0, 0]
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.Branches.single_complete {A : Matrix (Fin 2) (Fin 2) ℂ}
-  (hA : A ∈ Matrix.unitaryGroup (Fin 2) ℂ) :
-  (PhyslibColdAtoms.Scattering.Branches.single A).Complete
+  (hA : A ∈ 𝐔[Fin 2]) : (PhyslibColdAtoms.Scattering.Branches.single A).Complete
 ```
 
 Hypotheses:
 
-- `hA : A ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hA : A ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.Branches.Complete.contraction`
 

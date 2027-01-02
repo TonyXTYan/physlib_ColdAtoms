@@ -337,7 +337,7 @@ slow enough pair gives `S > 2√2 (1 - 2β²/(1 - β)²) - δ`.
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.two_gaussian_chsh {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
@@ -359,7 +359,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.two_gaussian_chsh {L : PhyslibColdAt
                 ∀ η ∈ Set.Ioo 0 η₀,
                   ∃ α,
                     ∀ᶠ (t : ℝ) in Filter.atTop,
-                      2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+                      2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» <
                         PhyslibColdAtoms.Scattering.pairCHSH MeasureTheory.volume c t
                           (fun P =>
                             ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
@@ -376,7 +376,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.two_gaussian_chsh_near_max`
 
@@ -388,7 +388,7 @@ inequality this strongly, in any two directions other than the beam's.
 theorem PhyslibColdAtoms.Scattering.SixTail.two_gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ {s₁ s₂ μ₁ μ₂ c : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (hμ : μ₁ + μ₂ = 1) (hc : 0 < c)
@@ -404,7 +404,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.two_gaussian_chsh_near_max
                       ∀ η ∈ Set.Ioo 0 η₀,
                         ∃ α,
                           ∀ᶠ (t : ℝ) in Filter.atTop,
-                            2 * √2 - δ <
+                            2 * √2 - «δ» <
                               PhyslibColdAtoms.Scattering.pairCHSH MeasureTheory.volume c t
                                 (fun P =>
                                   ↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
@@ -421,4 +421,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

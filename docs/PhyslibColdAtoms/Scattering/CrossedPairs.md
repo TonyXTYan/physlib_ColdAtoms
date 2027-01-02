@@ -51,8 +51,8 @@ theorem PhyslibColdAtoms.Scattering.outProb_fourPair (U V : Matrix (Fin 2) (Fin 
 The four outcomes add up to the weight.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.sum_outProb_four {U V : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ) (u v v' w : ℂ) :
+theorem PhyslibColdAtoms.Scattering.sum_outProb_four {U V : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2])
+  (hV : V ∈ 𝐔[Fin 2]) (u v v' w : ℂ) :
   PhyslibQuantumMechanics.Bell.outProb U V (PhyslibColdAtoms.Scattering.fourPair u v v' w) 0 0 +
           PhyslibQuantumMechanics.Bell.outProb U V (PhyslibColdAtoms.Scattering.fourPair u v v' w) 0
             1 +
@@ -64,16 +64,16 @@ theorem PhyslibColdAtoms.Scattering.sum_outProb_four {U V : Matrix (Fin 2) (Fin 
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
+- `hV : V ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.corr_fourPair`
 
 **The correlation of all four amplitudes.** The first term is the one without crossed pairs.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.corr_fourPair {U V : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ) (u v v' w : ℂ) :
+theorem PhyslibColdAtoms.Scattering.corr_fourPair {U V : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ 𝐔[Fin 2])
+  (hV : V ∈ 𝐔[Fin 2]) (u v v' w : ℂ) :
   PhyslibQuantumMechanics.Bell.corr
       (PhyslibQuantumMechanics.Bell.outProb U V (PhyslibColdAtoms.Scattering.fourPair u v v' w)) =
     PhyslibColdAtoms.Scattering.pointCorr U V u w -
@@ -94,8 +94,8 @@ theorem PhyslibColdAtoms.Scattering.corr_fourPair {U V : Matrix (Fin 2) (Fin 2) 
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
+- `hV : V ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.cauchy_two`
 
@@ -111,7 +111,7 @@ two amplitudes.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.abs_corr_four_sub_le {U V : Matrix (Fin 2) (Fin 2) ℂ}
-  (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ) (u v v' w : ℂ) :
+  (hU : U ∈ 𝐔[Fin 2]) (hV : V ∈ 𝐔[Fin 2]) (u v v' w : ℂ) :
   |PhyslibQuantumMechanics.Bell.corr
           (PhyslibQuantumMechanics.Bell.outProb U V
             (PhyslibColdAtoms.Scattering.fourPair u v v' w)) -
@@ -124,8 +124,8 @@ theorem PhyslibColdAtoms.Scattering.abs_corr_four_sub_le {U V : Matrix (Fin 2) (
 
 Hypotheses:
 
-- `hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hV : V ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hU : U ∈ 𝐔[Fin 2]`
+- `hV : V ∈ 𝐔[Fin 2]`
 
 ### `PhyslibColdAtoms.Scattering.chsh_four_ge`
 
@@ -134,8 +134,7 @@ the interference of the two kinds of pairs.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.chsh_four_ge {UA UB : ℝ → Matrix (Fin 2) (Fin 2) ℂ}
-  (hA : ∀ (φ : ℝ), UA φ ∈ Matrix.unitaryGroup (Fin 2) ℂ)
-  (hB : ∀ (φ : ℝ), UB φ ∈ Matrix.unitaryGroup (Fin 2) ℂ) {b τ : ℝ}
+  (hA : ∀ (φ : ℝ), UA φ ∈ 𝐔[Fin 2]) (hB : ∀ (φ : ℝ), UB φ ∈ 𝐔[Fin 2]) {b τ : ℝ}
   (hb :
     ∀ (φ φ' : ℝ),
       |PhyslibColdAtoms.Scattering.pulseBias (UA φ)| +
@@ -156,8 +155,8 @@ theorem PhyslibColdAtoms.Scattering.chsh_four_ge {UA UB : ℝ → Matrix (Fin 2)
 
 Hypotheses:
 
-- `hA : ∀ (φ : ℝ), UA φ ∈ Matrix.unitaryGroup (Fin 2) ℂ`
-- `hB : ∀ (φ : ℝ), UB φ ∈ Matrix.unitaryGroup (Fin 2) ℂ`
+- `hA : ∀ (φ : ℝ), UA φ ∈ 𝐔[Fin 2]`
+- `hB : ∀ (φ : ℝ), UB φ ∈ 𝐔[Fin 2]`
 - `hb : ∀ (φ φ' : ℝ), |PhyslibColdAtoms.Scattering.pulseBias (UA φ)| + |PhyslibColdAtoms.Scattering.pulseBias (UB φ')| ≤ b`
 - `hτ : 0 < τ`
 
