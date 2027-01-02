@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6867 theorems and 1841 definitions (with structures and instances) in
-584 files.
+6872 theorems and 1844 definitions (with structures and instances) in
+585 files.
 
 **How to find something**
 
@@ -90,6 +90,7 @@ they are out of date.
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
+- [Rotation of two vortices of equal circulation](PhyslibColdAtoms/Condensate/VortexRotation.md): `PhyslibColdAtoms.Condensate.VortexRotation`, 5 theorems, 3 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 - [Following a zero through a finite chain of intervals](PhyslibColdAtoms/Condensate/ZeroChain.md): `PhyslibColdAtoms.Condensate.ZeroChain`, 4 theorems, 0 definitions
 - [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions

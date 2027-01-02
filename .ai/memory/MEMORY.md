@@ -2,6 +2,10 @@
 
 Index of active memory files. One line per file.
 
+## Cross-library handoffs
+
+- [29 Dec 2026 · Physlib backend integration](../sessions/2026-12-29-backend-cleanup/handoff.md) records the recommended merge order, six-library checks, map coverage and proposed next batch.
+
 ## Results (`results/`)
 
 - [Generated reference](results/2026-12-24-generated-reference.md): `docs/` for agents and a website for people, both made from the compiled library (24 Dec 2026, settled).
