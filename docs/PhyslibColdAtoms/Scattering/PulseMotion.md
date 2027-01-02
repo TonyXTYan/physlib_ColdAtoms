@@ -181,7 +181,7 @@ The bound of Grönwall's lemma falls to zero with its two small numbers.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.gronwall_small {K x : ℝ} (hK : 0 < K) {ε : ℝ} (hε : 0 < ε) :
-  ∃ δ > 0, ∀ y ∈ Set.Icc 0 x, gronwallBound δ K δ y ≤ ε
+  ∃ «δ» > 0, ∀ y ∈ Set.Icc 0 x, gronwallBound «δ» K «δ» y ≤ ε
 ```
 
 Hypotheses:

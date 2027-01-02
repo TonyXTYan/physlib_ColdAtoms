@@ -117,12 +117,12 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Simulation.runs_enough.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]
   {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] {R : ℕ} {X : Fin R → Ω → ℝ}
-  {v m ε δ : ℝ} (hR : R ≠ 0) (hX : ∀ (i : Fin R), MeasureTheory.MemLp (X i) 2 P)
+  {v m ε «δ» : ℝ} (hR : R ≠ 0) (hX : ∀ (i : Fin R), MeasureTheory.MemLp (X i) 2 P)
   (hi : Pairwise fun i j => ProbabilityTheory.IndepFun (X i) (X j) P)
   (hv : ∀ (i : Fin R), ProbabilityTheory.variance (X i) P = v)
-  (hm : ∀ (i : Fin R), ∫ (ω : Ω), X i ω ∂P = m) (hε : 0 < ε) (hδ : 0 < δ)
-  (h : v / (δ * ε ^ 2) ≤ ↑R) :
-  P {ω | ε ≤ |PhyslibColdAtoms.Simulation.runMean X ω - m|} ≤ ENNReal.ofReal δ
+  (hm : ∀ (i : Fin R), ∫ (ω : Ω), X i ω ∂P = m) (hε : 0 < ε) (hδ : 0 < «δ»)
+  (h : v / («δ» * ε ^ 2) ≤ ↑R) :
+  P {ω | ε ≤ |PhyslibColdAtoms.Simulation.runMean X ω - m|} ≤ ENNReal.ofReal «δ»
 ```
 
 Hypotheses:
@@ -134,8 +134,8 @@ Hypotheses:
 - `hv : ∀ (i : Fin R), ProbabilityTheory.variance (X i) P = v`
 - `hm : ∀ (i : Fin R), ∫ (ω : Ω), X i ω ∂P = m`
 - `hε : 0 < ε`
-- `hδ : 0 < δ`
-- `h : v / (δ * ε ^ 2) ≤ ↑R`
+- `hδ : 0 < «δ»`
+- `h : v / («δ» * ε ^ 2) ≤ ↑R`
 
 ### `PhyslibColdAtoms.Simulation.total_cost_le`
 
@@ -144,9 +144,9 @@ Hypotheses:
 `a - 1`.
 
 ```lean
-theorem PhyslibColdAtoms.Simulation.total_cost_le {v ε N K a c δ C : ℝ} (hN : 0 < N) (hC0 : 0 ≤ C)
-  (hC : C ≤ K * N ^ a) (hv0 : 0 ≤ v) (hv : v ≤ c / N) (hε : 0 < ε) (hδ : 0 < δ) :
-  ↑⌈v / (δ * ε ^ 2)⌉₊ * C ≤ K * (c / (δ * ε ^ 2)) * N ^ (a - 1) + K * N ^ a
+theorem PhyslibColdAtoms.Simulation.total_cost_le {v ε N K a c «δ» C : ℝ} (hN : 0 < N) (hC0 : 0 ≤ C)
+  (hC : C ≤ K * N ^ a) (hv0 : 0 ≤ v) (hv : v ≤ c / N) (hε : 0 < ε) (hδ : 0 < «δ») :
+  ↑⌈v / («δ» * ε ^ 2)⌉₊ * C ≤ K * (c / («δ» * ε ^ 2)) * N ^ (a - 1) + K * N ^ a
 ```
 
 Hypotheses:
@@ -157,4 +157,4 @@ Hypotheses:
 - `hv0 : 0 ≤ v`
 - `hv : v ≤ c / N`
 - `hε : 0 < ε`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

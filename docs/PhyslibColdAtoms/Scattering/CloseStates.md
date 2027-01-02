@@ -4,9 +4,15 @@ Module `PhyslibColdAtoms.Scattering.CloseStates`, source [`PhyslibColdAtoms/Scat
 
 ## Overview
 
-The correlation of the two outcomes is `cos 2γ`, where `γ` is the angle between the state of the pair and the outcomes that agree. When the four amplitudes of a pair change by at most the part `x` of their
-size, the angle changes by at most `arcsin x`. So each correlation changes by at most `2x`, and `S`, a sum of four of them, by at most `8x`. The factor `2` can't be smaller. Losing some of the pairs doesn't
-matter, because the correlation is a ratio of counts.
+For pairs accepted in the region `D`, the correlation is `cos 2γ`, where `γ` is the angle between
+the accepted state and the subspace of agreeing outcomes. Write `P = total (counts D g₀) > 0` for
+the reference accepted count. If `sizeOf₂ (g - g₀) ≤ x √P`, the correlation changes by at most
+`2x` whenever both totals are positive. The four settings together then cost at most `8x` in `S`.
+An error small compared with the full state may be large compared with `√P`.
+
+Multiplying all four counts at one setting by the same positive factor leaves their ratio unchanged.
+Acceptance that depends on the outcome can change the correlation. This conditional bound gives no
+guarantee of fair sampling.
 
 The same holds for the mean counts of trials that differ in some way, when the amplitudes of each trial are close to the same ones.
 
@@ -145,7 +151,8 @@ Hypotheses:
 
 ### `PhyslibColdAtoms.Scattering.abs_corr_sub_le`
 
-**One correlation changes by at most `2x`** when the amplitudes change by at most the part `x` of the pairs that are counted.
+**The error in the correlation times the new accepted count** is at most `2x` times that
+count. The reference count in `D` is positive and its square root sets the amplitude scale.
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.abs_corr_sub_le.{u_1} {S : Type u_1} [NormedAddCommGroup S]

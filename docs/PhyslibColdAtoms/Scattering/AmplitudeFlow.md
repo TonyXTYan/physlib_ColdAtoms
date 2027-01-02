@@ -110,11 +110,11 @@ If `v' = α y + δ v` and `y' = β v + ε y` with coefficients between `0` and `
 `≥ 0`, both stay `≥ 0`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.pair_nonneg {v y α β δ ε : ℝ → ℝ} {a b K : ℝ} (hK : 0 ≤ K)
+theorem PhyslibColdAtoms.Scattering.pair_nonneg {v y α β «δ» ε : ℝ → ℝ} {a b K : ℝ} (hK : 0 ≤ K)
   (cv : AbsolutelyContinuousOnInterval v a b) (cy : AbsolutelyContinuousOnInterval y a b)
-  (dv : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt v (α r * y r + δ r * v r) r)
+  (dv : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt v (α r * y r + «δ» r * v r) r)
   (dy : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt y (β r * v r + ε r * y r) r)
-  (hα : ∀ r ∈ Set.Ioo a b, 0 ≤ α r ∧ α r ≤ K) (hδ : ∀ r ∈ Set.Ioo a b, 0 ≤ δ r ∧ δ r ≤ K)
+  (hα : ∀ r ∈ Set.Ioo a b, 0 ≤ α r ∧ α r ≤ K) (hδ : ∀ r ∈ Set.Ioo a b, 0 ≤ «δ» r ∧ «δ» r ≤ K)
   (hβ : ∀ r ∈ Set.Ioo a b, 0 ≤ β r ∧ β r ≤ K) (hε : ∀ r ∈ Set.Ioo a b, 0 ≤ ε r ∧ ε r ≤ K)
   (h0 : 0 ≤ v a) (h1 : 0 ≤ y a) (r : ℝ) : r ∈ Set.Icc a b → 0 ≤ v r ∧ 0 ≤ y r
 ```
@@ -124,10 +124,10 @@ Hypotheses:
 - `hK : 0 ≤ K`
 - `cv : AbsolutelyContinuousOnInterval v a b`
 - `cy : AbsolutelyContinuousOnInterval y a b`
-- `dv : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt v (α r * y r + δ r * v r) r`
+- `dv : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt v (α r * y r + «δ» r * v r) r`
 - `dy : ∀ᵐ (r : ℝ), r ∈ Set.Ioo a b → HasDerivAt y (β r * v r + ε r * y r) r`
 - `hα : ∀ r ∈ Set.Ioo a b, 0 ≤ α r ∧ α r ≤ K`
-- `hδ : ∀ r ∈ Set.Ioo a b, 0 ≤ δ r ∧ δ r ≤ K`
+- `hδ : ∀ r ∈ Set.Ioo a b, 0 ≤ «δ» r ∧ «δ» r ≤ K`
 - `hβ : ∀ r ∈ Set.Ioo a b, 0 ≤ β r ∧ β r ≤ K`
 - `hε : ∀ r ∈ Set.Ioo a b, 0 ≤ ε r ∧ ε r ≤ K`
 - `h0 : 0 ≤ v a`

@@ -235,13 +235,13 @@ theorem PhyslibColdAtoms.Scattering.LongTail.flight_chsh_small {L : PhyslibColdA
   {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c D R : ℝ} (hR : L.core < R)
   (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6) (hc : 0 < c) (hφ : Continuous φ)
   (h2 : MeasureTheory.MemLp φ 2 MeasureTheory.volume) {k : ℝ} (hk : 0 < k)
-  {n n' : ↑PhyslibColdAtoms.Scattering.Direction} (h0 : L.outMomenta φ (k • ↑n) ≠ 0) {δ : ℝ}
-  (hδ : 0 < δ) :
+  {n n' : ↑PhyslibColdAtoms.Scattering.Direction} (h0 : L.outMomenta φ (k • ↑n) ≠ 0) {«δ» : ℝ}
+  (hδ : 0 < «δ») :
   ∃ η₀ > 0,
     ∀ η ∈ Set.Ioo 0 η₀,
       ∃ α,
         ∀ᶠ (t : ℝ) in Filter.atTop,
-          PhyslibColdAtoms.Scattering.directionCHSH (fun n => L.outMomenta φ (k • ↑n)) n n' - δ <
+          PhyslibColdAtoms.Scattering.directionCHSH (fun n => L.outMomenta φ (k • ↑n)) n n' - «δ» <
             PhyslibColdAtoms.Scattering.echoCHSH c t
               (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight hR hD hc t)
                     (MeasureTheory.MemLp.toLp φ h2)))
@@ -258,7 +258,7 @@ Hypotheses:
 - `h2 : MeasureTheory.MemLp φ 2 MeasureTheory.volume`
 - `hk : 0 < k`
 - `h0 : L.outMomenta φ (k • ↑n) ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.norm_scatteredMomenta_sub_le'`
 
@@ -347,13 +347,13 @@ Hypotheses:
 A small enough share of the beam costs `S` less than `δ/2`.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.exists_small_share {δ : ℝ} (hδ : 0 < δ) :
-  ∃ β, 0 < β ∧ β < 1 ∧ 2 * √2 - δ / 2 < 2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2)
+theorem PhyslibColdAtoms.Scattering.exists_small_share {«δ» : ℝ} (hδ : 0 < «δ») :
+  ∃ β, 0 < β ∧ β < 1 ∧ 2 * √2 - «δ» / 2 < 2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2)
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.exists_slow`
 
@@ -363,13 +363,13 @@ nearly as large as `|a|`, that both together cost `S` less than `δ/2`.
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.exists_slow {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ ρ k₀,
     0 < ρ ∧
       ρ < 1 ∧
         0 ≤ |A| * ρ + β / (1 - ρ) ∧
           |A| * ρ + β / (1 - ρ) < 1 ∧
-            2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ / 2 <
+            2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» / 2 <
                 2 * √2 * (1 - 2 * (|A| * ρ + β / (1 - ρ)) ^ 2 / (1 - (|A| * ρ + β / (1 - ρ))) ^ 2) ∧
               ((1 + (|A| * ρ + β / (1 - ρ))) / (1 - (|A| * ρ + β / (1 - ρ)))) ^ 2 ≤
                   22 / 21 * ((1 + β) / (1 - β)) ^ 2 ∧
@@ -389,7 +389,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.flight_chsh_near_max`
 
@@ -401,7 +401,7 @@ times.
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.flight_chsh_near_max {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ} {c : ℝ},
       Continuous φ →
@@ -432,7 +432,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.flight_chsh_near_max {L : PhyslibCol
                         ∀ η ∈ Set.Ioo 0 η₀,
                           ∃ α,
                             ∀ᶠ (t : ℝ) in Filter.atTop,
-                              2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+                              2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» <
                                 PhyslibColdAtoms.Scattering.echoCHSH c t
                                   (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
                                         (MeasureTheory.MemLp.toLp φ h2)))
@@ -447,7 +447,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ## D. The Gaussian packet
 
@@ -494,7 +494,7 @@ of the amplitude of the scattered atoms. If this is at most `β < 1` in both dir
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.gaussian_chsh {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β δ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {β «δ» : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ {s c : ℝ} (hs : 0 < s) (hc : 0 < c) (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction),
@@ -506,7 +506,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.gaussian_chsh {L : PhyslibColdAtoms.
               ∀ η ∈ Set.Ioo 0 η₀,
                 ∃ α,
                   ∀ᶠ (t : ℝ) in Filter.atTop,
-                    2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - δ <
+                    2 * √2 * (1 - 2 * β ^ 2 / (1 - β) ^ 2) - «δ» <
                       PhyslibColdAtoms.Scattering.echoCHSH c t
                         (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
                               (PhyslibColdAtoms.Scattering.gaussian hs (k • ↑n₀) 0)))
@@ -521,7 +521,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.gaussian_chsh_near_max`
 
@@ -532,7 +532,7 @@ spread of momenta (`s` large) breaks the Bell inequality this strongly, in any t
 theorem PhyslibColdAtoms.Scattering.SixTail.gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (n₀ n n' : ↑PhyslibColdAtoms.Scattering.Direction),
@@ -545,7 +545,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.gaussian_chsh_near_max
                     ∀ η ∈ Set.Ioo 0 η₀,
                       ∃ α,
                         ∀ᶠ (t : ℝ) in Filter.atTop,
-                          2 * √2 - δ <
+                          2 * √2 - «δ» <
                             PhyslibColdAtoms.Scattering.echoCHSH c t
                               (↑↑((PhyslibColdAtoms.Scattering.LongTail.flight ⋯ ⋯ hc t)
                                     (PhyslibColdAtoms.Scattering.gaussian hs (k • ↑n₀) 0)))
@@ -558,4 +558,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

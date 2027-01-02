@@ -152,7 +152,7 @@ The bound for the energy per atom, in units of `ħ²/2mL²`, with `u = 1/L²`. H
 
 ```lean
 def PhyslibColdAtoms.DiluteGas.trapBound (S : PhyslibColdAtoms.Scattering.ShortRange)
-  (lam c ν B δ η ω A Q G u : ℝ) : ℝ
+  (lam c ν B «δ» η ω A Q G u : ℝ) : ℝ
 ```
 
 Definition:
@@ -171,8 +171,8 @@ noncomputable def trapBound (S : ShortRange) (lam c ν B δ η ω A Q G u : ℝ)
 theorem PhyslibColdAtoms.DiluteGas.trap_upper_step {S : PhyslibColdAtoms.Scattering.ShortRange}
   (hU : ∀ (r : ℝ), S.core ≤ r → 0 ≤ S.U r) {lam : ℝ} (hlam : 0 < lam)
   {w φ θ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ} {c ν : ℝ}
-  (h : PhyslibColdAtoms.DiluteGas.IsCondensate w c ν φ) {B δ η ω ρ : ℝ} (hB : 0 < B)
-  (hφB : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ≤ B) (hδ : 0 < δ) (hη : 0 < η)
+  (h : PhyslibColdAtoms.DiluteGas.IsCondensate w c ν φ) {B «δ» η ω ρ : ℝ} (hB : 0 < B)
+  (hφB : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ≤ B) (hδ : 0 < «δ») (hη : 0 < η)
   (hη4 : 4 * η < 1) (hω : 0 ≤ ω)
   (hmod : ∀ (x y : PhyslibColdAtoms.ManyAtoms.Pos 3), ‖x - y‖ ≤ ρ → |φ x ^ 2 - φ y ^ 2| ≤ B ^ 2 * ω)
   (hθ : ContDiff ℝ 1 θ) (hθc : HasCompactSupport θ)
@@ -184,7 +184,7 @@ theorem PhyslibColdAtoms.DiluteGas.trap_upper_step {S : PhyslibColdAtoms.Scatter
       (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2) / B ^ 2 -
         PhyslibColdAtoms.DiluteGas.pairVolume S η * (lam * ↑N)⁻¹ ^ 2 / lam)
   (hb :
-    (1 + δ) *
+    (1 + «δ») *
         (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) /
           (lam *
             ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2) / B ^ 2 -
@@ -202,7 +202,7 @@ theorem PhyslibColdAtoms.DiluteGas.trap_upper_step {S : PhyslibColdAtoms.Scatter
                     (PhyslibColdAtoms.DiluteGas.atomDensity S Ψ i X +
                       (lam * ↑N)⁻¹ ^ 2 * w ((lam * ↑N)⁻¹ • X i) * ‖Ψ X‖ ^ 2) ≤
               ↑N *
-                  PhyslibColdAtoms.DiluteGas.trapBound S lam c ν B δ η ω
+                  PhyslibColdAtoms.DiluteGas.trapBound S lam c ν B «δ» η ω
                     (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2)
                     (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 4 * θ x ^ 2)
                     (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3),
@@ -218,7 +218,7 @@ Hypotheses:
 - `h : PhyslibColdAtoms.DiluteGas.IsCondensate w c ν φ`
 - `hB : 0 < B`
 - `hφB : ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ≤ B`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hη : 0 < η`
 - `hη4 : 4 * η < 1`
 - `hω : 0 ≤ ω`
@@ -230,7 +230,7 @@ Hypotheses:
 - `hN : 0 < N`
 - `hρ : (lam * ↑N)⁻¹ * PhyslibColdAtoms.DiluteGas.trialRange S η ≤ ρ`
 - `hj : 0 < (∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2) / B ^ 2 - PhyslibColdAtoms.DiluteGas.pairVolume S η * (lam * ↑N)⁻¹ ^ 2 / lam`
-- `hb : (1 + δ) * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / (lam * ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2) / B ^ 2 - PhyslibColdAtoms.DiluteGas.pairVolume S η * (lam * ↑N)⁻¹ ^ 2 / lam))) ≤ 2 * (c * B ^ 2)`
+- `hb : (1 + «δ») * (4 * Real.pi * ((1 / (1 - 4 * η)) ^ 2 * S.scatteringLength) / (lam * ((∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 * θ x ^ 2) / B ^ 2 - PhyslibColdAtoms.DiluteGas.pairVolume S η * (lam * ↑N)⁻¹ ^ 2 / lam))) ≤ 2 * (c * B ^ 2)`
 
 ## C. The limit
 

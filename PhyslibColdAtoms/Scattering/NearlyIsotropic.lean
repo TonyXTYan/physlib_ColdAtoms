@@ -21,6 +21,13 @@ the p-wave. `HigherWaves` and `TailAllWaves` supply these errors.
 * `tendsto_chsh` : if the amplitude tends to the same number `≠ 0` in both directions, `S → 2√2`.
 * `tendsto_crossSections_of_close` : `4πa²`, `8πa²` and `24πV²k⁴` for different atoms, identical
   bosons and identical fermions.
+
+## Hypotheses
+
+The finite-energy CHSH bound requires `ε < |f₀|` so the selected amplitudes are nonzero.
+The formula compares any two directions. A Bell test uses two distinct momentum modes, ideal
+local splitters and correlations conditioned on the selected coincidences.
+
 -/
 
 namespace PhyslibColdAtoms.Scattering

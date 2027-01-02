@@ -25,6 +25,10 @@ can be summed over all `l`.
 
 ## Hypotheses
 
+The finite-energy CHSH bound requires `ε < |f₀|` so the selected amplitudes are nonzero.
+The formula compares any two directions. A Bell test uses two distinct momentum modes, ideal
+local splitters and correlations conditioned on the selected coincidences.
+
 `R` is outside the core, `4D ≤ R⁴` (the tail is weaker than `1/(4r²)`), and the waves `l ≥ 1` of the
 potential cut at `R` grow at the edge for all `k ≤ κ ≤ 1/R`. `SixTail.of_pWave` gets the last one
 from one p-wave without a zero, `SixTail.of_scatteringLength` from the scattering length of the cut

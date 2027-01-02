@@ -37,8 +37,8 @@ Hypotheses:
 ```lean
 theorem PhyslibColdAtoms.Scattering.mean_chsh_gt.{u_1, u_2} {V : Type u_1} [NormedAddCommGroup V]
   [InnerProductSpace ℝ V] {Ω : Type u_2} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
-  [MeasureTheory.IsProbabilityMeasure ν] {N : ℝ → ℝ → Ω → Fin 2 → Fin 2 → ℝ} {T T' δ : ℝ}
-  (T0 : 0 < T) (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5) (T1 : 0 < T') (hT : T' ≤ (1 + δ / 100) * T)
+  [MeasureTheory.IsProbabilityMeasure ν] {N : ℝ → ℝ → Ω → Fin 2 → Fin 2 → ℝ} {T T' «δ» : ℝ}
+  (T0 : 0 < T) (δ0 : 0 < «δ») (δ1 : «δ» ≤ 1 / 5) (T1 : 0 < T') (hT : T' ≤ (1 + «δ» / 100) * T)
   (N0 : ∀ (φ₁ φ₂ : ℝ) (ω : Ω) (i j : Fin 2), 0 ≤ N φ₁ φ₂ ω i j)
   (tot : ∀ (φ₁ φ₂ : ℝ) (ω : Ω), N φ₁ φ₂ ω 0 0 + N φ₁ φ₂ ω 0 1 + N φ₁ φ₂ ω 1 0 + N φ₁ φ₂ ω 1 1 ≤ T')
   (meas :
@@ -49,12 +49,13 @@ theorem PhyslibColdAtoms.Scattering.mean_chsh_gt.{u_1, u_2} {V : Type u_1} [Norm
     ∀ φ₁ ∈ {a₀, a₁},
       ∀ φ₂ ∈ {b₀, b₁},
         ∀ (ω : Ω),
-          |PhyslibQuantumMechanics.Bell.corr (N φ₁ φ₂ ω) - inner ℝ (u φ₁ ω) (v φ₂ ω)| ≤ δ / 48 * T)
+          |PhyslibQuantumMechanics.Bell.corr (N φ₁ φ₂ ω) - inner ℝ (u φ₁ ω) (v φ₂ ω)| ≤
+            «δ» / 48 * T)
   (best :
     ∀ (ω : Ω),
-      (2 * √2 - 7 / 8 * δ) * T ≤
+      (2 * √2 - 7 / 8 * «δ») * T ≤
         PhyslibColdAtoms.Scattering.vectorCHSH (u a₀ ω) (u a₁ ω) (v b₀ ω) (v b₁ ω)) :
-  2 * √2 - δ <
+  2 * √2 - «δ» <
     PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => ∫ (ω : Ω), N φ₁ φ₂ ω i j ∂ν) a₀ a₁ b₀ b₁
 ```
 
@@ -62,14 +63,14 @@ Hypotheses:
 
 - `[MeasureTheory.IsProbabilityMeasure ν]`
 - `T0 : 0 < T`
-- `δ0 : 0 < δ`
-- `δ1 : δ ≤ 1 / 5`
+- `δ0 : 0 < «δ»`
+- `δ1 : «δ» ≤ 1 / 5`
 - `T1 : 0 < T'`
-- `hT : T' ≤ (1 + δ / 100) * T`
+- `hT : T' ≤ (1 + «δ» / 100) * T`
 - `N0 : ∀ (φ₁ φ₂ : ℝ) (ω : Ω) (i j : Fin 2), 0 ≤ N φ₁ φ₂ ω i j`
 - `tot : ∀ (φ₁ φ₂ : ℝ) (ω : Ω), N φ₁ φ₂ ω 0 0 + N φ₁ φ₂ ω 0 1 + N φ₁ φ₂ ω 1 0 + N φ₁ φ₂ ω 1 1 ≤ T'`
 - `meas : ∀ (φ₁ φ₂ : ℝ) (i j : Fin 2), MeasureTheory.AEStronglyMeasurable (fun ω => N φ₁ φ₂ ω i j) ν`
 - `nu : ∀ (φ : ℝ) (ω : Ω), ‖u φ ω‖ ^ 2 ≤ T'`
 - `nv : ∀ (φ : ℝ) (ω : Ω), ‖v φ ω‖ ^ 2 ≤ T'`
-- `near : ∀ φ₁ ∈ {a₀, a₁}, ∀ φ₂ ∈ {b₀, b₁}, ∀ (ω : Ω), |PhyslibQuantumMechanics.Bell.corr (N φ₁ φ₂ ω) - inner ℝ (u φ₁ ω) (v φ₂ ω)| ≤ δ / 48 * T`
-- `best : ∀ (ω : Ω), (2 * √2 - 7 / 8 * δ) * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH (u a₀ ω) (u a₁ ω) (v b₀ ω) (v b₁ ω)`
+- `near : ∀ φ₁ ∈ {a₀, a₁}, ∀ φ₂ ∈ {b₀, b₁}, ∀ (ω : Ω), |PhyslibQuantumMechanics.Bell.corr (N φ₁ φ₂ ω) - inner ℝ (u φ₁ ω) (v φ₂ ω)| ≤ «δ» / 48 * T`
+- `best : ∀ (ω : Ω), (2 * √2 - 7 / 8 * «δ») * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH (u a₀ ω) (u a₁ ω) (v b₀ ω) (v b₁ ω)`

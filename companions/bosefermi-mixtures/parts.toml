@@ -1,0 +1,17 @@
+# Each page starts at the first file named below, in README order.
+
+[[part]]
+title = "Fixed populations and contact scattering"
+from = "Mixtures/Occupations"
+
+[[part]]
+title = "From finite boxes to the collision coefficient"
+from = "Mixtures/RateError"
+
+[[part]]
+title = "Interference between transfers"
+from = "Mixtures/CoherentWeight"
+
+[[part]]
+title = "Cancellation in the outer time integral and choices of scale"
+from = "Mixtures/SpectralPair"
