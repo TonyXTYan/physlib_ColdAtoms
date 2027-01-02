@@ -34,8 +34,9 @@ fixed, and those of a random process with bounded rates are of this kind.
   quantity per atom need not grow with the number of atoms.
 * `hasSum_poisson_trials` : the exact process is the one with a **random** number of trials, Poisson
   distributed with mean `M`. Frozen rates change the times of the events and nothing else.
-* `normSq_rk4`, `rk4_normSq_lt` : the classical Runge-Kutta step of fourth order loses atoms, the
-  fraction `z⁶/72` for a phase `z` per step.
+* `normSq_rk4`, `rk4_normSq_lt` : the classical Runge-Kutta step of fourth order multiplies
+  the number of atoms by `1 + z⁶(z² - 8)/576` for phase `z`. Hence there is loss for `0 < z² < 8`,
+  growth for `z² > 8` and no change for `z = 0` or `z² = 8`.
 -/
 
 namespace PhyslibColdAtoms.Simulation
@@ -445,7 +446,7 @@ theorem normSq_rk4 (z : ℝ) : Complex.normSq (rk4 z) = 1 - z ^ 6 / 72 + z ^ 8 /
   rw [Complex.normSq_apply, hr, hi]
   ring
 
-/-- The step loses atoms for `0 < z² < 8`, a phase per step that no program would exceed. -/
+/-- The step loses atoms for `0 < z² < 8`. -/
 theorem rk4_normSq_lt {z : ℝ} (h0 : z ≠ 0) (h : z ^ 2 < 8) : Complex.normSq (rk4 z) < 1 := by
   have h1 : 0 < z ^ 2 := by positivity
   have h2 : 0 < z ^ 6 := by positivity

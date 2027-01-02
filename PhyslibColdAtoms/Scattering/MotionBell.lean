@@ -24,7 +24,9 @@ the rest. This file derives both from the equation of motion of the two atoms in
 
 The beams are bounded and as wide as a fixed part of the flight distance. Two momentum states per atom and pulse, which `LadderBell` drops, a constant laser frequency during a pulse, which `SweptBell` drops, mirror pulses that are symmetric in time, the
 same pulse shape and laser phase everywhere in a beam, and no force between the atoms during the pulses. Between the collision and the pulses the wave is the exact one of the two atoms. This is a limit for long flights, with no rate
-for `S`. The pairs that are counted start the pulses with momenta in the selected range, one pair per trial.
+for `S`. The input `nearSelected` sets amplitudes outside the selected momenta to zero before
+the pulses. The limit uses one pair per trial and positive asymptotic selected weight. It does
+not bound leakage into the selection from an unrestricted input.
 -/
 
 namespace PhyslibColdAtoms.Scattering

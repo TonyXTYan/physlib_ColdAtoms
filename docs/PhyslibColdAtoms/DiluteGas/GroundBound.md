@@ -204,14 +204,15 @@ The number of atoms near `x` is small far away.
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.nearby_small {φ : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
-  (hφ : MeasureTheory.MemLp φ 2 MeasureTheory.volume) {δ : ℝ} (hδ : 0 < δ) :
-  ∃ R, ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), R < ‖x‖ → PhyslibColdAtoms.DiluteGas.nearby φ x ≤ δ
+  (hφ : MeasureTheory.MemLp φ 2 MeasureTheory.volume) {«δ» : ℝ} (hδ : 0 < «δ») :
+  ∃ R,
+    ∀ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), R < ‖x‖ → PhyslibColdAtoms.DiluteGas.nearby φ x ≤ «δ»
 ```
 
 Hypotheses:
 
 - `hφ : MeasureTheory.MemLp φ 2 MeasureTheory.volume`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.DiluteGas.nearby_le`
 

@@ -84,23 +84,23 @@ length. The loss is at most `7δ/8` for `Z² ≤ δ/48`, so it is of the second 
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.vectorCHSH_loss_le.{u_1} {V : Type u_1} [NormedAddCommGroup V]
-  [InnerProductSpace ℝ V] {T Z δ η : ℝ} (T0 : 0 ≤ T) (Z0 : 0 ≤ Z) (hZ : Z ^ 2 ≤ δ / 48)
-  (hη : η ≤ δ / 5000) {g₀ g₁ h₀ h₁ u₀ u₁ v₀ v₁ : V}
+  [InnerProductSpace ℝ V] {T Z «δ» η : ℝ} (T0 : 0 ≤ T) (Z0 : 0 ≤ Z) (hZ : Z ^ 2 ≤ «δ» / 48)
+  (hη : η ≤ «δ» / 5000) {g₀ g₁ h₀ h₁ u₀ u₁ v₀ v₁ : V}
   (best : (2 * √2 - η) * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH g₀ g₁ h₀ h₁) (n₁ : ‖g₀‖ ^ 2 ≤ T)
   (n₂ : ‖g₁‖ ^ 2 ≤ T) (n₃ : ‖h₀‖ ^ 2 ≤ T) (n₄ : ‖h₁‖ ^ 2 ≤ T)
   (c₁ : ‖u₀ - g₀‖ ≤ √(T - ‖g₀‖ ^ 2) + 2 * Z * √T) (c₂ : ‖u₁ - g₁‖ ≤ √(T - ‖g₁‖ ^ 2) + 2 * Z * √T)
   (c₃ : ‖v₀ - h₀‖ ≤ √(T - ‖h₀‖ ^ 2) + 2 * Z * √T) (c₄ : ‖v₁ - h₁‖ ≤ √(T - ‖h₁‖ ^ 2) + 2 * Z * √T)
   (l₁ : T - ‖u₀‖ ^ 2 ≤ Z ^ 2 * T) (l₂ : T - ‖u₁‖ ^ 2 ≤ Z ^ 2 * T) (l₃ : T - ‖v₀‖ ^ 2 ≤ Z ^ 2 * T)
   (l₄ : T - ‖v₁‖ ^ 2 ≤ Z ^ 2 * T) :
-  (2 * √2 - 7 / 8 * δ) * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH u₀ u₁ v₀ v₁
+  (2 * √2 - 7 / 8 * «δ») * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH u₀ u₁ v₀ v₁
 ```
 
 Hypotheses:
 
 - `T0 : 0 ≤ T`
 - `Z0 : 0 ≤ Z`
-- `hZ : Z ^ 2 ≤ δ / 48`
-- `hη : η ≤ δ / 5000`
+- `hZ : Z ^ 2 ≤ «δ» / 48`
+- `hη : η ≤ «δ» / 5000`
 - `best : (2 * √2 - η) * T ≤ PhyslibColdAtoms.Scattering.vectorCHSH g₀ g₁ h₀ h₁`
 - `n₁ : ‖g₀‖ ^ 2 ≤ T`
 - `n₂ : ‖g₁‖ ^ 2 ≤ T`
