@@ -36,6 +36,10 @@ of two real atoms as well as for a hard sphere. It replaces, for sharp momenta, 
 
 ## Hypotheses
 
+The finite-energy CHSH bound requires `ε < |f₀|` so the selected amplitudes are nonzero.
+The formula compares any two directions. A Bell test uses two distinct momentum modes, ideal
+local splitters and correlations conditioned on the selected coincidences.
+
 The waves with `l ≥ 1` grow at the edge, which `EdgeGrowth` reduces to one wave without a zero. For a
 potential with bound states in the higher waves it has to be checked wave by wave, until one has no
 zero; `NodeCount` does this from two energies. The potential has a finite range; `TailAllWaves` adds

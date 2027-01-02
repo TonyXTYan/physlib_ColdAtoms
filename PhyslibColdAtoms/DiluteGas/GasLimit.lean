@@ -11,16 +11,17 @@ import PhyslibColdAtoms.DiluteGas.GasTrial
 
 ## Overview
 
-The lowest energy `E₀(N, L)` of `N` bosons in a cube of side `L`, at the density `ρ = N/L³`, is
-
-  `E₀ = (g/2) ρ N (1 + small)`,  `g = 4πħ²a/m`,
-
-where the error is small when the density is small, however many atoms there are. The bosons repel each
+For `N` bosons in a cube of side `L`, let `ρ = N/L³` and `g = 4πħ²a/m`. For every `ε > 0`
+the lowest energy obeys `|E₀/(ρN) - g/2| ≤ ε` for sufficiently small positive density and
+sufficiently many atoms. With no condition at the walls, one lower bound on `N` works for
+all these densities. The bosons repel each
 other by a potential of short range and any strength, or with a hard core. This is the theorem of Lieb and
 Yngvason (1998). The bound from below is in `GasEnergy`, and the bound from above uses the wave of
 `GasTrial`. Nothing is assumed about the state of the atoms.
 
-The walls do not matter for a large gas: the same holds when every wave has to vanish at the walls.
+For waves that vanish at the walls, first fix a sufficiently small positive density and then
+take enough atoms. The required number can depend on that density. The simultaneous limit along
+arbitrary sequences with `N → ∞` and `ρ → 0` is proved only without a wall condition.
 
 ## Key results
 
@@ -380,7 +381,7 @@ theorem wallGround_dilute_le (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ S.
 
 /-- **The energy of a dilute Bose gas with hard walls.** For every `ε > 0` there is a density `ρ₀` such
 that at every density `ρ ≤ ρ₀` a large enough gas has `|E₀/(ρN) - g/2| ≤ ε`, with `g = 4πħ²a/m`, where
-`E₀` is the lowest energy in waves that vanish at the walls. So the walls do not matter. -/
+`E₀` is the lowest energy in waves that vanish at the walls. The required number of atoms can depend on `ρ`. -/
 theorem dilute_gas_energy_walls (hm : 0 < m) (hU : ∀ r, S.core ≤ r → 0 ≤ S.U r) {ε : ℝ} (hε : 0 < ε) :
     ∃ ρ₀ > 0, ∀ ρ, 0 < ρ → ρ ≤ ρ₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ L : ℝ, 0 < L → N / L ^ 3 = ρ →
       |wallGround m S N L / (ρ * N) - pairCoupling m S / 2| ≤ ε := by

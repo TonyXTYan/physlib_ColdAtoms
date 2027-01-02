@@ -33,7 +33,7 @@ noncomputable def wholePulse (Δ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ := S.mat
 
 ```lean
 theorem PhyslibColdAtoms.Scattering.wholePulse_mem (S : PhyslibQuantumMechanics.Bragg.PulseShape)
-  (Δ φ : ℝ) : PhyslibColdAtoms.Scattering.wholePulse S Δ φ ∈ Matrix.unitaryGroup (Fin 2) ℂ
+  (Δ φ : ℝ) : PhyslibColdAtoms.Scattering.wholePulse S Δ φ ∈ 𝐔[Fin 2]
 ```
 
 ### `PhyslibColdAtoms.Scattering.wholePulse_square`

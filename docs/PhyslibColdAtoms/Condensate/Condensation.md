@@ -20,16 +20,19 @@ Each atom moves in the mean field of the others, with the energy `⟨ψ|T + V + 
 (`fieldEnergy`). If every state orthogonal to `φ` costs at least `Δ > 0` more than `φ` (`HasGap`), then
 atoms outside `φ` cost energy that the `N` atoms do not have.
 
-* `one_sub_share_le` : the share outside `φ` is at most `w(0)/(2(N - 1)Δ)` for a state of lowest
-  energy, so the *number* of atoms outside stays bounded as `N → ∞`.
+* `one_sub_share_le` bounds the share outside `φ` by `(τ + η + w(0)/(2(N - 1)))/Δ`. Here `τ`
+  bounds excess energy per atom and `η` is the error in the gap. This gives a bounded number
+  outside if `Δ` stays bounded below by a positive constant and `τ + η = O(1/N)`.
 
-The gap is a hypothesis there. It is derived from a gap for one atom without interaction:
+A gap for one atom without interaction gives an approximate gap:
 
 * `exists_hasGap` : if the first excited level of `T + V` is at least `q > w(0)` above the lowest and
   `w ≥ 0`, then there are states `φ` with a gap `(q - w(0))/2`, up to any given `η > 0`. That the
   Hartree energy has a minimiser is not needed: `φ` is a state close enough to the infimum.
 * `exists_condensate` : so for every `ε > 0` there is one state `φ`, the same for all `N`, that holds a
   share of at least `1 - ε` of the atoms once `N` is large and the energy close to the lowest.
+  Here `φ` can depend on `ε`. This result alone gives neither a bounded depleted number nor an
+  exact product state.
 
 `TrapGap` proves the gap of `T + V` for a harmonic trap.
 

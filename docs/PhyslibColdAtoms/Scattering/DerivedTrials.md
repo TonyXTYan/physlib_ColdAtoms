@@ -231,10 +231,10 @@ theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fint
         PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
           PhyslibColdAtoms.Scattering.Space3),
         κ ∉ PhyslibColdAtoms.Scattering.bothIn E → ↑↑(f i) κ = 0)
-  (f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f) {δ : ℝ} (δ0 : 0 < δ) (δ1 : δ ≤ 1 / 5)
-  (off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ δ / 50) {a₀ a₁ b₀ b₁ : ℝ}
+  (f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f) {«δ» : ℝ} (δ0 : 0 < «δ») (δ1 : «δ» ≤ 1 / 5)
+  (off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ «δ» / 50) {a₀ a₁ b₀ b₁ : ℝ}
   (best :
-    2 * √2 - δ / 5000 ≤
+    2 * √2 - «δ» / 5000 ≤
       PhyslibColdAtoms.Scattering.countCHSH
         (fun φ₁ φ₂ i j =>
           ∫ (κ :
@@ -300,7 +300,7 @@ theorem PhyslibColdAtoms.Scattering.eventually_trials {ρ₁ ρ₂ : Type} [Fint
                             e₁ ≠ ⊤ →
                               e₂ ≠ 0 →
                                 e₂ ≠ ⊤ →
-                                  2 * √2 - δ - ε -
+                                  2 * √2 - «δ» - ε -
                                       10 * g *
                                           PhyslibColdAtoms.Scattering.accidental
                                             (PhyslibColdAtoms.Scattering.extend f + R) k /
@@ -323,10 +323,10 @@ Hypotheses:
 - `hk : E ⊆ k`
 - `hf : ∀ (i : Fin 2 × Fin 2), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), κ ∉ PhyslibColdAtoms.Scattering.bothIn E → ↑↑(f i) κ = 0`
 - `f0 : 0 < PhyslibColdAtoms.Scattering.sizeOf₂ f`
-- `δ0 : 0 < δ`
-- `δ1 : δ ≤ 1 / 5`
-- `off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ δ / 50`
-- `best : 2 * √2 - δ / 5000 ≤ PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => ∫ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.modelCount A₁ A₂ φ₁ φ₂ (fun n => ↑↑(f n)) 0 i j κ) a₀ a₁ b₀ b₁`
+- `δ0 : 0 < «δ»`
+- `δ1 : «δ» ≤ 1 / 5`
+- `off : PhyslibColdAtoms.Scattering.offBy B X K Y ^ 2 ≤ «δ» / 50`
+- `best : 2 * √2 - «δ» / 5000 ≤ PhyslibColdAtoms.Scattering.countCHSH (fun φ₁ φ₂ i j => ∫ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), PhyslibColdAtoms.Scattering.modelCount A₁ A₂ φ₁ φ₂ (fun n => ↑↑(f n)) 0 i j κ) a₀ a₁ b₀ b₁`
 - `ht : Filter.Tendsto t Filter.atTop Filter.atTop`
 - `hψ : Filter.Tendsto (fun n => ‖ψ n - PhyslibColdAtoms.Scattering.freeStart A₁ A₂ (t n) f‖) Filter.atTop (nhds 0)`
 - `hR : PhyslibColdAtoms.Scattering.Settles rest R (PhyslibColdAtoms.Scattering.bothIn k)`

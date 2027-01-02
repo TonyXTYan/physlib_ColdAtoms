@@ -118,9 +118,9 @@ Hypotheses:
 
 ```lean
 theorem PhyslibColdAtoms.DiluteGas.lapR_sub_const_mul {g v : PhyslibColdAtoms.ManyAtoms.Pos 3 → ℝ}
-  (hg : ContDiff ℝ 2 g) (hv : ContDiff ℝ 2 v) (δ : ℝ) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
-  PhyslibColdAtoms.DiluteGas.lapR (fun x => g x - δ * v x) x =
-    PhyslibColdAtoms.DiluteGas.lapR g x - δ * PhyslibColdAtoms.DiluteGas.lapR v x
+  (hg : ContDiff ℝ 2 g) (hv : ContDiff ℝ 2 v) («δ» : ℝ) (x : PhyslibColdAtoms.ManyAtoms.Pos 3) :
+  PhyslibColdAtoms.DiluteGas.lapR (fun x => g x - «δ» * v x) x =
+    PhyslibColdAtoms.DiluteGas.lapR g x - «δ» * PhyslibColdAtoms.DiluteGas.lapR v x
 ```
 
 Hypotheses:

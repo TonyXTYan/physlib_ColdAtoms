@@ -725,6 +725,29 @@ Hypotheses:
 
 - `hT : 0 < kT`
 
+### `PhyslibColdAtoms.Correlations.hasSum_density_classical`
+
+The density with Boltzmann weights is the diagonal of the released kernel.
+
+```lean
+theorem PhyslibColdAtoms.Correlations.hasSum_density_classical {d : ℕ} {T : PhyslibColdAtoms.HarmonicTrap d}
+  {kT : ℝ} (t : ℝ) (hT : 0 < kT) (z : ℝ) (x : Fin d → ℝ) :
+  HasSum
+    (fun n =>
+      PhyslibColdAtoms.Correlations.levelFactor T kT z n *
+        ‖PhyslibColdAtoms.TimeOfFlight.released T n x t‖ ^ 2)
+    ((∏ i, PhyslibColdAtoms.TimeOfFlight.growth (T.ω i) t)⁻¹ *
+      (z *
+        PhyslibQuantumMechanics.Oscillator.mehlerD (PhyslibColdAtoms.Correlations.trapLength T)
+          (PhyslibColdAtoms.Correlations.quantumFactor T kT)
+          (PhyslibColdAtoms.Correlations.shrink T t x)
+          (PhyslibColdAtoms.Correlations.shrink T t x)))
+```
+
+Hypotheses:
+
+- `hT : 0 < kT`
+
 ### `PhyslibColdAtoms.Correlations.norm_sq_g1_classical`
 
 **Boltzmann weights**: with `z e^{-E/k_BT}` atoms in each level, `|g⁽¹⁾|²` is this Gaussian exactly.

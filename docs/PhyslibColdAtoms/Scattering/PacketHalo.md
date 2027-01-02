@@ -191,17 +191,17 @@ it if the beam does not cancel in the sum over its directions.
 theorem PhyslibColdAtoms.Scattering.LongTail.norm_haloAmplitude_sub_le
   {L : PhyslibColdAtoms.Scattering.LongTail} {φ : PhyslibColdAtoms.Scattering.Space3 → ℂ}
   {D R k₁ k₂ : ℝ} (hR : L.core < R) (hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6)
-  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) {f₀ : ℂ} {δ k : ℝ}
+  (h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ) {f₀ : ℂ} {«δ» k : ℝ}
   (n : ↑PhyslibColdAtoms.Scattering.Direction) (hk : k ∈ Set.Icc k₁ k₂)
   (hδ :
     ∀ (e : ↑PhyslibColdAtoms.Scattering.Direction),
-      φ (k • ↑e) ≠ 0 → ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ δ) :
+      φ (k • ↑e) ≠ 0 → ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ «δ») :
   ‖L.haloAmplitude φ n k -
         f₀ *
           (↑(k ^ 2) *
             ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
               φ (k • ↑e) ∂PhyslibColdAtoms.Scattering.solidAngle)‖ ≤
-    δ *
+    «δ» *
       (k ^ 2 *
         ∫ (e : ↑PhyslibColdAtoms.Scattering.Direction),
           ‖φ (k • ↑e)‖ ∂PhyslibColdAtoms.Scattering.solidAngle)
@@ -213,7 +213,7 @@ Hypotheses:
 - `hD : ∀ (r : ℝ), R < r → |L.U r| ≤ D / r ^ 6`
 - `h : PhyslibColdAtoms.Scattering.IsPacket k₁ k₂ φ`
 - `hk : k ∈ Set.Icc k₁ k₂`
-- `hδ : ∀ (e : ↑PhyslibColdAtoms.Scattering.Direction), φ (k • ↑e) ≠ 0 → ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ δ`
+- `hδ : ∀ (e : ↑PhyslibColdAtoms.Scattering.Direction), φ (k • ↑e) ≠ 0 → ‖L.fullAmplitude k (↑e) n - f₀‖ ≤ «δ»`
 
 ### `PhyslibColdAtoms.Scattering.LongTail.tendsto_scattered_late`
 

@@ -231,7 +231,7 @@ further rungs is any finite number, and doesn't enter the bounds.
 theorem PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_stable
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ ε₀ > 0,
     ∃ k₀ > 0,
       ∀ k ∈ Set.Ioo 0 k₀,
@@ -274,7 +274,7 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_near_max`
 
@@ -286,7 +286,7 @@ momentum that the lasers give. The number of further rungs is any finite number,
 theorem PhyslibColdAtoms.Scattering.SixTail.ladder_two_gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ₀ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ ε₀ > 0,
     ∃ k₀ > 0,
       ∀ k ∈ Set.Ioo 0 k₀,
@@ -329,4 +329,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ₀`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

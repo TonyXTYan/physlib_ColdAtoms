@@ -79,27 +79,27 @@ Hypotheses:
 The last step of the bound in numbers, with the two delays: `x` is the price of the pulses in the moments, and `y` that of the delays.
 
 ```lean
-theorem PhyslibColdAtoms.Scattering.flight_numbers {u p g δ v I x y c d X F F' ω σ τ : ℝ} (hδ : 0 < δ)
+theorem PhyslibColdAtoms.Scattering.flight_numbers {u p g «δ» v I x y c d X F F' ω σ τ : ℝ} (hδ : 0 < «δ»)
   (hσ : 0 < σ) (hω : 0 < ω) (hτ : 0 < τ) (hX : 0 ≤ X) (hF0 : 0 ≤ F) (hF : F' ≤ 22 / 21 * F)
-  (h1 : u - δ / 2 ≤ v) (hy : y = √2 * 1.005 * (1 + ω) * (1 + 1 / σ) * d ^ 2)
-  (h2 : I ≤ F' * ((1 + τ) * x + y * X) + ((1 + τ) * c + δ / 8))
-  (h3 : F' * x + c ≤ p + g + δ / 16 / (1 + τ)) :
-  u - (1 + τ) * (p + g) - 3 / 2 * (1 + ω) * (1 + 1 / σ) * (F * (d ^ 2 * X)) - δ ≤ v - I - δ / 8
+  (h1 : u - «δ» / 2 ≤ v) (hy : y = √2 * 1.005 * (1 + ω) * (1 + 1 / σ) * d ^ 2)
+  (h2 : I ≤ F' * ((1 + τ) * x + y * X) + ((1 + τ) * c + «δ» / 8))
+  (h3 : F' * x + c ≤ p + g + «δ» / 16 / (1 + τ)) :
+  u - (1 + τ) * (p + g) - 3 / 2 * (1 + ω) * (1 + 1 / σ) * (F * (d ^ 2 * X)) - «δ» ≤ v - I - «δ» / 8
 ```
 
 Hypotheses:
 
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hσ : 0 < σ`
 - `hω : 0 < ω`
 - `hτ : 0 < τ`
 - `hX : 0 ≤ X`
 - `hF0 : 0 ≤ F`
 - `hF : F' ≤ 22 / 21 * F`
-- `h1 : u - δ / 2 ≤ v`
+- `h1 : u - «δ» / 2 ≤ v`
 - `hy : y = √2 * 1.005 * (1 + ω) * (1 + 1 / σ) * d ^ 2`
-- `h2 : I ≤ F' * ((1 + τ) * x + y * X) + ((1 + τ) * c + δ / 8)`
-- `h3 : F' * x + c ≤ p + g + δ / 16 / (1 + τ)`
+- `h2 : I ≤ F' * ((1 + τ) * x + y * X) + ((1 + τ) * c + «δ» / 8)`
+- `h3 : F' * x + c ≤ p + g + «δ» / 16 / (1 + τ)`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.exists_amplitude_le`
 
@@ -131,8 +131,8 @@ contrast and a price of its own. `ω` does the same for the mismatch of the two 
 ```lean
 theorem PhyslibColdAtoms.Scattering.SixTail.window_chsh_near_max {L : PhyslibColdAtoms.Scattering.LongTail}
   {D R κ : ℝ} (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β γ δ σ τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hδ : 0 < δ)
-  (hω : 0 < ω) (hσ : 0 < σ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) (A : ℝ) {β γ «δ» σ τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
+  (hδ : 0 < «δ») (hω : 0 < ω) (hσ : 0 < σ) (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ {φ : PhyslibColdAtoms.Scattering.Space3 → PhyslibColdAtoms.Scattering.Space3 → ℂ}
       (h : PhyslibColdAtoms.Scattering.IsPairWave MeasureTheory.volume φ)
@@ -229,7 +229,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_chsh_near_max {L : PhyslibCol
                                                               (((1 + β) / (1 - β)) ^ 2 *
                                                                 ((T₁ - T₂) ^ 2 * d ^ 2)) -
                                                           (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                                        δ <
+                                                        «δ» <
                                                       PhyslibColdAtoms.Scattering.windowCHSH M B W
                                                         P₀ t T₁ T₂
                                                         (fun P =>
@@ -248,7 +248,7 @@ Hypotheses:
 - `ha : L.scatteringLength ≠ 0`
 - `hβ : 0 ≤ β`
 - `hβ1 : β < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hω : 0 < ω`
 - `hσ : 0 < σ`
 - `hτ : 0 < τ`
@@ -437,8 +437,8 @@ have any value, and may differ from atom to atom and from path to path.** `E` li
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν σ τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hω : 0 < ω) (hσ : 0 < σ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ «δ» ν σ τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < «δ») (hω : 0 < ω) (hσ : 0 < σ) (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (E : PhyslibColdAtoms.Scattering.PulseErrors)
@@ -512,7 +512,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh
                                                       (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) ^
                                                         2)) -
                                               (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                            δ <
+                                            «δ» <
                                           PhyslibColdAtoms.Scattering.windowCHSH M B
                                             (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂
                                             (fun P =>
@@ -536,7 +536,7 @@ Hypotheses:
 - `hθ1 : θ < 1`
 - `hν : 0 ≤ ν`
 - `hν1 : ν < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hω : 0 < ω`
 - `hσ : 0 < σ`
 - `hτ : 0 < τ`
@@ -551,8 +551,8 @@ flights are equally long.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_common
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hω : 0 < ω) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ «δ» ν τ ω : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < «δ») (hω : 0 < ω) (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (E : PhyslibColdAtoms.Scattering.PulseErrors)
@@ -618,7 +618,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_common
                                                         (M.ħ * ‖k • ↑n' - k • ↑n‖ * w / M.total) +
                                                     3 / 2 * (1 + 1 / ω) * E.mismatch ^ 2) -
                                               (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                            δ <
+                                            «δ» <
                                           PhyslibColdAtoms.Scattering.windowCHSH M B
                                             (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T T
                                             (fun P =>
@@ -642,7 +642,7 @@ Hypotheses:
 - `hθ1 : θ < 1`
 - `hν : 0 ≤ ν`
 - `hν1 : ν < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hω : 0 < ω`
 - `hτ : 0 < τ`
 
@@ -656,8 +656,8 @@ Hypotheses:
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_equal
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ «δ» ν τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < «δ») (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) (E : PhyslibColdAtoms.Scattering.PulseErrors),
@@ -727,7 +727,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_equal
                                                           (M.ħ * ‖k • ↑n' - k • ↑n‖ * w /
                                                             M.total)) -
                                                   (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                                δ <
+                                                «δ» <
                                               PhyslibColdAtoms.Scattering.windowCHSH M B
                                                 (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T T
                                                 (fun P =>
@@ -752,7 +752,7 @@ Hypotheses:
 - `hθ1 : θ < 1`
 - `hν : 0 ≤ ν`
 - `hν1 : ν < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hτ : 0 < τ`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_durations`
@@ -767,8 +767,8 @@ on the pulses for lasers with the same strength everywhere, and `BraggBeams.fits
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_durations
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {β γ θ δ ν τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
-  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < δ) (hτ : 0 < τ) :
+  (ha : L.scatteringLength ≠ 0) {β γ θ «δ» ν τ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (hθ1 : θ < 1)
+  (hν : 0 ≤ ν) (hν1 : ν < 1) (hδ : 0 < «δ») (hτ : 0 < τ) :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {a a₁ a₂ V V₁ V₂ u : ℝ}
@@ -852,7 +852,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_durations
                                                               V) ^
                                                           2)) -
                                               (9 + 20 / τ) * (γ / (1 - β)) ^ 2 -
-                                            δ <
+                                            «δ» <
                                           PhyslibColdAtoms.Scattering.windowCHSH M B
                                             (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T T
                                             (fun P =>
@@ -876,7 +876,7 @@ Hypotheses:
 - `hθ1 : θ < 1`
 - `hν : 0 ≤ ν`
 - `hν1 : ν < 1`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 - `hτ : 0 < τ`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.exists_wide_enough`
@@ -906,7 +906,7 @@ the atoms, their momenta or the window.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_cheap
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ ε₀ > 0,
     ∃ k₀ > 0,
       ∀ k ∈ Set.Ioo 0 k₀,
@@ -949,7 +949,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_cheap
                                                             M),
                                                         B.Fits E χ (q₁ + q₂) (k • ↑n) (k • ↑n')
                                                             (Metric.ball (q₁ + q₂) w) r₀ →
-                                                          2 * √2 - δ <
+                                                          2 * √2 - «δ» <
                                                             PhyslibColdAtoms.Scattering.windowCHSH M
                                                               B (Metric.ball (q₁ + q₂) w) (q₁ + q₂)
                                                               t T₁ T₂
@@ -971,7 +971,7 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max`
 
@@ -988,7 +988,7 @@ differ, the window must be narrower than `k`.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
@@ -1027,7 +1027,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_near_max
                                                         u V₀)
                                                       χ (q₁ + q₂) (k • ↑n) (k • ↑n')
                                                       (Metric.ball (q₁ + q₂) w) r₀ →
-                                                    2 * √2 - δ <
+                                                    2 * √2 - «δ» <
                                                       PhyslibColdAtoms.Scattering.windowCHSH M B
                                                         (Metric.ball (q₁ + q₂) w) (q₁ + q₂) t T₁ T₂
                                                         (fun P =>
@@ -1048,7 +1048,7 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`
 
 ### `PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_drift`
 
@@ -1060,7 +1060,7 @@ trial from atom to atom and from path to path.
 theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_drift
   {L : PhyslibColdAtoms.Scattering.LongTail} {D R κ : ℝ}
   (H : PhyslibColdAtoms.Scattering.SixTail L D R κ) (h0 : L.outerSin 0 ≠ 0)
-  (ha : L.scatteringLength ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+  (ha : L.scatteringLength ≠ 0) {«δ» : ℝ} (hδ : 0 < «δ») :
   ∃ k₀ > 0,
     ∀ k ∈ Set.Ioo 0 k₀,
       ∀ (M : PhyslibColdAtoms.Scattering.TwoMasses) {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂)
@@ -1105,7 +1105,7 @@ theorem PhyslibColdAtoms.Scattering.SixTail.window_two_gaussian_chsh_drift
                                                               u V₀)
                                                             χ (q₁ + q₂) (k • ↑n) (k • ↑n')
                                                             (Metric.ball (q₁ + q₂) w) r₀) →
-                                                        2 * √2 - δ <
+                                                        2 * √2 - «δ» <
                                                           PhyslibColdAtoms.Scattering.driftCHSH M I
                                                             c B (Metric.ball (q₁ + q₂) w) (q₁ + q₂)
                                                             t T₁ T₂
@@ -1123,4 +1123,4 @@ Hypotheses:
 - `H : PhyslibColdAtoms.Scattering.SixTail L D R κ`
 - `h0 : L.outerSin 0 ≠ 0`
 - `ha : L.scatteringLength ≠ 0`
-- `hδ : 0 < δ`
+- `hδ : 0 < «δ»`

@@ -20,6 +20,10 @@ wave from its final momenta (`SourcedMotion`).
 ## Key results
 
 * `LongTail.cutWave` : the free packet, set to zero near the core.
+* `LongTail.norm_settled_sub_le` gives the coefficient `LongTail.settlingRate` explicitly in terms
+  of the weighted cutoff derivatives, the potential bounds, the wave number interval and the free dispersion.
+  The cutoff and both derivative bounds are explicit functions of the radii.
+* `LongTail.norm_settled_sub_le_add` allows the final momenta to differ from this packet.
 * `LongTail.exists_settling_rate` : **the momenta settle at least as fast as `1/t`**.
 * `LongTail.exists_settling_rate_add` : the same for final momenta that come close to such a packet.
 
@@ -149,6 +153,34 @@ private lemma norm_eq_part {v : SquareIntegrable} (hv : ∀ᵐ x : Space3, ‖x�
   filter_upwards [hv] with x hx hx'
   rw [hx (not_lt.1 hx'), norm_zero]; norm_num
 
+/-- The source estimate integrated over the rest of the flight uses the norm of `farOut`
+outside the core. The error from cutting off the free packet uses its norm in all of space.
+The cut runs from one unit to two units beyond the core. -/
+noncomputable def flightBound (L : LongTail) (R D c k₁ k₂ : ℝ) : ℝ :=
+  let B := L.sourceBound R D c k₁ k₂ (a := L.core + 1) (b := L.core + 2)
+    (by linarith [L.core_nonneg]) (by linarith)
+  let mr : MemLp farOut 2 (beyondCore L.core) := memLp_farOut.mono_measure Measure.restrict_le_self
+  |c| * B * ‖mr.toLp farOut‖ + B * ‖memLp_farOut.toLp farOut‖
+
+/-- The spatial comparison coefficient is nonnegative. -/
+lemma flightBound_nonneg (L : LongTail) (R D c k₁ k₂ : ℝ) : 0 ≤ L.flightBound R D c k₁ k₂ := by
+  unfold flightBound sourceBound
+  dsimp only
+  positivity
+
+/-- The coefficient of `M/t` for the distance to the final momenta. For `t ≥ 1` both
+terms of the flight bound fall at least as fast as `1/t`. The volume term also covers
+`0 < t < 1`. The only cutoff data needed are the explicit bounds in `coreCutBound`. -/
+noncomputable def settlingRate (L : LongTail) (R D c k₁ k₂ : ℝ) : ℝ :=
+  2 * L.flightBound R D c k₁ k₂ / waveNorm + 2 * √(volume.real (shell k₁ k₂))
+
+/-- The momentum comparison coefficient is nonnegative. -/
+lemma settlingRate_nonneg (L : LongTail) (R D c k₁ k₂ : ℝ) :
+    0 ≤ L.settlingRate R D c k₁ k₂ := by
+  have := L.flightBound_nonneg R D c k₁ k₂
+  unfold settlingRate waveNorm
+  positivity
+
 include hR hD
 
 /-- The distance of the momenta from their final values is the one of the wave from the free packet with these. -/
@@ -176,18 +208,27 @@ lemma norm_settled_sub_packet (hc : 0 < c) (t : ℝ) (f : SquareIntegrable) {θ 
   rw [mul_pow, waveNorm_sq, ← p1]
 
 /-- The wave beyond the core comes close to the cut packet at least as fast as `1/t`, and the cut packet to the free one. -/
-private lemma exists_rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {θ : Space3 → ℂ} {M t : ℝ} {f : SquareIntegrable} (h : IsPacket k₁ k₂ θ),
+private lemma rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) :
+    let C := L.flightBound R D c k₁ k₂
+    ∀ {θ : Space3 → ℂ} {M t : ℝ} {f : SquareIntegrable} (h : IsPacket k₁ k₂ θ),
     RayBounds M θ → 0 < t → scatteringOperator hR hD f = h.memLp.toLp θ →
       ‖flight hR hD hc t f - (memLp_freePacket (c := c) h t).toLp _‖ ≤ C * M / t + C * M / t ^ 2 := by
   have a0 : 0 < L.core + 1 := by linarith [L.core_nonneg]
   have hab : L.core + 1 < L.core + 2 := by linarith
-  obtain ⟨B, B0, hB⟩ := L.exists_source_bound (c := c) (k₁ := k₁) (k₂ := k₂) hD a0 hab hc
+  let B := L.sourceBound R D c k₁ k₂ a0 hab
+  have B0 : 0 ≤ B := abs_nonneg _
   obtain ⟨N, hN⟩ : ∃ N, N = ‖(memLp_farOut).toLp farOut‖ := ⟨_, rfl⟩
   have mr : MemLp farOut 2 (beyondCore L.core) := memLp_farOut.mono_measure Measure.restrict_le_self
   obtain ⟨N', hN'⟩ : ∃ N', N' = ‖mr.toLp farOut‖ := ⟨_, rfl⟩
   have N0 : 0 ≤ N := hN ▸ norm_nonneg _
   have N0' : 0 ≤ N' := hN' ▸ norm_nonneg _
-  refine ⟨c * B * N' + B * N, by positivity, fun {θ M t f} h hθ ht hf => ?_⟩
+  intro C θ M t f h hθ ht hf
+  have hB {s : ℝ} (hs : 0 < s) := L.source_bound hD a0 hab hc h hθ hs
+  have hC : C = c * B * N' + B * N := by
+    rw [hN, hN']
+    dsimp only [C, flightBound]
+    rw [abs_of_pos hc]
+  rw [hC]
   have M0 : 0 ≤ M := (norm_nonneg _).trans (hθ.size 0)
   have mf := fun s => memLp_freePacket (c := c) h s
   -- the cut packet and the free one
@@ -197,7 +238,7 @@ private lemma exists_rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C
     filter_upwards [Lp.coeFn_sub (part L ((mf s).toLp _)) (cutWave a0 hab h L c s), part_ae ((mf s).toLp _), ae_restrict_of_ae (mf s).coeFn_toLp,
       (memLp_beyond (memLp_cut_mul a0 hab (mf s)) L.core).coeFn_toLp, mr.coeFn_toLp] with x e1 e2 e3 e4 e5
     rw [e1, Pi.sub_apply, e2, e3, cutWave, e4, e5, Real.norm_of_nonneg (farOut_nonneg x)]
-    exact (hB h hθ hs x).2
+    exact (hB hs x).2
   -- the motion and the cut packet meet in the end
   have hM := isMeanFlight_iff.1 (isMeanFlight_flight hR hD hc f)
   have lim : Tendsto (fun s => ‖part L (flight hR hD hc s f) - cutWave a0 hab h L c s‖) atTop (𝓝 0) := by
@@ -227,7 +268,7 @@ private lemma exists_rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C
     have e7' : cutWave a0 hab h L c s x = coreCut a0 hab x * freePacket θ c s x := e7
     rw [e1, Pi.add_apply, e2, e3, Pi.smul_apply, Pi.smul_apply, e4, Pi.sub_apply, e5, Pi.smul_apply, e6, e7', e8, e9, Real.norm_of_nonneg (farOut_nonneg x),
       energyOf, h.laplacian_freePacket, lifted]
-    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (hB h hθ hs0 x).1 hc.le |>.trans_eq (by ring))
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (hB hs0 x).1 hc.le |>.trans_eq (by ring))
     rw [show c * ‖_‖ = ‖Complex.I * c‖ * _ by rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_of_nonneg hc.le], ← norm_mul]
     congr 1
     simp only [smul_eq_mul]
@@ -248,7 +289,7 @@ private lemma exists_rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C
     refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
     filter_upwards [Lp.coeFn_sub ((mf t).toLp _) (mW.toLp _), (mf t).coeFn_toLp, mW.coeFn_toLp, memLp_farOut.coeFn_toLp] with x e1 e2 e3 e4
     rw [e1, Pi.sub_apply, e2, e3, e4, Real.norm_of_nonneg (farOut_nonneg x)]
-    exact (hB h hθ ht x).2
+    exact (hB ht x).2
   refine (norm_sub_le_norm_sub_add_norm_sub _ (mW.toLp _) _).trans (add_le_add (r1.trans ?_) (r2.trans ?_))
   · gcongr
     exact le_add_of_nonneg_right (by positivity)
@@ -256,19 +297,22 @@ private lemma exists_rate_beyond (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C
     gcongr
     exact le_add_of_nonneg_left (by positivity)
 
-/-- **How fast a collision settles.** At the time `t` the momenta are within `C M/t` of the final ones. `C` depends on the potential and the
-range of the wave numbers, and `M` bounds the final amplitude and its two slopes along each ray. -/
-theorem exists_settling_rate (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {θ : Space3 → ℂ} {M t : ℝ} {f : SquareIntegrable} (h : IsPacket k₁ k₂ θ),
-    RayBounds M θ → 0 < t → scatteringOperator hR hD f = h.memLp.toLp θ →
-      ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ C * M / t := by
-  obtain ⟨C, C0, hC⟩ := exists_rate_beyond hR hD hc k₁ k₂
+/-- The distance to the final momenta at every positive time, with the coefficient
+given by `settlingRate` for the specified potential bounds and wave number interval. -/
+theorem norm_settled_sub_le (hc : 0 < c) {θ : Space3 → ℂ} {M t : ℝ} {f : SquareIntegrable}
+    (h : IsPacket k₁ k₂ θ) (hθ : RayBounds M θ) (ht : 0 < t)
+    (hf : scatteringOperator hR hD f = h.memLp.toLp θ) :
+    ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ L.settlingRate R D c k₁ k₂ * M / t := by
+  let C := L.flightBound R D c k₁ k₂
+  have C0 : 0 ≤ C := L.flightBound_nonneg R D c k₁ k₂
   have w0 : 0 < waveNorm := Real.sqrt_pos.2 (by positivity)
   obtain ⟨V, hV⟩ : ∃ V, V = volume.real (shell k₁ k₂) := ⟨_, rfl⟩
   have V0 : 0 ≤ V := hV ▸ measureReal_nonneg
-  refine ⟨2 * C / waveNorm + 2 * √V, by positivity, fun {θ M t f} h hθ ht hf => ?_⟩
+  rw [settlingRate, ← hV]
+  change _ ≤ (2 * C / waveNorm + 2 * √V) * M / t
   have M0 : 0 ≤ M := (norm_nonneg _).trans (hθ.size 0)
   rcases le_or_gt 1 t with h1 | h1
-  · have h2 := hC h hθ ht hf
+  · have h2 := rate_beyond hR hD hc k₁ k₂ h hθ ht hf
     rw [norm_settled_sub_packet hR hD hc t f h, ← hf] at h2
     have h3 : C * M / t ^ 2 ≤ C * M / t := by
       gcongr
@@ -295,14 +339,20 @@ theorem exists_settling_rate (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧
       _ = 2 * √V * M := by ring
       _ ≤ _ := by rw [add_mul]; exact le_add_of_nonneg_left (by positivity)
 
-/-- The same for final momenta that come close to such a packet: the rest counts twice at most. -/
-theorem exists_settling_rate_add (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {θ : Space3 → ℂ} {M t : ℝ} (f : SquareIntegrable) (h : IsPacket k₁ k₂ θ),
-    RayBounds M θ → 0 < t →
-      ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ C * M / t + 2 * ‖scatteringOperator hR hD f - h.memLp.toLp θ‖ := by
-  obtain ⟨C, C0, hC⟩ := exists_settling_rate hR hD hc k₁ k₂
-  refine ⟨C, C0, fun {θ M t} f h hθ ht => ?_⟩
+/-- **How fast a collision settles.** At the time `t` the momenta are within `C M/t` of the final ones. `C` depends on the potential and the
+range of the wave numbers, and `M` bounds the final amplitude and its two slopes along each ray. -/
+theorem exists_settling_rate (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {θ : Space3 → ℂ} {M t : ℝ} {f : SquareIntegrable} (h : IsPacket k₁ k₂ θ),
+    RayBounds M θ → 0 < t → scatteringOperator hR hD f = h.memLp.toLp θ →
+      ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ C * M / t :=
+  ⟨_, L.settlingRate_nonneg R D c k₁ k₂, fun h => norm_settled_sub_le hR hD hc h⟩
+
+/-- For an approximate final packet, the error of approximation enters twice. -/
+theorem norm_settled_sub_le_add (hc : 0 < c) {θ : Space3 → ℂ} {M t : ℝ}
+    (f : SquareIntegrable) (h : IsPacket k₁ k₂ θ) (hθ : RayBounds M θ) (ht : 0 < t) :
+    ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ L.settlingRate R D c k₁ k₂ * M / t +
+      2 * ‖scatteringOperator hR hD f - h.memLp.toLp θ‖ := by
   obtain ⟨f', hf'⟩ : ∃ f', scatteringOperator hR hD f' = h.memLp.toLp θ := ⟨_, (scatteringOperator hR hD).apply_symm_apply _⟩
-  have h1 := hC h hθ ht hf'
+  have h1 := norm_settled_sub_le hR hD hc h hθ ht hf'
   have h2 : ‖settled hR hD hc t f - settled hR hD hc t f'‖ = ‖scatteringOperator hR hD f - scatteringOperator hR hD f'‖ := by
     rw [norm_settled_sub, ← map_sub, LinearIsometryEquiv.norm_map]
   rw [← hf']
@@ -312,6 +362,12 @@ theorem exists_settling_rate_add (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C
   refine norm_add₃_le.trans ?_
   rw [h2, norm_sub_rev (scatteringOperator hR hD f')]
   linarith
+
+/-- The same for final momenta that come close to such a packet: the rest counts twice at most. -/
+theorem exists_settling_rate_add (hc : 0 < c) (k₁ k₂ : ℝ) : ∃ C, 0 ≤ C ∧ ∀ {θ : Space3 → ℂ} {M t : ℝ} (f : SquareIntegrable) (h : IsPacket k₁ k₂ θ),
+    RayBounds M θ → 0 < t →
+      ‖settled hR hD hc t f - scatteringOperator hR hD f‖ ≤ C * M / t + 2 * ‖scatteringOperator hR hD f - h.memLp.toLp θ‖ :=
+  ⟨_, L.settlingRate_nonneg R D c k₁ k₂, fun f h => norm_settled_sub_le_add hR hD hc f h⟩
 
 end Rate
 

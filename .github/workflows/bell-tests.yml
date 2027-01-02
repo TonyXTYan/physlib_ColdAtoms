@@ -1,0 +1,41 @@
+name: Event-ready Bell tests
+
+on:
+  pull_request:
+    paths:
+      - 'interop/bell/**'
+      - 'PhyslibColdAtoms/Scattering/Monitored*.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - '.github/workflows/bell-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'interop/bell/**'
+      - 'PhyslibColdAtoms/Scattering/Monitored*.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - '.github/workflows/bell-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: interop/bell
+          use-mathlib-cache: true
+      - name: Check the integration and its imported physics declarations
+        working-directory: interop/bell
+        run: lake env lean Audit.lean

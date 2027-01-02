@@ -1,0 +1,21 @@
+name = "PhyslibBellTests"
+defaultTargets = ["PhyslibBellTests"]
+
+# This project is a consumer of the surrounding checkout. The main
+# ColdAtoms library acquires no dependency on optics or relativity.
+[[require]]
+name = "PhyslibColdAtoms"
+path = "../.."
+
+[[require]]
+name = "PhyslibQuantumOptics"
+git = "https://github.com/TonyXTYan/physlib_QuantumOptics"
+rev = "0cc67af66549f94503fabc1a563df8f1985f096d"
+
+[[require]]
+name = "PhysLib_Relativity"
+git = "https://github.com/TonyXTYan/physlib_Relativity"
+rev = "c38c6158a7211e252d34a3680bc7270669c7cb01"
+
+[[lean_lib]]
+name = "PhyslibBellTests"

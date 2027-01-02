@@ -156,10 +156,10 @@ Hypotheses:
 The three parts of the atoms outside of the condensate.
 
 ```lean
-theorem PhyslibColdAtoms.DiluteGas.parts_le {ε D e τ T a₅ q C δ X T₁ F Z : ℝ} (hX : 0 ≤ X) (hD : 0 < D)
+theorem PhyslibColdAtoms.DiluteGas.parts_le {ε D e τ T a₅ q C «δ» X T₁ F Z : ℝ} (hX : 0 ≤ X) (hD : 0 < D)
   (hT : 0 ≤ T) (h5 : 0 ≤ a₅) (hq : 0 ≤ q) (hDe : 8 * e ≤ ε * D) (hτ : 8 * τ ≤ ε / 4)
-  (hq2 : T * q * C ≤ ε / 4) (hδ : T * a₅ * (4 * δ) ≤ ε / 4) (h1 : D * T₁ ≤ e * X)
-  (h2 : F ≤ 4 * δ * X) (h3 : Z ≤ C * X) : 2 * T₁ + 8 * τ * X + T * (a₅ * F + q * Z) ≤ ε * X
+  (hq2 : T * q * C ≤ ε / 4) (hδ : T * a₅ * (4 * «δ») ≤ ε / 4) (h1 : D * T₁ ≤ e * X)
+  (h2 : F ≤ 4 * «δ» * X) (h3 : Z ≤ C * X) : 2 * T₁ + 8 * τ * X + T * (a₅ * F + q * Z) ≤ ε * X
 ```
 
 Hypotheses:
@@ -172,9 +172,9 @@ Hypotheses:
 - `hDe : 8 * e ≤ ε * D`
 - `hτ : 8 * τ ≤ ε / 4`
 - `hq2 : T * q * C ≤ ε / 4`
-- `hδ : T * a₅ * (4 * δ) ≤ ε / 4`
+- `hδ : T * a₅ * (4 * «δ») ≤ ε / 4`
 - `h1 : D * T₁ ≤ e * X`
-- `h2 : F ≤ 4 * δ * X`
+- `h2 : F ≤ 4 * «δ» * X`
 - `h3 : Z ≤ C * X`
 
 ## C. Condensation
@@ -194,7 +194,7 @@ theorem PhyslibColdAtoms.DiluteGas.condensation_scaled {S : PhyslibColdAtoms.Sca
   (hinf : Filter.Tendsto w (Filter.cocompact (PhyslibColdAtoms.ManyAtoms.Pos 3)) Filter.atTop)
   (hp : MeasureTheory.Integrable (fun x => w x * φ x ^ 2) MeasureTheory.volume) {ε : ℝ}
   (hε : 0 < ε) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∃ N₀,
       ∀ n ≥ N₀,
         ∀ (Ψ : (Fin (n + 1) → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
@@ -209,7 +209,7 @@ theorem PhyslibColdAtoms.DiluteGas.condensation_scaled {S : PhyslibColdAtoms.Sca
                       ((ν -
                           4 * Real.pi * S.scatteringLength / lam *
                             ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 4) +
-                        δ) *
+                        «δ») *
                     ∫ (X : Fin (n + 1) → PhyslibColdAtoms.ManyAtoms.Pos 3), ‖Ψ X‖ ^ 2 →
                 (1 - ε) *
                     (↑(n + 1) * ∫ (X : Fin (n + 1) → PhyslibColdAtoms.ManyAtoms.Pos 3), ‖Ψ X‖ ^ 2) ≤
@@ -317,7 +317,7 @@ theorem PhyslibColdAtoms.DiluteGas.condensation {S : PhyslibColdAtoms.Scattering
   (hn : ∫ (x : PhyslibColdAtoms.ManyAtoms.Pos 3), φ x ^ 2 = 1)
   (hdecay : Filter.Tendsto φ (Filter.cocompact (PhyslibColdAtoms.ManyAtoms.Pos 3)) (nhds 0))
   (hf : PhyslibColdAtoms.GrossPitaevskii.FiniteEnergy V fun x => ↑(φ x)) {ε : ℝ} (hε : 0 < ε) :
-  ∃ δ > 0,
+  ∃ «δ» > 0,
     ∃ N₀,
       ∀ n ≥ N₀,
         ∀ (Ψ : (Fin (n + 1) → PhyslibColdAtoms.ManyAtoms.Pos 3) → ℂ),
@@ -330,7 +330,7 @@ theorem PhyslibColdAtoms.DiluteGas.condensation {S : PhyslibColdAtoms.Scattering
                       ↑(n + 1) ≤
                     (PhyslibColdAtoms.ManyAtoms.gpEnergy m
                         (PhyslibColdAtoms.DiluteGas.pairCoupling m S / lam) V fun x => ↑(φ x)) +
-                      δ →
+                      «δ» →
                   1 - ε ≤
                     PhyslibColdAtoms.DiluteGas.occupation
                         (fun x => ↑(PhyslibColdAtoms.DiluteGas.largeState φ (lam * ↑(n + 1)) x)) Ψ /
