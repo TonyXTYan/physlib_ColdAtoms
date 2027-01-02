@@ -730,6 +730,17 @@ These libraries share one Physlib commit and one version of Lean and Mathlib, so
 
 An overview of the libraries is at [tonyxtyan.github.io/lean](https://tonyxtyan.github.io/lean/).
 
+### Related work
+
+[OpenAI's mathematics repository](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185), in Lean and under Apache 2.0, has
+a proof of [condensation in a uniform gas](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Analysis/HardSphere/Thermodynamics/MixedCondensation.lean#L43),
+one of the things that are not proved here. Hard-sphere bosons of diameter `a` and density `ρ` fill a periodic box.
+If `ρa³` is small enough, every ground state keeps at least a fixed positive share of the atoms in the constant
+state as the box grows at fixed density. It is for zero temperature, and the share is not shown to tend to one.
+
+Nothing in this library uses or copies that work. Its statements were read on 2 January 2027, and its proofs were not
+built here.
+
 ## Building
 
 ```
