@@ -25,6 +25,14 @@ Index of active memory files. One line per file.
 - [27 Dec 2026 · Sharper sign evidence](../sessions/2026-12-27-sharp-evidence/handoff.md) One strip at 1137.88 meets both 5% caps with 333,885,285,084 incident pairs. Includes the 36-cell decision, uncertainty budgets and a lower comparison for count tests.
 - [27 Dec 2026 · Driven atom, photons and recoil](../sessions/2026-12-27-driven-atom/handoff.md) links the four reviews, ideal count law, cooling settings and combined Lake project.
 - [27 Dec 2026 · Shelving, two-gate photon counts and moving recoil](../sessions/2026-12-27-quiet-windows/handoff.md) links the four reviews, 60-pair rule, momentum cutoff proof and numerical replay.
+- [29 Dec 2026 · Photon records from moving atoms](../sessions/2026-12-29-photon-records/handoff.md) covers Zeeman branching, polarised recoil, detector memory, the 59-pair test and review order.
+- [29 Dec 2026 · Bell tests in Lean](../sessions/2026-12-29-bell-tests/handoff.md) links the review order, event-ready certificates, statistical assumptions and reproduction checks.
+- [29 Dec 2026 · CHSH across platforms](../sessions/2026-12-29-chsh-platforms/handoff.md) links the first four tracks, integration and merge order for the physical implementations.
+- [29 Dec 2026 · CHSH hardware](../sessions/2026-12-29-chsh-hardware/handoff.md) covers the five designs, selection controls, calibration drift and batch 2 review order.
+- [29 Dec 2026 · Hybrid CHSH](../sessions/2026-12-29-chsh-hybrid/handoff.md) covers the batch 3 heralding assumptions, repeaters and merge order.
+- [29 Dec 2026 · Continuous-variable CHSH](../sessions/2026-12-29-chsh-continuous/handoff.md) covers the batch 4 detection rules, parity limit, calibration and review order.
+- [29 Dec 2026 · Identical-particle CHSH](../sessions/2026-12-29-chsh-identical/handoff.md) covers the batch 5 number restriction, phase references, all-trial controls and merge order.
+- [29 Dec 2026 · Many-body Bell tests](../sessions/2026-12-29-chsh-many-body/handoff.md) separates particle and station locality, the two evidence budgets and the batch 6 review order.
 
 ## Session notes
 
