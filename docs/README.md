@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6733 theorems and 1757 definitions (with structures and instances) in
-565 files.
+6933 theorems and 1858 definitions (with structures and instances) in
+591 files.
 
 **How to find something**
 
@@ -82,6 +82,7 @@ they are out of date.
 - [The pair Hamiltonian of a condensate, from the many-atom Hamiltonian](PhyslibColdAtoms/Condensate/PairHamiltonian.md): `PhyslibColdAtoms.Condensate.PairHamiltonian`, 37 theorems, 14 definitions
 - [The ground state of the pair Hamiltonian exists](PhyslibColdAtoms/Condensate/PairedState.md): `PhyslibColdAtoms.Condensate.PairedState`, 36 theorems, 13 definitions
 - [Interactions of positive type](PhyslibColdAtoms/Condensate/PositiveType.md): `PhyslibColdAtoms.Condensate.PositiveType`, 21 theorems, 2 definitions
+- [Sound in a flat condensate](PhyslibColdAtoms/Condensate/SlabSound.md): `PhyslibColdAtoms.Condensate.SlabSound`, 5 theorems, 2 definitions
 - [A smooth stand-in for the square root at its edge](PhyslibColdAtoms/Condensate/SmoothedProfile.md): `PhyslibColdAtoms.Condensate.SmoothedProfile`, 8 theorems, 2 definitions
 - [Static structure factor of a uniform condensate at zero temperature](PhyslibColdAtoms/Condensate/StaticStructureFactor.md): `PhyslibColdAtoms.Condensate.StaticStructureFactor`, 8 theorems, 2 definitions
 - [Thomas-Fermi profile of a trapped condensate](PhyslibColdAtoms/Condensate/ThomasFermi.md): `PhyslibColdAtoms.Condensate.ThomasFermi`, 22 theorems, 6 definitions
@@ -89,6 +90,7 @@ they are out of date.
 - [Weakly interacting atoms in a harmonic trap are in one state](PhyslibColdAtoms/Condensate/TrapGap.md): `PhyslibColdAtoms.Condensate.TrapGap`, 24 theorems, 4 definitions
 - [The core of a vortex](PhyslibColdAtoms/Condensate/VortexCore.md): `PhyslibColdAtoms.Condensate.VortexCore`, 9 theorems, 2 definitions
 - [Translation of a point vortex dipole](PhyslibColdAtoms/Condensate/VortexDipole.md): `PhyslibColdAtoms.Condensate.VortexDipole`, 6 theorems, 2 definitions
+- [Rotation of two vortices of equal circulation](PhyslibColdAtoms/Condensate/VortexRotation.md): `PhyslibColdAtoms.Condensate.VortexRotation`, 5 theorems, 3 definitions
 - [A condensate at a hard wall](PhyslibColdAtoms/Condensate/WallProfile.md): `PhyslibColdAtoms.Condensate.WallProfile`, 7 theorems, 2 definitions
 - [Following a zero through a finite chain of intervals](PhyslibColdAtoms/Condensate/ZeroChain.md): `PhyslibColdAtoms.Condensate.ZeroChain`, 4 theorems, 0 definitions
 - [Local continuation of a simple zero](PhyslibColdAtoms/Condensate/ZeroContinuation.md): `PhyslibColdAtoms.Condensate.ZeroContinuation`, 6 theorems, 0 definitions
@@ -146,8 +148,25 @@ they are out of date.
 `Measurement/`
 
 - [Feedback cooling of one oscillator with a noisy detector](PhyslibColdAtoms/Measurement/ColdDamping.md): `PhyslibColdAtoms.Measurement.ColdDamping`, 17 theorems, 2 definitions
+- [CHSH with collective rotations and count parity](PhyslibColdAtoms/Measurement/CondensateBell.md): `PhyslibColdAtoms.Measurement.CondensateBell`, 12 theorems, 1 definition
+- [Binary measurements from full spin counts](PhyslibColdAtoms/Measurement/CondensateBinning.md): `PhyslibColdAtoms.Measurement.CondensateBinning`, 12 theorems, 9 definitions
+- [Count probabilities for two spatially separated spinor condensates](PhyslibColdAtoms/Measurement/CondensateBorn.md): `PhyslibColdAtoms.Measurement.CondensateBorn`, 12 theorems, 5 definitions
+- [Counting the two spin ports of a condensate](PhyslibColdAtoms/Measurement/CondensateCounts.md): `PhyslibColdAtoms.Measurement.CondensateCounts`, 8 theorems, 2 definitions
+- [Optimal CHSH score over all binary count binnings](PhyslibColdAtoms/Measurement/CondensateOptimum.md): `PhyslibColdAtoms.Measurement.CondensateOptimum`, 4 theorems, 0 definitions
+- [The two-site parity fringe](PhyslibColdAtoms/Measurement/CondensatePhase.md): `PhyslibColdAtoms.Measurement.CondensatePhase`, 8 theorems, 3 definitions
+- [Collective equatorial rotations in a two-component condensate](PhyslibColdAtoms/Measurement/CondensatePulse.md): `PhyslibColdAtoms.Measurement.CondensatePulse`, 3 theorems, 3 definitions
 - [Damping that comes too late](PhyslibColdAtoms/Measurement/DelayedDamping.md): `PhyslibColdAtoms.Measurement.DelayedDamping`, 6 theorems, 1 definition
+- [The energy of a mode under feedback with finite bandwidth](PhyslibColdAtoms/Measurement/FilteredDamping.md): `PhyslibColdAtoms.Measurement.FilteredDamping`, 4 theorems, 3 definitions
 - [Following a fluctuating quantity through noisy pictures](PhyslibColdAtoms/Measurement/KalmanFilter.md): `PhyslibColdAtoms.Measurement.KalmanFilter`, 19 theorems, 10 definitions
+- [Which populations may control the analyser axes?](PhyslibColdAtoms/Measurement/PopulationAxes.md): `PhyslibColdAtoms.Measurement.PopulationAxes`, 5 theorems, 6 definitions
+- [Population-dependent rotations with all trials retained](PhyslibColdAtoms/Measurement/PopulationCloud.md): `PhyslibColdAtoms.Measurement.PopulationCloud`, 14 theorems, 6 definitions
+- [A spurious violation from selecting local atom counts](PhyslibColdAtoms/Measurement/PopulationControl.md): `PhyslibColdAtoms.Measurement.PopulationControl`, 4 theorems, 5 definitions
+- [Two populations with incompatible optimal angles](PhyslibColdAtoms/Measurement/PopulationFringe.md): `PhyslibColdAtoms.Measurement.PopulationFringe`, 5 theorems, 2 definitions
+- [Bell statistics with fluctuating atom numbers](PhyslibColdAtoms/Measurement/PopulationLaw.md): `PhyslibColdAtoms.Measurement.PopulationLaw`, 13 theorems, 4 definitions
+- [Parity records when a region is empty](PhyslibColdAtoms/Measurement/PopulationVacuum.md): `PhyslibColdAtoms.Measurement.PopulationVacuum`, 7 theorems, 2 definitions
+- [Equatorial analysis of a Rydberg pair](PhyslibColdAtoms/Measurement/RydbergBell.md): `PhyslibColdAtoms.Measurement.RydbergBell`, 11 theorems, 6 definitions
+- [Bell records for Rydberg pairs with loss](PhyslibColdAtoms/Measurement/RydbergLoss.md): `PhyslibColdAtoms.Measurement.RydbergLoss`, 13 theorems, 7 definitions
+- [Entangling two neutral atoms by sequential Rydberg excitation](PhyslibColdAtoms/Measurement/RydbergPulse.md): `PhyslibColdAtoms.Measurement.RydbergPulse`, 13 theorems, 6 definitions
 
 `Mixtures/`
 
@@ -372,6 +391,8 @@ they are out of date.
 - [Bell violation with a distribution of total momenta](PhyslibColdAtoms/Scattering/MixedBell.md): `PhyslibColdAtoms.Scattering.MixedBell`, 7 theorems, 1 definition
 - [The final momenta of a smooth beam are smooth](PhyslibColdAtoms/Scattering/MomentaSlopes.md): `PhyslibColdAtoms.Scattering.MomentaSlopes`, 11 theorems, 2 definitions
 - [An explicit three-dimensional source for the Bragg test](PhyslibColdAtoms/Scattering/MomentumSource.md): `PhyslibColdAtoms.Scattering.MomentumSource`, 12 theorems, 6 definitions
+- [Inspect the Bragg evidence after every incident pair](PhyslibColdAtoms/Scattering/MonitoredBell.md): `PhyslibColdAtoms.Scattering.MonitoredBell`, 6 theorems, 5 definitions
+- [Repeated inspections at the single-strip Bragg design](PhyslibColdAtoms/Scattering/MonitoredBragg.md): `PhyslibColdAtoms.Scattering.MonitoredBragg`, 4 theorems, 2 definitions
 - [`S > 2√2 - δ` from the equation of motion in the laser beams](PhyslibColdAtoms/Scattering/MotionBell.md): `PhyslibColdAtoms.Scattering.MotionBell`, 7 theorems, 0 definitions
 - [A partial wave is small near the core if the slopes are](PhyslibColdAtoms/Scattering/NearCore.md): `PhyslibColdAtoms.Scattering.NearCore`, 3 theorems, 0 definitions
 - [The flight time for lasers that are near ideal, up to `S`](PhyslibColdAtoms/Scattering/NearFlightBell.md): `PhyslibColdAtoms.Scattering.NearFlightBell`, 7 theorems, 2 definitions
@@ -608,11 +629,13 @@ they are out of date.
 `Trap/`
 
 - [The product waves are all the levels of the trap](PhyslibColdAtoms/Trap/AllLevels.md): `PhyslibColdAtoms.Trap.AllLevels`, 41 theorems, 8 definitions
+- [Angular discretisation of a recoil record](PhyslibColdAtoms/Trap/AngularRecoil.md): `PhyslibColdAtoms.Trap.AngularRecoil`, 6 theorems, 3 definitions
 - [A count law with a different rate after each kick](PhyslibColdAtoms/Trap/ClockProfile.md): `PhyslibColdAtoms.Trap.ClockProfile`, 10 theorems, 2 definitions
 - [Products of oscillator levels are complete in `d` dimensions](PhyslibColdAtoms/Trap/Completeness.md): `PhyslibColdAtoms.Trap.Completeness`, 4 theorems, 0 definitions
 - [How well does the rate at rest predict a run of cooling cycles?](PhyslibColdAtoms/Trap/CoolingRun.md): `PhyslibColdAtoms.Trap.CoolingRun`, 5 theorems, 2 definitions
 - [Fourth-order errors in the fastest six-beam setting](PhyslibColdAtoms/Trap/CoolingWindow.md): `PhyslibColdAtoms.Trap.CoolingWindow`, 4 theorems, 0 definitions
 - [Counting points under a sloping plane](PhyslibColdAtoms/Trap/Counting.md): `PhyslibColdAtoms.Trap.Counting`, 15 theorems, 2 definitions
+- [Axial recoil for polarised emission](PhyslibColdAtoms/Trap/DipoleRecoil.md): `PhyslibColdAtoms.Trap.DipoleRecoil`, 7 theorems, 6 definitions
 - [Radiation pressure, friction and the spring in six beams](PhyslibColdAtoms/Trap/Doppler.md): `PhyslibColdAtoms.Trap.Doppler`, 20 theorems, 13 definitions
 - [From the radiative jump to pressure and recoil](PhyslibColdAtoms/Trap/DopplerAtom.md): `PhyslibColdAtoms.Trap.DopplerAtom`, 10 theorems, 2 definitions
 - [Fastest linear cooling for a temperature budget](PhyslibColdAtoms/Trap/DopplerDesign.md): `PhyslibColdAtoms.Trap.DopplerDesign`, 12 theorems, 2 definitions
@@ -624,6 +647,9 @@ they are out of date.
 - [Leaving a Doppler interval during an observation](PhyslibColdAtoms/Trap/MovingRecoil.md): `PhyslibColdAtoms.Trap.MovingRecoil`, 11 theorems, 2 definitions
 - [Recoil when the number of scattered photons fluctuates](PhyslibColdAtoms/Trap/RecoilCounts.md): `PhyslibColdAtoms.Trap.RecoilCounts`, 7 theorems, 3 definitions
 - [A photon count bound for a moving atom](PhyslibColdAtoms/Trap/RecoilFlux.md): `PhyslibColdAtoms.Trap.RecoilFlux`, 11 theorems, 2 definitions
+- [Dark survival under momentum changes](PhyslibColdAtoms/Trap/ShelvingRecoil.md): `PhyslibColdAtoms.Trap.ShelvingRecoil`, 9 theorems, 2 definitions
+- [Recoil transport with a dark level](PhyslibColdAtoms/Trap/ShelvingTransport.md): `PhyslibColdAtoms.Trap.ShelvingTransport`, 4 theorems, 5 definitions
+- [A two-gate record with shelving and momentum transfer](PhyslibColdAtoms/Trap/ShelvingWindows.md): `PhyslibColdAtoms.Trap.ShelvingWindows`, 6 theorems, 3 definitions
 - [Mean squared photon count before a stopping level](PhyslibColdAtoms/Trap/StoppedMoment.md): `PhyslibColdAtoms.Trap.StoppedMoment`, 2 theorems, 0 definitions
 - [A moving atom between two beams on distinct transitions](PhyslibColdAtoms/Trap/VAtom.md): `PhyslibColdAtoms.Trap.VAtom`, 7 theorems, 9 definitions
 - [Two independent emissions in a V atom](PhyslibColdAtoms/Trap/VChannel.md): `PhyslibColdAtoms.Trap.VChannel`, 5 theorems, 1 definition
