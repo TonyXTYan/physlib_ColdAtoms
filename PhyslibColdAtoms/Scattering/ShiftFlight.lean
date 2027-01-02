@@ -6,6 +6,20 @@ import PhyslibColdAtoms.Scattering.FieldShift
 
 /-!
 # A pair of atoms whose energies are shifted on the way
+
+## Overview
+
+The two atoms of a pair fly through the quantum field, and each only gets a phase, as in `FieldShift`. This file follows the wave of the pair.
+
+## Key results
+
+* `withPhases` : a wave with the phases of the shifts. `pairShift` : the shifts of a pair are the sums of those of its atoms.
+* `ShiftedWay.pair` : two atoms that only get phases on the way.
+* `way_shift_le` : **the state of a pair after the way**, for a start near the two ideal momenta.
+
+## Hypotheses
+
+Those of `FieldShift` for each atom. Each atom has its own modes, and there is no force between the atoms on the way.
 -/
 
 namespace PhyslibColdAtoms.Scattering
@@ -21,36 +35,36 @@ section Phases
 variable {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S]
 
 /-- **The phases that the shifts `P` give in the time `T`.** -/
-noncomputable def shifted (T : ℝ) (P : ι → S → ℝ) (x : ι → Packet S) (i : ι) : Packet S := mult (fun κ => ph (-(T * P i κ))) (x i)
+noncomputable def withPhases (T : ℝ) (P : ι → S → ℝ) (x : ι → Packet S) (i : ι) : Packet S := mult (fun κ => ph (-(T * P i κ))) (x i)
 
 variable {T : ℝ} {P : ι → S → ℝ}
 
-lemma shifted_sub (x y : ι → Packet S) : shifted T P (x - y) = shifted T P x - shifted T P y := by
-  funext i; simp only [shifted, Pi.sub_apply, map_sub]
+lemma withPhases_sub (x y : ι → Packet S) : withPhases T P (x - y) = withPhases T P x - withPhases T P y := by
+  funext i; simp only [withPhases, Pi.sub_apply, map_sub]
 
-lemma norm_shifted (mP : ∀ i, Measurable (P i)) (x : ι → Packet S) (i : ι) : ‖shifted T P x i‖ = ‖x i‖ := norm_mult_ph (θ := fun κ => -(T * P i κ)) ((mP i).const_mul T).neg _
+lemma norm_withPhases (mP : ∀ i, Measurable (P i)) (x : ι → Packet S) (i : ι) : ‖withPhases T P x i‖ = ‖x i‖ := norm_mult_ph (θ := fun κ => -(T * P i κ)) ((mP i).const_mul T).neg _
 
-lemma sizeOf₂_shifted [Fintype ι] (mP : ∀ i, Measurable (P i)) (x : ι → Packet S) : sizeOf₂ (shifted T P x) = sizeOf₂ x := by
-  rw [sizeOf₂, sizeOf₂]; simp only [norm_shifted mP]
+lemma sizeOf₂_withPhases [Fintype ι] (mP : ∀ i, Measurable (P i)) (x : ι → Packet S) : sizeOf₂ (withPhases T P x) = sizeOf₂ x := by
+  rw [sizeOf₂, sizeOf₂]; simp only [norm_withPhases mP]
 
 /-- Two phases in turn. -/
 lemma mult_ph_comm {θ : S → ℝ} (mθ : Measurable θ) {m : S → ℂ} (hm : Tame m) (f : Packet S) : mult (fun κ => ph (-θ κ)) (mult m f) = mult m (mult (fun κ => ph (-θ κ)) f) := by
   rw [mult_mult (tame_ph_neg mθ) hm, mult_mult hm (tame_ph_neg mθ)]
   congr 2; funext κ; exact mul_comm _ _
 
-lemma turned_diagonal [Fintype ι] [DecidableEq ι] (x : ι → Packet S) : turned (fun κ => Matrix.diagonal fun i => ph (-(T * P i κ))) x = shifted T P x := by
+lemma turned_diagonal [Fintype ι] [DecidableEq ι] (x : ι → Packet S) : turned (fun κ => Matrix.diagonal fun i => ph (-(T * P i κ))) x = withPhases T P x := by
   funext i
   rw [turned, Finset.sum_eq_single i (fun j _ hj => ?_) (fun h => absurd (Finset.mem_univ i) h)]
   · simp only [Matrix.diagonal_apply_eq]; rfl
   · simp only [Matrix.diagonal_apply_ne' _ hj]
     rw [mult_const, zero_smul]
 
-lemma shifted_off {D : Set S} (mP : ∀ i, Measurable (P i)) {x : ι → Packet S} (h : ∀ i, ∀ᵐ κ, κ ∉ D → x i κ = 0) (i : ι) : ∀ᵐ κ, κ ∉ D → shifted T P x i κ = 0 := by
+lemma withPhases_off {D : Set S} (mP : ∀ i, Measurable (P i)) {x : ι → Packet S} (h : ∀ i, ∀ᵐ κ, κ ∉ D → x i κ = 0) (i : ι) : ∀ᵐ κ, κ ∉ D → withPhases T P x i κ = 0 := by
   filter_upwards [h i, coeFn_mult (tame_ph_neg ((mP i).const_mul T)) (x i)] with κ k1 k2 hκ
-  rw [shifted, k2, k1 hκ, mul_zero]
+  rw [withPhases, k2, k1 hκ, mul_zero]
 
 /-- A slowly changing phase. -/
-lemma Steady.phase {t lam ℓ : ℝ} (ht : 0 < t) (ℓ0 : 0 ≤ ℓ) {f : Packet S} (h : Steady t lam f) {θ : S → ℝ} (mθ : Measurable θ) (hθ : ∀ κ κ', |θ κ - θ κ'| ≤ ℓ * ‖κ - κ'‖) : Steady t (lam + ℓ * ‖f‖ / t) (mult (fun κ => ph (-θ κ)) f) :=
+lemma Steady.phase {t lam ℓ : ℝ} (ht : 0 < t) (ℓ0 : 0 ≤ ℓ) {f : Packet S} (h : Steady t lam f) {θ : S → ℝ} (mθ : Measurable θ) (hθ : ∀ κ κ', |θ κ - θ κ'| ≤ ℓ * ‖κ - κ'‖) : Steady t (lam + ℓ * ‖f‖ / t) (Scattering.mult (fun κ => ph (-θ κ)) f) :=
   h.mult ht ℓ0 (tame_ph_neg mθ).meas (fun _ => (norm_ph _).le) fun κ κ' => (norm_ph_sub_le _ _).trans (by rw [neg_sub_neg, abs_sub_comm]; exact hθ κ κ')
 
 end Phases
@@ -114,19 +128,31 @@ lemma ShiftedWay.pair {t₀ t₁ : ℝ} (hs : t₀ ≤ t₁) {D₁ D₂ : Set Sp
     · by_cases h : j = a
       · by_cases h' : j' = a'
         · subst h; subst h'
-          simp only [liftRung, rung₂, Lasers.amplitudes, Sum.elim_inl, Matrix.diagonal_apply_eq, p, Pi.single_eq_same, Matrix.of_apply]; ring
-        · have : ((j, j') : Fin 2 × Fin 2) ≠ (a, a') := fun q => h' (Prod.mk.inj q).2
-          simp [liftRung, rung₂, Matrix.diagonal_apply_ne _ this, h']
-      · have : ((j, j') : Fin 2 × Fin 2) ≠ (a, a') := fun q => h (Prod.mk.inj q).1
-        simp [liftRung, rung₂, Matrix.diagonal_apply_ne _ this, h]
+          simp only [liftRung, rung₂, Sum.elim_inl, Matrix.diagonal_apply_eq, p, Pi.single_eq_same, Matrix.of_apply]; ring
+        · simp [liftRung, rung₂, h']
+      · simp [liftRung, rung₂, h]
     all_goals simp [liftRung, rung₂]
 
-/-- **The state of a pair after the way**, for a start that is near a state `x₀` of the ideal pulses. The state `y₀` is close to `x₀` and has its momenta in the window. -/
-theorem way_shift_le {A B : ℝ} (S : (pairLasers F₁ F₂).Sound A B) (e₁ : F₁.Everywhere) (e₂ : F₂.Everywhere) (H₂ : F₂.Hermitian) (d₁ : ∀ i s, F₁.strength i i s = 0) (d₂ : ∀ i s, F₂.strength i i s = 0)
-    {T t₀ t₁ : ℝ} (hs : t₀ ≤ t₁) {D₁ D₂ : Set Space3} {s₁ s₂ : Fin 2 → Space3 → ℝ} (mP : ∀ i, Measurable (pairShift s₁ s₂ i)) {z₁ z₂ : ℝ} (z0 : 0 ≤ z₁ + z₂) (h₁ : ShiftedWay F₁ D₁ t₀ t₁ s₁ z₁) (h₂ : ShiftedWay F₂ D₂ t₀ t₁ s₂ z₂)
-    {c : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hc : (pairLasers F₁ F₂).Moves T t₀ t₁ c) (x₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) {y₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
-    (hy : ∀ a, ∀ᵐ κ : Both Space3 Space3, κ ∉ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂} → y₀ a κ = 0) {γ₀ : ℂ} (g₀ : ‖γ₀‖ = 1) :
-    sizeOf₂ (c t₁ - γ₀ • extend (shifted (t₁ - t₀) (pairShift s₁ s₂) x₀)) ≤ sizeOf₂ (c t₀ - γ₀ • extend x₀) + 2 * sizeOf₂ (x₀ - y₀) + (z₁ + z₂) * ∑ a, ‖y₀ a‖ := by
+/-- How a linear map takes a difference apart. -/
+lemma linear_split {V V' : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V'] (f : V → V') (add : ∀ x y, f (x + y) = f x + f y) (smul : ∀ (c : ℂ) x, f (c • x) = c • f x) (γ : ℂ) (x a b : V) (p e : V') :
+    f x - γ • p = f (x - γ • (a + b)) + γ • (f a + ((f b - e) + (-1 : ℂ) • (p - e))) := by
+  rw [show x - γ • (a + b) = x + (-γ) • (a + b) by module, add, smul, add]; module
+
+omit [DecidableEq ρ₁] [DecidableEq ρ₂] in
+/-- The state after the way, in parts that are small. -/
+lemma way_split {T : ℝ} (W : Both Space3 Space3 → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ) (P : Fin 2 × Fin 2 → Both Space3 Space3 → ℝ) (c : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)) (x₀ y₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) (γ₀ : ℂ) :
+    turned W c - γ₀ • extend (withPhases T P x₀) = turned W (c - γ₀ • extend x₀) +
+      γ₀ • (turned W (extend (x₀ - y₀)) + ((turned W (extend y₀) - extend (withPhases T P y₀)) + (-1 : ℂ) • extend (withPhases T P (x₀ - y₀)))) := by
+  have k1 : extend (ρ₁ := ρ₁) (ρ₂ := ρ₂) x₀ = extend (x₀ - y₀) + extend y₀ := by rw [← extend_add, sub_add_cancel]
+  rw [withPhases_sub, extend_sub (withPhases T P x₀), k1]
+  exact linear_split (turned W) (turned_add _) (turned_smul _) γ₀ c _ _ _ _
+
+/-- What the way does to a pair is one linear map, which makes no wave larger. To a wave `y₀` in the window it only gives the phases of the shifts. -/
+lemma exists_way_turn {A B : ℝ} (S : (pairLasers F₁ F₂).Sound A B) (e₁ : F₁.Everywhere) (e₂ : F₂.Everywhere) (H₂ : F₂.Hermitian) (d₁ : ∀ i s, F₁.strength i i s = 0) (d₂ : ∀ i s, F₂.strength i i s = 0)
+    {T t₀ t₁ : ℝ} (hs : t₀ ≤ t₁) {D₁ D₂ : Set Space3} {s₁ s₂ : Fin 2 → Space3 → ℝ} (mP : ∀ i, Measurable (pairShift s₁ s₂ i)) {z₁ z₂ : ℝ} (z0 : 0 ≤ z₁ + z₂) (h₁ : ShiftedWay F₁ D₁ t₀ t₁ s₁ z₁) (h₂ : ShiftedWay F₂ D₂ t₀ t₁ s₂ z₂) :
+    ∃ W : Both Space3 Space3 → Matrix ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) ℂ, (∀ c, (pairLasers F₁ F₂).Moves T t₀ t₁ c → c t₁ = turned W (c t₀)) ∧ (∀ x, sizeOf₂ (turned W x) ≤ sizeOf₂ x) ∧
+      ∀ {y₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}, (∀ a, ∀ᵐ κ : Both Space3 Space3, κ ∉ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂} → y₀ a κ = 0) →
+        sizeOf₂ (turned W (extend y₀) - extend (withPhases (t₁ - t₀) (pairShift s₁ s₂) y₀)) ≤ (z₁ + z₂) * ∑ a, ‖y₀ a‖ := by
   have E := pairLasers_everywhere e₁ e₂
   obtain ⟨P, hP⟩ : ∃ P, P = pairShift s₁ s₂ := ⟨_, rfl⟩
   choose W tW W0 cW using fun a : Fin 2 × Fin 2 => h₁.pair hs h₂ H₂ d₁ d₂ a
@@ -138,6 +164,7 @@ theorem way_shift_le {A B : ℝ} (S : (pairLasers F₁ F₂).Sound A B) (e₁ : 
     obtain ⟨y, hy, y0⟩ := Lasers.solvable S.regular S.switched T hs x
     have k := hy.sizeOf₂_le S.regular S.hermitian (right_mem_Icc.2 hs)
     rwa [go 0 hy, y0] at k
+  refine ⟨W 0 t₁, fun c hc => go 0 hc, size, fun {y₀} hy => ?_⟩
   have hs1 : t₁ ∈ Icc t₀ t₁ := right_mem_Icc.2 hs
   have gap := branch_gap_le (θ := fun _ _ => 0) (fun _ => measurable_const) (M := fun a => W a t₁) (M₀ := fun _ κ => Matrix.diagonal fun i => ph (-((t₁ - t₀) * pairShift s₁ s₂ i κ))) (fun a i j => (tW a).tame hs1 i j)
     (fun _ i j => by
@@ -153,17 +180,24 @@ theorem way_shift_le {A B : ℝ} (S : (pairLasers F₁ F₂).Sound A B) (e₁ : 
     rw [← k, parts]
   simp only [branchSum_zero, id, same] at gap
   rw [← turned_sum, ← turned_sum, parts, parts', turned_diagonal, one_smul] at gap
-  have split : c t₁ - γ₀ • extend (shifted (t₁ - t₀) P x₀) = turned (W 0 t₁) (c t₀ - γ₀ • extend x₀) +
-      γ₀ • (turned (W 0 t₁) (extend (x₀ - y₀)) + ((turned (W 0 t₁) (extend y₀) - extend (shifted (t₁ - t₀) P y₀)) + (-1 : ℂ) • extend (shifted (t₁ - t₀) P (x₀ - y₀)))) := by
-    have k1 : turned (W 0 t₁) (c t₀ - γ₀ • extend x₀) = c t₁ - γ₀ • (turned (W 0 t₁) (extend (x₀ - y₀)) + turned (W 0 t₁) (extend y₀)) := by
-      rw [go 0 hc, ← turned_add, ← extend_add', sub_add_cancel, ← turned_smul, sub_eq_add_neg, turned_add, ← neg_one_smul ℂ, turned_smul, neg_one_smul, ← sub_eq_add_neg]
-    rw [k1, shifted_sub, extend_sub]; module
-  rw [split]
+  exact gap
+
+/-- **The state of a pair after the way**, for a start that is near a state `x₀` of the ideal pulses. The state `y₀` is close to `x₀` and has its momenta in the window. -/
+theorem way_shift_le {A B : ℝ} (S : (pairLasers F₁ F₂).Sound A B) (e₁ : F₁.Everywhere) (e₂ : F₂.Everywhere) (H₂ : F₂.Hermitian) (d₁ : ∀ i s, F₁.strength i i s = 0) (d₂ : ∀ i s, F₂.strength i i s = 0)
+    {T t₀ t₁ : ℝ} (hs : t₀ ≤ t₁) {D₁ D₂ : Set Space3} {s₁ s₂ : Fin 2 → Space3 → ℝ} (mP : ∀ i, Measurable (pairShift s₁ s₂ i)) {z₁ z₂ : ℝ} (z0 : 0 ≤ z₁ + z₂) (h₁ : ShiftedWay F₁ D₁ t₀ t₁ s₁ z₁) (h₂ : ShiftedWay F₂ D₂ t₀ t₁ s₂ z₂)
+    {c : ℝ → (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) → Packet (Both Space3 Space3)} (hc : (pairLasers F₁ F₂).Moves T t₀ t₁ c) (x₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)) {y₀ : Fin 2 × Fin 2 → Packet (Both Space3 Space3)}
+    (hy : ∀ a, ∀ᵐ κ : Both Space3 Space3, κ ∉ {κ : Both Space3 Space3 | κ.fst ∈ D₁ ∧ κ.snd ∈ D₂} → y₀ a κ = 0) {γ₀ : ℂ} (g₀ : ‖γ₀‖ = 1) :
+    sizeOf₂ (c t₁ - γ₀ • extend (withPhases (t₁ - t₀) (pairShift s₁ s₂) x₀)) ≤ sizeOf₂ (c t₀ - γ₀ • extend x₀) + 2 * sizeOf₂ (x₀ - y₀) + (z₁ + z₂) * ∑ a, ‖y₀ a‖ := by
+  obtain ⟨W, go, size, gap⟩ := exists_way_turn (T := T) S e₁ e₂ H₂ d₁ d₂ hs mP z0 h₁ h₂
+  have gap := gap hy
+  obtain ⟨P, hP⟩ : ∃ P, P = pairShift s₁ s₂ := ⟨_, rfl⟩
+  rw [← hP] at gap ⊢
+  rw [go c hc, way_split _ P (c t₀) x₀ y₀ γ₀]
   refine (sizeOf₂_add_le _ _).trans ?_
   rw [sizeOf₂_smul, g₀, one_mul]
-  have q1 := sizeOf₂_add_le (turned (W 0 t₁) (extend (x₀ - y₀))) ((turned (W 0 t₁) (extend y₀) - extend (shifted (t₁ - t₀) P y₀)) + (-1 : ℂ) • extend (shifted (t₁ - t₀) P (x₀ - y₀)))
-  have q2 := sizeOf₂_add_le (turned (W 0 t₁) (extend y₀) - extend (shifted (t₁ - t₀) P y₀)) ((-1 : ℂ) • extend (shifted (t₁ - t₀) P (x₀ - y₀)))
-  rw [sizeOf₂_smul, norm_neg, norm_one, one_mul, sizeOf₂_extend, sizeOf₂_shifted (by rw [hP]; exact mP)] at q2
+  have q1 := sizeOf₂_add_le (turned (W) (extend (x₀ - y₀))) ((turned (W) (extend y₀) - extend (withPhases (t₁ - t₀) P y₀)) + (-1 : ℂ) • extend (withPhases (t₁ - t₀) P (x₀ - y₀)))
+  have q2 := sizeOf₂_add_le (turned (W) (extend y₀) - extend (withPhases (t₁ - t₀) P y₀)) ((-1 : ℂ) • extend (withPhases (t₁ - t₀) P (x₀ - y₀)))
+  rw [sizeOf₂_smul, norm_neg, norm_one, one_mul, sizeOf₂_extend, sizeOf₂_withPhases (by rw [hP]; exact mP)] at q2
   have q3 := size (extend (x₀ - y₀))
   rw [sizeOf₂_extend] at q3
   linarith [size (c t₀ - γ₀ • extend x₀)]

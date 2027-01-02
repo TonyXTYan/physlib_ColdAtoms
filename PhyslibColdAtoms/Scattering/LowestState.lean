@@ -7,6 +7,21 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 /-!
 # A state far below all others that it is coupled to
+
+## Overview
+
+A finite number of states with fixed energies and couplings that don't change with the time. One state `a` lies at least `G` below all others that it is coupled to, and the couplings are at most `v < G`. Then there is a state with a sharp energy next to `a`, and the couplings only turn the phase of `a`, for as long as they act. This file also bounds how
+much the energy of that state is shifted and how the shift depends on the momentum.
+
+## Key results
+
+* `exists_low_state` : **the state with a sharp energy next to `a`**. It differs from `a` by at most `v/(G - v)`, and its energy is shifted by at most `v²/(G - v)`.
+* `exists_low_shift` : the shift as a function of the momentum, with the slope at most `w (v/(G - v))²`.
+* `Lasers.Turns.stays_sharp` : **an atom that starts in `a` stays there up to `2v/(G - v)`, however long the couplings act.**
+
+## Hypotheses
+
+Finitely many states. The gap `G` holds for the states that `a` is coupled to over any number of steps, and nothing is said on the others. The differences of the energies change by at most `w` per momentum.
 -/
 
 namespace PhyslibColdAtoms.Scattering

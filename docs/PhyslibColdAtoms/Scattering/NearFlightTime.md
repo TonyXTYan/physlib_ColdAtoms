@@ -960,6 +960,282 @@ Hypotheses:
 - `ha : (PhyslibColdAtoms.Scattering.pairLasers (k₁.mirror ()) (k₂.mirror ())).Moves t 0 K.σ a`
 - `h0 : a 0 = PhyslibColdAtoms.Scattering.extend (a₂ 0)`
 
+### `PhyslibColdAtoms.Scattering.split_phase`
+
+The phase of a part of the pair at the second pulse gives its place there.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.split_phase {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {r t : ℝ}
+  (R :
+    (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).Slopes
+      (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂) r)
+  (ht : 0 < t) (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2)
+  (η κ :
+    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+      PhyslibColdAtoms.Scattering.Space3) :
+  |t *
+            ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ +
+              (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ) -
+          t *
+            ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 (κ - (2 * t)⁻¹ • η) +
+              (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 (κ - (2 * t)⁻¹ • η)) -
+        inner ℝ η
+          ((1 / 2) •
+            (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.1 κ +
+              PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.2 κ))| ≤
+    r * ‖η‖ ^ 2 / (2 * t)
+```
+
+Hypotheses:
+
+- `R : (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).Slopes (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂) r`
+- `ht : 0 < t`
+
+### `PhyslibColdAtoms.Scattering.split_lasers`
+
+What the splitting pulses need: the lasers with all states and the ideal ones, side by side.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.split_lasers {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁]
+  [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {B₁ B₂ : ℝ}
+  {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ Unit B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ Unit B₂}
+  {K : PhyslibColdAtoms.Scattering.FlightNumbers} (b₁ : K.Bound A₁) (b₂ : K.Bound A₂)
+  (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ()) (φ₁ φ₂ : ℝ) :
+  ∃ Q X v,
+    (0 ≤ Q ∧
+        (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Regular Q X ∧
+          (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Regular Q X) ∧
+      ((PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Hermitian ∧
+          (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Hermitian) ∧
+        ((PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Rated v
+              (K.a + K.a) K.m K.n K.r ∧
+            (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Rated
+              (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂) (K.a + K.a) K.m K.n K.r) ∧
+          ((∀ (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)) (s : ℝ),
+                ∑ i,
+                    ‖(PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁)
+                            (k₂.split () φ₂)).strength
+                        i j s‖ ≤
+                  K.a + K.a) ∧
+              ∀ (j : Fin 2 × Fin 2) (s : ℝ),
+                ∑ i, ‖(PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).strength i j s‖ ≤
+                  K.a + K.a) ∧
+            ((∀ (i j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))
+                  (κ κ' :
+                    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                      PhyslibColdAtoms.Scattering.Space3),
+                  |(PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).energy
+                            i κ -
+                          (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁)
+                                (k₂.split () φ₂)).energy
+                            j κ -
+                        ((PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁)
+                                (k₂.split () φ₂)).energy
+                            i κ' -
+                          (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁)
+                                (k₂.split () φ₂)).energy
+                            j κ')| ≤
+                    2 * (2 * K.r * K.q) * ‖κ - κ'‖) ∧
+                ∀ (i j : Fin 2 × Fin 2)
+                  (κ κ' :
+                    PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                      PhyslibColdAtoms.Scattering.Space3),
+                  |(PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).energy i κ -
+                          (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).energy j κ -
+                        ((PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).energy i κ' -
+                          (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).energy j κ')| ≤
+                    2 * (2 * K.r * K.q) * ‖κ - κ'‖) ∧
+              ∀
+                {f :
+                  ↥(PhyslibColdAtoms.Scattering.Packet
+                      (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+                        PhyslibColdAtoms.Scattering.Space3))}
+                {N V : ℝ},
+                ‖f‖ ≤ N →
+                  PhyslibColdAtoms.Scattering.Spread
+                      (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ 0) V f →
+                    ∀ (j : (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂)),
+                      PhyslibColdAtoms.Scattering.Spread (v j) (V + 4 * K.r * K.q * N) f
+```
+
+Hypotheses:
+
+- `b₁ : K.Bound A₁`
+- `b₂ : K.Bound A₂`
+- `o : K.Ordered`
+- `h₁ : K.Cover k₁ ()`
+- `h₂ : K.Cover k₂ ()`
+
+### `PhyslibColdAtoms.Scattering.split_near`
+
+What the splitting pulses do to each part of the pair.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.split_near {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁]
+  [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {B₁ B₂ : ℝ}
+  {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ Unit B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ Unit B₂}
+  {K : PhyslibColdAtoms.Scattering.FlightNumbers} (b₁ : K.Bound A₁) (o : K.Ordered)
+  {D₁ D₂ : Set PhyslibColdAtoms.Scattering.Space3} {w₁ w₂ : ℝ} {η₁ η₂ : ℂ} (e₁ : ‖η₁‖ = 1)
+  {φ₁ φ₂ : ℝ}
+  (s₁ :
+    ∀ (c : Fin 2 × Fin 2),
+      PhyslibColdAtoms.Scattering.NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c)
+        (fun κ => (1 / 2) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁)
+  (s₂ :
+    ∀ (c : Fin 2 × Fin 2),
+      PhyslibColdAtoms.Scattering.NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c)
+        (fun κ => (1 / 2) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂) :
+  ∃ U,
+    (∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2),
+        (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Turns
+          (fun κ =>
+            (1 / 2) •
+              (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.1 κ +
+                PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ c.2 κ))
+          K.ρ₀ K.ρ₁ (U c)) ∧
+      (∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2)
+          (κ :
+            PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3),
+          U c K.ρ₀ κ = 1) ∧
+        ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2),
+          ∀ κ ∈ {κ | WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂},
+            ‖WithLp.toLp 2 fun j =>
+                  U c K.ρ₁ κ j (PhyslibColdAtoms.Scattering.rung₂ c.2) -
+                    η₁ * η₂ *
+                      PhyslibColdAtoms.Scattering.liftRung
+                        (PhyslibColdAtoms.Scattering.pairSplitTurn A₁ A₂ φ₁ φ₂ c K.ρ₁ κ) c.2 j‖ ≤
+              w₁ + w₂
+```
+
+Hypotheses:
+
+- `b₁ : K.Bound A₁`
+- `o : K.Ordered`
+- `e₁ : ‖η₁‖ = 1`
+- `s₁ : ∀ (c : Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c) (fun κ => (1 / 2) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁`
+- `s₂ : ∀ (c : Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c) (fun κ => (1 / 2) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂`
+
+### `PhyslibColdAtoms.Scattering.near_split_le`
+
+**The splitting pulses**, after the second flight, for any parts `g` of the pair. A part has gone through one state for each pulse.
+
+```lean
+theorem PhyslibColdAtoms.Scattering.near_split_le {ρ₁ ρ₂ : Type} [Fintype ρ₁] [Fintype ρ₂] [DecidableEq ρ₁]
+  [DecidableEq ρ₂] {A₁ A₂ : PhyslibColdAtoms.Scattering.FlyingAtom} {B₁ B₂ : ℝ}
+  {k₁ : PhyslibColdAtoms.Scattering.AtomLasers A₁ ρ₁ Unit B₁}
+  {k₂ : PhyslibColdAtoms.Scattering.AtomLasers A₂ ρ₂ Unit B₂}
+  {K : PhyslibColdAtoms.Scattering.FlightNumbers} (b₁ : K.Bound A₁) (b₂ : K.Bound A₂)
+  (o : K.Ordered) (h₁ : K.Cover k₁ ()) (h₂ : K.Cover k₂ ())
+  {D₁ D₂ : Set PhyslibColdAtoms.Scattering.Space3} {w₁ w₂ : ℝ} (w0 : 0 ≤ w₁ + w₂) {η₁ η₂ : ℂ}
+  (e₁ : ‖η₁‖ = 1) (e₂ : ‖η₂‖ = 1) {t lam d φ₁ φ₂ : ℝ}
+  (s₁ :
+    ∀ (c : Fin 2 × Fin 2),
+      PhyslibColdAtoms.Scattering.NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c)
+        (fun κ => (1 / 2) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁)
+  (s₂ :
+    ∀ (c : Fin 2 × Fin 2),
+      PhyslibColdAtoms.Scattering.NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c)
+        (fun κ => (1 / 2) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂)
+  (ht : 0 < t) (hτ : K.τ ≤ t)
+  {g :
+    (Fin 2 × Fin 2) × Fin 2 × Fin 2 →
+      ↥(PhyslibColdAtoms.Scattering.Packet
+          (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+            PhyslibColdAtoms.Scattering.Space3))}
+  (gN : ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2), ‖g c‖ ≤ K.N)
+  (gD :
+    ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2),
+      ∀ᵐ (κ :
+        PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+          PhyslibColdAtoms.Scattering.Space3),
+        ¬(WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂) → ↑↑(g c) κ = 0)
+  (gS :
+    ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.Steady (2 * t) lam (g c))
+  (gV :
+    ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2) (k : Fin 2 × Fin 2),
+      PhyslibColdAtoms.Scattering.Spread (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ k) K.V
+        (g c))
+  {b₂' :
+    ℝ →
+      Fin 2 × Fin 2 →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  (h : (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Moves (2 * t) K.ρ₀ K.ρ₁ b₂')
+  (start :
+    PhyslibColdAtoms.Scattering.sizeOf₂
+        (b₂' K.ρ₀ -
+          PhyslibColdAtoms.Scattering.branchSum
+            (fun c κ =>
+              t *
+                ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ +
+                  (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ))
+            fun c => Pi.single c.2 (g c)) ≤
+      d)
+  {b' :
+    ℝ →
+      (Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂) →
+        ↥(PhyslibColdAtoms.Scattering.Packet
+            (PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3
+              PhyslibColdAtoms.Scattering.Space3))}
+  (mb' :
+    (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Moves (2 * t) K.ρ₀
+      K.ρ₁ b')
+  (b0' : b' K.ρ₀ = PhyslibColdAtoms.Scattering.extend (b₂' K.ρ₀)) :
+  0 ≤ K.splitAll ∧
+    PhyslibColdAtoms.Scattering.sizeOf₂
+          (b₂' K.ρ₁ -
+            PhyslibColdAtoms.Scattering.branchSum
+              (fun c κ =>
+                t *
+                  ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ +
+                    (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ))
+              fun c =>
+              PhyslibColdAtoms.Scattering.turned
+                (PhyslibColdAtoms.Scattering.pairSplitTurn A₁ A₂ φ₁ φ₂ c K.ρ₁)
+                (Pi.single c.2 (g c))) ≤
+        d +
+          (K.ρ₁ - K.ρ₀) *
+            (64 * K.a *
+              PhyslibColdAtoms.Scattering.placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N) K.τ
+                K.splitAll (2 * t) lam) ∧
+      PhyslibColdAtoms.Scattering.sizeOf₂
+          (b' K.ρ₁ - (η₁ * η₂) • PhyslibColdAtoms.Scattering.extend (b₂' K.ρ₁)) ≤
+        (w₁ + w₂) * ∑ c, ‖g c‖ +
+          (2 * d +
+            (K.ρ₁ - K.ρ₀) *
+              ((√↑(Fintype.card ((Fin 2 ⊕ ρ₁) × (Fin 2 ⊕ ρ₂))) + 2) *
+                (32 * K.a *
+                  PhyslibColdAtoms.Scattering.placeRate K.m K.n K.r K.N (K.V + 4 * K.r * K.q * K.N)
+                    K.τ K.splitAll (2 * t) lam)))
+```
+
+Hypotheses:
+
+- `b₁ : K.Bound A₁`
+- `b₂ : K.Bound A₂`
+- `o : K.Ordered`
+- `h₁ : K.Cover k₁ ()`
+- `h₂ : K.Cover k₂ ()`
+- `w0 : 0 ≤ w₁ + w₂`
+- `e₁ : ‖η₁‖ = 1`
+- `e₂ : ‖η₂‖ = 1`
+- `s₁ : ∀ (c : Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.NearIdeal (k₁.split () φ₁) (A₁.splitTurn φ₁ c) (fun κ => (1 / 2) • (A₁.velocity c.1 κ + A₁.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₁ c.2 η₁ w₁`
+- `s₂ : ∀ (c : Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.NearIdeal (k₂.split () φ₂) (A₂.splitTurn φ₂ c) (fun κ => (1 / 2) • (A₂.velocity c.1 κ + A₂.velocity c.2 κ)) K.ρ₀ K.ρ₁ D₂ c.2 η₂ w₂`
+- `ht : 0 < t`
+- `hτ : K.τ ≤ t`
+- `gN : ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2), ‖g c‖ ≤ K.N`
+- `gD : ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2), ∀ᵐ (κ : PhyslibColdAtoms.Scattering.Both PhyslibColdAtoms.Scattering.Space3 PhyslibColdAtoms.Scattering.Space3), ¬(WithLp.fst κ ∈ D₁ ∧ WithLp.snd κ ∈ D₂) → ↑↑(g c) κ = 0`
+- `gS : ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.Steady (2 * t) lam (g c)`
+- `gV : ∀ (c : (Fin 2 × Fin 2) × Fin 2 × Fin 2) (k : Fin 2 × Fin 2), PhyslibColdAtoms.Scattering.Spread (PhyslibColdAtoms.Scattering.pairVelocity A₁ A₂ k) K.V (g c)`
+- `h : (PhyslibColdAtoms.Scattering.pairSplit A₁ A₂ φ₁ φ₂).Moves (2 * t) K.ρ₀ K.ρ₁ b₂'`
+- `start : PhyslibColdAtoms.Scattering.sizeOf₂ (b₂' K.ρ₀ - PhyslibColdAtoms.Scattering.branchSum (fun c κ => t * ((PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.1 κ + (PhyslibColdAtoms.Scattering.pairMirror A₁ A₂).energy c.2 κ)) fun c => Pi.single c.2 (g c)) ≤ d`
+- `mb' : (PhyslibColdAtoms.Scattering.pairLasers (k₁.split () φ₁) (k₂.split () φ₂)).Moves (2 * t) K.ρ₀ K.ρ₁ b'`
+- `b0' : b' K.ρ₀ = PhyslibColdAtoms.Scattering.extend (b₂' K.ρ₀)`
+
 ### `PhyslibColdAtoms.Scattering.near_second_le`
 
 **The splitting pulses**, after the second flight.

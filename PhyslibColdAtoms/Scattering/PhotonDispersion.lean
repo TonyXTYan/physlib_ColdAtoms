@@ -22,7 +22,7 @@ The two beams have different frequencies, so their photons have momenta of diffe
 
 ## Hypotheses
 
-Those of `FieldFlightTime`. The speed of light that is enough has no value here, and it depends on the flight time. It is large against the other speeds only, so this is a limit of slow atoms and not a statement on the light of one atom. The rate of the emission and the distance of the modes from the resonance are at most `q`, whatever `c` is. Each beam is a
+Those of `FieldFlightTime`. The speed of light that is enough has no value here, and it depends on the flight time; `ShiftFlightTime` removes that, with a field that also acts on the first flight. It is large against the other speeds only, so this is a limit of slow atoms and not a statement on the light of one atom. The rate of the emission and the distance of the modes from the resonance are at most `q`, whatever `c` is. Each beam is a
 wave with one photon momentum and a profile of its strength across space. Its profile isn't derived from Maxwell's equations.
 -/
 

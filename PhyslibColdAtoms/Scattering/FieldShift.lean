@@ -6,6 +6,20 @@ import PhyslibColdAtoms.Scattering.LowestState
 
 /-!
 # The quantum field shifts the energy of an atom
+
+## Overview
+
+An atom that flies through the quantum field without beams, in its ground state and without photons, can't emit a real photon. In `FieldWay` a bound on what the field does to it grows with the time of the flight. Here the bound doesn't: all states that the atom can reach lie far above the ground state, so by `LowestState` the field only
+shifts the energy of each of its two states by a small number. What grows with the time is a phase, and this phase is known.
+
+## Key results
+
+* `ShiftedWay` : a way on which each of the two states only gets a phase. `SmallShift` : the shifts are at most `z` and have at most the slope `z`.
+* `LightAtom.exists_frequency_shift_all` : **from one frequency on, the field only shifts the two energies, up to `z`, for a way of any length.** The shift may differ between the two states.
+
+## Hypotheses
+
+Those of `FieldWay`: an atom with finitely many levels, finitely many modes and at most `N` photons in each. The atom has no photons at the start of the way.
 -/
 
 namespace PhyslibColdAtoms.Scattering

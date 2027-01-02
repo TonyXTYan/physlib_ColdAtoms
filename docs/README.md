@@ -1,8 +1,8 @@
 # PhyslibColdAtoms: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-6672 theorems and 1743 definitions (with structures and instances) in
-559 files.
+6733 theorems and 1757 definitions (with structures and instances) in
+565 files.
 
 **How to find something**
 
@@ -292,6 +292,7 @@ they are out of date.
 - [Couplings that act on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlight.md): `PhyslibColdAtoms.Scattering.FieldFlight`, 19 theorems, 4 definitions
 - [`S` with couplings on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldFlightBell.md): `PhyslibColdAtoms.Scattering.FieldFlightBell`, 3 theorems, 1 definition
 - [The flight time for atoms in the quantum field at all times](PhyslibColdAtoms/Scattering/FieldFlightTime.md): `PhyslibColdAtoms.Scattering.FieldFlightTime`, 9 theorems, 1 definition
+- [The quantum field shifts the energy of an atom](PhyslibColdAtoms/Scattering/FieldShift.md): `PhyslibColdAtoms.Scattering.FieldShift`, 6 theorems, 3 definitions
 - [The quantum field on the flight between the pulses](PhyslibColdAtoms/Scattering/FieldWay.md): `PhyslibColdAtoms.Scattering.FieldWay`, 18 theorems, 2 definitions
 - [One fixed filter and test for a range of flight times](PhyslibColdAtoms/Scattering/FlightInterval.md): `PhyslibColdAtoms.Scattering.FlightInterval`, 5 theorems, 2 definitions
 - [A flight keeps all scalar products](PhyslibColdAtoms/Scattering/FlightSize.md): `PhyslibColdAtoms.Scattering.FlightSize`, 13 theorems, 1 definition
@@ -361,6 +362,7 @@ they are out of date.
 - [Local momentum windows and uncertainty in total momentum](PhyslibColdAtoms/Scattering/LocalAcceptance.md): `PhyslibColdAtoms.Scattering.LocalAcceptance`, 14 theorems, 4 definitions
 - [Scattering by a potential with a long tail](PhyslibColdAtoms/Scattering/LongTail.md): `PhyslibColdAtoms.Scattering.LongTail`, 66 theorems, 18 definitions
 - [Phase shift, amplitude and cross-section at low energy](PhyslibColdAtoms/Scattering/LowEnergy.md): `PhyslibColdAtoms.Scattering.LowEnergy`, 45 theorems, 8 definitions
+- [A state far below all others that it is coupled to](PhyslibColdAtoms/Scattering/LowestState.md): `PhyslibColdAtoms.Scattering.LowestState`, 8 theorems, 3 definitions
 - [One potential, different masses](PhyslibColdAtoms/Scattering/MassScaling.md): `PhyslibColdAtoms.Scattering.MassScaling`, 6 theorems, 1 definition
 - [Every start of a collision has exactly one solution](PhyslibColdAtoms/Scattering/MeanFlight.md): `PhyslibColdAtoms.Scattering.MeanFlight`, 14 theorems, 3 definitions
 - [The momentum amplitudes of the colliding packet](PhyslibColdAtoms/Scattering/MeasuredMomenta.md): `PhyslibColdAtoms.Scattering.MeasuredMomenta`, 7 theorems, 1 definition
@@ -373,7 +375,7 @@ they are out of date.
 - [`S > 2√2 - δ` from the equation of motion in the laser beams](PhyslibColdAtoms/Scattering/MotionBell.md): `PhyslibColdAtoms.Scattering.MotionBell`, 7 theorems, 0 definitions
 - [A partial wave is small near the core if the slopes are](PhyslibColdAtoms/Scattering/NearCore.md): `PhyslibColdAtoms.Scattering.NearCore`, 3 theorems, 0 definitions
 - [The flight time for lasers that are near ideal, up to `S`](PhyslibColdAtoms/Scattering/NearFlightBell.md): `PhyslibColdAtoms.Scattering.NearFlightBell`, 7 theorems, 2 definitions
-- [After a flight of a given time, for lasers that are near ideal](PhyslibColdAtoms/Scattering/NearFlightTime.md): `PhyslibColdAtoms.Scattering.NearFlightTime`, 20 theorems, 5 definitions
+- [After a flight of a given time, for lasers that are near ideal](PhyslibColdAtoms/Scattering/NearFlightTime.md): `PhyslibColdAtoms.Scattering.NearFlightTime`, 24 theorems, 5 definitions
 - [Amplitudes that are nearly the same in every direction](PhyslibColdAtoms/Scattering/NearlyIsotropic.md): `PhyslibColdAtoms.Scattering.NearlyIsotropic`, 13 theorems, 1 definition
 - [No bound state without attraction](PhyslibColdAtoms/Scattering/NoBoundState.md): `PhyslibColdAtoms.Scattering.NoBoundState`, 1 theorem, 0 definitions
 - [Nothing flows through the core or away to infinity](PhyslibColdAtoms/Scattering/NoFlow.md): `PhyslibColdAtoms.Scattering.NoFlow`, 8 theorems, 0 definitions
@@ -472,6 +474,10 @@ they are out of date.
 - [Localising the finite-flight error in the momentum slab](PhyslibColdAtoms/Scattering/ShellLocalisation.md): `PhyslibColdAtoms.Scattering.ShellLocalisation`, 3 theorems, 0 definitions
 - [The exact weight of the shell beam](PhyslibColdAtoms/Scattering/ShellMass.md): `PhyslibColdAtoms.Scattering.ShellMass`, 5 theorems, 0 definitions
 - [A downward contour shift for the radial shell](PhyslibColdAtoms/Scattering/ShellRays.md): `PhyslibColdAtoms.Scattering.ShellRays`, 5 theorems, 1 definition
+- [The counts of a pair whose energies are shifted](PhyslibColdAtoms/Scattering/ShiftCounts.md): `PhyslibColdAtoms.Scattering.ShiftCounts`, 5 theorems, 0 definitions
+- [A pair of atoms whose energies are shifted on the way](PhyslibColdAtoms/Scattering/ShiftFlight.md): `PhyslibColdAtoms.Scattering.ShiftFlight`, 16 theorems, 2 definitions
+- [One speed of light for every flight time](PhyslibColdAtoms/Scattering/ShiftFlightTime.md): `PhyslibColdAtoms.Scattering.ShiftFlightTime`, 5 theorems, 3 definitions
+- [Both pulses for a pair that feels the field at all times](PhyslibColdAtoms/Scattering/ShiftPulses.md): `PhyslibColdAtoms.Scattering.ShiftPulses`, 17 theorems, 3 definitions
 - [Joint admission, Bell excess and power without a lower time cut](PhyslibColdAtoms/Scattering/ShortBell.md): `PhyslibColdAtoms.Scattering.ShortBell`, 7 theorems, 4 definitions
 - [Joint and one-sided weights from the local flight error](PhyslibColdAtoms/Scattering/ShortBudget.md): `PhyslibColdAtoms.Scattering.ShortBudget`, 5 theorems, 2 definitions
 - [Joint optimum of the short-flight bounds](PhyslibColdAtoms/Scattering/ShortOptimum.md): `PhyslibColdAtoms.Scattering.ShortOptimum`, 8 theorems, 5 definitions
